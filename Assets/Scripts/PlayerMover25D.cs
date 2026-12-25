@@ -1,0 +1,153 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+/// <summary>
+/// Moves the main character with WASD / Arrow keys and triggers combat animations:
+/// J / Space / Left Click = Unarmed Punch, K / Right Click = Melee Weapon Swing.
+/// </summary>
+[DisallowMultipleComponent]
+public class PlayerMover25D : MonoBehaviour
+{
+    [SerializeField, Min(0f)] private float moveSpeed = 2.6f;
+    [SerializeField] private float verticalSpeedScale = 0.58f;
+    [SerializeField] private bool moveInLocalPlane = true;
+    [SerializeField] private float sortScale = 100f;
+    [SerializeField] private ApartmentWalkBounds25D walkBounds;
+    [SerializeField] private SpriteRenderer spriteRenderer;
+    [SerializeField] private PlayerSpriteAnimator25D spriteAnimator;
+    [SerializeField] private PlayerInventoryStatus25D inventory;
+    [SerializeField] private GameHUD25D hud;
+
+    private bool _isRiding;
+    private float _baseMoveSpeed;
+
+    private void Awake()
+    {
+        _baseMoveSpeed = moveSpeed;
+        if (spriteRenderer == null)
+        {
+            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        }
+        if (spriteAnimator == null)
+        {
+            spriteAnimator = GetComponent<PlayerSpriteAnimator25D>();
+        }
+        UpdatePlaneDepthSort();
+    }
+
+    public void SetRidingMode(bool riding, float speed)
+    {
+        _isRiding = riding;
+        moveSpeed = riding ? speed : (_baseMoveSpeed > 0f ? _baseMoveSpeed : speed);
+    }
+
+    private void Update()
+    {
+        CheckAttackInput();
+
+        bool isAttacking = spriteAnimator != null && spriteAnimator.IsAttacking;
+        Vector2 input = isAttacking ? Vector2.zero : ReadMoveInput();
+
+        if (!isAttacking && input.sqrMagnitude > 0.0001f)
+        {
+            input.Normalize();
+
+            if (moveInLocalPlane)
+            {
+                Vector2 current = new Vector2(transform.localPosition.x, transform.localPosition.y);
+                Vector2 delta = new Vector2(input.x * moveSpeed, input.y * moveSpeed * verticalSpeedScale) * Time.deltaTime;
+                Vector2 next = walkBounds != null ? walkBounds.ClampMove(current, delta) : current + delta;
+                transform.localPosition = new Vector3(next.x, next.y, 0f);
+            }
+            else
+            {
+                Camera cam = Camera.main;
+                Vector3 forward = Vector3.forward;
+                Vector3 right = Vector3.right;
+                if (cam != null)
+                {
+                    forward = cam.transform.forward;
+                    forward.y = 0f;
+                    if (forward.sqrMagnitude > 0.0001f) forward.Normalize();
+
+                    right = cam.transform.right;
+                    right.y = 0f;
+                    if (right.sqrMagnitude > 0.0001f) right.Normalize();
+                }
+
+                transform.position += (right * input.x + forward * input.y) * (moveSpeed * Time.deltaTime);
+            }
+        }
+
+        UpdatePlaneDepthSort();
+
+        if (spriteAnimator != null)
+        {
+            spriteAnimator.UpdateAnimation(input, Time.deltaTime);
+        }
+        else if (spriteRenderer != null && Mathf.Abs(input.x) > 0.01f)
+        {
+            spriteRenderer.flipX = input.x < 0f;
+        }
+    }
+
+    public void SetWalkBounds(ApartmentWalkBounds25D bounds)
+    {
+        walkBounds = bounds;
+    }
+
+    public void UpdatePlaneDepthSort()
+    {
+        if (!moveInLocalPlane || spriteRenderer == null)
+        {
+            return;
+        }
+        spriteRenderer.sortingOrder = -Mathf.RoundToInt(transform.localPosition.y * sortScale);
+    }
+
+    private void CheckAttackInput()
+    {
+        if (_isRiding) return;
+        if (spriteAnimator == null) return;
+        if (hud != null && hud.IsAnyPanelOpen) return;
+
+        Keyboard kb = Keyboard.current;
+        Mouse mouse = Mouse.current;
+
+        bool punchPressed = (kb != null && (kb.jKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)) ||
+                            (mouse != null && mouse.leftButton.wasPressedThisFrame);
+        bool meleePressed = (kb != null && kb.kKey.wasPressedThisFrame) ||
+                            (mouse != null && mouse.rightButton.wasPressedThisFrame);
+
+        if (punchPressed)
+        {
+            spriteAnimator.PlayPunch();
+        }
+        else if (meleePressed)
+        {
+            if (inventory != null && !inventory.HasEquippedWeapon)
+            {
+                if (hud != null) hud.ShowToast("Chưa trang bị vũ khí — Nhặt dao rồi mở [I] để trang bị!");
+                return;
+            }
+            spriteAnimator.PlayMelee();
+        }
+    }
+
+    private static Vector2 ReadMoveInput()
+    {
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null)
+        {
+            return Vector2.zero;
+        }
+
+        float x = 0f;
+        float y = 0f;
+        if (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed) x -= 1f;
+        if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) x += 1f;
+        if (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed) y -= 1f;
+        if (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed) y += 1f;
+        return new Vector2(x, y);
+    }
+}
