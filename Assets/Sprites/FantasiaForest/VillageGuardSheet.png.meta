@@ -1,0 +1,873 @@
+fileFormatVersion: 2
+guid: 1f0a903e6f9c031478bb0b72eb68344e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1335815909505905863
+    second: VillageGuardSheet_0
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 120
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: VillageGuard_SE_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07936508}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b7381fba9d1ce7d40864cc83bb29f787
+      internalID: -905768341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_SE_1
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07936508}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87d41d1aa57d9a042b32081e2ddd54ac
+      internalID: -1331594315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_SE_2
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07936508}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2631ccb30822aed41a86250c6c65786c
+      internalID: -1391279602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_SE_3
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07936508}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: abc836c6cdf8e5640a1393cb80f3e92b
+      internalID: -417099623
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_SE_4
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07936508}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9addfd397bcb0274ba49cdd1883cf1e8
+      internalID: -355557506
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_SE_5
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07936508}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3102e4aead0908c42813152f7241d519
+      internalID: 494044111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_SE_6
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07936508}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c637aad9cc27b0c43aef0cf5e53e2d88
+      internalID: -1732033744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_SE_7
+      rect:
+        serializedVersion: 2
+        x: 1176
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07936508}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e06e763f4f2d5984481afda7dcb5be40
+      internalID: 1492819097
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_SW_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07936508}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 420f3ab89e7291e42a8e5d3b0d2a93c3
+      internalID: 27347794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_SW_1
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07936508}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0ba771b7a9621845b11f25e66984eb4
+      internalID: 1800311585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_SW_2
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07936508}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a26f6a47f6fb8514c83214b1fc71ad1d
+      internalID: 635397651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_SW_3
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07936508}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4249b29990e46a4bbd2d7b3f765bc4e
+      internalID: -147821338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_SW_4
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07936508}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01d2ebd4a20ddf94da486c9f9cab8259
+      internalID: -670009900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_SW_5
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07936508}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0f75376f4c767a428600e4b4ec5acfa
+      internalID: 1053030688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_SW_6
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07936508}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 513dd276597163c4391d6a8bb54538f8
+      internalID: -1652409403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_SW_7
+      rect:
+        serializedVersion: 2
+        x: 1176
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07936508}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b8454b297f20527418fbeb9786ca7f95
+      internalID: -1409677763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_NE_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07936508}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d5b50c7b92c4a6d4eaf0e4f7fc90ea83
+      internalID: -1594484200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_NE_1
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07936508}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f6c1c7ef774687343bbad522a3b7727d
+      internalID: 281449551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_NE_2
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07936508}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b3ce51054ddd084c8622c6fe221f5e0
+      internalID: 280121911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_NE_3
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07936508}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 89b11b305c713a84a9b47ed6e2f8e84e
+      internalID: 1402981190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_NE_4
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07936508}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37bd55f793b50964a8fdc4b82a45ae70
+      internalID: -1207118160
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_NE_5
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07936508}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef65ea1a82af7054a9e7aed9fb28b176
+      internalID: 903803258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_NE_6
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07936508}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: feb3eb13678fc2f4a92d50f1a445ac4e
+      internalID: 1380434578
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_NE_7
+      rect:
+        serializedVersion: 2
+        x: 1176
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07936508}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 872be55bf9d3eea4398a422058705388
+      internalID: -109025416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_NW_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.08465608}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6dbc0537ac2df714f9d56c383f14b0e2
+      internalID: 2004380375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_NW_1
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.08465608}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf2adc8fdbb3a364c8cd7514641811a8
+      internalID: -1385883107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_NW_2
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.08465608}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aebf6934bd8ce96488eff813a0134f95
+      internalID: -641979205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_NW_3
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.08465608}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c56bdea50934fc4aaf3a5f68ecf2d04
+      internalID: 1629601252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_NW_4
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.08465608}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50534eeb2cb80e8409371e2d0fe13447
+      internalID: 2107427941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_NW_5
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.08465608}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c064ceb28e3897f469d5145806aa229b
+      internalID: 983085143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_NW_6
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.08465608}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fcd2ea67f1e265b4a9d3b31312f4efc6
+      internalID: -566506371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VillageGuard_NW_7
+      rect:
+        serializedVersion: 2
+        x: 1176
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.08465608}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92afe17d5948a1546b415db712b6558f
+      internalID: -1356354822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 842f46cb28043274cbea2e8c83381fe7
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      VillageGuardSheet_0: 1335815909505905863
+      VillageGuard_NE_0: -1594484200
+      VillageGuard_NE_1: 281449551
+      VillageGuard_NE_2: 280121911
+      VillageGuard_NE_3: 1402981190
+      VillageGuard_NE_4: -1207118160
+      VillageGuard_NE_5: 903803258
+      VillageGuard_NE_6: 1380434578
+      VillageGuard_NE_7: -109025416
+      VillageGuard_NW_0: 2004380375
+      VillageGuard_NW_1: -1385883107
+      VillageGuard_NW_2: -641979205
+      VillageGuard_NW_3: 1629601252
+      VillageGuard_NW_4: 2107427941
+      VillageGuard_NW_5: 983085143
+      VillageGuard_NW_6: -566506371
+      VillageGuard_NW_7: -1356354822
+      VillageGuard_SE_0: -905768341
+      VillageGuard_SE_1: -1331594315
+      VillageGuard_SE_2: -1391279602
+      VillageGuard_SE_3: -417099623
+      VillageGuard_SE_4: -355557506
+      VillageGuard_SE_5: 494044111
+      VillageGuard_SE_6: -1732033744
+      VillageGuard_SE_7: 1492819097
+      VillageGuard_SW_0: 27347794
+      VillageGuard_SW_1: 1800311585
+      VillageGuard_SW_2: 635397651
+      VillageGuard_SW_3: -147821338
+      VillageGuard_SW_4: -670009900
+      VillageGuard_SW_5: 1053030688
+      VillageGuard_SW_6: -1652409403
+      VillageGuard_SW_7: -1409677763
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}

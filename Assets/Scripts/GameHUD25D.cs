@@ -216,7 +216,10 @@ public class GameHUD25D : MonoBehaviour
         DrawMiniBar(new Rect(bx, card.y + 31f, bw, 17f), stats.Stamina, stats.MaxStamina, _stamFill, $"TL {stats.Stamina}/{stats.MaxStamina}");
         DrawMiniBar(new Rect(bx, card.y + 52f, bw, 17f), stats.Hunger, stats.MaxHunger, _hungerFill, $"Đói {stats.Hunger}/{stats.MaxHunger}");
 
-        GUI.Label(new Rect(bx, card.y + 73f, bw, 20f), $"ATK {stats.TotalAttack}  •  {stats.Money:N0}đ", _mutedStyle);
+        string currencyText = (zoneManager != null && zoneManager.IsInFantasia)
+            ? $"{stats.FantasiaGold:N0} G"
+            : $"{stats.Money:N0}đ";
+        GUI.Label(new Rect(bx, card.y + 73f, bw, 20f), $"ATK {stats.TotalAttack}  •  {currencyText}", _mutedStyle);
     }
 
     private void DrawHotkeyLegend(float vw, float vh)
@@ -366,7 +369,8 @@ public class GameHUD25D : MonoBehaviour
         string zoneLabel = zoneManager != null ? zoneManager.CurrentZoneLabel : "Trong nhà";
         GUI.Label(new Rect(infoX, panel.y + 84f, infoW, 20f), $"Trang phục: {outfitName}", _textStyle);
         GUI.Label(new Rect(infoX, panel.y + 106f, infoW, 20f), $"Vũ khí: {stats.EquippedWeaponName}", _textStyle);
-        GUI.Label(new Rect(infoX, panel.y + 128f, infoW, 20f), $"Tiền: {stats.Money:N0}đ  •  {zoneLabel}", _mutedStyle);
+        GUI.Label(new Rect(infoX, panel.y + 128f, infoW, 20f), $"VNĐ: {stats.Money:N0}đ  •  Fantasia: {stats.FantasiaGold:N0} G", _mutedStyle);
+        GUI.Label(new Rect(infoX, panel.y + 146f, infoW, 18f), $"Khu vực: {zoneLabel}", _mutedStyle);
 
         float bx = panel.x + 20f;
         float bw = panel.width - 40f;

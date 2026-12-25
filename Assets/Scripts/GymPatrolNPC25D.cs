@@ -23,6 +23,7 @@ public class GymPatrolNPC25D : MonoBehaviour
 
     [Header("Patrol Settings")]
     [SerializeField] private Vector2[] waypointsPx;
+    [SerializeField] private Vector2[] waypointsLocal;
     [SerializeField, Min(0.1f)] private float moveSpeed = 1.05f;
     [SerializeField, Min(0.05f)] private float frameRate = 9f;
     [SerializeField, Min(0.2f)] private float pauseMin = 1.2f;
@@ -96,28 +97,29 @@ public class GymPatrolNPC25D : MonoBehaviour
             );
             _inRange = dist <= interactRadius;
 
-            Keyboard kb = Keyboard.current;
-            if (kb != null)
+            if (_inRange)
             {
-                if (_inRange && kb.eKey.wasPressedThisFrame)
+                if (drawerOpen)
                 {
-                    if (drawerOpen)
+                    if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
                     {
                         AdvanceLine(drawer);
                     }
-                    else if (hud == null || !hud.IsAnyPanelOpen)
+                }
+                else if (hud == null || !hud.IsAnyPanelOpen)
+                {
+                    InteractionMenu25D.EnsureInstance(hud).Register(this, promptLabel, () =>
                     {
-                        FaceToward(playerTransform.localPosition);
+                        if (playerTransform != null) FaceToward(playerTransform.localPosition);
                         ApplyFrame(0);
                         OpenDrawer(drawer);
-                        drawerOpen = true;
-                    }
+                    });
                 }
-                else if (!_inRange && drawerOpen)
-                {
-                    drawer.Close(this);
-                    drawerOpen = false;
-                }
+            }
+            else if (drawerOpen)
+            {
+                drawer.Close(this);
+                drawerOpen = false;
             }
         }
 
@@ -128,8 +130,10 @@ public class GymPatrolNPC25D : MonoBehaviour
             return;
         }
 
-        // Patrol along waypoints
-        if (waypointsPx == null || waypointsPx.Length < 2 || walkBounds == null)
+        // Patrol along waypoints (supports either pixel waypoints via walkBounds OR direct local waypoints)
+        bool useLocal = waypointsLocal != null && waypointsLocal.Length >= 2;
+        int wpCount = useLocal ? waypointsLocal.Length : (waypointsPx != null ? waypointsPx.Length : 0);
+        if (wpCount < 2 || (!useLocal && walkBounds == null))
         {
             ApplyFrame(0);
             UpdateDepthSort();
@@ -144,8 +148,9 @@ public class GymPatrolNPC25D : MonoBehaviour
             return;
         }
 
-        Vector2 targetPx = waypointsPx[_wpIndex];
-        Vector3 targetLocal = walkBounds.PixelToLocal(targetPx.x, targetPx.y);
+        Vector3 targetLocal = useLocal
+            ? (Vector3)waypointsLocal[_wpIndex % wpCount]
+            : walkBounds.PixelToLocal(waypointsPx[_wpIndex % wpCount].x, waypointsPx[_wpIndex % wpCount].y);
         Vector2 cur = new Vector2(transform.localPosition.x, transform.localPosition.y);
         Vector2 tgt = new Vector2(targetLocal.x, targetLocal.y);
         Vector2 to = tgt - cur;
@@ -153,7 +158,7 @@ public class GymPatrolNPC25D : MonoBehaviour
 
         if (distToWp <= 0.04f)
         {
-            _wpIndex = (_wpIndex + 1) % waypointsPx.Length;
+            _wpIndex = (_wpIndex + 1) % wpCount;
             _pauseTimer = Random.Range(pauseMin, pauseMax);
             ApplyFrame(0);
             UpdateDepthSort();
@@ -252,17 +257,7 @@ public class GymPatrolNPC25D : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!_inRange) return;
-        if (NPCDrawer25D.Instance != null && NPCDrawer25D.Instance.IsOpen) return;
-        if (hud != null && hud.IsAnyPanelOpen) return;
-        InitStyles();
-
-        Matrix4x4 prev = ResponsiveGUI25D.Begin(out float vw, out float vh);
-        float w = Mathf.Min(280f, vw - 24f);
-        Rect r = new Rect((vw - w) * 0.5f, vh - 96f, w, 38f);
-        DrawBordered(r, _panelBg, _goldBorder, 1.5f);
-        GUI.Label(r, promptLabel, _pillStyle);
-        ResponsiveGUI25D.End(prev);
+        // Prompts are rendered by centralized InteractionMenu25D (right-side stacked list).
     }
 
     private void DrawBordered(Rect rect, Texture2D bg, Texture2D border, float thickness)

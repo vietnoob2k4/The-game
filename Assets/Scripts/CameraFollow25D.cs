@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 /// <summary>
 /// Camera follow controller for 2.5D views.
@@ -23,6 +24,13 @@ public class CameraFollow25D : MonoBehaviour
     [Header("Follow Smoothing")]
     [SerializeField, Min(0f)] private float smoothTime = 0.15f;
 
+    [Header("Zoom Controls (Scroll Wheel / + / -)")]
+    [SerializeField] private bool enableZoom = true;
+    [SerializeField, Min(0.5f)] private float minOrthoSize = 2.0f;
+    [SerializeField, Min(1f)] private float maxOrthoSize = 12.0f;
+    [SerializeField, Min(0.05f)] private float scrollZoomSpeed = 0.45f;
+    [SerializeField, Min(0.5f)] private float keyZoomSpeed = 3.5f;
+
     private Camera _camera;
     private Vector3 _velocity;
 
@@ -30,6 +38,18 @@ public class CameraFollow25D : MonoBehaviour
     {
         get => target;
         set => target = value;
+    }
+
+    public float OrthographicSize
+    {
+        get => orthographicSize;
+        set => orthographicSize = Mathf.Max(0.5f, value);
+    }
+
+    public float SmoothTime
+    {
+        get => smoothTime;
+        set => smoothTime = Mathf.Max(0f, value);
     }
 
     private void Awake()
@@ -44,6 +64,11 @@ public class CameraFollow25D : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (Application.isPlaying && enableZoom && orthographic)
+        {
+            HandleZoomInput();
+        }
+
         ApplyProjection();
 
         Quaternion desiredRot = Quaternion.Euler(pitch, yaw, 0f);
@@ -85,6 +110,41 @@ public class CameraFollow25D : MonoBehaviour
         Vector3 focus = target.position + focusOffset;
         Vector3 forward = rot * Vector3.forward;
         return focus - forward * distance;
+    }
+
+    private void HandleZoomInput()
+    {
+        float delta = 0f;
+
+        Mouse mouse = Mouse.current;
+        if (mouse != null)
+        {
+            float scrollY = mouse.scroll.ReadValue().y;
+            if (Mathf.Abs(scrollY) > 0.01f)
+            {
+                // Normalize mouse wheel notches (New Input System reports ~120 per notch on Windows)
+                float normalized = Mathf.Clamp(scrollY / 120f, -3f, 3f);
+                delta -= normalized * scrollZoomSpeed;
+            }
+        }
+
+        Keyboard kb = Keyboard.current;
+        if (kb != null)
+        {
+            if (kb.equalsKey.isPressed || kb.numpadPlusKey.isPressed)
+            {
+                delta -= keyZoomSpeed * Time.unscaledDeltaTime;
+            }
+            if (kb.minusKey.isPressed || kb.numpadMinusKey.isPressed)
+            {
+                delta += keyZoomSpeed * Time.unscaledDeltaTime;
+            }
+        }
+
+        if (Mathf.Abs(delta) > 0.0001f)
+        {
+            orthographicSize = Mathf.Clamp(orthographicSize + delta, minOrthoSize, maxOrthoSize);
+        }
     }
 
     private void ApplyProjection()

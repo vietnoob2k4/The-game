@@ -19,7 +19,9 @@ public class ApartmentWalkBounds25D : MonoBehaviour
         GymInterior,
         Park,
         EastStreet,
-        CompanyOffice
+        CompanyOffice,
+        FantasiaHouse,
+        GoldShop
     }
 
     [SerializeField] private ZoneType zoneType = ZoneType.MainHouse;
@@ -210,6 +212,8 @@ public class ApartmentWalkBounds25D : MonoBehaviour
         new[] { new Vector2(645, 692), new Vector2(1222, 412), new Vector2(1222, 438), new Vector2(672, 706) },
         // Grocery store awning sidewalk entrance (left side of Neighborhood intersection)
         new[] { new Vector2(398, 426), new Vector2(508, 392), new Vector2(558, 468), new Vector2(432, 505) },
+        // 3-story Gold Shop sidewalk entrance
+        new[] { new Vector2(288, 385), new Vector2(418, 405), new Vector2(422, 468), new Vector2(292, 450) },
     };
 
     // Exact obstacles on lower-right sidewalk in Neighborhood_Full.png.
@@ -484,6 +488,40 @@ public class ApartmentWalkBounds25D : MonoBehaviour
         return currentLocal;
     }
 
+    // Walkable diamond floor & furniture obstacles in FantasiaHouse_Full.png (1344x756)
+    private static readonly Vector2[][] FantasiaHousePolygonsPx =
+    {
+        new[] { new Vector2(672, 286), new Vector2(1042, 468), new Vector2(672, 658), new Vector2(308, 468) }
+    };
+
+    private static readonly Vector2[][] FantasiaHouseObstaclesPx =
+    {
+        // Wooden bed, nightstand & storage chest
+        new[] { new Vector2(460, 360), new Vector2(595, 290), new Vector2(745, 365), new Vector2(610, 445) },
+        // Stone hearth fireplace & firewood basket
+        new[] { new Vector2(748, 304), new Vector2(916, 390), new Vector2(962, 365), new Vector2(795, 278) },
+        // Bookshelf along right wall
+        new[] { new Vector2(922, 420), new Vector2(998, 458), new Vector2(1055, 428), new Vector2(978, 388) },
+        // Center oak table & stools on woven rug
+        new[] { new Vector2(695, 502), new Vector2(808, 444), new Vector2(866, 476), new Vector2(754, 536) }
+    };
+
+    // Walkable marble floor & display counter obstacles in GoldShop_Full.png (1344x756)
+    private static readonly Vector2[][] GoldShopPolygonsPx =
+    {
+        new[] { new Vector2(316, 472), new Vector2(720, 668), new Vector2(1070, 488), new Vector2(675, 290) }
+    };
+
+    private static readonly Vector2[][] GoldShopObstaclesPx =
+    {
+        // L-shaped glass display counter + checkout counter & safe
+        new[] { new Vector2(432, 434), new Vector2(624, 526), new Vector2(822, 426), new Vector2(638, 336) },
+        // Tall wood display cabinets & Ong Dia altar along back-right wall
+        new[] { new Vector2(870, 405), new Vector2(1042, 494), new Vector2(1088, 468), new Vector2(915, 382) },
+        // Water cooler & red velvet waiting bench
+        new[] { new Vector2(768, 578), new Vector2(936, 514), new Vector2(968, 548), new Vector2(800, 616) }
+    };
+
     public bool IsWalkableLocal(Vector2 localPos)
     {
         Vector2 px = new Vector2(
@@ -534,6 +572,14 @@ public class ApartmentWalkBounds25D : MonoBehaviour
             case ZoneType.CompanyOffice:
                 walkPolys = CompanyOfficePolygonsPx;
                 obsPolys = CompanyOfficeObstaclesPx;
+                break;
+            case ZoneType.FantasiaHouse:
+                walkPolys = FantasiaHousePolygonsPx;
+                obsPolys = FantasiaHouseObstaclesPx;
+                break;
+            case ZoneType.GoldShop:
+                walkPolys = GoldShopPolygonsPx;
+                obsPolys = GoldShopObstaclesPx;
                 break;
             default:
                 walkPolys = MainHousePolygonsPx;

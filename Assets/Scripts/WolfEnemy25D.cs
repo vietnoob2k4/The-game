@@ -1,0 +1,368 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+/// <summary>
+/// Basic Fantasia wolf monster with 4-direction isometric patrol, player chase,
+/// simple melee combat (take damage from J/Space/Click punch or K/RightClick melee),
+/// floating health bar when damaged, EXP/money drops, and respawn.
+/// </summary>
+[DisallowMultipleComponent]
+public class WolfEnemy25D : MonoBehaviour
+{
+    [Header("References")]
+    [SerializeField] private SpriteRenderer spriteRenderer;
+    [SerializeField] private Transform playerTransform;
+    [SerializeField] private PlayerInventoryStatus25D inventory;
+    [SerializeField] private GameHUD25D hud;
+
+    [Header("Animation Frames (8 per direction)")]
+    [SerializeField] private Sprite[] framesSE;
+    [SerializeField] private Sprite[] framesSW;
+    [SerializeField] private Sprite[] framesNE;
+    [SerializeField] private Sprite[] framesNW;
+    [SerializeField] private float fps = 9f;
+
+    [Header("Stats")]
+    [SerializeField] private string enemyName = "Sói hoang";
+    [SerializeField] private bool isBoss;
+    [SerializeField] private int maxHp = 35;
+    [SerializeField] private int attackDamage = 8;
+    [SerializeField] private int expReward = 25;
+    [SerializeField] private int goldReward = 50;
+    [SerializeField] private float respawnSeconds = 15f;
+
+    [Header("Behavior")]
+    [SerializeField] private float moveSpeed = 1.45f;
+    [SerializeField] private float patrolRadius = 1.8f;
+    [SerializeField] private float aggroRadius = 3.2f;
+    [SerializeField] private float leashRadius = 6.5f;
+    [SerializeField] private float biteRadius = 0.68f;
+    [SerializeField] private float biteCooldown = 1.35f;
+    [SerializeField] private float sortScale = 100f;
+
+    private Vector2 _homePos;
+    private Vector2 _patrolTarget;
+    private float _patrolWaitTimer;
+    private float _animTimer;
+    private float _biteTimer;
+    private float _hitFlashTimer;
+    private float _playerAttackCooldown;
+    private float _respawnTimer;
+    private int _hp;
+    private bool _dead;
+    private int _facing; // 0=SE, 1=SW, 2=NE, 3=NW
+    private Color _baseColor = Color.white;
+    private Texture2D _barBgTex;
+    private Texture2D _barFillTex;
+
+    public bool IsAlive => !_dead && gameObject.activeInHierarchy;
+
+    public void TakeExternalDamage(int dmg, Vector2 knockDir, string attackerName = "Đồng hành")
+    {
+        if (_dead) return;
+        _hp -= Mathf.Max(1, dmg);
+        _hitFlashTimer = 0.16f;
+        if (knockDir.sqrMagnitude > 0.0001f)
+        {
+            Vector2 knock = knockDir.normalized * 0.24f;
+            transform.localPosition = new Vector3(
+                transform.localPosition.x + knock.x,
+                transform.localPosition.y + knock.y,
+                0f
+            );
+        }
+
+        if (_hp <= 0)
+        {
+            _dead = true;
+            _respawnTimer = respawnSeconds;
+            if (spriteRenderer != null) spriteRenderer.enabled = false;
+            bool leveledUp = inventory != null && inventory.AddExpAndGold(expReward, goldReward);
+            if (hud != null)
+            {
+                string msg = leveledUp
+                    ? $"{attackerName} hạ {enemyName}! +{expReward} EXP • LÊN CẤP!"
+                    : $"{attackerName} hạ {enemyName}! +{expReward} EXP • +{goldReward:N0} G";
+                hud.ShowToast(msg);
+            }
+        }
+    }
+
+    private void Awake()
+    {
+        if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
+        if (inventory == null) inventory = FindAnyObjectByType<PlayerInventoryStatus25D>();
+        if (hud == null) hud = FindAnyObjectByType<GameHUD25D>();
+        if (spriteRenderer != null) _baseColor = spriteRenderer.color;
+
+        _homePos = new Vector2(transform.localPosition.x, transform.localPosition.y);
+        _patrolTarget = _homePos;
+        _hp = maxHp;
+
+        _barBgTex = MakeTex(new Color(0.08f, 0.08f, 0.10f, 0.85f));
+        _barFillTex = MakeTex(new Color(0.86f, 0.24f, 0.22f, 0.95f));
+        UpdateDepthSort();
+    }
+
+    private void OnDestroy()
+    {
+        if (_barBgTex != null) Destroy(_barBgTex);
+        if (_barFillTex != null) Destroy(_barFillTex);
+    }
+
+    private void Update()
+    {
+        if (_dead)
+        {
+            _respawnTimer -= Time.deltaTime;
+            if (_respawnTimer <= 0f)
+            {
+                Respawn();
+            }
+            return;
+        }
+
+        if (_hitFlashTimer > 0f)
+        {
+            _hitFlashTimer -= Time.deltaTime;
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.color = _hitFlashTimer > 0f ? new Color(1f, 0.42f, 0.42f, 1f) : _baseColor;
+            }
+        }
+
+        if (_biteTimer > 0f) _biteTimer -= Time.deltaTime;
+        if (_playerAttackCooldown > 0f) _playerAttackCooldown -= Time.deltaTime;
+
+        Vector2 pos = new Vector2(transform.localPosition.x, transform.localPosition.y);
+        Vector2 moveDir = Vector2.zero;
+
+        bool canSeePlayer = playerTransform != null &&
+                            playerTransform.parent == transform.parent &&
+                            playerTransform.gameObject.activeInHierarchy;
+
+        if (canSeePlayer)
+        {
+            Vector2 pPos = new Vector2(playerTransform.localPosition.x, playerTransform.localPosition.y);
+            Vector2 toPlayer = pPos - pos;
+            float distPlayer = toPlayer.magnitude;
+            float distHome = Vector2.Distance(pos, _homePos);
+
+            // Check if player hit the wolf with Punch or Melee
+            CheckPlayerHit(toPlayer, distPlayer);
+
+            if (distPlayer <= aggroRadius && distHome <= leashRadius)
+            {
+                if (distPlayer > biteRadius * 0.85f)
+                {
+                    moveDir = toPlayer.normalized;
+                    pos += moveDir * (moveSpeed * Time.deltaTime);
+                }
+                else
+                {
+                    SetFacingFromVector(toPlayer);
+                    if (_biteTimer <= 0f)
+                    {
+                        _biteTimer = biteCooldown;
+                        if (inventory != null)
+                        {
+                            int dmg = inventory.TakeDamage(attackDamage);
+                            if (hud != null) hud.ShowToast($"{enemyName} cắn bạn (-{dmg} HP)!");
+                        }
+                    }
+                }
+            }
+            else
+            {
+                moveDir = UpdatePatrol(ref pos);
+            }
+        }
+        else
+        {
+            moveDir = UpdatePatrol(ref pos);
+        }
+
+        transform.localPosition = new Vector3(pos.x, pos.y, 0f);
+        UpdateDepthSort();
+        UpdateAnimation(moveDir);
+    }
+
+    private Vector2 UpdatePatrol(ref Vector2 pos)
+    {
+        if (_patrolWaitTimer > 0f)
+        {
+            _patrolWaitTimer -= Time.deltaTime;
+            return Vector2.zero;
+        }
+
+        Vector2 toTarget = _patrolTarget - pos;
+        if (toTarget.magnitude < 0.12f)
+        {
+            float angle = Random.Range(0f, Mathf.PI * 2f);
+            float rad = Random.Range(0.4f, patrolRadius);
+            _patrolTarget = _homePos + new Vector2(Mathf.Cos(angle) * rad, Mathf.Sin(angle) * rad * 0.55f);
+            _patrolWaitTimer = Random.Range(0.9f, 2.4f);
+            return Vector2.zero;
+        }
+
+        Vector2 dir = toTarget.normalized;
+        pos += dir * (moveSpeed * 0.58f * Time.deltaTime);
+        return dir;
+    }
+
+    private void CheckPlayerHit(Vector2 toPlayer, float dist)
+    {
+        if (_playerAttackCooldown > 0f || dist > 1.32f) return;
+        if (hud != null && hud.IsAnyPanelOpen) return;
+
+        Keyboard kb = Keyboard.current;
+        Mouse mouse = Mouse.current;
+        bool punch = (kb != null && (kb.jKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)) ||
+                     (mouse != null && mouse.leftButton.wasPressedThisFrame);
+        bool melee = (kb != null && kb.kKey.wasPressedThisFrame) ||
+                     (mouse != null && mouse.rightButton.wasPressedThisFrame);
+
+        if (!punch && !melee) return;
+        if (melee && inventory != null && !inventory.HasEquippedWeapon) return;
+
+        _playerAttackCooldown = 0.28f;
+        int atk = inventory != null ? inventory.TotalAttack : 5;
+        int dmg = melee ? atk + 4 : atk;
+        _hp -= dmg;
+        _hitFlashTimer = 0.16f;
+
+        // Small knockback away from player
+        Vector2 knock = -toPlayer.normalized * 0.28f;
+        transform.localPosition = new Vector3(
+            transform.localPosition.x + knock.x,
+            transform.localPosition.y + knock.y,
+            0f
+        );
+
+        if (_hp <= 0)
+        {
+            _dead = true;
+            _respawnTimer = respawnSeconds;
+            if (spriteRenderer != null) spriteRenderer.enabled = false;
+            bool leveledUp = inventory != null && inventory.AddExpAndGold(expReward, goldReward);
+            if (hud != null)
+            {
+                string msg = leveledUp
+                    ? $"Hạ gục {enemyName}! +{expReward} EXP • LÊN CẤP!"
+                    : $"Hạ gục {enemyName}! +{expReward} EXP • +{goldReward:N0} G";
+                hud.ShowToast(msg);
+            }
+        }
+        else if (hud != null)
+        {
+            hud.ShowToast($"Đánh trúng {enemyName} (-{dmg} HP)");
+        }
+    }
+
+    private void Respawn()
+    {
+        _dead = false;
+        _hp = maxHp;
+        transform.localPosition = new Vector3(_homePos.x, _homePos.y, 0f);
+        if (spriteRenderer != null)
+        {
+            spriteRenderer.enabled = true;
+            spriteRenderer.color = _baseColor;
+        }
+        UpdateDepthSort();
+    }
+
+    private void SetFacingFromVector(Vector2 dir)
+    {
+        if (dir.sqrMagnitude < 0.0001f) return;
+        if (dir.y >= 0f) _facing = dir.x >= 0f ? 2 : 3;
+        else _facing = dir.x >= 0f ? 0 : 1;
+    }
+
+    private void UpdateAnimation(Vector2 moveDir)
+    {
+        if (spriteRenderer == null) return;
+        bool moving = moveDir.sqrMagnitude > 0.0001f;
+        if (moving) SetFacingFromVector(moveDir);
+
+        Sprite[] set = _facing == 0 ? framesSE : (_facing == 1 ? framesSW : (_facing == 2 ? framesNE : framesNW));
+        if (set == null || set.Length == 0) return;
+
+        if (moving)
+        {
+            _animTimer += Time.deltaTime * fps;
+            int idx = Mathf.FloorToInt(_animTimer) % set.Length;
+            spriteRenderer.sprite = set[idx];
+        }
+        else
+        {
+            _animTimer = 0f;
+            spriteRenderer.sprite = set[0];
+        }
+    }
+
+    public void UpdateDepthSort()
+    {
+        if (spriteRenderer != null)
+        {
+            spriteRenderer.sortingOrder = -Mathf.RoundToInt(transform.localPosition.y * sortScale);
+        }
+    }
+
+    private void OnGUI()
+    {
+        if (_dead || !gameObject.activeInHierarchy) return;
+        if (!isBoss && _hp >= maxHp) return;
+        Camera cam = Camera.main;
+        if (cam == null) return;
+
+        if (isBoss)
+        {
+            if (playerTransform == null || playerTransform.parent != transform.parent) return;
+            float dist = Vector2.Distance(
+                new Vector2(playerTransform.localPosition.x, playerTransform.localPosition.y),
+                new Vector2(transform.localPosition.x, transform.localPosition.y)
+            );
+            if (dist > aggroRadius * 2.2f && _hp >= maxHp) return;
+
+            float bwBoss = 360f;
+            float bhBoss = 18f;
+            float sxBoss = (Screen.width - bwBoss) * 0.5f;
+            float syBoss = 24f;
+            float ratioBoss = Mathf.Clamp01(_hp / (float)maxHp);
+
+            GUI.DrawTexture(new Rect(sxBoss - 2f, syBoss - 2f, bwBoss + 4f, bhBoss + 4f), _barBgTex);
+            GUI.DrawTexture(new Rect(sxBoss, syBoss, bwBoss * ratioBoss, bhBoss), _barFillTex);
+            GUIStyle bossLabel = new GUIStyle(GUI.skin.label)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                fontSize = 13,
+                fontStyle = FontStyle.Bold,
+                normal = { textColor = new Color(1f, 0.92f, 0.65f) }
+            };
+            GUI.Label(new Rect(sxBoss, syBoss - 18f, bwBoss, 18f), $"BOSS: {enemyName}  ({_hp}/{maxHp})", bossLabel);
+            return;
+        }
+
+        Vector3 worldTop = transform.position + transform.up * 0.9f;
+        Vector3 screen = cam.WorldToScreenPoint(worldTop);
+        if (screen.z <= 0f) return;
+
+        float bw = 46f;
+        float bh = 6f;
+        float sx = screen.x - bw * 0.5f;
+        float sy = Screen.height - screen.y - 10f;
+        float ratio = Mathf.Clamp01(_hp / (float)maxHp);
+
+        GUI.DrawTexture(new Rect(sx - 1f, sy - 1f, bw + 2f, bh + 2f), _barBgTex);
+        GUI.DrawTexture(new Rect(sx, sy, bw * ratio, bh), _barFillTex);
+    }
+
+    private static Texture2D MakeTex(Color c)
+    {
+        Texture2D tex = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+        tex.SetPixel(0, 0, c);
+        tex.Apply();
+        return tex;
+    }
+}

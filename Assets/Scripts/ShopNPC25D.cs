@@ -32,7 +32,7 @@ public class ShopNPC25D : MonoBehaviour
     [SerializeField] private string npcDisplayName = "Chủ tiệm tạp hoá";
     [SerializeField] private string[] greetings =
     {
-        "Chào cháu! Hôm nay muốn mua mì, bánh mì hay cà phê sữa đá nào?",
+        "Chào em! Hôm nay muốn mua mì, bánh mì hay cà phê sữa đá nào?",
         "Hàng mới nhập sáng nay hết đấy, giá cả rất phải chăng!",
         "Đói bụng hay mệt thì cứ ghé tiệm cô nhé!"
     };

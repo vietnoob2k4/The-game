@@ -45,6 +45,7 @@ public class PlayerInventoryStatus25D : MonoBehaviour
     [SerializeField] private int baseAttack = 5;
     [SerializeField] private int baseDefense = 4;
     [SerializeField] private int money = 200000;
+    [SerializeField] private int fantasiaGold = 0;
 
     [Header("Inventory")]
     [SerializeField] private int maxSlots = 12;
@@ -66,6 +67,7 @@ public class PlayerInventoryStatus25D : MonoBehaviour
     public int MaxHunger => maxHunger;
     public int MaxSlots => maxSlots;
     public int Money => money;
+    public int FantasiaGold => fantasiaGold;
     public string EquippedWeaponId => equippedWeaponId;
     public IReadOnlyList<InventoryItem> Items => items;
 
@@ -128,6 +130,53 @@ public class PlayerInventoryStatus25D : MonoBehaviour
     public void AddMoney(int amount)
     {
         if (amount > 0) money += amount;
+    }
+
+    public bool SpendGold(int amount)
+    {
+        if (amount < 0 || fantasiaGold < amount) return false;
+        fantasiaGold -= amount;
+        return true;
+    }
+
+    public void AddGold(int amount)
+    {
+        if (amount > 0) fantasiaGold += amount;
+    }
+
+    public bool AddExpAndGold(int expGain, int goldGain)
+    {
+        if (goldGain > 0) fantasiaGold += goldGain;
+        return AddExpAndMoney(expGain, 0);
+    }
+
+    public int TakeDamage(int rawDamage)
+    {
+        int dmg = Mathf.Max(1, rawDamage - baseDefense);
+        hp = Mathf.Clamp(hp - dmg, 0, maxHp);
+        return dmg;
+    }
+
+    public bool AddExpAndMoney(int expGain, int moneyGain)
+    {
+        if (moneyGain > 0) money += moneyGain;
+        if (expGain <= 0) return false;
+        exp += expGain;
+        bool leveledUp = false;
+        while (exp >= expToNext)
+        {
+            exp -= expToNext;
+            level++;
+            expToNext = Mathf.RoundToInt(expToNext * 1.35f);
+            maxHp += 15;
+            hp = maxHp;
+            maxStamina += 10;
+            stamina = maxStamina;
+            baseAttack += 2;
+            baseDefense += 1;
+            leveledUp = true;
+        }
+        return leveledUp;
     }
 
     public bool TrainAtGym(int cost, int atkGain, int maxStaminaGain)

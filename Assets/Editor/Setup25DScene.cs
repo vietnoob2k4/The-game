@@ -348,7 +348,7 @@ public static class Setup25DScene
             bikeObj.transform.SetParent(streetRoot.transform, false);
             bikeObj.transform.localPosition = streetBounds.PixelToLocal(838f, 520f);
             bikeObj.transform.localRotation = Quaternion.identity;
-            bikeObj.transform.localScale = Vector3.one * 0.416f;
+            bikeObj.transform.localScale = Vector3.one * 0.31f;
 
             bikeSr = bikeObj.AddComponent<SpriteRenderer>();
             bikeSr.sprite = bikeNE;
@@ -691,13 +691,14 @@ public static class Setup25DScene
             nb2Obj.transform.localScale = Vector3.one * 0.76f;
 
             SpriteRenderer nb2Sr = nb2Obj.AddComponent<SpriteRenderer>();
-            nb2Sr.sprite = hallNeighbor2Frames[0][0];
+            nb2Sr.sprite = hallNeighbor2Frames[1][0];
             nb2Sr.sharedMaterial = overlayMat;
 
             NeighborNPC25D nb2 = nb2Obj.AddComponent<NeighborNPC25D>();
             SerializedObject nb2So = new SerializedObject(nb2);
             nb2So.FindProperty("spriteRenderer").objectReferenceValue = nb2Sr;
             nb2So.FindProperty("playerTransform").objectReferenceValue = player.transform;
+            nb2So.FindProperty("defaultFacing").enumValueIndex = (int)NeighborNPC25D.DefaultFacing.SW;
             nb2So.FindProperty("idleSE").objectReferenceValue = hallNeighbor2Frames[0][0];
             nb2So.FindProperty("idleSW").objectReferenceValue = hallNeighbor2Frames[1][0];
             nb2So.FindProperty("idleNE").objectReferenceValue = hallNeighbor2Frames[2][0];
@@ -778,8 +779,8 @@ public static class Setup25DScene
         zmSo.FindProperty("rooftopPlayerScale").floatValue = 0.68f;
         zmSo.FindProperty("streetPlayerScale").floatValue = 0.44f;
         zmSo.FindProperty("neighborhoodPlayerScale").floatValue = 0.29f;
-        zmSo.FindProperty("streetBikeScale").floatValue = 0.416f;
-        zmSo.FindProperty("neighborhoodBikeScale").floatValue = 0.27f;
+        zmSo.FindProperty("streetBikeScale").floatValue = 0.31f;
+        zmSo.FindProperty("neighborhoodBikeScale").floatValue = 0.20f;
         zmSo.FindProperty("houseDoorTriggerPx").vector2Value = new Vector2(275f, 424f);
         zmSo.FindProperty("houseSpawnPx").vector2Value = new Vector2(322f, 466f);
         zmSo.FindProperty("hallwayDoorTriggerPx").vector2Value = new Vector2(580f, 368f);
@@ -806,9 +807,9 @@ public static class Setup25DScene
         zmSo.FindProperty("parkPlayerScale").floatValue = 0.31f;
         zmSo.FindProperty("eastStreetPlayerScale").floatValue = 0.31f;
         zmSo.FindProperty("companyOfficePlayerScale").floatValue = 0.50f;
-        zmSo.FindProperty("gymStreetBikeScale").floatValue = 0.416f;
-        zmSo.FindProperty("parkBikeScale").floatValue = 0.29f;
-        zmSo.FindProperty("eastStreetBikeScale").floatValue = 0.29f;
+        zmSo.FindProperty("gymStreetBikeScale").floatValue = 0.31f;
+        zmSo.FindProperty("parkBikeScale").floatValue = 0.22f;
+        zmSo.FindProperty("eastStreetBikeScale").floatValue = 0.22f;
         zmSo.FindProperty("streetRightExitPx").vector2Value = new Vector2(1100f, 368f);
         zmSo.FindProperty("streetRightSpawnPx").vector2Value = new Vector2(1015f, 412f);
         zmSo.FindProperty("gymLeftExitPx").vector2Value = new Vector2(618f, 616f);

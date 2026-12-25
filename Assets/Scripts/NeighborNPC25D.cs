@@ -13,7 +13,16 @@ public class NeighborNPC25D : MonoBehaviour
     {
         CoffeeGift,
         GymServices,
-        TalkOnly
+        TalkOnly,
+        GoToFantasia
+    }
+
+    public enum DefaultFacing
+    {
+        SE,
+        SW,
+        NE,
+        NW
     }
 
     [SerializeField] private SpriteRenderer spriteRenderer;
@@ -22,6 +31,7 @@ public class NeighborNPC25D : MonoBehaviour
     [SerializeField] private GameHUD25D hud;
     [SerializeField] private float sortScale = 100f;
     [SerializeField, Min(0.2f)] private float interactRadius = 0.85f;
+    [SerializeField] private DefaultFacing defaultFacing = DefaultFacing.SE;
     [SerializeField] private Sprite idleSE;
     [SerializeField] private Sprite idleSW;
     [SerializeField] private Sprite idleNE;
@@ -29,6 +39,8 @@ public class NeighborNPC25D : MonoBehaviour
 
     [SerializeField] private string promptLabel = "[E] Chị hàng xóm";
     [SerializeField] private ActionMode actionMode = ActionMode.CoffeeGift;
+    [SerializeField] private ZoneTransitionManager25D zoneManager;
+    [SerializeField] private bool returnToCityMode;
     [SerializeField] private string[] dialogueLines =
     {
         "Chị hàng xóm: Chào em! Hôm nay lại thức khuya code à?",
@@ -51,7 +63,7 @@ public class NeighborNPC25D : MonoBehaviour
         _pillBg.SetPixel(0, 0, new Color(0.10f, 0.11f, 0.15f, 0.90f));
         _pillBg.Apply();
         UpdateDepthSort();
-        SetIdleSprite(idleSE);
+        SetIdleSprite(GetDefaultIdleSprite());
     }
 
     private void OnDestroy()
@@ -100,7 +112,7 @@ public class NeighborNPC25D : MonoBehaviour
         }
         else
         {
-            SetIdleSprite(idleSE);
+            SetIdleSprite(GetDefaultIdleSprite());
         }
 
         NPCDrawer25D drawer = NPCDrawer25D.EnsureInstance(hud);
@@ -112,16 +124,16 @@ public class NeighborNPC25D : MonoBehaviour
             return;
         }
 
-        if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+        if (drawerOpen)
         {
-            if (drawerOpen)
+            if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
             {
                 AdvanceLine(drawer);
             }
-            else if (hud == null || !hud.IsAnyPanelOpen)
-            {
-                OpenDrawer(drawer);
-            }
+        }
+        else if (hud == null || !hud.IsAnyPanelOpen)
+        {
+            InteractionMenu25D.EnsureInstance(hud).Register(this, promptLabel, () => OpenDrawer(drawer));
         }
     }
 
@@ -134,7 +146,27 @@ public class NeighborNPC25D : MonoBehaviour
 
         List<NPCDrawer25D.DrawerAction> actions = new List<NPCDrawer25D.DrawerAction>();
 
-        if (actionMode == ActionMode.GymServices)
+        if (actionMode == ActionMode.GoToFantasia)
+        {
+            if (zoneManager == null) zoneManager = FindAnyObjectByType<ZoneTransitionManager25D>();
+            if (returnToCityMode)
+            {
+                actions.Add(new NPCDrawer25D.DrawerAction("Quay lại thành phố", () =>
+                {
+                    drawer.Close(this);
+                    if (zoneManager != null) zoneManager.ReturnFromFantasiaToStreet();
+                }, primary: true));
+            }
+            else
+            {
+                actions.Add(new NPCDrawer25D.DrawerAction("Đi tới Fantasia", () =>
+                {
+                    drawer.Close(this);
+                    if (zoneManager != null) zoneManager.GoToFantasiaForest();
+                }, primary: true));
+            }
+        }
+        else if (actionMode == ActionMode.GymServices)
         {
             actions.Add(new NPCDrawer25D.DrawerAction("Tập nhanh (-30,000đ)", () =>
             {
@@ -181,7 +213,7 @@ public class NeighborNPC25D : MonoBehaviour
         actions.Add(new NPCDrawer25D.DrawerAction("Nói chuyện", () => AdvanceLine(drawer)));
         actions.Add(new NPCDrawer25D.DrawerAction("Đóng", () => drawer.Close(this)));
 
-        Sprite portrait = spriteRenderer != null ? spriteRenderer.sprite : idleSE;
+        Sprite portrait = spriteRenderer != null ? spriteRenderer.sprite : GetDefaultIdleSprite();
         drawer.Open(this, npcName, msg, portrait, actions);
     }
 
@@ -197,6 +229,17 @@ public class NeighborNPC25D : MonoBehaviour
         if (spriteRenderer != null)
         {
             spriteRenderer.sortingOrder = -Mathf.RoundToInt(transform.localPosition.y * sortScale);
+        }
+    }
+
+    private Sprite GetDefaultIdleSprite()
+    {
+        switch (defaultFacing)
+        {
+            case DefaultFacing.SW: return idleSW != null ? idleSW : idleSE;
+            case DefaultFacing.NE: return idleNE != null ? idleNE : idleSE;
+            case DefaultFacing.NW: return idleNW != null ? idleNW : idleSE;
+            default: return idleSE;
         }
     }
 
@@ -222,25 +265,6 @@ public class NeighborNPC25D : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!_inRange) return;
-        if (NPCDrawer25D.Instance != null && NPCDrawer25D.Instance.IsOpen) return;
-        if (hud != null && hud.IsAnyPanelOpen) return;
-
-        if (_pillStyle == null)
-        {
-            _pillStyle = new GUIStyle(GUI.skin.box)
-            {
-                fontSize = 15,
-                fontStyle = FontStyle.Bold,
-                alignment = TextAnchor.MiddleCenter,
-                normal = { textColor = new Color(1f, 0.90f, 0.55f), background = _pillBg },
-                padding = new RectOffset(16, 16, 8, 8)
-            };
-        }
-
-        Matrix4x4 prevMatrix = ResponsiveGUI25D.Begin(out float vw, out float vh);
-        float w = Mathf.Min(260f, vw - 28f);
-        GUI.Box(new Rect((vw - w) * 0.5f, vh - 96f, w, 38f), promptLabel, _pillStyle);
-        ResponsiveGUI25D.End(prevMatrix);
+        // Prompts are rendered by centralized InteractionMenu25D (right-side stacked list).
     }
 }
