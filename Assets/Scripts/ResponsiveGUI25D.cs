@@ -11,11 +11,13 @@ public static class ResponsiveGUI25D
     private const float MinScale = 0.50f;
     private const float MaxScale = 2.40f;
 
+    public static float UserScaleMultiplier { get; set; } = 1.0f;
+
     public static Matrix4x4 Begin(out float virtualWidth, out float virtualHeight)
     {
         float sx = Screen.width / ReferenceWidth;
         float sy = Screen.height / ReferenceHeight;
-        float scale = Mathf.Clamp(Mathf.Min(sx, sy), MinScale, MaxScale);
+        float scale = Mathf.Clamp(Mathf.Min(sx, sy) * Mathf.Clamp(UserScaleMultiplier, 0.75f, 1.35f), MinScale, MaxScale);
 
         virtualWidth = Screen.width / scale;
         virtualHeight = Screen.height / scale;

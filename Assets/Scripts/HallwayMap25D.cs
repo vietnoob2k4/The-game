@@ -38,15 +38,8 @@ public class HallwayMap25D : MonoBehaviour
 
     private const string GeneratedContainerName = "GeneratedHallway";
 
-    [System.Serializable]
-    private struct GridRect
-    {
-        public float x0, x1, y0, y1;
-        public GridRect(float ax, float bx, float ay, float by) { x0 = ax; x1 = bx; y0 = ay; y1 = by; }
-        public bool Contains(float gx, float gy) => gx > x0 && gx < x1 && gy > y0 && gy < y1;
-    }
-
-    private readonly List<GridRect> _obstacles = new List<GridRect>();
+    private readonly List<TileMapLiveSync25D.GridRect> _obstacles = new List<TileMapLiveSync25D.GridRect>();
+    private bool _collisionBuilt;
 
     // Interaction anchors in local plane space (single source of truth)
     public Vector2 AptDoorTriggerLocal => GridToLocal(6.5f, 0.25f);
@@ -59,7 +52,7 @@ public class HallwayMap25D : MonoBehaviour
     public Vector2 NonkoNpcLocal => GridToLocal(1.2f, 1.35f);
     public Vector2 HyoriNpcLocal => GridToLocal(14.2f, 1.35f);
 
-    private void Awake() => EnsureCollisionTable();
+    private void Awake() => RefreshCollisionFromScene(true);
 
     public Vector2 GridToLocal(float gx, float gy)
     {
@@ -138,20 +131,44 @@ public class HallwayMap25D : MonoBehaviour
         PlaceProp("Plant_Right", props, propPlant, 19.2f, 0.75f, 0.88f, false);
         PlaceProp("Bench_Front", props, propBench, 16.6f, 4.75f, 0.88f, false);
 
-        EnsureCollisionTable();
+        RefreshCollisionFromScene(true);
+    }
+
+    public void RefreshCollisionFromScene(bool syncVisuals = true)
+    {
+        _obstacles.Clear();
+        Transform propsRoot = transform.Find(GeneratedContainerName + "/Props");
+        bool synced = TileMapLiveSync25D.CollectLiveProps(
+            propsRoot, LocalToGrid, ResolvePropSpec, _obstacles, sortScale, syncVisuals);
+        if (!synced)
+        {
+            _obstacles.Add(new TileMapLiveSync25D.GridRect(-0.2f, 0.6f, 3.9f, 4.9f));
+            _obstacles.Add(new TileMapLiveSync25D.GridRect(1.9f, 3.25f, -0.1f, 1.05f));
+            _obstacles.Add(new TileMapLiveSync25D.GridRect(4.25f, 5.35f, -0.1f, 0.95f));
+            _obstacles.Add(new TileMapLiveSync25D.GridRect(8.7f, 9.65f, 0.25f, 1.15f));
+            _obstacles.Add(new TileMapLiveSync25D.GridRect(11.9f, 13.3f, 0.2f, 1.15f));
+            _obstacles.Add(new TileMapLiveSync25D.GridRect(15.25f, 16.35f, -0.1f, 0.95f));
+            _obstacles.Add(new TileMapLiveSync25D.GridRect(18.7f, 19.7f, 0.25f, 1.25f));
+            _obstacles.Add(new TileMapLiveSync25D.GridRect(15.9f, 17.3f, 4.3f, 5.25f));
+        }
+        _collisionBuilt = true;
     }
 
     private void EnsureCollisionTable()
     {
-        if (_obstacles.Count > 0) return;
-        _obstacles.Add(new GridRect(-0.2f, 0.6f, 3.9f, 4.9f));    // Plant_Left
-        _obstacles.Add(new GridRect(1.9f, 3.25f, -0.1f, 1.05f));  // Mailbox_Trash
-        _obstacles.Add(new GridRect(4.25f, 5.35f, -0.1f, 0.95f)); // ShoeRack_302
-        _obstacles.Add(new GridRect(8.7f, 9.65f, 0.25f, 1.15f));  // CardboardBoxes
-        _obstacles.Add(new GridRect(11.9f, 13.3f, 0.2f, 1.15f));  // Bench_Elevator
-        _obstacles.Add(new GridRect(15.25f, 16.35f, -0.1f, 0.95f)); // ShoeRack_303
-        _obstacles.Add(new GridRect(18.7f, 19.7f, 0.25f, 1.25f)); // Plant_Right
-        _obstacles.Add(new GridRect(15.9f, 17.3f, 4.3f, 5.25f));  // Bench_Front
+        if (_collisionBuilt) return;
+        RefreshCollisionFromScene(true);
+    }
+
+    private static TileMapLiveSync25D.PropSpec ResolvePropSpec(string baseName)
+    {
+        if (baseName.StartsWith("FireBox")) return TileMapLiveSync25D.PropSpec.NonSolid(12);
+        if (baseName.StartsWith("Plant")) return TileMapLiveSync25D.PropSpec.Solid(0.45f, 0.45f, 0.88f);
+        if (baseName.StartsWith("Mailbox")) return TileMapLiveSync25D.PropSpec.Solid(0.62f, 0.50f, 0.90f);
+        if (baseName.StartsWith("ShoeRack")) return TileMapLiveSync25D.PropSpec.Solid(0.52f, 0.46f, 0.90f);
+        if (baseName.StartsWith("CardboardBoxes")) return TileMapLiveSync25D.PropSpec.Solid(0.45f, 0.42f, 0.78f);
+        if (baseName.StartsWith("Bench")) return TileMapLiveSync25D.PropSpec.Solid(0.65f, 0.44f, 0.90f);
+        return TileMapLiveSync25D.PropSpec.Solid(0.45f, 0.45f, 0.90f);
     }
 
     public bool IsWalkableLocal(Vector2 localPos)
@@ -201,4 +218,12 @@ public class HallwayMap25D : MonoBehaviour
         sr.sortingOrder = order;
         sr.flipX = fx;
     }
+
+#if UNITY_EDITOR
+    private void OnDrawGizmosSelected()
+    {
+        RefreshCollisionFromScene(false);
+        TileMapLiveSync25D.DrawCollisionGizmos(transform, GridToLocal, _obstacles);
+    }
+#endif
 }

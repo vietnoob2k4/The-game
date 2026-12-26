@@ -155,7 +155,8 @@ public class WolfEnemy25D : MonoBehaviour
 
         bool canSeePlayer = playerTransform != null &&
                             playerTransform.parent == transform.parent &&
-                            playerTransform.gameObject.activeInHierarchy;
+                            playerTransform.gameObject.activeInHierarchy &&
+                            (inventory == null || !inventory.IsDead);
 
         if (canSeePlayer)
         {
@@ -244,9 +245,11 @@ public class WolfEnemy25D : MonoBehaviour
         Keyboard kb = Keyboard.current;
         Mouse mouse = Mouse.current;
         bool punch = (kb != null && (kb.jKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)) ||
-                     (mouse != null && mouse.leftButton.wasPressedThisFrame);
+                     (!MobileControls25D.IsPointerOverControl && mouse != null && mouse.leftButton.wasPressedThisFrame) ||
+                     MobileControls25D.AttackPressedThisFrame;
         bool melee = (kb != null && kb.kKey.wasPressedThisFrame) ||
-                     (mouse != null && mouse.rightButton.wasPressedThisFrame);
+                     (!MobileControls25D.IsPointerOverControl && mouse != null && mouse.rightButton.wasPressedThisFrame) ||
+                     MobileControls25D.MeleePressedThisFrame;
 
         bool hasWeapon = inventory != null && inventory.HasEquippedWeapon;
         bool isMeleeHit = melee || (punch && hasWeapon);

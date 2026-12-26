@@ -52,6 +52,14 @@ public class CameraFollow25D : MonoBehaviour
         set => smoothTime = Mathf.Max(0f, value);
     }
 
+    public float ScrollZoomSpeed
+    {
+        get => scrollZoomSpeed;
+        set => scrollZoomSpeed = Mathf.Max(0.05f, value);
+    }
+
+    public bool InputEnabled { get; set; } = true;
+
     private void Awake()
     {
         _camera = GetComponent<Camera>();
@@ -64,7 +72,7 @@ public class CameraFollow25D : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (Application.isPlaying && enableZoom && orthographic)
+        if (Application.isPlaying && enableZoom && orthographic && InputEnabled)
         {
             HandleZoomInput();
         }

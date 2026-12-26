@@ -74,40 +74,47 @@ public class MainHouseMap25D : MonoBehaviour
 
     private const string GeneratedContainerName = "GeneratedHouse";
 
-    [System.Serializable]
-    private struct GridRect
+    // Tight furniture footprints & interior wall segments synced from live scene Transforms
+    private readonly List<TileMapLiveSync25D.GridRect> _obstacles = new List<TileMapLiveSync25D.GridRect>();
+    private readonly List<TileMapLiveSync25D.WallSegment> _wallSegments = new List<TileMapLiveSync25D.WallSegment>();
+    private bool _collisionBuilt;
+    private bool _hasBalconyDoorOverride;
+    private Vector2 _balconyDoorGrid;
+    private Transform _cachedWardrobeTransform;
+    private Transform _cachedFrontDoorTransform;
+
+    // Interaction anchors in local plane space (single source of truth, synced to live moved props!)
+    public Vector2 FrontDoorLocalPosition
     {
-        public float gxMin;
-        public float gxMax;
-        public float gyMin;
-        public float gyMax;
-
-        public GridRect(float x0, float x1, float y0, float y1)
+        get
         {
-            gxMin = x0;
-            gxMax = x1;
-            gyMin = y0;
-            gyMax = y1;
-        }
-
-        public bool Contains(float gx, float gy)
-        {
-            return gx > gxMin && gx < gxMax && gy > gyMin && gy < gyMax;
+            if (_cachedFrontDoorTransform == null)
+                _cachedFrontDoorTransform = transform.Find(GeneratedContainerName + "/Walls/Wall_FrontDoor");
+            if (_cachedFrontDoorTransform != null)
+            {
+                Vector2 g = LocalToGrid(new Vector2(_cachedFrontDoorTransform.localPosition.x, _cachedFrontDoorTransform.localPosition.y));
+                return GridToLocal(g.x + 0.55f, g.y);
+            }
+            return GridToLocal(0.05f, 6.5f);
         }
     }
-
-    // Tight furniture footprints in grid space (rebuilt automatically whenever BuildHouse runs)
-    private readonly List<GridRect> _obstacles = new List<GridRect>();
-
-    // Interaction anchors in local plane space (single source of truth)
-    public Vector2 FrontDoorLocalPosition => GridToLocal(0.05f, 6.5f);
     public Vector2 FrontDoorSpawnLocalPosition => GridToLocal(0.95f, 6.85f);
-    public Vector2 WardrobeLocalPosition => GridToLocal(10.0f, 1.35f);
+    public Vector2 WardrobeLocalPosition
+    {
+        get
+        {
+            if (_cachedWardrobeTransform == null)
+                _cachedWardrobeTransform = transform.Find(GeneratedContainerName + "/Props/Wardrobe");
+            if (_cachedWardrobeTransform != null)
+                return new Vector2(_cachedWardrobeTransform.localPosition.x, _cachedWardrobeTransform.localPosition.y);
+            return GridToLocal(10.0f, 1.35f);
+        }
+    }
     public Vector2 KnifePickupLocalPosition => GridToLocal(3.2f, 6.9f) + new Vector2(0f, 0.34f);
 
     private void Awake()
     {
-        EnsureCollisionTable();
+        RefreshCollisionFromScene(true);
     }
 
     public Vector2 GridToLocal(float gx, float gy)
@@ -259,48 +266,125 @@ public class MainHouseMap25D : MonoBehaviour
         PlaceProp("PlanterBox_1", propsGroup.transform, propPlanterBox, 13.05f, 8.55f, 0.92f, false);
         PlaceProp("PlanterBox_2", propsGroup.transform, propPlanterBox, 14.65f, 7.75f, 0.88f, true);
 
-        EnsureCollisionTable();
+        RefreshCollisionFromScene(true);
+    }
+
+    public void RefreshCollisionFromScene(bool syncVisuals = true)
+    {
+        _obstacles.Clear();
+        _wallSegments.Clear();
+        _hasBalconyDoorOverride = false;
+        _cachedWardrobeTransform = transform.Find(GeneratedContainerName + "/Props/Wardrobe");
+        _cachedFrontDoorTransform = transform.Find(GeneratedContainerName + "/Walls/Wall_FrontDoor");
+
+        Transform propsRoot = transform.Find(GeneratedContainerName + "/Props");
+        Transform wallsRoot = transform.Find(GeneratedContainerName + "/Walls");
+
+        bool syncedProps = TileMapLiveSync25D.CollectLiveProps(
+            propsRoot, LocalToGrid, ResolvePropSpec, _obstacles, sortScale, syncVisuals);
+
+        if (wallsRoot != null)
+        {
+            Transform balcDoor = wallsRoot.Find("Door_Balcony_Glass");
+            if (balcDoor != null && balcDoor.gameObject.activeInHierarchy)
+            {
+                _hasBalconyDoorOverride = true;
+                _balconyDoorGrid = LocalToGrid(new Vector2(balcDoor.localPosition.x, balcDoor.localPosition.y));
+            }
+            TileMapLiveSync25D.CollectLiveWalls(
+                wallsRoot, LocalToGrid, ResolveWallSpec, _wallSegments, sortScale, syncVisuals);
+        }
+
+        if (!syncedProps)
+        {
+            AddFallbackObstacles();
+        }
+        _collisionBuilt = true;
     }
 
     private void EnsureCollisionTable()
     {
-        if (_obstacles.Count > 0) return;
+        if (_collisionBuilt) return;
+        RefreshCollisionFromScene(true);
+    }
+
+    private static TileMapLiveSync25D.PropSpec ResolvePropSpec(string baseName)
+    {
+        if (baseName.StartsWith("Fridge")) return TileMapLiveSync25D.PropSpec.Solid(0.58f, 0.56f, 0.90f);
+        if (baseName.StartsWith("KitchenCounter")) return TileMapLiveSync25D.PropSpec.Solid(1.00f, 0.62f, 0.96f);
+        if (baseName.StartsWith("DiningTable")) return TileMapLiveSync25D.PropSpec.Solid(0.78f, 0.58f, 0.94f);
+        if (baseName.StartsWith("KitchenBoxes") || baseName.StartsWith("StudyBoxes")) return TileMapLiveSync25D.PropSpec.Solid(0.46f, 0.46f, 0.80f);
+        if (baseName.StartsWith("ShoeRack")) return TileMapLiveSync25D.PropSpec.Solid(0.42f, 0.55f, 0.94f);
+        if (baseName.StartsWith("LivingPlant") || baseName.StartsWith("StudyPlant")) return TileMapLiveSync25D.PropSpec.Solid(0.44f, 0.44f, 0.88f);
+        if (baseName.StartsWith("Sofa")) return TileMapLiveSync25D.PropSpec.Solid(0.84f, 0.58f, 0.96f);
+        if (baseName.StartsWith("CoffeeTable")) return TileMapLiveSync25D.PropSpec.Solid(0.58f, 0.44f, 0.95f);
+        if (baseName.StartsWith("TVStand")) return TileMapLiveSync25D.PropSpec.Solid(0.65f, 0.48f, 0.96f);
+        if (baseName.StartsWith("StandingFan")) return TileMapLiveSync25D.PropSpec.Solid(0.35f, 0.35f, 0.92f);
+        if (baseName.StartsWith("Nightstand")) return TileMapLiveSync25D.PropSpec.Solid(0.42f, 0.45f, 0.92f);
+        if (baseName.StartsWith("Bed")) return TileMapLiveSync25D.PropSpec.Solid(1.08f, 0.90f, 0.98f);
+        if (baseName.StartsWith("Wardrobe")) return TileMapLiveSync25D.PropSpec.Solid(0.56f, 0.56f, 0.96f);
+        if (baseName.StartsWith("ClothesRack")) return TileMapLiveSync25D.PropSpec.Solid(0.50f, 0.56f, 0.92f);
+        if (baseName.StartsWith("DevDesk")) return TileMapLiveSync25D.PropSpec.Solid(1.06f, 0.72f, 1.00f);
+        if (baseName.StartsWith("OfficeChair")) return TileMapLiveSync25D.PropSpec.Solid(0.42f, 0.38f, 0.94f);
+        if (baseName.StartsWith("Toilet")) return TileMapLiveSync25D.PropSpec.Solid(0.48f, 0.48f, 0.92f);
+        if (baseName.StartsWith("SinkMirror")) return TileMapLiveSync25D.PropSpec.Solid(0.48f, 0.50f, 0.90f);
+        if (baseName.StartsWith("Shower")) return TileMapLiveSync25D.PropSpec.Solid(0.65f, 0.62f, 0.90f);
+        if (baseName.StartsWith("WashingMachine")) return TileMapLiveSync25D.PropSpec.Solid(0.48f, 0.50f, 0.92f);
+        if (baseName.StartsWith("DryingRack")) return TileMapLiveSync25D.PropSpec.Solid(0.58f, 0.58f, 0.92f);
+        if (baseName.StartsWith("PlanterBox_1")) return TileMapLiveSync25D.PropSpec.Solid(0.68f, 0.44f, 0.92f);
+        if (baseName.StartsWith("PlanterBox")) return TileMapLiveSync25D.PropSpec.Solid(0.48f, 0.62f, 0.88f);
+        return TileMapLiveSync25D.PropSpec.Solid(0.45f, 0.45f, 0.95f);
+    }
+
+    private static TileMapLiveSync25D.WallSpec ResolveWallSpec(string baseName)
+    {
+        if (baseName.StartsWith("Door_Balcony_Glass")) return TileMapLiveSync25D.WallSpec.Ignore(true, -8);
+        if (baseName.StartsWith("Div_KL_") || baseName.StartsWith("Div_BS_") || baseName.StartsWith("Div_BB_"))
+            return TileMapLiveSync25D.WallSpec.Interior(false, 0.95f, -5, true);
+        if (baseName.StartsWith("Div_LC_") || baseName.StartsWith("Div_Balc_"))
+            return TileMapLiveSync25D.WallSpec.Interior(true, 0.95f, -5, true);
+        if (baseName.StartsWith("Wall_Bath_Div"))
+            return TileMapLiveSync25D.WallSpec.Interior(true, 0.95f, -18, true);
+        if (baseName.StartsWith("Rail_"))
+            return TileMapLiveSync25D.WallSpec.Ignore(true, 10);
+        if (baseName.StartsWith("Wall_"))
+            return TileMapLiveSync25D.WallSpec.Ignore(true, -24);
+        return TileMapLiveSync25D.WallSpec.Ignore(false);
+    }
+
+    private void AddFallbackObstacles()
+    {
         // Kitchen & Dining
-        _obstacles.Add(new GridRect(-0.1f, 1.15f, -0.1f, 1.25f)); // Fridge
-        _obstacles.Add(new GridRect(1.55f, 3.65f, -0.1f, 1.35f)); // KitchenCounter
-        _obstacles.Add(new GridRect(2.75f, 4.35f, 1.75f, 2.95f)); // DiningTable
-        _obstacles.Add(new GridRect(-0.1f, 0.85f, 2.25f, 3.25f)); // KitchenBoxes
-
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(-0.1f, 1.15f, -0.1f, 1.25f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(1.55f, 3.65f, -0.1f, 1.35f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(2.75f, 4.35f, 1.75f, 2.95f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(-0.1f, 0.85f, 2.25f, 3.25f));
         // Living Room & Entry
-        _obstacles.Add(new GridRect(-0.1f, 0.70f, 7.65f, 8.85f)); // ShoeRack
-        _obstacles.Add(new GridRect(4.40f, 5.30f, 4.15f, 5.10f)); // LivingPlant
-        _obstacles.Add(new GridRect(1.30f, 3.05f, 5.40f, 6.60f)); // Sofa
-        _obstacles.Add(new GridRect(2.60f, 3.80f, 6.45f, 7.35f)); // CoffeeTable
-        _obstacles.Add(new GridRect(3.75f, 5.10f, 7.35f, 8.35f)); // TVStand
-        _obstacles.Add(new GridRect(4.50f, 5.20f, 5.50f, 6.20f)); // StandingFan
-
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(-0.1f, 0.70f, 7.65f, 8.85f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(4.40f, 5.30f, 4.15f, 5.10f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(1.30f, 3.05f, 5.40f, 6.60f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(2.60f, 3.80f, 6.45f, 7.35f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(3.75f, 5.10f, 7.35f, 8.35f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(4.50f, 5.20f, 5.50f, 6.20f));
         // Bedroom
-        _obstacles.Add(new GridRect(6.05f, 6.90f, 0.65f, 1.60f)); // Nightstand
-        _obstacles.Add(new GridRect(7.45f, 9.75f, 0.45f, 2.35f)); // Bed
-        _obstacles.Add(new GridRect(9.85f, 11.10f, -0.1f, 1.25f)); // Wardrobe
-        _obstacles.Add(new GridRect(10.35f, 11.40f, 2.25f, 3.45f)); // ClothesRack
-
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(6.05f, 6.90f, 0.65f, 1.60f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(7.45f, 9.75f, 0.45f, 2.35f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(9.85f, 11.10f, -0.1f, 1.25f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(10.35f, 11.40f, 2.25f, 3.45f));
         // Study / Dev Room
-        _obstacles.Add(new GridRect(7.10f, 9.35f, 5.60f, 7.15f)); // DevDesk
-        _obstacles.Add(new GridRect(8.15f, 9.05f, 7.15f, 7.95f)); // OfficeChair
-        _obstacles.Add(new GridRect(6.15f, 7.15f, 8.15f, 9.15f)); // StudyBoxes
-        _obstacles.Add(new GridRect(10.20f, 11.15f, 5.55f, 6.50f)); // StudyPlant
-
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(7.10f, 9.35f, 5.60f, 7.15f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(8.15f, 9.05f, 7.15f, 7.95f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(6.15f, 7.15f, 8.15f, 9.15f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(10.20f, 11.15f, 5.55f, 6.50f));
         // Bathroom
-        _obstacles.Add(new GridRect(12.05f, 13.05f, 0.15f, 1.15f)); // Toilet
-        _obstacles.Add(new GridRect(13.95f, 14.95f, 0.15f, 1.25f)); // SinkMirror
-        _obstacles.Add(new GridRect(14.00f, 15.35f, 2.25f, 3.55f)); // Shower
-
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(12.05f, 13.05f, 0.15f, 1.15f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(13.95f, 14.95f, 0.15f, 1.25f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(14.00f, 15.35f, 2.25f, 3.55f));
         // Balcony
-        _obstacles.Add(new GridRect(12.05f, 13.05f, 5.30f, 6.35f)); // WashingMachine
-        _obstacles.Add(new GridRect(13.60f, 14.80f, 5.65f, 6.85f)); // DryingRack
-        _obstacles.Add(new GridRect(12.35f, 13.75f, 8.15f, 9.05f)); // PlanterBox_1
-        _obstacles.Add(new GridRect(14.15f, 15.15f, 7.10f, 8.40f)); // PlanterBox_2
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(12.05f, 13.05f, 5.30f, 6.35f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(13.60f, 14.80f, 5.65f, 6.85f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(12.35f, 13.75f, 8.15f, 9.05f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(14.15f, 15.15f, 7.10f, 8.40f));
     }
 
     public bool IsWalkableLocal(Vector2 localPos)
@@ -360,15 +444,30 @@ public class MainHouseMap25D : MonoBehaviour
         Vector2 a = LocalToGrid(fromLocal);
         Vector2 b = LocalToGrid(toLocal);
 
-        // Interior wall crossings (allow wide open doorways!)
-        // 1. Kitchen <-> Living wall at gy = 3.5 (doorway gx in [1.5, 3.5])
+        if (_wallSegments.Count > 0)
+        {
+            for (int i = 0; i < _wallSegments.Count; i++)
+            {
+                TileMapLiveSync25D.WallSegment seg = _wallSegments[i];
+                if (!seg.BlocksStep(a, b)) continue;
+
+                // Keep the Balcony sliding glass door opening walkable wherever Door_Balcony_Glass is placed
+                if (_hasBalconyDoorOverride && seg.alongY && Mathf.Abs(seg.lineCoord - _balconyDoorGrid.x) < 0.45f)
+                {
+                    float cy = TileMapLiveSync25D.LerpAtCross(a.y, b.y, a.x, b.x, seg.lineCoord);
+                    if (Mathf.Abs(cy - _balconyDoorGrid.y) <= 0.85f) continue;
+                }
+                return false;
+            }
+            return true;
+        }
+
+        // Fallback interior wall crossings when GeneratedHouse/Walls is absent
         if (CrossedLine(a.y, b.y, 3.5f))
         {
             float cx = LerpAtCross(a.x, b.x, a.y, b.y, 3.5f);
             if (cx < 5.5f && (cx < 1.55f || cx > 3.45f)) return false;
         }
-
-        // 2. Left <-> Center wall at gx = 5.5 (doorways gy in [1.5, 3.5] and [5.5, 7.5])
         if (CrossedLine(a.x, b.x, 5.5f))
         {
             float cy = LerpAtCross(a.y, b.y, a.x, b.x, 5.5f);
@@ -376,15 +475,11 @@ public class MainHouseMap25D : MonoBehaviour
             bool inDoor2 = cy >= 5.55f && cy <= 7.45f;
             if (!inDoor1 && !inDoor2) return false;
         }
-
-        // 3. Bedroom <-> Study wall at gy = 4.5 (open doorway gx in [5.5, 9.5]; blocked for gx > 9.5)
         if (CrossedLine(a.y, b.y, 4.5f))
         {
             float cx = LerpAtCross(a.x, b.x, a.y, b.y, 4.5f);
-            if (cx > 9.55f) return false; // blocks both Bedroom<->Study corner wall AND Bath<->Balcony wall!
+            if (cx > 9.55f) return false;
         }
-
-        // 4. Center <-> Bathroom/Balcony wall at gx = 11.5 (open Bath door gy in [1.5, 4.4], Balcony sliding door gy in [6.5, 8.4])
         if (CrossedLine(a.x, b.x, 11.5f))
         {
             float cy = LerpAtCross(a.y, b.y, a.x, b.x, 11.5f);
@@ -449,4 +544,15 @@ public class MainHouseMap25D : MonoBehaviour
         sr.flipX = flipX;
         return go;
     }
+
+#if UNITY_EDITOR
+    private void OnDrawGizmosSelected()
+    {
+        RefreshCollisionFromScene(false);
+        TileMapLiveSync25D.DrawCollisionGizmos(transform, GridToLocal, _obstacles, _wallSegments);
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(transform.TransformPoint(WardrobeLocalPosition), 0.35f);
+        Gizmos.DrawWireSphere(transform.TransformPoint(FrontDoorLocalPosition), 0.35f);
+    }
+#endif
 }

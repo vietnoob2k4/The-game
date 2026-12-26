@@ -118,9 +118,9 @@ public static class SetupYunaRooftop
         ySo.FindProperty("actionMode").enumValueIndex = (int)NeighborNPC25D.ActionMode.TalkOnly;
         SerializedProperty lines = ySo.FindProperty("dialogueLines");
         lines.arraySize = 3;
-        lines.GetArrayElementAtIndex(0).stringValue = "Yuna: Chào bạn! Gió trên tầng thượng hôm nay mát và dễ chịu quá nhỉ.";
-        lines.GetArrayElementAtIndex(1).stringValue = "Yuna: Mình là Yuna. Mình rất thích lên đây ngắm bầu trời và nghe tiếng gió.";
-        lines.GetArrayElementAtIndex(2).stringValue = "Yuna: Cậu có nghe thấy lời đồn về khu rừng bí ẩn ở Fantasia không?";
+        lines.GetArrayElementAtIndex(0).stringValue = "Yuna: Này, nghe mình dặn chút nhé... Nếu có ai rủ cậu đến Fantasia thì nhớ thật cảnh giác!";
+        lines.GetArrayElementAtIndex(1).stringValue = "Yuna: Bên đó không yên bình như lời kể đâu — rừng rậm có sói hoang, quái vật, thậm chí cả Vua Sói và hang động nguy hiểm.";
+        lines.GetArrayElementAtIndex(2).stringValue = "Yuna: Nếu cậu vẫn nhận lời đến Fantasia, hãy chuẩn bị vũ khí, lương thực và tìm đồng đội đáng tin cậy trước đã.";
         ySo.ApplyModifiedPropertiesWithoutUndo();
         yNpc.UpdateDepthSort();
 

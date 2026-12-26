@@ -26,7 +26,18 @@ public class KnifePickup25D : MonoBehaviour
 
     private void Awake()
     {
-        _baseLocalPos = transform.localPosition;
+        Vector3 lp = transform.localPosition;
+        if (Mathf.Abs(lp.z) > 0.0001f)
+        {
+            lp.z = 0f;
+            transform.localPosition = lp;
+        }
+        _baseLocalPos = lp;
+        SpriteRenderer sr = GetComponent<SpriteRenderer>();
+        if (sr != null)
+        {
+            sr.sortingOrder = -Mathf.RoundToInt(_baseLocalPos.y * 100f) + 40;
+        }
         _pillBg = new Texture2D(1, 1, TextureFormat.RGBA32, false);
         _pillBg.SetPixel(0, 0, new Color(0.10f, 0.11f, 0.15f, 0.88f));
         _pillBg.Apply();
@@ -57,7 +68,7 @@ public class KnifePickup25D : MonoBehaviour
             new Vector2(playerTransform.localPosition.x, playerTransform.localPosition.y),
             new Vector2(_baseLocalPos.x, _baseLocalPos.y)
         );
-        _inRange = dist <= interactRadius;
+        _inRange = dist <= Mathf.Max(interactRadius, 1.05f);
 
         if (_inRange && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
         {

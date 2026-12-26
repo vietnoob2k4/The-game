@@ -94,9 +94,23 @@ public class InteractionMenu25D : MonoBehaviour
 
     public bool IsBlocked()
     {
+        if (GameTitleMenu25D.IsOverlayOpen) return true;
         if (NPCDrawer25D.Instance != null && NPCDrawer25D.Instance.IsOpen) return true;
         if (_hud == null) _hud = FindAnyObjectByType<GameHUD25D>();
         return _hud != null && _hud.IsAnyPanelOpen;
+    }
+
+    public bool HasEntries => _entries.Count > 0 && !IsBlocked();
+
+    public void TriggerSelected()
+    {
+        if (_entries.Count == 0 || IsBlocked()) return;
+        int frame = Time.frameCount;
+        if (_lastTriggerFrame == frame) return;
+        _selectedIndex = Mathf.Clamp(_selectedIndex, 0, _entries.Count - 1);
+        _lastTriggerFrame = frame;
+        Action act = _entries[_selectedIndex].onActivate;
+        act?.Invoke();
     }
 
     private void LateUpdate()
@@ -135,9 +149,7 @@ public class InteractionMenu25D : MonoBehaviour
 
         if (kb.eKey.wasPressedThisFrame && _lastTriggerFrame != frame)
         {
-            _lastTriggerFrame = frame;
-            Action act = _entries[_selectedIndex].onActivate;
-            act?.Invoke();
+            TriggerSelected();
         }
     }
 

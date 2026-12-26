@@ -213,7 +213,7 @@ public class NeighborNPC25D : MonoBehaviour
         actions.Add(new NPCDrawer25D.DrawerAction("Nói chuyện", () => AdvanceLine(drawer)));
         actions.Add(new NPCDrawer25D.DrawerAction("Đóng", () => drawer.Close(this)));
 
-        Sprite portrait = idleSW != null ? idleSW : (idleSE != null ? idleSE : (spriteRenderer != null ? spriteRenderer.sprite : GetDefaultIdleSprite()));
+        Sprite portrait = idleSE != null ? idleSE : (idleSW != null ? idleSW : (spriteRenderer != null ? spriteRenderer.sprite : GetDefaultIdleSprite()));
         drawer.Open(this, npcName, msg, portrait, actions);
     }
 

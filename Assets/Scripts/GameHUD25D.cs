@@ -43,6 +43,23 @@ public class GameHUD25D : MonoBehaviour
     private GUIStyle _toastStyle;
 
     public bool IsAnyPanelOpen => _showInventory || _showStatus || _externalPanelOpen;
+    public bool IsHiddenForTitle { get; set; }
+    public bool ShowHotkeysHint { get; set; } = true;
+    public System.Action OnMenuButtonPressed;
+
+    public void ToggleInventory()
+    {
+        if (_externalPanelOpen || IsHiddenForTitle) return;
+        _showInventory = !_showInventory;
+        if (_showInventory) _showStatus = false;
+    }
+
+    public void ToggleStatus()
+    {
+        if (_externalPanelOpen || IsHiddenForTitle) return;
+        _showStatus = !_showStatus;
+        if (_showStatus) _showInventory = false;
+    }
 
     public void SetExternalPanelOpen(bool open)
     {
@@ -98,7 +115,7 @@ public class GameHUD25D : MonoBehaviour
         }
 
         Keyboard kb = Keyboard.current;
-        if (kb == null || _externalPanelOpen) return;
+        if (kb == null || _externalPanelOpen || IsHiddenForTitle || GameTitleMenu25D.IsOverlayOpen) return;
 
         if (kb.iKey.wasPressedThisFrame || kb.tabKey.wasPressedThisFrame)
         {
@@ -165,13 +182,25 @@ public class GameHUD25D : MonoBehaviour
 
     private void OnGUI()
     {
-        if (stats == null) return;
+        if (stats == null || IsHiddenForTitle) return;
         InitStyles();
 
         Matrix4x4 prevMatrix = ResponsiveGUI25D.Begin(out float vw, out float vh);
 
         DrawTopLeftHUD(vw);
-        DrawHotkeyLegend(vw, vh);
+        if (ShowHotkeysHint && !MobileControls25D.IsVisible)
+        {
+            DrawHotkeyLegend(vw, vh);
+        }
+        if (!_externalPanelOpen && !GameTitleMenu25D.IsOverlayOpen)
+        {
+            Rect menuBtn = new Rect(vw - 118f, 14f, 104f, 34f);
+            DrawBorderedPanel(menuBtn, _panelBg, _goldBorder, 1.5f);
+            if (GUI.Button(menuBtn, "≡  Menu", _btnStyle))
+            {
+                OnMenuButtonPressed?.Invoke();
+            }
+        }
 
         if (_showInventory)
         {
@@ -363,9 +392,13 @@ public class GameHUD25D : MonoBehaviour
         float infoX = panel.x + 132f;
         float infoW = panel.xMax - infoX - 18f;
         GUI.Label(new Rect(infoX, panel.y + 56f, infoW, 24f), $"{stats.CharacterName}  •  Lv.{stats.Level}", _titleStyle);
-        string outfitName = (animator != null && animator.CurrentOutfit == PlayerSpriteAnimator25D.OutfitType.BrownJacket)
-            ? "Áo khoác nâu"
-            : "Đồ chiến thuật đen";
+        string outfitName = animator == null
+            ? "Đồ chiến thuật đen"
+            : (animator.CurrentOutfit == PlayerSpriteAnimator25D.OutfitType.BrownJacket
+                ? "Áo khoác nâu"
+                : (animator.CurrentOutfit == PlayerSpriteAnimator25D.OutfitType.CodeHoodie
+                    ? "Áo hoodie I ♥ CODE"
+                    : "Đồ chiến thuật đen"));
         string zoneLabel = zoneManager != null ? zoneManager.CurrentZoneLabel : "Trong nhà";
         GUI.Label(new Rect(infoX, panel.y + 84f, infoW, 20f), $"Trang phục: {outfitName}", _textStyle);
         GUI.Label(new Rect(infoX, panel.y + 106f, infoW, 20f), $"Vũ khí: {stats.EquippedWeaponName}", _textStyle);

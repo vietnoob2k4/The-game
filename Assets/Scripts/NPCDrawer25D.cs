@@ -4,9 +4,10 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// Clean, minimal bottom slide-up dialogue drawer for all NPCs.
-/// Uses only the NPC's front-facing sprite as the portrait on the left,
-/// simple dark-slate frame, NPC name, dialogue text, and wrapped action buttons.
+/// Full-width JRPG / Visual Novel style bottom dialogue drawer for all NPCs.
+/// Spans edge-to-edge across the bottom of the screen with a translucent dark-slate frame,
+/// gold ornamental border, floating nameplate above the bar, wrapped action buttons on the right,
+/// and a large front-facing character sprite rising over the left side on top of the drawer.
 /// </summary>
 [DisallowMultipleComponent]
 public class NPCDrawer25D : MonoBehaviour
@@ -29,7 +30,7 @@ public class NPCDrawer25D : MonoBehaviour
     public static NPCDrawer25D Instance => _instance;
 
     [SerializeField] private GameHUD25D hud;
-    [SerializeField, Min(0.05f)] private float slideDuration = 0.16f;
+    [SerializeField, Min(0.05f)] private float slideDuration = 0.18f;
 
     private UnityEngine.Object _owner;
     private string _npcName = "";
@@ -41,8 +42,9 @@ public class NPCDrawer25D : MonoBehaviour
     private Vector2 _actionsScroll;
 
     private Texture2D _panelBg;
-    private Texture2D _portraitBg;
-    private Texture2D _borderTex;
+    private Texture2D _nameplateBg;
+    private Texture2D _goldBorderTex;
+    private Texture2D _innerLineTex;
     private Texture2D _btnBg;
     private Texture2D _btnHoverBg;
     private Texture2D _primaryBg;
@@ -50,6 +52,7 @@ public class NPCDrawer25D : MonoBehaviour
 
     private GUIStyle _nameStyle;
     private GUIStyle _msgStyle;
+    private GUIStyle _msgShadowStyle;
     private GUIStyle _btnStyle;
     private GUIStyle _primaryBtnStyle;
 
@@ -78,21 +81,23 @@ public class NPCDrawer25D : MonoBehaviour
         _instance = this;
         if (hud == null) hud = FindAnyObjectByType<GameHUD25D>();
 
-        _panelBg = MakeTex(new Color(0.06f, 0.08f, 0.13f, 0.93f));
-        _portraitBg = MakeTex(new Color(0.11f, 0.14f, 0.21f, 0.96f));
-        _borderTex = MakeTex(new Color(0.36f, 0.42f, 0.54f, 0.95f));
-        _btnBg = MakeTex(new Color(0.16f, 0.20f, 0.29f, 1f));
-        _btnHoverBg = MakeTex(new Color(0.24f, 0.30f, 0.42f, 1f));
-        _primaryBg = MakeTex(new Color(0.18f, 0.48f, 0.34f, 1f));
-        _primaryHoverBg = MakeTex(new Color(0.24f, 0.58f, 0.42f, 1f));
+        _panelBg = MakeTex(new Color(0.04f, 0.05f, 0.09f, 0.84f));
+        _nameplateBg = MakeTex(new Color(0.06f, 0.07f, 0.12f, 0.90f));
+        _goldBorderTex = MakeTex(new Color(0.84f, 0.72f, 0.44f, 0.94f));
+        _innerLineTex = MakeTex(new Color(0.32f, 0.37f, 0.48f, 0.60f));
+        _btnBg = MakeTex(new Color(0.16f, 0.19f, 0.27f, 0.96f));
+        _btnHoverBg = MakeTex(new Color(0.26f, 0.31f, 0.43f, 1f));
+        _primaryBg = MakeTex(new Color(0.16f, 0.50f, 0.34f, 0.98f));
+        _primaryHoverBg = MakeTex(new Color(0.22f, 0.62f, 0.42f, 1f));
     }
 
     private void OnDestroy()
     {
         if (_instance == this) _instance = null;
         if (_panelBg != null) Destroy(_panelBg);
-        if (_portraitBg != null) Destroy(_portraitBg);
-        if (_borderTex != null) Destroy(_borderTex);
+        if (_nameplateBg != null) Destroy(_nameplateBg);
+        if (_goldBorderTex != null) Destroy(_goldBorderTex);
+        if (_innerLineTex != null) Destroy(_innerLineTex);
         if (_btnBg != null) Destroy(_btnBg);
         if (_btnHoverBg != null) Destroy(_btnHoverBg);
         if (_primaryBg != null) Destroy(_primaryBg);
@@ -155,26 +160,31 @@ public class NPCDrawer25D : MonoBehaviour
         if (_nameStyle != null) return;
         _nameStyle = new GUIStyle(GUI.skin.label)
         {
-            fontSize = 15,
+            fontSize = 18,
             fontStyle = FontStyle.Bold,
-            alignment = TextAnchor.MiddleLeft,
-            normal = { textColor = new Color(0.95f, 0.85f, 0.52f) }
+            alignment = TextAnchor.MiddleCenter,
+            padding = new RectOffset(14, 14, 2, 2),
+            normal = { textColor = new Color(1.0f, 0.90f, 0.56f) }
         };
         _msgStyle = new GUIStyle(GUI.skin.label)
         {
-            fontSize = 15,
+            fontSize = 19,
             wordWrap = true,
             alignment = TextAnchor.UpperLeft,
-            normal = { textColor = new Color(0.93f, 0.95f, 0.98f) }
+            normal = { textColor = new Color(0.96f, 0.97f, 0.99f) }
+        };
+        _msgShadowStyle = new GUIStyle(_msgStyle)
+        {
+            normal = { textColor = new Color(0f, 0f, 0f, 0.72f) }
         };
         _btnStyle = new GUIStyle(GUI.skin.button)
         {
-            fontSize = 13,
+            fontSize = 14,
             fontStyle = FontStyle.Bold,
             alignment = TextAnchor.MiddleCenter,
             wordWrap = true,
-            padding = new RectOffset(12, 12, 5, 5),
-            normal = { textColor = new Color(0.93f, 0.95f, 0.98f), background = _btnBg },
+            padding = new RectOffset(14, 14, 6, 6),
+            normal = { textColor = new Color(0.94f, 0.96f, 0.99f), background = _btnBg },
             hover = { textColor = Color.white, background = _btnHoverBg },
             active = { textColor = Color.white, background = _btnHoverBg }
         };
@@ -194,17 +204,40 @@ public class NPCDrawer25D : MonoBehaviour
         Matrix4x4 prev = ResponsiveGUI25D.Begin(out float vw, out float vh);
         float eased = Mathf.SmoothStep(0f, 1f, _animT);
 
-        float boxW = Mathf.Min(760f, vw - 28f);
+        // Compute front-facing overlapping character bust geometry first so text stays cleanly clear
         bool hasPortrait = _portrait != null && _portrait.texture != null;
-        float pSize = hasPortrait ? 92f : 0f;
-        float pad = 14f;
-        float textXOffset = hasPortrait ? (pad + pSize + 14f) : pad;
-        float textW = Mathf.Max(180f, boxW - textXOffset - pad);
+        float drawW = 0f;
+        float drawH = 0f;
+        float spriteX = 0f;
+        float spriteY = 0f;
+        if (hasPortrait)
+        {
+            Rect sr = _portrait.textureRect;
+            float aspect = sr.width / Mathf.Max(1f, sr.height);
+            float maxH = Mathf.Clamp(vh * 0.68f, 260f, 520f);
+            float maxW = Mathf.Clamp(vw * 0.30f, 190f, 390f);
+            drawH = maxH;
+            drawW = drawH * aspect;
+            if (drawW > maxW)
+            {
+                drawW = maxW;
+                drawH = drawW / Mathf.Max(0.1f, aspect);
+            }
+            float targetSpriteX = 14f;
+            spriteX = Mathf.Lerp(-drawW * 0.55f, targetSpriteX, eased);
+            // Slightly grounded past bottom edge so the character rises boldly over the drawer
+            spriteY = vh - drawH + 18f;
+        }
 
-        // Wrap action buttons cleanly so they never overflow horizontally
-        const float bh = 30f;
-        const float gapX = 8f;
-        const float gapY = 6f;
+        // Full-width bottom dialogue drawer spanning edge-to-edge across the entire bottom area
+        float rightPad = 34f;
+        float textStartX = hasPortrait ? Mathf.Clamp(drawW + 24f, 220f, vw * 0.34f) : 34f;
+        float textW = Mathf.Max(220f, vw - textStartX - rightPad);
+
+        // Wrap action buttons cleanly
+        const float bh = 36f;
+        const float gapX = 10f;
+        const float gapY = 8f;
         var rows = new List<List<(int idx, float width)>>();
         var currentRow = new List<(int idx, float width)>();
         float rowUsed = 0f;
@@ -213,7 +246,7 @@ public class NPCDrawer25D : MonoBehaviour
         {
             DrawerAction act = _actions[i];
             GUIStyle style = act.primary ? _primaryBtnStyle : _btnStyle;
-            float desiredW = Mathf.Clamp(style.CalcSize(new GUIContent(act.label)).x + 12f, 74f, textW);
+            float desiredW = Mathf.Clamp(style.CalcSize(new GUIContent(act.label)).x + 14f, 88f, textW);
             float needed = currentRow.Count == 0 ? desiredW : (gapX + desiredW);
             if (currentRow.Count > 0 && rowUsed + needed > textW)
             {
@@ -227,54 +260,48 @@ public class NPCDrawer25D : MonoBehaviour
         }
         if (currentRow.Count > 0) rows.Add(currentRow);
 
-        float nameH = 22f;
-        float msgH = Mathf.Max(40f, _msgStyle.CalcHeight(new GUIContent(_message), textW) + 4f);
+        float msgH = Mathf.Max(52f, _msgStyle.CalcHeight(new GUIContent(_message), textW) + 6f);
         float totalActionsH = rows.Count > 0 ? (rows.Count * bh + (rows.Count - 1) * gapY) : 0f;
-        float rightContentH = nameH + 4f + msgH + (totalActionsH > 0f ? 10f + totalActionsH : 0f);
-        float bodyH = Mathf.Max(hasPortrait ? pSize : 0f, rightContentH);
-        float boxH = Mathf.Clamp(bodyH + pad * 2f, 120f, Mathf.Max(120f, vh - 32f));
+        float neededBoxH = 22f + msgH + (totalActionsH > 0f ? 14f + totalActionsH : 0f) + 20f;
+        float boxH = Mathf.Clamp(neededBoxH, 168f, Mathf.Min(260f, vh * 0.38f));
 
-        float boxX = (vw - boxW) * 0.5f;
-        float shownY = vh - boxH - 16f;
-        float boxY = Mathf.Lerp(vh + 16f, shownY, eased);
+        float shownY = vh - boxH;
+        float boxY = Mathf.Lerp(vh + 20f, shownY, eased);
 
-        Rect panel = new Rect(boxX, boxY, boxW, boxH);
-        DrawBox(panel, _panelBg, _borderTex, 1.5f);
+        // 1. Full-width bottom drawer panel (drawn behind the standing character!)
+        Rect panel = new Rect(0f, boxY, vw, boxH);
+        GUI.DrawTexture(panel, _panelBg);
+        // Crisp ornamental gold top bar + inner hairline + bottom edge trim
+        GUI.DrawTexture(new Rect(0f, boxY, vw, 2.5f), _goldBorderTex);
+        GUI.DrawTexture(new Rect(0f, boxY + 5f, vw, 1f), _innerLineTex);
+        GUI.DrawTexture(new Rect(0f, vh - 2f, vw, 2f), _goldBorderTex);
 
-        // Front-facing NPC sprite portrait on the left (cropped upper body/full crisp frame)
-        if (hasPortrait)
+        // 2. Floating nameplate box perched cleanly above the dialogue bar (right of portrait)
+        if (!string.IsNullOrEmpty(_npcName))
         {
-            Rect pr = new Rect(panel.x + pad, panel.y + (panel.height - pSize) * 0.5f, pSize, pSize);
-            DrawBox(pr, _portraitBg, _borderTex, 1f);
-
-            Texture tex = _portrait.texture;
-            Rect sr = _portrait.textureRect;
-            float inner = pSize - 8f;
-            float aspect = sr.width / Mathf.Max(1f, sr.height);
-            float drawW = aspect >= 1f ? inner : inner * aspect;
-            float drawH = aspect >= 1f ? inner / aspect : inner;
-            Rect dr = new Rect(pr.x + (pSize - drawW) * 0.5f, pr.y + (pSize - drawH) * 0.5f, drawW, drawH);
-            Rect uv = new Rect(sr.x / tex.width, sr.y / tex.height, sr.width / tex.width, sr.height / tex.height);
-            GUI.DrawTextureWithTexCoords(dr, tex, uv, true);
+            float nameW = Mathf.Clamp(_nameStyle.CalcSize(new GUIContent(_npcName)).x + 28f, 160f, Mathf.Min(480f, textW));
+            float nameH = 36f;
+            Rect plate = new Rect(textStartX, boxY - nameH - 4f, nameW, nameH);
+            DrawOrnamentalBox(plate, _nameplateBg, _goldBorderTex, _innerLineTex, 2f);
+            GUI.Label(plate, _npcName, _nameStyle);
         }
 
-        // NPC name & dialogue text
-        float tx = panel.x + textXOffset;
-        float ty = panel.y + pad;
-        GUI.Label(new Rect(tx, ty, textW, nameH), _npcName, _nameStyle);
-
-        float maxMsgH = Mathf.Max(36f, panel.yMax - pad - (ty + nameH + 4f) - Mathf.Min(totalActionsH, 96f) - (totalActionsH > 0f ? 10f : 0f));
+        // 3. Dialogue text with subtle dark shadow for effortless readability
+        float msgTop = boxY + 20f;
+        float maxMsgH = Mathf.Max(44f, (boxY + boxH - 18f) - msgTop - Mathf.Min(totalActionsH, 108f) - (totalActionsH > 0f ? 10f : 0f));
         float shownMsgH = Mathf.Min(msgH, maxMsgH);
-        GUI.Label(new Rect(tx, ty + nameH + 4f, textW, shownMsgH), _message, _msgStyle);
+        Rect msgRect = new Rect(textStartX, msgTop, textW, shownMsgH);
+        GUI.Label(new Rect(msgRect.x + 1.5f, msgRect.y + 1.5f, msgRect.width, msgRect.height), _message, _msgShadowStyle);
+        GUI.Label(msgRect, _message, _msgStyle);
 
-        // Compact right-aligned wrapped action buttons
+        // 4. Right-aligned wrapped action buttons inside the bottom of the drawer
         if (rows.Count > 0)
         {
-            float actionsTop = Mathf.Max(ty + nameH + 4f + shownMsgH + 8f, panel.yMax - pad - totalActionsH);
-            float availH = Mathf.Max(bh, panel.yMax - pad - actionsTop);
-            Rect viewRect = new Rect(tx, actionsTop, textW, availH);
+            float actionsTop = Mathf.Max(msgTop + shownMsgH + 8f, boxY + boxH - 16f - totalActionsH);
+            float availH = Mathf.Max(bh, boxY + boxH - 14f - actionsTop);
+            Rect viewRect = new Rect(textStartX, actionsTop, textW, availH);
             bool needScroll = totalActionsH > availH + 1f;
-            float contentW = needScroll ? Mathf.Max(80f, textW - 16f) : textW;
+            float contentW = needScroll ? Mathf.Max(100f, textW - 18f) : textW;
 
             if (needScroll)
                 _actionsScroll = GUI.BeginScrollView(viewRect, _actionsScroll, new Rect(0f, 0f, contentW, totalActionsH));
@@ -310,13 +337,38 @@ public class NPCDrawer25D : MonoBehaviour
             else GUI.EndGroup();
         }
 
+        // 5. Large front-facing character sprite drawn LAST so it stands boldly OVER the drawer!
+        if (hasPortrait)
+        {
+            Texture tex = _portrait.texture;
+            Rect sr = _portrait.textureRect;
+            // Half-texel UV inset prevents any 1px bleed from adjacent sprite-sheet cells
+            Rect uv = new Rect(
+                (sr.x + 0.5f) / tex.width,
+                (sr.y + 0.5f) / tex.height,
+                Mathf.Max(0f, sr.width - 1f) / tex.width,
+                Mathf.Max(0f, sr.height - 1f) / tex.height
+            );
+
+            Color prevColor = GUI.color;
+            // Soft dark silhouette drop shadow so the character pops dramatically off the scene & drawer
+            GUI.color = new Color(0f, 0f, 0f, 0.34f * eased);
+            GUI.DrawTextureWithTexCoords(new Rect(spriteX + 5f, spriteY + 5f, drawW, drawH), tex, uv, true);
+            // Crisp full-opacity front-facing sprite overlapping the drawer
+            GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01(eased * 1.15f));
+            GUI.DrawTextureWithTexCoords(new Rect(spriteX, spriteY, drawW, drawH), tex, uv, true);
+            GUI.color = prevColor;
+        }
+
         ResponsiveGUI25D.End(prev);
     }
 
-    private static void DrawBox(Rect rect, Texture2D bg, Texture2D border, float t)
+    private static void DrawOrnamentalBox(Rect rect, Texture2D bg, Texture2D border, Texture2D inner, float t)
     {
         GUI.DrawTexture(rect, border);
-        GUI.DrawTexture(new Rect(rect.x + t, rect.y + t, rect.width - t * 2f, rect.height - t * 2f), bg);
+        Rect mid = new Rect(rect.x + t, rect.y + t, rect.width - t * 2f, rect.height - t * 2f);
+        GUI.DrawTexture(mid, bg);
+        GUI.DrawTexture(new Rect(mid.x + 2f, mid.y + 2f, mid.width - 4f, 1f), inner);
     }
 
     private static Texture2D MakeTex(Color col)

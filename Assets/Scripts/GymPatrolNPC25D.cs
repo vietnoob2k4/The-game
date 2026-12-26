@@ -31,6 +31,7 @@ public class GymPatrolNPC25D : MonoBehaviour
     [SerializeField] private float sortScale = 100f;
 
     [Header("Dialogue")]
+    [SerializeField] private Sprite portraitSprite;
     [SerializeField, Min(0.3f)] private float interactRadius = 0.95f;
     [SerializeField] private string promptLabel = "[E] Trò chuyện";
     [SerializeField] private string[] dialogueLines;
@@ -244,9 +245,10 @@ public class GymPatrolNPC25D : MonoBehaviour
             new NPCDrawer25D.DrawerAction("Đóng", () => drawer.Close(this))
         };
 
-        Sprite portrait = (walkSW != null && walkSW.Length > 0 && walkSW[0] != null) ? walkSW[0]
+        Sprite portrait = portraitSprite != null ? portraitSprite
             : ((walkSE != null && walkSE.Length > 0 && walkSE[0] != null) ? walkSE[0]
-                : (spriteRenderer != null ? spriteRenderer.sprite : null));
+                : ((walkSW != null && walkSW.Length > 0 && walkSW[0] != null) ? walkSW[0]
+                    : (spriteRenderer != null ? spriteRenderer.sprite : null)));
         drawer.Open(this, ExtractNpcName(), msg, portrait, actions);
     }
 

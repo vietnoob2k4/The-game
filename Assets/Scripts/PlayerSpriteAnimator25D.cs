@@ -18,7 +18,8 @@ public class PlayerSpriteAnimator25D : MonoBehaviour
     public enum OutfitType
     {
         BlackTactical = 0,
-        BrownJacket = 1
+        BrownJacket = 1,
+        CodeHoodie = 2
     }
 
     private enum AttackState
@@ -45,6 +46,12 @@ public class PlayerSpriteAnimator25D : MonoBehaviour
     [SerializeField] private Sprite[] brownWalkSW;
     [SerializeField] private Sprite[] brownWalkNE;
     [SerializeField] private Sprite[] brownWalkNW;
+
+    [Header("Code Hoodie (I ♥ CODE) Walk (8 frames per direction)")]
+    [SerializeField] private Sprite[] hoodieWalkSE;
+    [SerializeField] private Sprite[] hoodieWalkSW;
+    [SerializeField] private Sprite[] hoodieWalkNE;
+    [SerializeField] private Sprite[] hoodieWalkNW;
 
     [Header("Combat — Unarmed Punch (6 frames per direction, Black Tactical)")]
     [SerializeField] private Sprite[] punchSE;
@@ -73,6 +80,7 @@ public class PlayerSpriteAnimator25D : MonoBehaviour
 
     public bool IsAttacking => _attackState != AttackState.None;
     public OutfitType CurrentOutfit => currentOutfit;
+    public FacingDirection CurrentFacing => currentFacing;
 
     public void SetWeaponVisualHidden(bool hidden)
     {
@@ -115,7 +123,9 @@ public class PlayerSpriteAnimator25D : MonoBehaviour
     {
         OutfitType next = currentOutfit == OutfitType.BlackTactical
             ? OutfitType.BrownJacket
-            : OutfitType.BlackTactical;
+            : (currentOutfit == OutfitType.BrownJacket
+                ? OutfitType.CodeHoodie
+                : OutfitType.BlackTactical);
         SetOutfit(next);
         return next;
     }
@@ -235,6 +245,16 @@ public class PlayerSpriteAnimator25D : MonoBehaviour
 
     private Sprite[] GetWalkFrames(FacingDirection dir)
     {
+        if (currentOutfit == OutfitType.CodeHoodie)
+        {
+            switch (dir)
+            {
+                case FacingDirection.SE: if (hoodieWalkSE != null && hoodieWalkSE.Length > 0) return hoodieWalkSE; break;
+                case FacingDirection.SW: if (hoodieWalkSW != null && hoodieWalkSW.Length > 0) return hoodieWalkSW; break;
+                case FacingDirection.NE: if (hoodieWalkNE != null && hoodieWalkNE.Length > 0) return hoodieWalkNE; break;
+                case FacingDirection.NW: if (hoodieWalkNW != null && hoodieWalkNW.Length > 0) return hoodieWalkNW; break;
+            }
+        }
         bool useBrown = currentOutfit == OutfitType.BrownJacket;
         switch (dir)
         {

@@ -44,7 +44,7 @@ public class PlayerInventoryStatus25D : MonoBehaviour
     [SerializeField] private int maxHunger = 100;
     [SerializeField] private int baseAttack = 5;
     [SerializeField] private int baseDefense = 4;
-    [SerializeField] private int money = 200000;
+    [SerializeField] private int money = 5000000;
     [SerializeField] private int fantasiaGold = 0;
 
     [Header("Inventory")]
@@ -72,6 +72,10 @@ public class PlayerInventoryStatus25D : MonoBehaviour
     public IReadOnlyList<InventoryItem> Items => items;
 
     public bool HasEquippedWeapon => !string.IsNullOrEmpty(equippedWeaponId);
+    public bool IsDead => hp <= 0;
+
+    /// <summary>Raised once when HP transitions from > 0 to 0.</summary>
+    public event Action OnPlayerDied;
 
     public int TotalAttack
     {
@@ -152,9 +156,21 @@ public class PlayerInventoryStatus25D : MonoBehaviour
 
     public int TakeDamage(int rawDamage)
     {
+        if (hp <= 0) return 0;
         int dmg = Mathf.Max(1, rawDamage - baseDefense);
         hp = Mathf.Clamp(hp - dmg, 0, maxHp);
+        if (hp <= 0)
+        {
+            OnPlayerDied?.Invoke();
+        }
         return dmg;
+    }
+
+    public void ReviveFull()
+    {
+        hp = maxHp;
+        stamina = maxStamina;
+        hunger = Mathf.Max(hunger, Mathf.RoundToInt(maxHunger * 0.5f));
     }
 
     public bool AddExpAndMoney(int expGain, int moneyGain)
@@ -186,6 +202,40 @@ public class PlayerInventoryStatus25D : MonoBehaviour
         maxStamina += Mathf.Max(0, maxStaminaGain);
         stamina = maxStamina;
         hp = Mathf.Clamp(hp + 15, 0, maxHp);
+        return true;
+    }
+
+    public bool TrainWithGold(int goldCost, int staminaCost, int atkGain, int defGain, int maxHpGain, int maxStaminaGain, int expGain, out bool leveledUp, out string failReason)
+    {
+        leveledUp = false;
+        failReason = null;
+        if (goldCost > 0 && fantasiaGold < goldCost)
+        {
+            failReason = $"Không đủ Vàng Fantasia! Cần {goldCost:N0} G (hiện có {fantasiaGold:N0} G).";
+            return false;
+        }
+        if (staminaCost > 0 && stamina < staminaCost)
+        {
+            failReason = $"Thể lực không đủ! Cần {staminaCost} Thể lực (hiện có {stamina}/{maxStamina}).";
+            return false;
+        }
+
+        if (goldCost > 0) fantasiaGold -= goldCost;
+        if (staminaCost > 0) stamina = Mathf.Max(0, stamina - staminaCost);
+
+        baseAttack += Mathf.Max(0, atkGain);
+        baseDefense += Mathf.Max(0, defGain);
+        if (maxHpGain > 0)
+        {
+            maxHp += maxHpGain;
+            hp = Mathf.Clamp(hp + maxHpGain, 0, maxHp);
+        }
+        if (maxStaminaGain > 0)
+        {
+            maxStamina += maxStaminaGain;
+            stamina = Mathf.Clamp(stamina + maxStaminaGain, 0, maxStamina);
+        }
+        leveledUp = AddExpAndMoney(expGain, 0);
         return true;
     }
 
@@ -265,5 +315,173 @@ public class PlayerInventoryStatus25D : MonoBehaviour
         }
 
         return $"{item.displayName} không thể dùng trực tiếp.";
+    }
+
+    [Serializable]
+    public class SavedItemRecord
+    {
+        public string id;
+        public string displayName;
+        public string description;
+        public int category;
+        public int quantity;
+        public int attackBonus;
+        public int healHp;
+        public int restoreStamina;
+        public int restoreHunger;
+    }
+
+    [Serializable]
+    public class PlayerStatsSaveData
+    {
+        public string characterName;
+        public int level;
+        public int exp;
+        public int expToNext;
+        public int hp;
+        public int maxHp;
+        public int stamina;
+        public int maxStamina;
+        public int hunger;
+        public int maxHunger;
+        public int baseAttack;
+        public int baseDefense;
+        public int money;
+        public int fantasiaGold;
+        public string equippedWeaponId;
+        public List<SavedItemRecord> items = new List<SavedItemRecord>();
+    }
+
+    public PlayerStatsSaveData ExportSaveData()
+    {
+        PlayerStatsSaveData data = new PlayerStatsSaveData
+        {
+            characterName = characterName,
+            level = level,
+            exp = exp,
+            expToNext = expToNext,
+            hp = hp,
+            maxHp = maxHp,
+            stamina = stamina,
+            maxStamina = maxStamina,
+            hunger = hunger,
+            maxHunger = maxHunger,
+            baseAttack = baseAttack,
+            baseDefense = baseDefense,
+            money = money,
+            fantasiaGold = fantasiaGold,
+            equippedWeaponId = equippedWeaponId
+        };
+        for (int i = 0; i < items.Count; i++)
+        {
+            InventoryItem it = items[i];
+            data.items.Add(new SavedItemRecord
+            {
+                id = it.id,
+                displayName = it.displayName,
+                description = it.description,
+                category = (int)it.category,
+                quantity = it.quantity,
+                attackBonus = it.attackBonus,
+                healHp = it.healHp,
+                restoreStamina = it.restoreStamina,
+                restoreHunger = it.restoreHunger
+            });
+        }
+        return data;
+    }
+
+    public void ImportSaveData(PlayerStatsSaveData data)
+    {
+        if (data == null) return;
+
+        // Preserve any already-assigned icon textures by item id
+        Dictionary<string, Texture2D> iconsById = new Dictionary<string, Texture2D>();
+        for (int i = 0; i < items.Count; i++)
+        {
+            if (items[i] != null && !string.IsNullOrEmpty(items[i].id) && items[i].icon != null)
+                iconsById[items[i].id] = items[i].icon;
+        }
+        if (coffeeIcon != null && !iconsById.ContainsKey("coffee"))
+            iconsById["coffee"] = coffeeIcon;
+
+        characterName = string.IsNullOrEmpty(data.characterName) ? "Nhân vật chính" : data.characterName;
+        level = Mathf.Max(1, data.level);
+        exp = Mathf.Max(0, data.exp);
+        expToNext = Mathf.Max(10, data.expToNext);
+        maxHp = Mathf.Max(10, data.maxHp);
+        hp = Mathf.Clamp(data.hp, 1, maxHp);
+        maxStamina = Mathf.Max(10, data.maxStamina);
+        stamina = Mathf.Clamp(data.stamina, 0, maxStamina);
+        maxHunger = Mathf.Max(10, data.maxHunger);
+        hunger = Mathf.Clamp(data.hunger, 0, maxHunger);
+        baseAttack = Mathf.Max(1, data.baseAttack);
+        baseDefense = Mathf.Max(0, data.baseDefense);
+        money = Mathf.Max(0, data.money);
+        fantasiaGold = Mathf.Max(0, data.fantasiaGold);
+        equippedWeaponId = data.equippedWeaponId ?? "";
+
+        items.Clear();
+        if (data.items != null)
+        {
+            for (int i = 0; i < data.items.Count; i++)
+            {
+                SavedItemRecord rec = data.items[i];
+                if (rec == null || string.IsNullOrEmpty(rec.id)) continue;
+                iconsById.TryGetValue(rec.id, out Texture2D iconTex);
+                items.Add(new InventoryItem
+                {
+                    id = rec.id,
+                    displayName = rec.displayName,
+                    description = rec.description,
+                    category = (ItemCategory)rec.category,
+                    quantity = Mathf.Max(1, rec.quantity),
+                    attackBonus = rec.attackBonus,
+                    healHp = rec.healHp,
+                    restoreStamina = rec.restoreStamina,
+                    restoreHunger = rec.restoreHunger,
+                    icon = iconTex
+                });
+            }
+        }
+    }
+
+    public void ResetForNewGame()
+    {
+        level = 1;
+        exp = 20;
+        expToNext = 100;
+        maxHp = 100;
+        hp = 100;
+        maxStamina = 100;
+        stamina = 100;
+        maxHunger = 100;
+        hunger = 85;
+        baseAttack = 5;
+        baseDefense = 4;
+        money = 5000000;
+        fantasiaGold = 0;
+        equippedWeaponId = "";
+        items.Clear();
+        items.Add(new InventoryItem
+        {
+            id = "coffee",
+            displayName = "Cà phê sữa đá",
+            description = "Hồi phục 30 Thể lực và 10 Đói. Rất hợp cho dân code thức khuya.",
+            category = ItemCategory.Consumable,
+            quantity = 1,
+            restoreStamina = 30,
+            restoreHunger = 10,
+            icon = coffeeIcon
+        });
+        items.Add(new InventoryItem
+        {
+            id = "room_key",
+            displayName = "Chìa khoá căn hộ",
+            description = "Chìa khoá mở cửa chính căn hộ ra hành lang chung cư.",
+            category = ItemCategory.KeyItem,
+            quantity = 1,
+            icon = null
+        });
     }
 }

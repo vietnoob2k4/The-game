@@ -20,7 +20,9 @@ public class PlayerMover25D : MonoBehaviour
     [SerializeField] private GroceryStoreMap25D groceryTileMap;
     [SerializeField] private ModularCityMap25D cityTileMap;
     [SerializeField] private FantasiaHouseMap25D fantasiaHouseTileMap;
+    [SerializeField] private FantasiaCastleInteriorMap25D castleTileMap;
     [SerializeField] private FantasiaCaveMap25D caveTileMap;
+    [SerializeField] private FantasiaDemonRealmMap25D demonRealmTileMap;
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField] private PlayerSpriteAnimator25D spriteAnimator;
     [SerializeField] private PlayerInventoryStatus25D inventory;
@@ -51,6 +53,12 @@ public class PlayerMover25D : MonoBehaviour
 
     private void Update()
     {
+        if (GameTitleMenu25D.IsOverlayOpen)
+        {
+            if (spriteAnimator != null) spriteAnimator.UpdateAnimation(Vector2.zero, 0f);
+            return;
+        }
+
         CheckAttackInput();
 
         bool isAttacking = spriteAnimator != null && spriteAnimator.IsAttacking;
@@ -78,9 +86,13 @@ public class PlayerMover25D : MonoBehaviour
                                         ? cityTileMap.ClampMove(current, delta)
                                         : (fantasiaHouseTileMap != null
                                             ? fantasiaHouseTileMap.ClampMove(current, delta)
-                                            : (caveTileMap != null
-                                                ? caveTileMap.ClampMove(current, delta)
-                                                : (walkBounds != null ? walkBounds.ClampMove(current, delta) : current + delta))))))));
+                                            : (castleTileMap != null
+                                                ? castleTileMap.ClampMove(current, delta)
+                                                : (caveTileMap != null
+                                                    ? caveTileMap.ClampMove(current, delta)
+                                                    : (demonRealmTileMap != null
+                                                        ? demonRealmTileMap.ClampMove(current, delta)
+                                                        : (walkBounds != null ? walkBounds.ClampMove(current, delta) : current + delta))))))))));
                 transform.localPosition = new Vector3(next.x, next.y, 0f);
             }
             else
@@ -155,9 +167,19 @@ public class PlayerMover25D : MonoBehaviour
         fantasiaHouseTileMap = tileMap;
     }
 
+    public void SetCastleTileMap(FantasiaCastleInteriorMap25D tileMap)
+    {
+        castleTileMap = tileMap;
+    }
+
     public void SetCaveTileMap(FantasiaCaveMap25D tileMap)
     {
         caveTileMap = tileMap;
+    }
+
+    public void SetDemonRealmTileMap(FantasiaDemonRealmMap25D tileMap)
+    {
+        demonRealmTileMap = tileMap;
     }
 
     public void UpdatePlaneDepthSort()
@@ -178,10 +200,13 @@ public class PlayerMover25D : MonoBehaviour
         Keyboard kb = Keyboard.current;
         Mouse mouse = Mouse.current;
 
+        bool blockMouseAttack = MobileControls25D.IsPointerOverControl;
         bool punchPressed = (kb != null && (kb.jKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)) ||
-                            (mouse != null && mouse.leftButton.wasPressedThisFrame);
+                            (!blockMouseAttack && mouse != null && mouse.leftButton.wasPressedThisFrame) ||
+                            MobileControls25D.AttackPressedThisFrame;
         bool meleePressed = (kb != null && kb.kKey.wasPressedThisFrame) ||
-                            (mouse != null && mouse.rightButton.wasPressedThisFrame);
+                            (!blockMouseAttack && mouse != null && mouse.rightButton.wasPressedThisFrame) ||
+                            MobileControls25D.MeleePressedThisFrame;
 
         bool hasWeapon = inventory != null && inventory.HasEquippedWeapon;
         if (punchPressed)
@@ -203,6 +228,12 @@ public class PlayerMover25D : MonoBehaviour
 
     private static Vector2 ReadMoveInput()
     {
+        Vector2 touchMove = MobileControls25D.MoveInput;
+        if (touchMove.sqrMagnitude > 0.0001f)
+        {
+            return touchMove;
+        }
+
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null)
         {

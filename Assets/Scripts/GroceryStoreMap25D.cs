@@ -50,22 +50,16 @@ public class GroceryStoreMap25D : MonoBehaviour
 
     private const string GeneratedContainerName = "GeneratedGrocery";
 
-    [System.Serializable]
-    private struct GridRect
-    {
-        public float x0, x1, y0, y1;
-        public GridRect(float ax, float bx, float ay, float by) { x0 = ax; x1 = bx; y0 = ay; y1 = by; }
-        public bool Contains(float gx, float gy) => gx > x0 && gx < x1 && gy > y0 && gy < y1;
-    }
-
-    private readonly List<GridRect> _obstacles = new List<GridRect>();
+    private readonly List<TileMapLiveSync25D.GridRect> _obstacles = new List<TileMapLiveSync25D.GridRect>();
+    private readonly List<TileMapLiveSync25D.WallSegment> _wallSegments = new List<TileMapLiveSync25D.WallSegment>();
+    private bool _collisionBuilt;
 
     // Interaction anchors in local plane space (single source of truth)
     public Vector2 ExitDoorTriggerLocal => GridToLocal(0.5f, 5.1f);
     public Vector2 ExitDoorSpawnLocal => GridToLocal(2.7f, 5.1f);
     public Vector2 ShopkeeperNpcLocal => GridToLocal(10.8f, 5.3f);
 
-    private void Awake() => EnsureCollisionTable();
+    private void Awake() => RefreshCollisionFromScene(true);
 
     public Vector2 GridToLocal(float gx, float gy)
     {
@@ -171,41 +165,86 @@ public class GroceryStoreMap25D : MonoBehaviour
         PlaceProp("WaterDispenser", props, propWaterDispenser, 12.9f, 5.2f, 0.92f, false);
         PlaceProp("Plant_Inner", props, propPlant, 12.7f, 8.4f, 0.88f, false);
 
-        EnsureCollisionTable();
+        RefreshCollisionFromScene(true);
+    }
+
+    public void RefreshCollisionFromScene(bool syncVisuals = true)
+    {
+        _obstacles.Clear();
+        _wallSegments.Clear();
+
+        Transform propsRoot = transform.Find(GeneratedContainerName + "/Props");
+        Transform wallsRoot = transform.Find(GeneratedContainerName + "/Walls");
+
+        bool syncedProps = TileMapLiveSync25D.CollectLiveProps(
+            propsRoot, LocalToGrid, ResolvePropSpec, _obstacles, sortScale, syncVisuals);
+
+        if (wallsRoot != null)
+        {
+            TileMapLiveSync25D.CollectLiveWalls(
+                wallsRoot, LocalToGrid, ResolveWallSpec, _wallSegments, sortScale, syncVisuals);
+        }
+
+        if (!syncedProps)
+        {
+            AddFallbackObstacles();
+        }
+        _collisionBuilt = true;
     }
 
     private void EnsureCollisionTable()
     {
-        if (_obstacles.Count > 0) return;
-        // Sidewalk props
-        _obstacles.Add(new GridRect(0.20f, 1.10f, 0.40f, 1.30f));   // Sidewalk_Plant
-        _obstacles.Add(new GridRect(0.30f, 1.20f, 1.75f, 2.65f));   // Sidewalk_SnackRack
-        _obstacles.Add(new GridRect(0.40f, 1.10f, 6.45f, 7.15f));   // Sidewalk_Stool
-        _obstacles.Add(new GridRect(0.20f, 1.10f, 7.75f, 8.65f));   // Sidewalk_Crates
+        if (_collisionBuilt) return;
+        RefreshCollisionFromScene(true);
+    }
 
-        // Back wall shelves & drink fridges
-        _obstacles.Add(new GridRect(2.35f, 4.05f, 0.15f, 1.35f));   // Shelf_1
-        _obstacles.Add(new GridRect(4.55f, 6.25f, 0.15f, 1.35f));   // Shelf_2
-        _obstacles.Add(new GridRect(6.75f, 8.45f, 0.15f, 1.35f));   // Shelf_3
-        _obstacles.Add(new GridRect(9.55f, 10.85f, 0.20f, 1.50f));  // DrinkFridge_1
-        _obstacles.Add(new GridRect(11.05f, 12.35f, 0.20f, 1.50f)); // DrinkFridge_2
-        _obstacles.Add(new GridRect(12.35f, 13.35f, 1.90f, 2.90f)); // Crates_Back
-        _obstacles.Add(new GridRect(12.30f, 13.30f, 3.30f, 4.30f)); // Boxes_Back
+    private static TileMapLiveSync25D.PropSpec ResolvePropSpec(string baseName)
+    {
+        if (baseName.StartsWith("Sidewalk_Plant") || baseName.StartsWith("Plant_")) return TileMapLiveSync25D.PropSpec.Solid(0.42f, 0.42f, 0.88f);
+        if (baseName.StartsWith("Sidewalk_SnackRack") || baseName.StartsWith("SnackRack")) return TileMapLiveSync25D.PropSpec.Solid(0.42f, 0.42f, 0.95f);
+        if (baseName.StartsWith("Sidewalk_Stool") || baseName.StartsWith("CounterStool")) return TileMapLiveSync25D.PropSpec.Solid(0.34f, 0.34f, 0.92f);
+        if (baseName.StartsWith("Sidewalk_Crates") || baseName.StartsWith("Crates")) return TileMapLiveSync25D.PropSpec.Solid(0.46f, 0.46f, 0.95f);
+        if (baseName.StartsWith("Shelf")) return TileMapLiveSync25D.PropSpec.Solid(0.75f, 0.56f, 0.98f);
+        if (baseName.StartsWith("DrinkFridge")) return TileMapLiveSync25D.PropSpec.Solid(0.56f, 0.58f, 0.98f);
+        if (baseName.StartsWith("Boxes")) return TileMapLiveSync25D.PropSpec.Solid(0.44f, 0.44f, 0.84f);
+        if (baseName.StartsWith("Gondola")) return TileMapLiveSync25D.PropSpec.Solid(0.76f, 0.56f, 0.96f);
+        if (baseName.StartsWith("CheckoutCounter")) return TileMapLiveSync25D.PropSpec.Solid(0.82f, 0.62f, 1.00f);
+        if (baseName.StartsWith("RiceSacks")) return TileMapLiveSync25D.PropSpec.Solid(0.48f, 0.48f, 0.98f);
+        if (baseName.StartsWith("WaterDispenser")) return TileMapLiveSync25D.PropSpec.Solid(0.42f, 0.42f, 0.92f);
+        return TileMapLiveSync25D.PropSpec.Solid(0.45f, 0.45f, 0.94f);
+    }
 
-        // Center gondolas
-        _obstacles.Add(new GridRect(4.75f, 6.45f, 3.15f, 4.45f));   // Gondola_1
-        _obstacles.Add(new GridRect(4.75f, 6.45f, 6.05f, 7.35f));   // Gondola_2
-        _obstacles.Add(new GridRect(7.65f, 9.35f, 3.15f, 4.45f));   // Gondola_3
+    private static TileMapLiveSync25D.WallSpec ResolveWallSpec(string baseName)
+    {
+        if (baseName.StartsWith("Front_L_")) return TileMapLiveSync25D.WallSpec.Interior(true, 0.95f, -7, true);
+        if (baseName.StartsWith("Wall_B_")) return TileMapLiveSync25D.WallSpec.Ignore(true, -24);
+        return TileMapLiveSync25D.WallSpec.Ignore(false);
+    }
 
-        // Checkout & misc
-        _obstacles.Add(new GridRect(9.45f, 11.15f, 5.55f, 6.85f));  // CheckoutCounter
-        _obstacles.Add(new GridRect(8.30f, 9.30f, 6.30f, 7.30f));   // RiceSacks
-        _obstacles.Add(new GridRect(11.35f, 12.05f, 6.05f, 6.75f)); // CounterStool
-        _obstacles.Add(new GridRect(2.60f, 3.60f, 7.70f, 8.70f));   // Boxes_Front
-        _obstacles.Add(new GridRect(6.75f, 7.65f, 7.95f, 8.85f));   // SnackRack_Inner
-        _obstacles.Add(new GridRect(12.10f, 13.10f, 6.70f, 7.70f)); // Crates_Front
-        _obstacles.Add(new GridRect(12.45f, 13.35f, 4.75f, 5.65f)); // WaterDispenser
-        _obstacles.Add(new GridRect(12.25f, 13.15f, 7.95f, 8.85f)); // Plant_Inner
+    private void AddFallbackObstacles()
+    {
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(0.20f, 1.10f, 0.40f, 1.30f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(0.30f, 1.20f, 1.75f, 2.65f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(0.40f, 1.10f, 6.45f, 7.15f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(0.20f, 1.10f, 7.75f, 8.65f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(2.35f, 4.05f, 0.15f, 1.35f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(4.55f, 6.25f, 0.15f, 1.35f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(6.75f, 8.45f, 0.15f, 1.35f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(9.55f, 10.85f, 0.20f, 1.50f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(11.05f, 12.35f, 0.20f, 1.50f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(12.35f, 13.35f, 1.90f, 2.90f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(12.30f, 13.30f, 3.30f, 4.30f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(4.75f, 6.45f, 3.15f, 4.45f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(4.75f, 6.45f, 6.05f, 7.35f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(7.65f, 9.35f, 3.15f, 4.45f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(9.45f, 11.15f, 5.55f, 6.85f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(8.30f, 9.30f, 6.30f, 7.30f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(11.35f, 12.05f, 6.05f, 6.75f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(2.60f, 3.60f, 7.70f, 8.70f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(6.75f, 7.65f, 7.95f, 8.85f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(12.10f, 13.10f, 6.70f, 7.70f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(12.45f, 13.35f, 4.75f, 5.65f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(12.25f, 13.15f, 7.95f, 8.85f));
     }
 
     public bool IsWalkableLocal(Vector2 localPos)
@@ -235,7 +274,11 @@ public class GroceryStoreMap25D : MonoBehaviour
         if (!IsWalkableLocal(toL)) return false;
         Vector2 a = LocalToGrid(fromL);
         Vector2 b = LocalToGrid(toL);
-        // Storefront wall at gx = 1.5 (wide open doorway gy in [3.5, 6.75])
+        if (_wallSegments.Count > 0)
+        {
+            return !TileMapLiveSync25D.AnyWallBlocks(_wallSegments, a, b);
+        }
+        // Fallback storefront wall at gx = 1.5 (wide open doorway gy in [3.5, 6.75])
         if ((a.x < 1.5f && b.x >= 1.5f) || (a.x >= 1.5f && b.x < 1.5f))
         {
             float d = b.x - a.x;
@@ -270,4 +313,12 @@ public class GroceryStoreMap25D : MonoBehaviour
         sr.sortingOrder = order;
         sr.flipX = fx;
     }
+
+#if UNITY_EDITOR
+    private void OnDrawGizmosSelected()
+    {
+        RefreshCollisionFromScene(false);
+        TileMapLiveSync25D.DrawCollisionGizmos(transform, GridToLocal, _obstacles, _wallSegments);
+    }
+#endif
 }

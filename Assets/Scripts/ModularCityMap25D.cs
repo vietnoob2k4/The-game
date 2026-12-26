@@ -136,16 +136,9 @@ public class ModularCityMap25D : MonoBehaviour
 
     private const string GeneratedContainerName = "GeneratedMap";
 
-    [System.Serializable]
-    private struct GridRect
-    {
-        public float x0, x1, y0, y1;
-        public GridRect(float ax, float bx, float ay, float by) { x0 = ax; x1 = bx; y0 = ay; y1 = by; }
-        public bool Contains(float gx, float gy) => gx > x0 && gx < x1 && gy > y0 && gy < y1;
-    }
-
-    private readonly List<GridRect> _obstacles = new List<GridRect>();
-    private GridRect? _dynamicObstacle;
+    private readonly List<TileMapLiveSync25D.GridRect> _obstacles = new List<TileMapLiveSync25D.GridRect>();
+    private TileMapLiveSync25D.GridRect? _dynamicObstacle;
+    private bool _collisionBuilt;
 
     public MapPreset Preset => preset;
 
@@ -208,7 +201,7 @@ public class ModularCityMap25D : MonoBehaviour
     public Vector2 EastOfficeTriggerLocal => GridToLocal(8.5f, 0.35f);
     public Vector2 EastOfficeSpawnLocal => GridToLocal(8.5f, 1.7f);
 
-    private void Awake() => EnsureCollisionTable();
+    private void Awake() => RefreshCollisionFromScene(true);
 
     public Vector2 GridToLocal(float gx, float gy)
     {
@@ -227,7 +220,7 @@ public class ModularCityMap25D : MonoBehaviour
     public void SetDynamicObstacleLocal(Vector2 localPos, float halfW = 0.65f, float halfH = 0.45f)
     {
         Vector2 g = LocalToGrid(localPos);
-        _dynamicObstacle = new GridRect(g.x - halfW, g.x + halfW, g.y - halfH, g.y + halfH);
+        _dynamicObstacle = new TileMapLiveSync25D.GridRect(g.x - halfW, g.x + halfW, g.y - halfH, g.y + halfH);
     }
 
     public void ClearDynamicObstacle()
@@ -283,8 +276,7 @@ public class ModularCityMap25D : MonoBehaviour
             case MapPreset.EastStreet: BuildEastStreet(decor, walls, props); break;
         }
 
-        _obstacles.Clear();
-        EnsureCollisionTable();
+        RefreshCollisionFromScene(true);
     }
 
     private Sprite PickFloor(int gx, int gy)
@@ -642,134 +634,212 @@ public class ModularCityMap25D : MonoBehaviour
         PlaceProp("ElectricPole_2", props, propElectricPole, 19.2f, 4.35f, 0.98f, false);
     }
 
+    public void RefreshCollisionFromScene(bool syncVisuals = true)
+    {
+        _obstacles.Clear();
+        Transform propsRoot = transform.Find(GeneratedContainerName + "/Props");
+        bool synced = TileMapLiveSync25D.CollectLiveProps(
+            propsRoot, LocalToGrid, ResolvePropSpec, _obstacles, sortScale, syncVisuals);
+        if (!synced)
+        {
+            AddFallbackObstacles();
+        }
+        _collisionBuilt = true;
+    }
+
     private void EnsureCollisionTable()
     {
-        if (_obstacles.Count > 0) return;
+        if (_collisionBuilt) return;
+        RefreshCollisionFromScene(true);
+    }
+
+    private TileMapLiveSync25D.PropSpec ResolvePropSpec(string baseName)
+    {
+        // Non-blocking / overhead / tiny decorative props
+        if (baseName.StartsWith("Pergola")) return TileMapLiveSync25D.PropSpec.NonSolid(18);
+        if (baseName.StartsWith("MenuStand") ||
+            baseName.StartsWith("Lamp") ||
+            baseName.StartsWith("TrafficLight") ||
+            baseName.StartsWith("ElectricPole") ||
+            baseName.StartsWith("Trash") ||
+            baseName.StartsWith("GoldExtinguisher") ||
+            baseName.StartsWith("Crates_N") ||
+            baseName.StartsWith("PotCluster") ||
+            baseName.StartsWith("Planter") ||
+            baseName.StartsWith("Bush") ||
+            baseName == "Plant_1" || baseName == "Plant_2")
+        {
+            return TileMapLiveSync25D.PropSpec.NonSolid(0);
+        }
+
+        // GoldShop props
+        if (baseName.StartsWith("GoldCounter")) return TileMapLiveSync25D.PropSpec.Solid(1.85f, 0.78f, 1.18f, 0, 0f, -0.15f);
+        if (baseName.StartsWith("GoldCashier")) return TileMapLiveSync25D.PropSpec.Solid(0.75f, 0.52f, 0.94f);
+        if (baseName.StartsWith("GoldSafe")) return TileMapLiveSync25D.PropSpec.Solid(0.54f, 0.52f, 0.96f);
+        if (baseName.StartsWith("GoldCabinet")) return TileMapLiveSync25D.PropSpec.Solid(0.62f, 0.58f, 1.00f);
+        if (baseName.StartsWith("GoldAltar")) return TileMapLiveSync25D.PropSpec.Solid(0.58f, 0.52f, 0.98f);
+        if (baseName.StartsWith("GoldBench")) return TileMapLiveSync25D.PropSpec.Solid(0.70f, 0.45f, 1.02f);
+        if (baseName.StartsWith("GoldStool")) return TileMapLiveSync25D.PropSpec.Solid(0.32f, 0.32f, 0.96f);
+        if (baseName.StartsWith("GoldWater")) return TileMapLiveSync25D.PropSpec.Solid(0.45f, 0.45f, 0.96f);
+        if (baseName.StartsWith("Tree_E")) return TileMapLiveSync25D.PropSpec.Solid(0.48f, 0.48f, 0.96f);
+
+        // Rooftop props
+        if (baseName.StartsWith("WaterTank")) return TileMapLiveSync25D.PropSpec.Solid(0.85f, 0.68f, 0.96f);
+        if (baseName.StartsWith("SolarHeater")) return TileMapLiveSync25D.PropSpec.Solid(0.85f, 0.80f, 0.94f);
+        if (baseName.StartsWith("AC_")) return TileMapLiveSync25D.PropSpec.Solid(0.58f, 0.52f, 0.95f);
+        if (baseName.StartsWith("DryingRack")) return TileMapLiveSync25D.PropSpec.Solid(0.68f, 0.62f, 0.94f);
+        if (baseName.StartsWith("Trellis_L") || baseName.StartsWith("Trellis_R"))
+            return TileMapLiveSync25D.PropSpec.Solid(0.50f, 0.95f, 0.96f);
+        if (baseName.StartsWith("Trellis_"))
+            return TileMapLiveSync25D.PropSpec.Solid(0.88f, 0.45f, 0.96f);
+        if (baseName.StartsWith("TallTree")) return TileMapLiveSync25D.PropSpec.Solid(0.58f, 0.58f, 0.98f);
+        if (baseName.StartsWith("Boug_")) return TileMapLiveSync25D.PropSpec.Solid(0.52f, 0.50f, 0.96f);
+        if (baseName.StartsWith("Citrus_")) return TileMapLiveSync25D.PropSpec.Solid(0.48f, 0.48f, 0.98f);
+        if (baseName.StartsWith("VegBox")) return TileMapLiveSync25D.PropSpec.Solid(0.72f, 0.58f, 0.96f);
+
+        // Streets, Neighborhood & Park props
+        if (baseName.StartsWith("GuardBooth")) return TileMapLiveSync25D.PropSpec.Solid(0.68f, 0.68f, 0.96f);
+        if (baseName.StartsWith("Vending")) return TileMapLiveSync25D.PropSpec.Solid(0.52f, 0.52f, 0.94f);
+        if (baseName.StartsWith("Scooter")) return TileMapLiveSync25D.PropSpec.Solid(0.58f, 0.52f, 0.96f);
+        if (baseName.StartsWith("TeaStall")) return TileMapLiveSync25D.PropSpec.Solid(0.80f, 0.64f, 0.96f);
+        if (baseName.StartsWith("CafeSet")) return TileMapLiveSync25D.PropSpec.Solid(0.65f, 0.52f, 0.94f);
+        if (baseName.StartsWith("BobaCart")) return TileMapLiveSync25D.PropSpec.Solid(0.68f, 0.58f, 0.94f);
+        if (baseName.StartsWith("BusStop")) return TileMapLiveSync25D.PropSpec.Solid(0.95f, 0.58f, 0.95f);
+        if (baseName.StartsWith("FlowerBed")) return TileMapLiveSync25D.PropSpec.Solid(0.68f, 0.42f, 0.96f);
+        if (baseName.StartsWith("GrocerySnackRack")) return TileMapLiveSync25D.PropSpec.Solid(0.52f, 0.48f, 0.94f);
+        if (baseName.StartsWith("Bench")) return TileMapLiveSync25D.PropSpec.Solid(0.65f, 0.45f, 0.92f);
+        if (baseName.StartsWith("Hedge")) return TileMapLiveSync25D.PropSpec.Solid(0.72f, 0.44f, 0.94f);
+        if (baseName.StartsWith("ParkFountain")) return TileMapLiveSync25D.PropSpec.Solid(1.28f, 1.08f, 1.02f);
+        if (baseName.StartsWith("ParkGazebo")) return TileMapLiveSync25D.PropSpec.Solid(1.18f, 1.08f, 0.98f);
+        if (baseName.StartsWith("ParkLotusPond")) return TileMapLiveSync25D.PropSpec.Solid(1.35f, 0.92f, 0.98f);
+        if (baseName.StartsWith("ParkFitness")) return TileMapLiveSync25D.PropSpec.Solid(0.78f, 0.58f, 0.94f);
+        if (baseName.StartsWith("ParkTree") || baseName.StartsWith("Tree_"))
+            return TileMapLiveSync25D.PropSpec.Solid(0.58f, 0.56f, 0.96f);
+
+        return TileMapLiveSync25D.PropSpec.Solid(0.45f, 0.45f, 0.95f);
+    }
+
+    private void AddFallbackObstacles()
+    {
         switch (preset)
         {
             case MapPreset.GoldShop:
-                _obstacles.Add(new GridRect(0.35f, 1.35f, 2.30f, 3.30f));   // Tree_E1
-                _obstacles.Add(new GridRect(0.35f, 1.35f, 5.90f, 6.90f));   // Tree_E2
-                _obstacles.Add(new GridRect(4.85f, 8.75f, 3.55f, 5.15f));   // Grand L-counter
-                _obstacles.Add(new GridRect(4.05f, 5.60f, 1.30f, 2.40f));   // Cashier desk
-                _obstacles.Add(new GridRect(7.65f, 8.75f, 0.60f, 1.70f));   // Safe
-                _obstacles.Add(new GridRect(9.75f, 12.85f, 0.35f, 1.65f));  // Cabinets 1-2
-                _obstacles.Add(new GridRect(11.85f, 13.05f, 4.65f, 5.75f)); // Altar
-                _obstacles.Add(new GridRect(7.70f, 9.30f, 7.70f, 8.70f));   // Red velvet bench
-                _obstacles.Add(new GridRect(10.95f, 11.85f, 7.55f, 8.45f)); // Water dispenser
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(0.35f, 1.35f, 2.30f, 3.30f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(0.35f, 1.35f, 5.90f, 6.90f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(4.85f, 8.75f, 3.55f, 5.15f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(4.05f, 5.60f, 1.30f, 2.40f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(7.65f, 8.75f, 0.60f, 1.70f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(9.75f, 12.85f, 0.35f, 1.65f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(11.85f, 13.05f, 4.65f, 5.75f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(7.70f, 9.30f, 7.70f, 8.70f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(10.95f, 11.85f, 7.55f, 8.45f));
                 break;
             case MapPreset.Rooftop:
-                // Utilities
-                _obstacles.Add(new GridRect(1.4f, 3.2f, 0.55f, 1.95f));   // WaterTank
-                _obstacles.Add(new GridRect(0.25f, 2.0f, 2.15f, 3.85f));  // SolarHeater
-                _obstacles.Add(new GridRect(5.6f, 8.1f, 0.3f, 1.4f));     // AC units
-                _obstacles.Add(new GridRect(13.3f, 14.7f, 1.05f, 2.35f)); // DryingRack
-                // Tea corner (Pergola interior stays WALKABLE!)
-                _obstacles.Add(new GridRect(2.3f, 4.1f, 5.7f, 7.2f));     // TeaStall
-                // Trellis perimeter hedges
-                _obstacles.Add(new GridRect(0.05f, 1.05f, 4.3f, 8.1f));   // Trellis_L1/L2
-                _obstacles.Add(new GridRect(3.4f, 5.2f, 0.05f, 0.95f));   // Trellis_N1
-                _obstacles.Add(new GridRect(11.7f, 13.5f, 0.05f, 0.95f)); // Trellis_N2
-                _obstacles.Add(new GridRect(13.7f, 14.8f, 3.4f, 7.2f));   // Trellis_R1/R2
-                _obstacles.Add(new GridRect(2.4f, 4.2f, 7.8f, 8.7f));     // Trellis_S1
-                _obstacles.Add(new GridRect(7.4f, 9.2f, 7.8f, 8.7f));     // Trellis_S2
-                // Trees & feature pots
-                _obstacles.Add(new GridRect(0.25f, 1.45f, 0.65f, 1.85f)); // TallTree_NW
-                _obstacles.Add(new GridRect(4.3f, 5.5f, 1.15f, 2.35f));   // TallTree_NM
-                _obstacles.Add(new GridRect(8.15f, 9.35f, 0.6f, 1.8f));   // TallTree_N
-                _obstacles.Add(new GridRect(6.9f, 7.9f, 1.75f, 2.75f));   // Boug_N
-                _obstacles.Add(new GridRect(4.8f, 5.85f, 6.0f, 7.0f));    // Boug_Tea
-                _obstacles.Add(new GridRect(0.85f, 1.9f, 7.35f, 8.35f));  // Boug_SW
-                _obstacles.Add(new GridRect(13.45f, 14.55f, 7.0f, 8.1f)); // Boug_SE
-                _obstacles.Add(new GridRect(2.0f, 3.0f, 3.35f, 4.35f));   // Citrus_NW
-                _obstacles.Add(new GridRect(4.9f, 5.9f, 2.7f, 3.7f));     // Citrus_1
-                _obstacles.Add(new GridRect(13.2f, 14.2f, 2.8f, 3.8f));   // Citrus_2
-                // Veggie planter rows (wide central lane at gx=9.3..12.0 from EXIT at 10.5!)
-                _obstacles.Add(new GridRect(6.2f, 9.3f, 3.6f, 4.8f));     // VegBox 1-2
-                _obstacles.Add(new GridRect(6.2f, 9.3f, 5.6f, 6.8f));     // VegBox 3-4
-                _obstacles.Add(new GridRect(12.0f, 13.4f, 3.6f, 4.8f));   // VegBox 5
-                _obstacles.Add(new GridRect(12.0f, 13.4f, 5.6f, 6.8f));   // VegBox 6
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(1.4f, 3.2f, 0.55f, 1.95f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(0.25f, 2.0f, 2.15f, 3.85f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(5.6f, 8.1f, 0.3f, 1.4f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(13.3f, 14.7f, 1.05f, 2.35f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(2.3f, 4.1f, 5.7f, 7.2f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(0.05f, 1.05f, 4.3f, 8.1f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(3.4f, 5.2f, 0.05f, 0.95f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(11.7f, 13.5f, 0.05f, 0.95f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(13.7f, 14.8f, 3.4f, 7.2f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(2.4f, 4.2f, 7.8f, 8.7f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(7.4f, 9.2f, 7.8f, 8.7f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(0.25f, 1.45f, 0.65f, 1.85f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(4.3f, 5.5f, 1.15f, 2.35f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(8.15f, 9.35f, 0.6f, 1.8f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(6.9f, 7.9f, 1.75f, 2.75f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(4.8f, 5.85f, 6.0f, 7.0f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(0.85f, 1.9f, 7.35f, 8.35f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(13.45f, 14.55f, 7.0f, 8.1f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(2.0f, 3.0f, 3.35f, 4.35f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(4.9f, 5.9f, 2.7f, 3.7f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(13.2f, 14.2f, 2.8f, 3.8f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(6.2f, 9.3f, 3.6f, 4.8f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(6.2f, 9.3f, 5.6f, 6.8f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(12.0f, 13.4f, 3.6f, 4.8f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(12.0f, 13.4f, 5.6f, 6.8f));
                 break;
             case MapPreset.Street:
-                _obstacles.Add(new GridRect(4.3f, 5.7f, 0.6f, 2.0f));      // GuardBooth
-                _obstacles.Add(new GridRect(6.0f, 7.0f, 0.65f, 1.75f));    // Vending
-                _obstacles.Add(new GridRect(0.9f, 3.5f, 0.8f, 2.0f));      // Scooters 1-2
-                _obstacles.Add(new GridRect(12.1f, 14.8f, 0.8f, 2.0f));    // Scooters 3-4
-                _obstacles.Add(new GridRect(2.8f, 4.4f, 2.5f, 3.8f));      // TeaStall
-                _obstacles.Add(new GridRect(6.6f, 8.0f, 2.3f, 3.4f));      // CafeSet
-                _obstacles.Add(new GridRect(14.2f, 15.6f, 2.4f, 3.65f));   // BobaCart
-                _obstacles.Add(new GridRect(16.2f, 18.2f, 1.7f, 2.95f));   // BusStop
-                _obstacles.Add(new GridRect(1.4f, 2.8f, 3.35f, 4.2f));     // FlowerBed_1
-                _obstacles.Add(new GridRect(11.7f, 13.1f, 3.4f, 4.25f));   // FlowerBed_2
-                _obstacles.Add(new GridRect(0.35f, 1.55f, 3.1f, 4.25f));   // Tree_1
-                _obstacles.Add(new GridRect(5.2f, 6.4f, 3.2f, 4.3f));      // Tree_2
-                _obstacles.Add(new GridRect(17.6f, 18.8f, 3.2f, 4.3f));    // Tree_3
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(4.3f, 5.7f, 0.6f, 2.0f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(6.0f, 7.0f, 0.65f, 1.75f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(0.9f, 3.5f, 0.8f, 2.0f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(12.1f, 14.8f, 0.8f, 2.0f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(2.8f, 4.4f, 2.5f, 3.8f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(6.6f, 8.0f, 2.3f, 3.4f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(14.2f, 15.6f, 2.4f, 3.65f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(16.2f, 18.2f, 1.7f, 2.95f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(1.4f, 2.8f, 3.35f, 4.2f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(11.7f, 13.1f, 3.4f, 4.25f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(0.35f, 1.55f, 3.1f, 4.25f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(5.2f, 6.4f, 3.2f, 4.3f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(17.6f, 18.8f, 3.2f, 4.3f));
                 break;
             case MapPreset.Neighborhood:
-                // Sagiri patrol lane (y=3.6..5.0, x=3.2..16.0) stays 100% obstacle-free!
-                _obstacles.Add(new GridRect(13.45f, 14.55f, 0.65f, 1.65f)); // SnackRack
-                _obstacles.Add(new GridRect(10.45f, 11.55f, 0.65f, 1.65f)); // Vending
-                _obstacles.Add(new GridRect(2.1f, 3.5f, 1.0f, 2.25f));      // BobaCart
-                _obstacles.Add(new GridRect(6.2f, 7.6f, 1.25f, 2.4f));      // CafeSet_1
-                _obstacles.Add(new GridRect(15.1f, 16.5f, 1.65f, 2.8f));    // CafeSet_2
-                _obstacles.Add(new GridRect(8.3f, 9.7f, 1.35f, 2.35f));     // Bench_1
-                _obstacles.Add(new GridRect(0.4f, 1.6f, 1.55f, 2.7f));      // Tree_L
-                _obstacles.Add(new GridRect(9.2f, 10.4f, 1.7f, 2.8f));      // Tree_M
-                _obstacles.Add(new GridRect(17.6f, 18.8f, 1.55f, 2.7f));    // Tree_R
-                _obstacles.Add(new GridRect(0.6f, 1.8f, 0.8f, 1.85f));      // Scooter_1
-                _obstacles.Add(new GridRect(16.6f, 19.0f, 0.85f, 2.0f));    // Scooters 2-3
-                _obstacles.Add(new GridRect(0.6f, 2.0f, 3.35f, 4.25f));     // FlowerBed_1
-                _obstacles.Add(new GridRect(17.5f, 18.9f, 3.35f, 4.25f));   // FlowerBed_2
-                _obstacles.Add(new GridRect(16.3f, 18.3f, 4.65f, 5.75f));   // BusStop
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(13.45f, 14.55f, 0.65f, 1.65f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(10.45f, 11.55f, 0.65f, 1.65f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(2.1f, 3.5f, 1.0f, 2.25f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(6.2f, 7.6f, 1.25f, 2.4f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(15.1f, 16.5f, 1.65f, 2.8f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(8.3f, 9.7f, 1.35f, 2.35f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(0.4f, 1.6f, 1.55f, 2.7f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(9.2f, 10.4f, 1.7f, 2.8f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(17.6f, 18.8f, 1.55f, 2.7f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(0.6f, 1.8f, 0.8f, 1.85f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(16.6f, 19.0f, 0.85f, 2.0f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(0.6f, 2.0f, 3.35f, 4.25f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(17.5f, 18.9f, 3.35f, 4.25f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(16.3f, 18.3f, 4.65f, 5.75f));
                 break;
             case MapPreset.GymStreet:
-                _obstacles.Add(new GridRect(6.15f, 7.25f, 0.65f, 1.75f));   // Vending
-                _obstacles.Add(new GridRect(3.0f, 4.6f, 2.25f, 3.5f));      // TeaStall
-                _obstacles.Add(new GridRect(4.7f, 6.1f, 1.85f, 2.95f));     // CafeSet
-                _obstacles.Add(new GridRect(14.2f, 15.6f, 2.35f, 3.55f));   // BobaCart
-                _obstacles.Add(new GridRect(12.8f, 14.2f, 0.95f, 1.95f));   // Bench_1
-                _obstacles.Add(new GridRect(0.9f, 3.4f, 0.8f, 2.0f));       // Scooters 1-2
-                _obstacles.Add(new GridRect(15.8f, 18.3f, 0.8f, 2.0f));     // Scooters 3-4
-                _obstacles.Add(new GridRect(1.7f, 3.1f, 3.35f, 4.25f));     // FlowerBed_1
-                _obstacles.Add(new GridRect(12.1f, 13.5f, 3.4f, 4.25f));    // FlowerBed_2
-                _obstacles.Add(new GridRect(0.35f, 1.55f, 3.1f, 4.25f));    // Tree_L
-                _obstacles.Add(new GridRect(17.6f, 18.8f, 3.1f, 4.25f));    // Tree_R
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(6.15f, 7.25f, 0.65f, 1.75f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(3.0f, 4.6f, 2.25f, 3.5f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(4.7f, 6.1f, 1.85f, 2.95f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(14.2f, 15.6f, 2.35f, 3.55f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(12.8f, 14.2f, 0.95f, 1.95f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(0.9f, 3.4f, 0.8f, 2.0f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(15.8f, 18.3f, 0.8f, 2.0f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(1.7f, 3.1f, 3.35f, 4.25f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(12.1f, 13.5f, 3.4f, 4.25f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(0.35f, 1.55f, 3.1f, 4.25f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(17.6f, 18.8f, 3.1f, 4.25f));
                 break;
             case MapPreset.Park:
-                _obstacles.Add(new GridRect(9.2f, 11.8f, 3.4f, 5.6f));      // Fountain
-                _obstacles.Add(new GridRect(3.0f, 5.4f, 2.5f, 4.7f));       // Gazebo
-                _obstacles.Add(new GridRect(15.2f, 18.0f, 3.85f, 5.75f));   // LotusPond
-                _obstacles.Add(new GridRect(13.0f, 14.6f, 1.35f, 2.55f));   // Fitness
-                _obstacles.Add(new GridRect(0.8f, 2.0f, 1.0f, 2.2f));       // Tree 1
-                _obstacles.Add(new GridRect(6.2f, 7.4f, 0.7f, 1.9f));       // Tree 2
-                _obstacles.Add(new GridRect(16.0f, 17.2f, 0.7f, 1.9f));     // Tree 3
-                _obstacles.Add(new GridRect(19.3f, 20.5f, 1.2f, 2.4f));     // Tree 4
-                _obstacles.Add(new GridRect(1.0f, 2.2f, 5.6f, 6.8f));       // Tree 5
-                _obstacles.Add(new GridRect(19.0f, 20.2f, 6.0f, 7.2f));     // Tree 6
-                _obstacles.Add(new GridRect(3.8f, 5.0f, 7.5f, 8.6f));       // Tree 7
-                _obstacles.Add(new GridRect(17.4f, 18.6f, 7.5f, 8.6f));     // Tree 8
-                _obstacles.Add(new GridRect(1.65f, 2.75f, 3.65f, 4.7f));    // Boug_W
-                _obstacles.Add(new GridRect(18.75f, 19.85f, 3.65f, 4.7f));  // Boug_E
-                _obstacles.Add(new GridRect(7.5f, 8.9f, 2.3f, 3.2f));       // FlowerBed_1
-                _obstacles.Add(new GridRect(12.1f, 13.5f, 2.3f, 3.2f));     // FlowerBed_2
-                _obstacles.Add(new GridRect(7.1f, 8.5f, 5.75f, 6.65f));     // FlowerBed_3
-                _obstacles.Add(new GridRect(12.5f, 13.9f, 5.75f, 6.65f));   // FlowerBed_4
-                _obstacles.Add(new GridRect(18.05f, 19.15f, 1.95f, 3.05f)); // Vending
-                _obstacles.Add(new GridRect(15.1f, 16.5f, 6.85f, 8.05f));   // BobaCart
-                _obstacles.Add(new GridRect(16.65f, 17.95f, 6.8f, 7.9f));   // CafeSet
-                _obstacles.Add(new GridRect(1.3f, 3.3f, 7.55f, 8.75f));     // BusStop
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(9.2f, 11.8f, 3.4f, 5.6f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(3.0f, 5.4f, 2.5f, 4.7f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(15.2f, 18.0f, 3.85f, 5.75f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(13.0f, 14.6f, 1.35f, 2.55f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(0.8f, 2.0f, 1.0f, 2.2f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(6.2f, 7.4f, 0.7f, 1.9f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(16.0f, 17.2f, 0.7f, 1.9f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(19.3f, 20.5f, 1.2f, 2.4f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(1.0f, 2.2f, 5.6f, 6.8f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(19.0f, 20.2f, 6.0f, 7.2f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(3.8f, 5.0f, 7.5f, 8.6f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(17.4f, 18.6f, 7.5f, 8.6f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(1.65f, 2.75f, 3.65f, 4.7f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(18.75f, 19.85f, 3.65f, 4.7f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(7.5f, 8.9f, 2.3f, 3.2f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(12.1f, 13.5f, 2.3f, 3.2f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(7.1f, 8.5f, 5.75f, 6.65f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(12.5f, 13.9f, 5.75f, 6.65f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(18.05f, 19.15f, 1.95f, 3.05f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(15.1f, 16.5f, 6.85f, 8.05f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(16.65f, 17.95f, 6.8f, 7.9f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(1.3f, 3.3f, 7.55f, 8.75f));
                 break;
             case MapPreset.EastStreet:
-                _obstacles.Add(new GridRect(1.8f, 3.8f, 1.85f, 3.1f));      // BusStop
-                _obstacles.Add(new GridRect(4.0f, 6.5f, 0.8f, 2.0f));       // Scooters 1-2
-                _obstacles.Add(new GridRect(11.65f, 12.75f, 0.65f, 1.75f)); // Vending
-                _obstacles.Add(new GridRect(13.0f, 14.4f, 0.9f, 1.9f));     // Bench_1
-                _obstacles.Add(new GridRect(14.95f, 16.25f, 1.95f, 3.05f)); // CafeSet
-                _obstacles.Add(new GridRect(16.3f, 18.8f, 0.8f, 2.0f));     // Scooters 3-4
-                _obstacles.Add(new GridRect(5.5f, 6.9f, 3.35f, 4.25f));     // FlowerBed_1
-                _obstacles.Add(new GridRect(11.3f, 12.7f, 3.35f, 4.25f));   // FlowerBed_2
-                _obstacles.Add(new GridRect(0.35f, 1.55f, 3.1f, 4.25f));    // Tree_L
-                _obstacles.Add(new GridRect(17.5f, 18.7f, 3.1f, 4.25f));    // Tree_R
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(1.8f, 3.8f, 1.85f, 3.1f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(4.0f, 6.5f, 0.8f, 2.0f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(11.65f, 12.75f, 0.65f, 1.75f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(13.0f, 14.4f, 0.9f, 1.9f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(14.95f, 16.25f, 1.95f, 3.05f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(16.3f, 18.8f, 0.8f, 2.0f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(5.5f, 6.9f, 3.35f, 4.25f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(11.3f, 12.7f, 3.35f, 4.25f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(0.35f, 1.55f, 3.1f, 4.25f));
+                _obstacles.Add(new TileMapLiveSync25D.GridRect(17.5f, 18.7f, 3.1f, 4.25f));
                 break;
         }
     }
@@ -834,4 +904,12 @@ public class ModularCityMap25D : MonoBehaviour
         sr.sortingOrder = order;
         sr.flipX = fx;
     }
+
+#if UNITY_EDITOR
+    private void OnDrawGizmosSelected()
+    {
+        RefreshCollisionFromScene(false);
+        TileMapLiveSync25D.DrawCollisionGizmos(transform, GridToLocal, _obstacles);
+    }
+#endif
 }

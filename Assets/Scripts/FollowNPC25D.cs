@@ -151,8 +151,8 @@ public class FollowNPC25D : MonoBehaviour
             new NPCDrawer25D.DrawerAction("Nói chuyện", () => AdvanceLine(drawer)),
             new NPCDrawer25D.DrawerAction("Đóng", () => drawer.Close(this))
         };
-        Sprite portrait = (walkSW != null && walkSW.Length > 0 && walkSW[0] != null) ? walkSW[0]
-            : ((walkSE != null && walkSE.Length > 0 && walkSE[0] != null) ? walkSE[0]
+        Sprite portrait = (walkSE != null && walkSE.Length > 0 && walkSE[0] != null) ? walkSE[0]
+            : ((walkSW != null && walkSW.Length > 0 && walkSW[0] != null) ? walkSW[0]
                 : (spriteRenderer != null ? spriteRenderer.sprite : null));
         drawer.Open(this, ExtractNpcName(), msg, portrait, actions);
     }

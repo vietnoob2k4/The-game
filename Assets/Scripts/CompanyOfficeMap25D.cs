@@ -66,19 +66,40 @@ public class CompanyOfficeMap25D : MonoBehaviour
 
     private const string GeneratedContainerName = "GeneratedOffice";
 
-    [System.Serializable]
-    private struct GridRect
+    private readonly List<TileMapLiveSync25D.GridRect> _obstacles = new List<TileMapLiveSync25D.GridRect>();
+    private readonly List<TileMapLiveSync25D.WallSegment> _wallSegments = new List<TileMapLiveSync25D.WallSegment>();
+    private bool _collisionBuilt;
+    private Transform _cachedExitDoorTransform;
+
+    // Interaction & NPC anchors (synced to live moved Exit door!)
+    public Vector2 ExitDoorTriggerLocal
     {
-        public float x0, x1, y0, y1;
-        public GridRect(float ax, float bx, float ay, float by) { x0 = ax; x1 = bx; y0 = ay; y1 = by; }
-        public bool Contains(float gx, float gy) => gx > x0 && gx < x1 && gy > y0 && gy < y1;
+        get
+        {
+            if (_cachedExitDoorTransform == null)
+                _cachedExitDoorTransform = transform.Find(GeneratedContainerName + "/Walls/Door_Exit_EastStreet");
+            if (_cachedExitDoorTransform != null)
+            {
+                Vector2 g = LocalToGrid(new Vector2(_cachedExitDoorTransform.localPosition.x, _cachedExitDoorTransform.localPosition.y));
+                return GridToLocal(g.x + 0.65f, g.y);
+            }
+            return GridToLocal(0.15f, 11.5f);
+        }
     }
-
-    private readonly List<GridRect> _obstacles = new List<GridRect>();
-
-    // Interaction & NPC anchors
-    public Vector2 ExitDoorTriggerLocal => GridToLocal(0.15f, 11.5f);
-    public Vector2 ExitDoorSpawnLocal => GridToLocal(1.30f, 11.5f);
+    public Vector2 ExitDoorSpawnLocal
+    {
+        get
+        {
+            if (_cachedExitDoorTransform == null)
+                _cachedExitDoorTransform = transform.Find(GeneratedContainerName + "/Walls/Door_Exit_EastStreet");
+            if (_cachedExitDoorTransform != null)
+            {
+                Vector2 g = LocalToGrid(new Vector2(_cachedExitDoorTransform.localPosition.x, _cachedExitDoorTransform.localPosition.y));
+                return GridToLocal(g.x + 1.80f, g.y);
+            }
+            return GridToLocal(1.30f, 11.5f);
+        }
+    }
 
     public Vector2[] OfficeLadyPatrolLocal => new[]
     {
@@ -107,7 +128,7 @@ public class CompanyOfficeMap25D : MonoBehaviour
         GridToLocal(18.6f, 9.4f),
     };
 
-    private void Awake() => EnsureCollisionTable();
+    private void Awake() => RefreshCollisionFromScene(true);
 
     public Vector2 GridToLocal(float gx, float gy)
     {
@@ -248,47 +269,104 @@ public class CompanyOfficeMap25D : MonoBehaviour
         PlaceProp("PantryTrash", props, propTrashTrio, 18.6f, 7.6f, 0.92f, false);
         PlaceProp("PantryWater", props, propWaterDispenser, 22.8f, 8.8f, 0.90f, false);
 
-        EnsureCollisionTable();
+        RefreshCollisionFromScene(true);
+    }
+
+    public void RefreshCollisionFromScene(bool syncVisuals = true)
+    {
+        _obstacles.Clear();
+        _wallSegments.Clear();
+        _cachedExitDoorTransform = transform.Find(GeneratedContainerName + "/Walls/Door_Exit_EastStreet");
+
+        Transform propsRoot = transform.Find(GeneratedContainerName + "/Props");
+        Transform wallsRoot = transform.Find(GeneratedContainerName + "/Walls");
+
+        bool syncedProps = TileMapLiveSync25D.CollectLiveProps(
+            propsRoot, LocalToGrid, ResolvePropSpec, _obstacles, sortScale, syncVisuals);
+
+        if (wallsRoot != null)
+        {
+            TileMapLiveSync25D.CollectLiveWalls(
+                wallsRoot, LocalToGrid, ResolveWallSpec, _wallSegments, sortScale, syncVisuals);
+        }
+
+        if (!syncedProps)
+        {
+            AddFallbackObstacles();
+        }
+        _collisionBuilt = true;
     }
 
     private void EnsureCollisionTable()
     {
-        if (_obstacles.Count > 0) return;
-        // Lobby
-        _obstacles.Add(new GridRect(2.75f, 4.45f, 9.95f, 11.25f));  // ReceptionDesk
-        _obstacles.Add(new GridRect(2.40f, 4.00f, 12.85f, 13.95f)); // LobbySofa
-        _obstacles.Add(new GridRect(4.15f, 5.10f, 12.95f, 13.85f)); // LobbyTable
-        _obstacles.Add(new GridRect(5.20f, 6.00f, 9.80f, 10.60f));  // LobbyWater
-        _obstacles.Add(new GridRect(5.75f, 6.65f, 12.15f, 13.05f)); // LobbyWhiteboard
-        _obstacles.Add(new GridRect(0.15f, 1.05f, 9.15f, 10.05f));  // Plant_Lobby_1
-        _obstacles.Add(new GridRect(5.45f, 6.35f, 13.35f, 14.25f)); // Plant_Lobby_2
+        if (_collisionBuilt) return;
+        RefreshCollisionFromScene(true);
+    }
 
-        // Storage & Print
-        _obstacles.Add(new GridRect(0.55f, 1.85f, 0.65f, 1.75f));   // Shelf_1
-        _obstacles.Add(new GridRect(2.75f, 4.05f, 0.65f, 1.75f));   // Shelf_2
-        _obstacles.Add(new GridRect(4.45f, 5.35f, 0.95f, 1.85f));   // FilingCabinet
-        _obstacles.Add(new GridRect(0.60f, 1.80f, 3.60f, 4.80f));   // Printer_1
-        _obstacles.Add(new GridRect(0.60f, 1.80f, 5.60f, 6.80f));   // Printer_2
-        _obstacles.Add(new GridRect(4.70f, 5.70f, 4.10f, 5.10f));   // Boxes_1
-        _obstacles.Add(new GridRect(4.30f, 5.30f, 5.70f, 6.70f));   // Boxes_2
+    private static TileMapLiveSync25D.PropSpec ResolvePropSpec(string baseName)
+    {
+        if (baseName.StartsWith("ReceptionDesk")) return TileMapLiveSync25D.PropSpec.Solid(0.82f, 0.62f, 0.98f);
+        if (baseName.StartsWith("LobbySofa") || baseName.StartsWith("LoungeSofa")) return TileMapLiveSync25D.PropSpec.Solid(0.78f, 0.54f, 0.92f);
+        if (baseName.StartsWith("LobbyTable") || baseName.StartsWith("LoungeTable")) return TileMapLiveSync25D.PropSpec.Solid(0.46f, 0.44f, 0.86f);
+        if (baseName.StartsWith("LobbyWater") || baseName.StartsWith("PantryWater")) return TileMapLiveSync25D.PropSpec.Solid(0.38f, 0.38f, 0.91f);
+        if (baseName.StartsWith("LobbyWhiteboard") || baseName.StartsWith("ConfWhiteboard")) return TileMapLiveSync25D.PropSpec.Solid(0.44f, 0.44f, 0.91f);
+        if (baseName.StartsWith("Plant")) return TileMapLiveSync25D.PropSpec.Solid(0.42f, 0.42f, 0.90f);
+        if (baseName.StartsWith("Shelf")) return TileMapLiveSync25D.PropSpec.Solid(0.64f, 0.54f, 0.98f);
+        if (baseName.StartsWith("FilingCabinet")) return TileMapLiveSync25D.PropSpec.Solid(0.44f, 0.44f, 0.96f);
+        if (baseName.StartsWith("Printer")) return TileMapLiveSync25D.PropSpec.Solid(0.56f, 0.56f, 0.97f);
+        if (baseName.StartsWith("Boxes")) return TileMapLiveSync25D.PropSpec.Solid(0.46f, 0.46f, 0.83f);
+        if (baseName.StartsWith("ConferenceTable")) return TileMapLiveSync25D.PropSpec.Solid(1.22f, 0.72f, 0.96f);
+        if (baseName.StartsWith("ServerRack")) return TileMapLiveSync25D.PropSpec.Solid(0.48f, 0.48f, 0.96f);
+        if (baseName.StartsWith("AC_Tower")) return TileMapLiveSync25D.PropSpec.Solid(0.44f, 0.44f, 0.94f);
+        if (baseName.StartsWith("DeskPod")) return TileMapLiveSync25D.PropSpec.Solid(0.92f, 0.68f, 0.94f);
+        if (baseName.StartsWith("DeskChair")) return TileMapLiveSync25D.PropSpec.Solid(0.38f, 0.32f, 0.88f);
+        if (baseName.StartsWith("PantryCounter")) return TileMapLiveSync25D.PropSpec.Solid(0.94f, 0.58f, 1.00f);
+        if (baseName.StartsWith("PantryFridge")) return TileMapLiveSync25D.PropSpec.Solid(0.48f, 0.50f, 0.92f);
+        if (baseName.StartsWith("PantryTable")) return TileMapLiveSync25D.PropSpec.Solid(0.72f, 0.56f, 0.95f);
+        if (baseName.StartsWith("PantryTrash")) return TileMapLiveSync25D.PropSpec.Solid(0.58f, 0.44f, 0.92f);
+        return TileMapLiveSync25D.PropSpec.Solid(0.45f, 0.45f, 0.92f);
+    }
 
-        // Conference Room
-        _obstacles.Add(new GridRect(8.95f, 11.45f, 2.00f, 3.45f));  // ConferenceTable
-        _obstacles.Add(new GridRect(8.15f, 9.05f, 0.85f, 1.75f));   // ConfWhiteboard
-        _obstacles.Add(new GridRect(7.15f, 8.05f, 0.75f, 1.65f));   // Plant_Conf
+    private static TileMapLiveSync25D.WallSpec ResolveWallSpec(string baseName)
+    {
+        if (baseName.StartsWith("Div_St_")) return TileMapLiveSync25D.WallSpec.Interior(false, 0.95f, -5, true);
+        if (baseName.StartsWith("Conf_Glass_F") || baseName.StartsWith("Srv_Glass_"))
+            return TileMapLiveSync25D.WallSpec.Interior(false, 0.95f, -6, true);
+        if (baseName.StartsWith("Conf_Glass_L") || baseName.StartsWith("Conf_Glass_R"))
+            return TileMapLiveSync25D.WallSpec.Interior(true, 0.95f, -10, true);
+        if (baseName.StartsWith("Div_Srv_"))
+            return TileMapLiveSync25D.WallSpec.Interior(true, 0.95f, -6, true);
+        if (baseName.StartsWith("Wall_") || baseName.StartsWith("Door_"))
+            return TileMapLiveSync25D.WallSpec.Ignore(true, -24);
+        return TileMapLiveSync25D.WallSpec.Ignore(false);
+    }
 
-        // Server Room
-        _obstacles.Add(new GridRect(14.70f, 15.70f, 0.80f, 1.80f)); // ServerRack_1
-        _obstacles.Add(new GridRect(15.90f, 16.90f, 0.80f, 1.80f)); // ServerRack_2
-        _obstacles.Add(new GridRect(17.10f, 18.10f, 0.80f, 1.80f)); // ServerRack_3
-        _obstacles.Add(new GridRect(17.45f, 18.35f, 3.15f, 4.05f)); // AC_Tower
-
-        // Break Lounge
-        _obstacles.Add(new GridRect(19.80f, 21.40f, 0.95f, 2.05f)); // LoungeSofa
-        _obstacles.Add(new GridRect(21.35f, 22.30f, 2.05f, 2.95f)); // LoungeTable
-        _obstacles.Add(new GridRect(22.35f, 23.25f, 0.75f, 1.65f)); // Plant_Lounge
-
-        // 6 Developer Desk Pods
+    private void AddFallbackObstacles()
+    {
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(2.75f, 4.45f, 9.95f, 11.25f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(2.40f, 4.00f, 12.85f, 13.95f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(4.15f, 5.10f, 12.95f, 13.85f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(5.20f, 6.00f, 9.80f, 10.60f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(5.75f, 6.65f, 12.15f, 13.05f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(0.15f, 1.05f, 9.15f, 10.05f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(5.45f, 6.35f, 13.35f, 14.25f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(0.55f, 1.85f, 0.65f, 1.75f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(2.75f, 4.05f, 0.65f, 1.75f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(4.45f, 5.35f, 0.95f, 1.85f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(0.60f, 1.80f, 3.60f, 4.80f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(0.60f, 1.80f, 5.60f, 6.80f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(4.70f, 5.70f, 4.10f, 5.10f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(4.30f, 5.30f, 5.70f, 6.70f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(8.95f, 11.45f, 2.00f, 3.45f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(8.15f, 9.05f, 0.85f, 1.75f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(7.15f, 8.05f, 0.75f, 1.65f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(14.70f, 15.70f, 0.80f, 1.80f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(15.90f, 16.90f, 0.80f, 1.80f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(17.10f, 18.10f, 0.80f, 1.80f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(17.45f, 18.35f, 3.15f, 4.05f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(19.80f, 21.40f, 0.95f, 2.05f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(21.35f, 22.30f, 2.05f, 2.95f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(22.35f, 23.25f, 0.75f, 1.65f));
         Vector2[] pods =
         {
             new Vector2(8.4f, 7.6f), new Vector2(11.8f, 7.6f), new Vector2(15.2f, 7.6f),
@@ -296,17 +374,15 @@ public class CompanyOfficeMap25D : MonoBehaviour
         };
         for (int i = 0; i < pods.Length; i++)
         {
-            _obstacles.Add(new GridRect(pods[i].x - 0.95f, pods[i].x + 0.95f, pods[i].y - 0.75f, pods[i].y + 0.65f));
-            _obstacles.Add(new GridRect(pods[i].x - 0.05f, pods[i].x + 0.75f, pods[i].y + 0.65f, pods[i].y + 1.30f));
+            _obstacles.Add(new TileMapLiveSync25D.GridRect(pods[i].x - 0.95f, pods[i].x + 0.95f, pods[i].y - 0.75f, pods[i].y + 0.65f));
+            _obstacles.Add(new TileMapLiveSync25D.GridRect(pods[i].x - 0.05f, pods[i].x + 0.75f, pods[i].y + 0.65f, pods[i].y + 1.30f));
         }
-
-        // Pantry & Cafe
-        _obstacles.Add(new GridRect(19.25f, 21.15f, 6.20f, 7.40f)); // PantryCounter
-        _obstacles.Add(new GridRect(21.90f, 22.90f, 6.30f, 7.35f)); // PantryFridge
-        _obstacles.Add(new GridRect(19.65f, 21.15f, 9.60f, 10.80f));// PantryTable_1
-        _obstacles.Add(new GridRect(21.45f, 22.95f, 11.60f, 12.80f));// PantryTable_2
-        _obstacles.Add(new GridRect(18.00f, 19.25f, 7.15f, 8.05f)); // PantryTrash
-        _obstacles.Add(new GridRect(22.40f, 23.20f, 8.40f, 9.20f)); // PantryWater
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(19.25f, 21.15f, 6.20f, 7.40f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(21.90f, 22.90f, 6.30f, 7.35f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(19.65f, 21.15f, 9.60f, 10.80f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(21.45f, 22.95f, 11.60f, 12.80f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(18.00f, 19.25f, 7.15f, 8.05f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(22.40f, 23.20f, 8.40f, 9.20f));
     }
 
     public bool IsWalkableLocal(Vector2 localPos)
@@ -337,32 +413,33 @@ public class CompanyOfficeMap25D : MonoBehaviour
         Vector2 a = LocalToGrid(fromL);
         Vector2 b = LocalToGrid(toL);
 
-        // Storage/Print <-> Lobby wall at gy = 8.5 (gx < 6.5; doorway gx in [1.55, 4.45])
+        if (_wallSegments.Count > 0)
+        {
+            return !TileMapLiveSync25D.AnyWallBlocks(_wallSegments, a, b);
+        }
+
+        // Fallback interior walls when GeneratedOffice/Walls is absent
         if (Crossed(a.y, b.y, 8.5f))
         {
             float cx = LerpC(a.x, b.x, a.y, b.y, 8.5f);
             if (cx < 6.5f && (cx < 1.55f || cx > 4.45f)) return false;
         }
-        // Conference room left glass wall at gx = 6.5 (gy < 5.5)
         if (Crossed(a.x, b.x, 6.5f))
         {
             float cy = LerpC(a.y, b.y, a.x, b.x, 6.5f);
             if (cy < 5.5f) return false;
         }
-        // Conference room <-> Server room glass wall at gx = 13.5 (gy < 5.5)
         if (Crossed(a.x, b.x, 13.5f))
         {
             float cy = LerpC(a.y, b.y, a.x, b.x, 13.5f);
             if (cy < 5.5f) return false;
         }
-        // Conference / Server front glass walls at gy = 5.5 (doorways: Conf gx [10.55, 13.45], Server gx [13.6, 16.45])
         if (Crossed(a.y, b.y, 5.5f))
         {
             float cx = LerpC(a.x, b.x, a.y, b.y, 5.5f);
             if (cx >= 6.5f && cx <= 10.5f) return false;
             if (cx >= 16.5f && cx <= 18.5f) return false;
         }
-        // Server <-> Break Lounge low wall at gx = 18.5 (gy < 5.5)
         if (Crossed(a.x, b.x, 18.5f))
         {
             float cy = LerpC(a.y, b.y, a.x, b.x, 18.5f);
@@ -403,4 +480,14 @@ public class CompanyOfficeMap25D : MonoBehaviour
         sr.sortingOrder = order;
         sr.flipX = fx;
     }
+
+#if UNITY_EDITOR
+    private void OnDrawGizmosSelected()
+    {
+        RefreshCollisionFromScene(false);
+        TileMapLiveSync25D.DrawCollisionGizmos(transform, GridToLocal, _obstacles, _wallSegments);
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(transform.TransformPoint(ExitDoorTriggerLocal), 0.35f);
+    }
+#endif
 }

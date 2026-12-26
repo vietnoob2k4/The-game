@@ -55,6 +55,8 @@ public class FantasiaForestMap25D : MonoBehaviour
     public Vector2 CottageExitSpawnLocalPosition => GridToLocal(cottageGrid.x - 1.15f, cottageGrid.y + 1.45f);
     public Vector2 CaveEntranceDoorLocalPosition => GridToLocal(caveEntranceGrid.x - 0.3f, caveEntranceGrid.y + 1.2f);
     public Vector2 CaveExitSpawnLocalPosition => GridToLocal(caveEntranceGrid.x - 0.5f, caveEntranceGrid.y + 2.2f);
+    public Vector2 CityGateLocalPosition => GridToLocal(93.5f, 52.5f);
+    public Vector2 CityGateExitSpawnLocalPosition => GridToLocal(90.5f, 52.5f);
     public Vector2 FieldEntranceLocalPosition => GridToLocal(59f, 44f);
     public Vector2 FieldEastEdgeLocalPosition => GridToLocal(87f, 54f);
     public Vector2 GoblinCampLocalPosition => GridToLocal(goblinCampGrid.x, goblinCampGrid.y);
@@ -187,8 +189,8 @@ public class FantasiaForestMap25D : MonoBehaviour
             if (fRoadX < fieldCenterGrid.x && (fRoadY >= fieldCenterGrid.y || (fRoadX + fRoadY) % 2 == 0)) fRoadX++;
             else if (fRoadY < fieldCenterGrid.y) fRoadY++;
         }
-        // Farm cross-roads slicing the dedicated 36x34 SE Golden Wheat Field zone
-        for (int gx = 57; gx <= 91; gx++)
+        // Farm cross-roads slicing the dedicated 36x34 SE Golden Wheat Field zone and running to the outer City Gate edge
+        for (int gx = 57; gx < mapWidth; gx++)
         {
             isPath[gx, fieldCenterGrid.y] = true;
             isPath[gx, fieldCenterGrid.y + 1] = true;
@@ -244,7 +246,8 @@ public class FantasiaForestMap25D : MonoBehaviour
                     isWater[gx, gy] = false;
                     isBridge[gx, gy] = false;
                 }
-                if (dVillage <= 10.5f || inHugeField || dGoblin <= 8.5f)
+                bool inCityGateApproach = gx >= 90 && gy >= 49 && gy <= 56;
+                if (dVillage <= 10.5f || inHugeField || dGoblin <= 8.5f || inCityGateApproach)
                 {
                     isClearing[gx, gy] = true;
                     isWater[gx, gy] = false;

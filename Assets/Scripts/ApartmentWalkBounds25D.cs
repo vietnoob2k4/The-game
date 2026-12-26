@@ -491,19 +491,19 @@ public class ApartmentWalkBounds25D : MonoBehaviour
     // Walkable diamond floor & furniture obstacles in FantasiaHouse_Full.png (1344x756)
     private static readonly Vector2[][] FantasiaHousePolygonsPx =
     {
-        new[] { new Vector2(672, 286), new Vector2(1042, 468), new Vector2(672, 658), new Vector2(308, 468) }
+        new[] { new Vector2(672, 238), new Vector2(1106, 456), new Vector2(672, 672), new Vector2(240, 456) }
     };
 
     private static readonly Vector2[][] FantasiaHouseObstaclesPx =
     {
         // Wooden bed, nightstand & storage chest
-        new[] { new Vector2(460, 360), new Vector2(595, 290), new Vector2(745, 365), new Vector2(610, 445) },
+        new[] { new Vector2(498, 344), new Vector2(664, 260), new Vector2(776, 316), new Vector2(696, 398) },
         // Stone hearth fireplace & firewood basket
-        new[] { new Vector2(748, 304), new Vector2(916, 390), new Vector2(962, 365), new Vector2(795, 278) },
-        // Bookshelf along right wall
-        new[] { new Vector2(922, 420), new Vector2(998, 458), new Vector2(1055, 428), new Vector2(978, 388) },
-        // Center oak table & stools on woven rug
-        new[] { new Vector2(695, 502), new Vector2(808, 444), new Vector2(866, 476), new Vector2(754, 536) }
+        new[] { new Vector2(782, 294), new Vector2(924, 368), new Vector2(970, 344), new Vector2(828, 270) },
+        // Bookshelf & writing/alchemy desk along right wall
+        new[] { new Vector2(928, 378), new Vector2(1052, 444), new Vector2(1098, 418), new Vector2(974, 354) },
+        // Low round tea table on woven green-gold rug
+        new[] { new Vector2(746, 514), new Vector2(828, 474), new Vector2(886, 504), new Vector2(804, 544) }
     };
 
     // Walkable marble floor & display counter obstacles in GoldShop_Full.png (1344x756)

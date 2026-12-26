@@ -103,6 +103,16 @@ public static class SetupFantasiaCave
         cSo.FindProperty("waterSprite").objectReferenceValue = waterSprite;
         AssignSpriteArray(cSo.FindProperty("propSprites"), propSprites);
         cSo.FindProperty("exitArchSprite").objectReferenceValue = entranceSprite;
+        cSo.FindProperty("stallSprite").objectReferenceValue = ConfigureSingleSprite($"{CaveFolder}/Base/cb_elf_stall.png", new Vector2(0.5f, 0.14f));
+        cSo.FindProperty("forgeSprite").objectReferenceValue = ConfigureSingleSprite($"{CaveFolder}/Base/cb_forge.png", new Vector2(0.5f, 0.14f));
+        cSo.FindProperty("tableSprite").objectReferenceValue = ConfigureSingleSprite($"{CaveFolder}/Base/cb_war_table.png", new Vector2(0.5f, 0.16f));
+        cSo.FindProperty("rugSprite").objectReferenceValue = ConfigureSingleSprite($"{CaveFolder}/Base/cb_rug.png", new Vector2(0.5f, 0.50f));
+        cSo.FindProperty("chestSprite").objectReferenceValue = ConfigureSingleSprite($"{CaveFolder}/Base/cb_chest.png", new Vector2(0.5f, 0.16f));
+        cSo.FindProperty("cratesSprite").objectReferenceValue = ConfigureSingleSprite($"{CaveFolder}/Base/cb_crates.png", new Vector2(0.5f, 0.14f));
+        cSo.FindProperty("bookshelfSprite").objectReferenceValue = ConfigureSingleSprite($"{CaveFolder}/Base/cb_shelf.png", new Vector2(0.5f, 0.10f));
+        cSo.FindProperty("bedSprite").objectReferenceValue = ConfigureSingleSprite($"{CaveFolder}/Base/cb_bed.png", new Vector2(0.5f, 0.16f));
+        cSo.FindProperty("runeStoneSprite").objectReferenceValue = ConfigureSingleSprite($"{CaveFolder}/Base/cb_monolith.png", new Vector2(0.5f, 0.10f));
+        cSo.FindProperty("barricadeSprite").objectReferenceValue = ConfigureSingleSprite($"{CaveFolder}/Base/cb_barricade.png", new Vector2(0.5f, 0.16f));
         cSo.ApplyModifiedPropertiesWithoutUndo();
         caveMap.BuildCave();
 
@@ -171,7 +181,7 @@ public static class SetupFantasiaCave
 
         GameObject mObj = new GameObject("CaveExpMerchant_NPC");
         mObj.transform.SetParent(caveRoot, false);
-        Vector2 pos = caveMap.GridToLocal(8.5f, 16.0f);
+        Vector2 pos = caveMap.MerchantLocalPosition;
         mObj.transform.localPosition = new Vector3(pos.x, pos.y, 0f);
         mObj.transform.localScale = Vector3.one * 0.48f;
 

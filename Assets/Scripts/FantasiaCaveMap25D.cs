@@ -2,21 +2,21 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Builds the Elf Merchant's 36x36 Fantasia Cave as a fortified underground Combat Outpost
-/// (Căn cứ chiến đấu ngầm):
-///  - West Gate & Elf Quartermaster Command Stall (potion stall, alchemy shelf, emerald rug, ramparts)
-///  - Central War-Room Plaza (briefing table, runner carpets, braziers, ward crystals, barricades)
-///  - North Weapon Forge & Armory Depot (blacksmith forge pavilion, crates, chests, ration sacks)
-///  - South Garrison Barracks (resting beds, supply stall, cargo crates, camp signs)
-///  - East Crystal Lake Crossing & Rune Bastion (wooden bridges, arcane monolith, twin crystal wards)
-/// All props reuse authentic project pixel-art sprites for 100% style cohesion.
+/// Builds a sprawling 64x64 subterranean Elf City inside FantasiaCaveRoot (>3x larger than the
+/// original 36x36 outpost), complete with:
+///  - North Sanctum Citadel & Elder Council Terrace (grand Elven Citadel, crystal wards, council rug)
+///  - Central Moon-Crystal Fountain Plaza (floating-prism fountain, lamps, glowing Lumina trees)
+///  - West Gatehouse & Merchant Bazaar (exit arch back to Fantasia Forest, Elf EXP potion stall)
+///  - East Arcane Monolith & Bioluminescent Grove (lush Moon-Crystal & Violet-Moon cave trees)
+///  - South Underground Forge, Armory & Garrison Quarter (forge pavilion, supply stall, beds, crates)
+///  - 4 Corner Underground Mirror Lakes framed by custom cave-living trees and Elven houses
 /// </summary>
 [DisallowMultipleComponent]
 public class FantasiaCaveMap25D : MonoBehaviour
 {
-    [Header("Cave Grid Size")]
-    [SerializeField, Min(12)] private int mapWidth = 36;
-    [SerializeField, Min(12)] private int mapHeight = 36;
+    [Header("Cave Grid Size (Massive Subterranean Elf City)")]
+    [SerializeField, Min(24)] private int mapWidth = 64;
+    [SerializeField, Min(24)] private int mapHeight = 64;
     [SerializeField] private int seed = 90912;
 
     [Header("Tile Spacing (2:1 Isometric)")]
@@ -31,7 +31,7 @@ public class FantasiaCaveMap25D : MonoBehaviour
     [SerializeField] private Sprite[] propSprites;  // 0=stalagmite, 1=crystal, 2=brazier, 3=mushroom rock
     [SerializeField] private Sprite exitArchSprite;
 
-    [Header("Elf Combat Outpost Base Props")]
+    [Header("Elf Base Props")]
     [SerializeField] private Sprite stallSprite;
     [SerializeField] private Sprite forgeSprite;
     [SerializeField] private Sprite tableSprite;
@@ -40,37 +40,37 @@ public class FantasiaCaveMap25D : MonoBehaviour
     [SerializeField] private Sprite cratesSprite;
     [SerializeField] private Sprite bookshelfSprite;
     [SerializeField] private Sprite bedSprite;
-    [SerializeField] private Sprite rationSacksSprite;
-    [SerializeField] private Sprite signBlankSprite;
-    [SerializeField] private Sprite signArrowSprite;
-    [SerializeField] private Sprite bridgeSprite;
     [SerializeField] private Sprite runeStoneSprite;
-    [SerializeField] private Sprite barricadeRockSprite;
-    [SerializeField] private Sprite barricadeLogSprite;
+    [SerializeField] private Sprite barricadeSprite;
+
+    [Header("Subterranean Elf City & Cave-Living Tree Sprites")]
+    [SerializeField] private Sprite elfCitadelSprite;
+    [SerializeField] private Sprite elfHouseSprite;
+    [SerializeField] private Sprite elfFountainSprite;
+    [SerializeField] private Sprite elfLampSprite;
+    [SerializeField] private Sprite elfTreeTealSprite;
+    [SerializeField] private Sprite elfTreeVioletSprite;
 
     [Header("Spawn & Exit (Grid Coords)")]
-    [SerializeField] private Vector2Int exitGrid = new Vector2Int(5, 18);
-    [SerializeField] private Vector2Int spawnGrid = new Vector2Int(7, 18);
+    [SerializeField] private Vector2Int exitGrid = new Vector2Int(6, 32);
+    [SerializeField] private Vector2Int spawnGrid = new Vector2Int(9, 32);
 
     private const string GeneratedContainerName = "GeneratedCave";
 
-    private struct GridRect
-    {
-        public float x0, x1, y0, y1;
-        public GridRect(float ax, float bx, float ay, float by) { x0 = ax; x1 = bx; y0 = ay; y1 = by; }
-        public bool Contains(float gx, float gy) => gx > x0 && gx < x1 && gy > y0 && gy < y1;
-    }
-
-    private readonly List<GridRect> _obstacles = new List<GridRect>();
+    private readonly List<TileMapLiveSync25D.GridRect> _obstacles = new List<TileMapLiveSync25D.GridRect>();
     private bool[,] _waterMap;
+    private bool _collisionBuilt;
 
+    public int MapWidth => mapWidth;
+    public int MapHeight => mapHeight;
     public Vector2 SpawnLocalPosition => GridToLocal(spawnGrid.x, spawnGrid.y);
     public Vector2 ExitLocalPosition => GridToLocal(exitGrid.x, exitGrid.y);
-    public Vector2 MerchantLocalPosition => GridToLocal(10.0f, 16.5f);
+    public Vector2 MerchantLocalPosition => GridToLocal(15.0f, 28.6f);
+    public Vector2 LeaderLocalPosition => GridToLocal(32.0f, 17.8f);
 
     private void Awake()
     {
-        EnsureCollisionTable();
+        RefreshCollisionFromScene(true);
     }
 
     public Vector2 GridToLocal(float gx, float gy)
@@ -89,84 +89,92 @@ public class FantasiaCaveMap25D : MonoBehaviour
         return new Vector2(cx + mapWidth * 0.5f, cy + mapHeight * 0.5f);
     }
 
-    private void EnsureCollisionTable()
+    private static bool IsLakeTile(int gx, int gy)
     {
-        if (_obstacles.Count > 0 && _waterMap != null) return;
+        bool inLake =
+            Vector2.Distance(new Vector2(gx, gy), new Vector2(14.5f, 14.5f)) <= 4.3f ||
+            Vector2.Distance(new Vector2(gx, gy), new Vector2(49.5f, 14.5f)) <= 4.3f ||
+            Vector2.Distance(new Vector2(gx, gy), new Vector2(14.5f, 49.5f)) <= 4.3f ||
+            Vector2.Distance(new Vector2(gx, gy), new Vector2(49.5f, 49.5f)) <= 4.3f;
+        bool onBridgeOrPlaza =
+            (gx >= 24 && gx <= 40 && gy >= 24 && gy <= 40) ||
+            (gx >= 5 && gx <= 58 && gy >= 29 && gy <= 35) ||
+            (gx >= 29 && gx <= 35 && gy >= 5 && gy <= 58) ||
+            (gx >= 20 && gx <= 44 && gy >= 7 && gy <= 23) ||
+            (gx >= 20 && gx <= 44 && gy >= 42 && gy <= 56) ||
+            (gx >= 6 && gx <= 22 && gy >= 23 && gy <= 41) ||
+            (gx >= 42 && gx <= 57 && gy >= 22 && gy <= 42);
+        return inLake && !onBridgeOrPlaza;
+    }
+
+    public void RefreshCollisionFromScene(bool syncVisuals = true)
+    {
         _obstacles.Clear();
         _waterMap = new bool[mapWidth, mapHeight];
 
-        // Mirror crystal lakes so players cannot walk onto deep underground water
         for (int gx = 0; gx < mapWidth; gx++)
         {
             for (int gy = 0; gy < mapHeight; gy++)
             {
-                bool isLake = Vector2.Distance(new Vector2(gx, gy), new Vector2(25.5f, 11.5f)) <= 3.5f ||
-                              Vector2.Distance(new Vector2(gx, gy), new Vector2(25.5f, 24.5f)) <= 3.5f;
-                // Keep carved stone lanes dry
-                bool onLane = (gx >= 14 && gx <= 22 && gy >= 13 && gy <= 23) ||
-                              (gx >= 22 && gx <= 31 && gy >= 16 && gy <= 20) ||
-                              (gx >= 13 && gx <= 21 && gy >= 5 && gy <= 12) ||
-                              (gx >= 13 && gx <= 21 && gy >= 24 && gy <= 30) ||
-                              (gx >= 22 && gx <= 24 && gy >= 15 && gy <= 21);
-                if (isLake && !onLane) _waterMap[gx, gy] = true;
+                if (IsLakeTile(gx, gy)) _waterMap[gx, gy] = true;
             }
         }
 
-        // West gate & Elf Quartermaster stall
-        _obstacles.Add(new GridRect(7.0f, 8.2f, 14.1f, 15.3f));   // Gate_Rampart_N
-        _obstacles.Add(new GridRect(7.0f, 8.2f, 20.7f, 21.9f));   // Gate_Rampart_S
-        _obstacles.Add(new GridRect(9.2f, 11.2f, 14.1f, 15.4f));  // Elf_Stall
-        _obstacles.Add(new GridRect(11.6f, 12.6f, 14.3f, 15.3f)); // Elf_AlchemyShelf
-        _obstacles.Add(new GridRect(8.3f, 9.3f, 14.7f, 15.7f));   // Elf_PotionChest
-        _obstacles.Add(new GridRect(11.7f, 12.7f, 20.1f, 21.1f)); // Elf_Rations
-        _obstacles.Add(new GridRect(10.0f, 11.0f, 20.3f, 21.3f)); // Elf_Crates
+        Transform propsRoot = transform.Find(GeneratedContainerName + "/Props");
+        bool synced = TileMapLiveSync25D.CollectLiveProps(
+            propsRoot, LocalToGrid, ResolvePropSpec, _obstacles, sortScale, syncVisuals);
 
-        // Central war-room
-        _obstacles.Add(new GridRect(17.1f, 18.9f, 17.0f, 18.6f)); // War_BriefingTable
-        _obstacles.Add(new GridRect(14.7f, 15.7f, 13.9f, 14.9f)); // War_Chest_W
-        _obstacles.Add(new GridRect(20.3f, 21.3f, 13.9f, 14.9f)); // War_Chest_E
-        _obstacles.Add(new GridRect(14.3f, 15.3f, 21.3f, 22.3f)); // War_Crates_SW
-        _obstacles.Add(new GridRect(20.7f, 21.7f, 21.3f, 22.3f)); // War_Crates_SE
-        _obstacles.Add(new GridRect(13.6f, 14.8f, 15.5f, 16.5f)); // War_Log_NW
-        _obstacles.Add(new GridRect(21.2f, 22.4f, 15.5f, 16.5f)); // War_Log_NE
+        if (!synced)
+        {
+            AddFallbackObstacles();
+        }
+        _collisionBuilt = true;
+    }
 
-        // North weapon forge & armory depot
-        _obstacles.Add(new GridRect(15.2f, 18.4f, 5.7f, 8.2f));   // Armory_Forge
-        _obstacles.Add(new GridRect(13.3f, 14.3f, 6.9f, 7.9f));   // Armory_Shelf_W
-        _obstacles.Add(new GridRect(19.5f, 20.5f, 6.9f, 7.9f));   // Armory_Shelf_E
-        _obstacles.Add(new GridRect(13.7f, 14.7f, 9.1f, 10.1f));  // Armory_Chest_1
-        _obstacles.Add(new GridRect(19.1f, 20.1f, 9.1f, 10.1f));  // Armory_Chest_2
-        _obstacles.Add(new GridRect(13.1f, 14.1f, 10.7f, 11.7f)); // Armory_Crates_1
-        _obstacles.Add(new GridRect(19.7f, 20.7f, 10.5f, 11.5f)); // Armory_Rations
-        _obstacles.Add(new GridRect(12.0f, 13.2f, 8.0f, 9.2f));   // Armory_Rampart_W
-        _obstacles.Add(new GridRect(20.6f, 21.8f, 8.0f, 9.2f));   // Armory_Rampart_E
+    private void EnsureCollisionTable()
+    {
+        if (_collisionBuilt && _waterMap != null) return;
+        RefreshCollisionFromScene(true);
+    }
 
-        // South garrison barracks
-        _obstacles.Add(new GridRect(13.4f, 15.0f, 25.5f, 26.9f)); // Barracks_Bed_1
-        _obstacles.Add(new GridRect(13.4f, 15.0f, 27.7f, 29.1f)); // Barracks_Bed_2
-        _obstacles.Add(new GridRect(18.6f, 20.6f, 26.1f, 27.5f)); // Barracks_SupplyStall
-        _obstacles.Add(new GridRect(16.1f, 17.1f, 24.9f, 25.9f)); // Barracks_Chest
-        _obstacles.Add(new GridRect(18.9f, 19.9f, 28.5f, 29.5f)); // Barracks_Crates
+    private static TileMapLiveSync25D.PropSpec ResolvePropSpec(string baseName)
+    {
+        if (baseName.StartsWith("CP_") ||
+            baseName.StartsWith("Cave_Exit_Arch") ||
+            baseName.StartsWith("Brazier_") ||
+            baseName.StartsWith("WardCrystal_") ||
+            baseName.StartsWith("ElfLamp_"))
+            return TileMapLiveSync25D.PropSpec.NonSolid(0);
 
-        // East bastion & lake bridgehead
-        _obstacles.Add(new GridRect(22.4f, 23.6f, 14.6f, 15.8f)); // Bridgehead_Rock_N
-        _obstacles.Add(new GridRect(22.4f, 23.6f, 20.2f, 21.4f)); // Bridgehead_Rock_S
-        _obstacles.Add(new GridRect(28.9f, 29.9f, 17.5f, 18.5f)); // Bastion_Monolith
-        _obstacles.Add(new GridRect(26.6f, 27.8f, 15.6f, 16.8f)); // Bastion_Rampart_N
-        _obstacles.Add(new GridRect(26.6f, 27.8f, 19.2f, 20.4f)); // Bastion_Rampart_S
-        _obstacles.Add(new GridRect(30.6f, 31.8f, 17.5f, 18.5f)); // Bastion_Log_E
+        if (baseName.Contains("Citadel")) return TileMapLiveSync25D.PropSpec.Solid(2.85f, 2.30f, 1.18f);
+        if (baseName.Contains("ElfHouse")) return TileMapLiveSync25D.PropSpec.Solid(1.70f, 1.35f, 0.90f);
+        if (baseName.Contains("Fountain")) return TileMapLiveSync25D.PropSpec.Solid(1.45f, 1.25f, 1.00f);
+        if (baseName.Contains("ElfTree")) return TileMapLiveSync25D.PropSpec.Solid(0.75f, 0.65f, 0.92f);
+        if (baseName.Contains("Forge")) return TileMapLiveSync25D.PropSpec.Solid(1.55f, 1.22f, 1.04f);
+        if (baseName.Contains("Stall")) return TileMapLiveSync25D.PropSpec.Solid(0.98f, 0.65f, 0.88f);
+        if (baseName.Contains("BriefingTable") || baseName.Contains("Table")) return TileMapLiveSync25D.PropSpec.Solid(0.90f, 0.78f, 0.96f);
+        if (baseName.Contains("Bed")) return TileMapLiveSync25D.PropSpec.Solid(0.80f, 0.68f, 0.88f);
+        if (baseName.Contains("Barricade") || baseName.Contains("Rampart") || baseName.Contains("Log") || baseName.Contains("Rock"))
+            return TileMapLiveSync25D.PropSpec.Solid(0.58f, 0.56f, 0.74f);
+        if (baseName.Contains("Shelf") || baseName.Contains("Chest") || baseName.Contains("Crates") || baseName.Contains("Rations") || baseName.Contains("Monolith"))
+            return TileMapLiveSync25D.PropSpec.Solid(0.52f, 0.52f, 0.84f);
+        return TileMapLiveSync25D.PropSpec.Solid(0.50f, 0.50f, 0.85f);
+    }
+
+    private void AddFallbackObstacles()
+    {
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(29.0f, 35.0f, 10.0f, 14.5f)); // Citadel
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(30.5f, 33.5f, 30.7f, 33.3f)); // Fountain
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(14.0f, 16.0f, 25.8f, 27.2f)); // Elf Stall
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(23.4f, 26.6f, 46.7f, 49.3f)); // Forge
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(51.4f, 52.6f, 31.4f, 32.6f)); // Monolith
     }
 
     public bool IsWalkableLocal(Vector2 localPos)
     {
         EnsureCollisionTable();
         Vector2 g = LocalToGrid(localPos);
-        if (g.x < 4.2f || g.x > 31.8f || g.y < 4.2f || g.y > 31.2f) return false;
-
-        // Restrict inside the carved cross-shaped fortress floor so players stay out of stalagmite walls
-        bool inEastWest = g.y >= 13.0f && g.y <= 23.0f;
-        bool inNorthSouth = g.x >= 12.2f && g.x <= 22.8f;
-        if (!inEastWest && !inNorthSouth) return false;
+        if (g.x < 5.0f || g.x > mapWidth - 6.0f || g.y < 5.0f || g.y > mapHeight - 6.0f) return false;
 
         int ix = Mathf.Clamp(Mathf.RoundToInt(g.x), 0, mapWidth - 1);
         int iy = Mathf.Clamp(Mathf.RoundToInt(g.y), 0, mapHeight - 1);
@@ -201,7 +209,7 @@ public class FantasiaCaveMap25D : MonoBehaviour
 
         if (floorSprites == null || floorSprites.Length == 0)
         {
-            Debug.LogWarning("[FantasiaCaveMap25D] Missing floorSprites; cannot build cave.");
+            Debug.LogWarning("[FantasiaCaveMap25D] Missing floorSprites; cannot build subterranean Elf city.");
             return;
         }
 
@@ -222,44 +230,44 @@ public class FantasiaCaveMap25D : MonoBehaviour
         bool[,] isCobble = new bool[mapWidth, mapHeight];
         bool[,] isReserved = new bool[mapWidth, mapHeight];
 
-        // 1. Underground crystal lakes framing the eastern approach
+        // 1. 4 Symmetrical Underground Mirror Lakes framing the city corners
         for (int gx = 0; gx < mapWidth; gx++)
         {
             for (int gy = 0; gy < mapHeight; gy++)
             {
-                float dLakeN = Vector2.Distance(new Vector2(gx, gy), new Vector2(25.5f, 11.5f));
-                float dLakeS = Vector2.Distance(new Vector2(gx, gy), new Vector2(25.5f, 24.5f));
-                if (dLakeN <= 3.5f || dLakeS <= 3.5f) isWater[gx, gy] = true;
-            }
-        }
-
-        // 2. Carve fortified cobblestone outpost zones & wide tactical roads!
-        MarkRect(isCobble, isReserved, isWater, 5, 13, 14, 22);   // West Gate & Elf Command Stall
-        MarkRect(isCobble, isReserved, isWater, 14, 22, 13, 23);  // Central War-Room Plaza
-        MarkRect(isCobble, isReserved, isWater, 13, 21, 5, 12);   // North Forge & Armory Depot
-        MarkRect(isCobble, isReserved, isWater, 13, 21, 24, 30);  // South Garrison Barracks
-        MarkRect(isCobble, isReserved, isWater, 22, 31, 16, 20);  // East Forward Road & Rune Bastion
-        // Main east-west spine and lake-side north/south patrol paths
-        MarkRect(isCobble, isReserved, isWater, 16, 19, 11, 25);
-        MarkRect(isCobble, isReserved, isWater, 22, 24, 15, 21);
-
-        // Keep wide buffer clear around every outpost zone so stalagmites don't clip roofs/structures
-        for (int gx = 0; gx < mapWidth; gx++)
-        {
-            for (int gy = 0; gy < mapHeight; gy++)
-            {
-                if (gx >= 4 && gx <= 32 && gy >= 4 && gy <= 31)
+                if (IsLakeTile(gx, gy))
                 {
-                    if ((gx >= 11 && gx <= 23 && gy >= 4 && gy <= 31) ||
-                        (gx >= 4 && gx <= 32 && gy >= 13 && gy <= 23))
-                    {
-                        isReserved[gx, gy] = true;
-                    }
+                    isWater[gx, gy] = true;
+                    isReserved[gx, gy] = true;
                 }
             }
         }
 
-        // 3. Lay floor & underground crystal water tiles in exact painter's order
+        // 2. Carve expansive cobblestone boulevards, grand plazas & district terraces
+        MarkRect(isCobble, isReserved, isWater, 5, 58, 29, 35);    // Grand East-West Avenue
+        MarkRect(isCobble, isReserved, isWater, 29, 35, 5, 58);    // Grand North-South Avenue
+        MarkRect(isCobble, isReserved, isWater, 24, 40, 24, 40);   // Central Moon-Crystal Fountain Plaza
+        MarkRect(isCobble, isReserved, isWater, 20, 44, 7, 23);    // North Sanctum Citadel & Council Quarter
+        MarkRect(isCobble, isReserved, isWater, 6, 22, 23, 41);    // West Gatehouse & Merchant Bazaar
+        MarkRect(isCobble, isReserved, isWater, 42, 57, 22, 42);   // East Arcane Sanctuary & Grove Plaza
+        MarkRect(isCobble, isReserved, isWater, 20, 44, 42, 56);   // South Forge, Armory & Barracks Quarter
+
+        // Ring promenade looping cleanly around the inner residential city blocks
+        MarkRect(isCobble, isReserved, isWater, 19, 45, 21, 23);
+        MarkRect(isCobble, isReserved, isWater, 19, 45, 41, 43);
+        MarkRect(isCobble, isReserved, isWater, 21, 23, 19, 45);
+        MarkRect(isCobble, isReserved, isWater, 41, 43, 19, 45);
+
+        // Keep wide buffer around the entire habitable city clear of random boulders
+        for (int gx = 5; gx <= mapWidth - 6; gx++)
+        {
+            for (int gy = 5; gy <= mapHeight - 6; gy++)
+            {
+                isReserved[gx, gy] = true;
+            }
+        }
+
+        // 3. Lay cavern floor & glowing underground lake tiles in exact painter's order
         for (int sum = 0; sum <= (mapWidth - 1) + (mapHeight - 1); sum++)
         {
             int startX = Mathf.Max(0, sum - (mapHeight - 1));
@@ -277,102 +285,175 @@ public class FantasiaCaveMap25D : MonoBehaviour
                 }
                 else if (isCobble[gx, gy] && floorSprites.Length > 2)
                 {
-                    s = floorSprites[2]; // Carved dungeon cobblestone fortress floor
+                    s = floorSprites[2]; // Carved dark-slate Elf city cobblestone
                 }
                 else
                 {
                     int roll = rng.Next(100);
-                    s = (roll < 64 || floorSprites.Length < 2) ? floorSprites[0] : floorSprites[1];
+                    s = (roll < 56 || floorSprites.Length < 2) ? floorSprites[0] : floorSprites[1];
                 }
                 CreateSpriteObject($"CT_{gx}_{gy}", terrainGroup.transform, s, pos, 1f, order, false);
             }
         }
 
-        // 4. Flat emerald tactical rugs (under props, well above floor)
+        // 4. Royal purple & gold arcane rune rugs crowning plazas & thresholds
         if (rugSprite != null)
         {
-            PlaceFloorDecor("Rug_ElfCommand", decorGroup.transform, rugSprite, 10.0f, 16.6f, 0.92f, false);
-            PlaceFloorDecor("Rug_WarRoom_C", decorGroup.transform, rugSprite, 18.0f, 17.9f, 1.38f, false);
-            PlaceFloorDecor("Rug_Barracks", decorGroup.transform, rugSprite, 16.5f, 27.2f, 1.15f, false);
-            PlaceFloorDecor("Rug_Bastion", decorGroup.transform, rugSprite, 29.3f, 18.0f, 1.12f, false);
+            PlaceFloorDecor("Rug_CitadelEntry", decorGroup.transform, rugSprite, 32.0f, 18.2f, 1.85f, false);
+            PlaceFloorDecor("Rug_PlazaW", decorGroup.transform, rugSprite, 27.0f, 32.0f, 1.25f, false);
+            PlaceFloorDecor("Rug_PlazaE", decorGroup.transform, rugSprite, 37.0f, 32.0f, 1.25f, false);
+            PlaceFloorDecor("Rug_ElfBazaar", decorGroup.transform, rugSprite, 15.0f, 28.8f, 1.25f, false);
+            PlaceFloorDecor("Rug_Barracks", decorGroup.transform, rugSprite, 36.0f, 50.5f, 1.35f, false);
+            PlaceFloorDecor("Rug_Sanctuary", decorGroup.transform, rugSprite, 52.0f, 32.0f, 1.45f, false);
         }
 
-        // 5. Defensive bridgehead ramparts framing the eastern crystal lake approach
-        PlaceIf("Bridgehead_Rock_N", propsGroup.transform, barricadeRockSprite, 23.0f, 15.2f, 0.78f, false);
-        PlaceIf("Bridgehead_Rock_S", propsGroup.transform, barricadeRockSprite, 23.0f, 20.8f, 0.78f, true);
+        // 5. NORTH DISTRICT — Grand Elven Sanctum Citadel & Council Terrace
+        PlaceIf("Elf_Citadel", propsGroup.transform, elfCitadelSprite, 32.0f, 12.2f, 1.18f, false);
+        PlaceIf("Council_Table_W", propsGroup.transform, tableSprite, 25.0f, 16.5f, 0.90f, false);
+        PlaceIf("Council_Table_E", propsGroup.transform, tableSprite, 39.0f, 16.5f, 0.90f, true);
+        PlaceIf("Citadel_Chest_W", propsGroup.transform, chestSprite, 27.5f, 14.2f, 0.84f, false);
+        PlaceIf("Citadel_Chest_E", propsGroup.transform, chestSprite, 36.5f, 14.2f, 0.84f, true);
 
-        // 6. West Gate & Elf Quartermaster Command Post
+        // 6. CENTRAL PLAZA — Moon-Crystal Fountain surrounded by glow lamps & Lumina trees
+        PlaceIf("Plaza_Fountain", propsGroup.transform, elfFountainSprite, 32.0f, 32.0f, 1.00f, false);
+
+        // 7. WEST DISTRICT — Gatehouse back to Fantasia Forest & Elf Merchant Bazaar
         if (exitArchSprite != null)
         {
-            PlaceDepthProp("Cave_Exit_Arch", propsGroup.transform, exitArchSprite, exitGrid.x - 1.0f, exitGrid.y - 0.5f, 0.74f, false);
+            PlaceDepthProp("Cave_Exit_Arch", propsGroup.transform, exitArchSprite, exitGrid.x - 1.0f, exitGrid.y - 0.5f, 0.88f, false);
         }
-        PlaceIf("Gate_Rampart_N", propsGroup.transform, barricadeRockSprite, 7.6f, 14.7f, 0.80f, false);
-        PlaceIf("Gate_Rampart_S", propsGroup.transform, barricadeRockSprite, 7.6f, 21.3f, 0.80f, true);
-        PlaceIf("Elf_Stall", propsGroup.transform, stallSprite, 10.2f, 14.8f, 0.92f, false);
-        PlaceIf("Elf_AlchemyShelf", propsGroup.transform, bookshelfSprite, 12.1f, 14.8f, 0.62f, false);
-        PlaceIf("Elf_PotionChest", propsGroup.transform, chestSprite, 8.8f, 15.2f, 0.78f, false);
-        PlaceIf("Elf_Rations", propsGroup.transform, rationSacksSprite, 12.2f, 20.6f, 0.80f, false);
-        PlaceIf("Elf_Crates", propsGroup.transform, cratesSprite, 10.5f, 20.8f, 0.82f, false);
-        PlaceIf("Gate_Sign_Arrow", propsGroup.transform, signArrowSprite, 13.0f, 19.6f, 0.72f, false);
+        PlaceIf("Gate_Barricade_N", propsGroup.transform, barricadeSprite, 8.2f, 28.0f, 0.78f, false);
+        PlaceIf("Gate_Barricade_S", propsGroup.transform, barricadeSprite, 8.2f, 36.0f, 0.78f, true);
+        PlaceIf("Elf_Stall", propsGroup.transform, stallSprite, 15.0f, 26.5f, 0.88f, false);
+        PlaceIf("Elf_AlchemyShelf", propsGroup.transform, bookshelfSprite, 18.0f, 26.2f, 0.84f, false);
+        PlaceIf("Elf_PotionChest", propsGroup.transform, chestSprite, 12.6f, 26.8f, 0.82f, false);
+        PlaceIf("Elf_Crates_S1", propsGroup.transform, cratesSprite, 13.8f, 37.5f, 0.84f, false);
+        PlaceIf("Elf_Crates_S2", propsGroup.transform, cratesSprite, 16.0f, 37.6f, 0.82f, true);
 
-        // 7. Central War-Room Plaza (strategy table, barricades, crystals, supplies)
-        PlaceIf("War_BriefingTable", propsGroup.transform, tableSprite, 18.0f, 17.8f, 1.02f, false);
-        PlaceIf("War_Chest_W", propsGroup.transform, chestSprite, 15.2f, 14.4f, 0.82f, false);
-        PlaceIf("War_Chest_E", propsGroup.transform, chestSprite, 20.8f, 14.4f, 0.82f, true);
-        PlaceIf("War_Crates_SW", propsGroup.transform, cratesSprite, 14.8f, 21.8f, 0.86f, false);
-        PlaceIf("War_Crates_SE", propsGroup.transform, cratesSprite, 21.2f, 21.8f, 0.86f, true);
-        PlaceIf("War_LogBarricade_NW", propsGroup.transform, barricadeLogSprite, 14.2f, 16.0f, 0.74f, false);
-        PlaceIf("War_LogBarricade_NE", propsGroup.transform, barricadeLogSprite, 21.8f, 16.0f, 0.74f, true);
-        PlaceIf("War_Rations_SE", propsGroup.transform, rationSacksSprite, 20.2f, 22.0f, 0.76f, false);
-        PlaceIf("War_Sign", propsGroup.transform, signBlankSprite, 16.2f, 22.4f, 0.70f, false);
+        // 8. EAST DISTRICT — Ancient Rune Monolith & Bioluminescent Sanctuary
+        PlaceIf("Bastion_Monolith", propsGroup.transform, runeStoneSprite, 52.0f, 32.0f, 1.08f, false);
+        PlaceIf("Sanctuary_Shelf_N", propsGroup.transform, bookshelfSprite, 49.0f, 26.5f, 0.84f, false);
+        PlaceIf("Sanctuary_Chest_S", propsGroup.transform, chestSprite, 49.0f, 37.5f, 0.84f, false);
+        PlaceIf("Sanctuary_Barricade_E", propsGroup.transform, barricadeSprite, 55.6f, 32.0f, 0.78f, true);
 
-        // 8. North Underground Weapon Forge & Armory Depot
-        PlaceIf("Armory_Forge", propsGroup.transform, forgeSprite, 16.8f, 7.0f, 1.12f, false);
-        PlaceIf("Armory_Shelf_W", propsGroup.transform, bookshelfSprite, 13.8f, 7.4f, 0.64f, false);
-        PlaceIf("Armory_Shelf_E", propsGroup.transform, bookshelfSprite, 20.0f, 7.4f, 0.64f, true);
-        PlaceIf("Armory_Chest_1", propsGroup.transform, chestSprite, 14.2f, 9.6f, 0.84f, false);
-        PlaceIf("Armory_Chest_2", propsGroup.transform, chestSprite, 19.6f, 9.6f, 0.84f, true);
-        PlaceIf("Armory_Crates_1", propsGroup.transform, cratesSprite, 13.6f, 11.2f, 0.86f, false);
-        PlaceIf("Armory_Rations", propsGroup.transform, rationSacksSprite, 20.2f, 11.0f, 0.82f, false);
-        PlaceIf("Armory_Rampart_W", propsGroup.transform, barricadeRockSprite, 12.6f, 8.6f, 0.78f, false);
-        PlaceIf("Armory_Rampart_E", propsGroup.transform, barricadeRockSprite, 21.2f, 8.6f, 0.78f, true);
+        // 9. SOUTH DISTRICT — Underground Forge, Armory & Garrison Quarter
+        PlaceIf("Armory_Forge", propsGroup.transform, forgeSprite, 25.0f, 48.0f, 1.04f, false);
+        PlaceIf("Armory_Shelf_W", propsGroup.transform, bookshelfSprite, 21.8f, 47.6f, 0.84f, false);
+        PlaceIf("Armory_Chest_1", propsGroup.transform, chestSprite, 22.8f, 51.6f, 0.82f, false);
+        PlaceIf("Armory_Crates_1", propsGroup.transform, cratesSprite, 25.2f, 52.4f, 0.84f, true);
+        PlaceIf("Barracks_SupplyStall", propsGroup.transform, stallSprite, 39.0f, 48.0f, 0.86f, true);
+        PlaceIf("Barracks_Bed_1", propsGroup.transform, bedSprite, 35.0f, 52.4f, 0.88f, false);
+        PlaceIf("Barracks_Bed_2", propsGroup.transform, bedSprite, 38.2f, 52.4f, 0.88f, false);
+        PlaceIf("Barracks_Crates", propsGroup.transform, cratesSprite, 42.0f, 51.8f, 0.84f, false);
 
-        // 9. South Garrison Barracks & Supply Camp
-        PlaceIf("Barracks_Bed_1", propsGroup.transform, bedSprite, 14.2f, 26.2f, 0.90f, false);
-        PlaceIf("Barracks_Bed_2", propsGroup.transform, bedSprite, 14.2f, 28.4f, 0.90f, false);
-        PlaceIf("Barracks_SupplyStall", propsGroup.transform, stallSprite, 19.6f, 26.8f, 0.90f, true);
-        PlaceIf("Barracks_Chest", propsGroup.transform, chestSprite, 16.6f, 25.4f, 0.78f, false);
-        PlaceIf("Barracks_Crates", propsGroup.transform, cratesSprite, 19.4f, 29.0f, 0.86f, false);
-        PlaceIf("Barracks_Rations", propsGroup.transform, rationSacksSprite, 17.8f, 29.2f, 0.80f, false);
-        PlaceIf("Barracks_Sign", propsGroup.transform, signBlankSprite, 15.8f, 29.4f, 0.70f, false);
+        // 10. 8 Charming Elven Residence Houses creating true subterranean city neighborhoods!
+        Vector3[] houses =
+        {
+            new Vector3(11.5f, 24.5f, 0f), // West Bazaar N
+            new Vector3(11.5f, 39.5f, 1f), // West Bazaar S
+            new Vector3(22.0f, 11.5f, 0f), // Citadel West Wing
+            new Vector3(42.0f, 11.5f, 1f), // Citadel East Wing
+            new Vector3(45.5f, 24.5f, 0f), // East Sanctuary N
+            new Vector3(45.5f, 39.5f, 1f), // East Sanctuary S
+            new Vector3(22.0f, 54.0f, 0f), // South Forge Quarter
+            new Vector3(42.0f, 54.0f, 1f), // South Garrison Quarter
+        };
+        for (int i = 0; i < houses.Length; i++)
+        {
+            PlaceIf($"ElfHouse_{i + 1}", propsGroup.transform, elfHouseSprite, houses[i].x, houses[i].y, 0.90f, houses[i].z > 0.5f);
+        }
 
-        // 10. East Forward Rune Bastion
-        PlaceIf("Bastion_Monolith", propsGroup.transform, runeStoneSprite, 29.4f, 18.0f, 1.04f, false);
-        PlaceIf("Bastion_Rampart_N", propsGroup.transform, barricadeRockSprite, 27.2f, 16.2f, 0.84f, false);
-        PlaceIf("Bastion_Rampart_S", propsGroup.transform, barricadeRockSprite, 27.2f, 19.8f, 0.84f, true);
-        PlaceIf("Bastion_Log_E", propsGroup.transform, barricadeLogSprite, 31.2f, 18.0f, 0.78f, false);
-        PlaceIf("Bastion_Chest", propsGroup.transform, chestSprite, 28.0f, 19.8f, 0.78f, false);
+        // 11. Bespoke Subterranean Cave-Living Trees:
+        //     - Moon-Crystal Lumina Trees (teal bioluminescent canopy + glowing cyan crystal roots)
+        //     - Violet-Moon Lumina Trees (amethyst-lavender canopy variant)
+        Vector4[] caveTrees =
+        {
+            // Framing the Central Moon-Crystal Fountain Plaza corners
+            new Vector4(25.5f, 25.5f, 0.88f, 0),
+            new Vector4(38.5f, 25.5f, 0.88f, 1),
+            new Vector4(25.5f, 38.5f, 0.88f, 1),
+            new Vector4(38.5f, 38.5f, 0.88f, 0),
+            // Flanking the Grand Elven Sanctum Citadel
+            new Vector4(25.5f, 9.2f, 1.00f, 1),
+            new Vector4(38.5f, 9.2f, 1.00f, 0),
+            new Vector4(21.2f, 16.8f, 0.84f, 0),
+            new Vector4(42.8f, 16.8f, 0.84f, 1),
+            // Glowing Lakeside Groves encircling the 4 underground mirror lakes
+            new Vector4(8.5f, 10.5f, 0.96f, 0),
+            new Vector4(19.5f, 8.2f, 0.90f, 1),
+            new Vector4(9.0f, 19.2f, 0.86f, 1),
+            new Vector4(44.5f, 8.2f, 0.92f, 0),
+            new Vector4(55.5f, 10.5f, 0.98f, 1),
+            new Vector4(55.0f, 19.2f, 0.86f, 0),
+            new Vector4(8.5f, 44.5f, 0.90f, 0),
+            new Vector4(9.0f, 54.0f, 0.96f, 1),
+            new Vector4(19.5f, 55.8f, 0.88f, 1),
+            new Vector4(44.5f, 55.8f, 0.90f, 0),
+            new Vector4(55.5f, 44.5f, 0.92f, 1),
+            new Vector4(55.0f, 54.0f, 0.98f, 0),
+            // Lush East Bioluminescent Moon Grove framing the Rune Monolith
+            new Vector4(53.0f, 24.5f, 0.95f, 0),
+            new Vector4(56.2f, 27.2f, 0.88f, 1),
+            new Vector4(53.0f, 39.5f, 0.95f, 1),
+            new Vector4(56.2f, 36.8f, 0.88f, 0),
+            // West Bazaar threshold
+            new Vector4(7.8f, 24.5f, 0.86f, 1),
+            new Vector4(7.8f, 39.5f, 0.86f, 0),
+            // Inner residential garden accents
+            new Vector4(19.2f, 26.2f, 0.80f, 1),
+            new Vector4(19.2f, 38.2f, 0.80f, 0),
+            new Vector4(44.2f, 27.5f, 0.82f, 0),
+            new Vector4(44.2f, 36.5f, 0.82f, 1),
+        };
+        for (int i = 0; i < caveTrees.Length; i++)
+        {
+            Vector4 t = caveTrees[i];
+            Sprite treeSp = (t.w < 0.5f || elfTreeVioletSprite == null) ? elfTreeTealSprite : elfTreeVioletSprite;
+            if (treeSp != null)
+            {
+                string kind = t.w < 0.5f ? "Teal" : "Violet";
+                PlaceDepthProp($"ElfTree_{kind}_{i + 1}", propsGroup.transform, treeSp, t.x, t.y, t.z, i % 2 == 1);
+            }
+        }
 
-        // 11. Warm Fortress Braziers & Glowing Arcane Ward Crystals
+        // 12. Graceful Elven Crystal-Blossom Glow Lamps lining every avenue & plaza
+        if (elfLampSprite != null)
+        {
+            Vector2[] lamps =
+            {
+                // Central Plaza ring
+                new Vector2(28.5f, 28.5f), new Vector2(35.5f, 28.5f),
+                new Vector2(28.5f, 35.5f), new Vector2(35.5f, 35.5f),
+                // West Avenue
+                new Vector2(10.5f, 29.0f), new Vector2(10.5f, 35.0f),
+                new Vector2(18.0f, 29.0f), new Vector2(18.0f, 35.0f),
+                new Vector2(23.5f, 29.0f), new Vector2(23.5f, 35.0f),
+                // East Avenue & Monolith
+                new Vector2(40.5f, 29.0f), new Vector2(40.5f, 35.0f),
+                new Vector2(47.5f, 29.0f), new Vector2(47.5f, 35.0f),
+                new Vector2(51.0f, 28.5f), new Vector2(51.0f, 35.5f),
+                // North Citadel Approach
+                new Vector2(29.0f, 16.5f), new Vector2(35.0f, 16.5f),
+                new Vector2(29.0f, 23.0f), new Vector2(35.0f, 23.0f),
+                // South Forge & Garrison Approach
+                new Vector2(29.0f, 41.0f), new Vector2(35.0f, 41.0f),
+                new Vector2(29.0f, 48.0f), new Vector2(35.0f, 48.0f),
+            };
+            for (int i = 0; i < lamps.Length; i++)
+            {
+                PlaceDepthProp($"ElfLamp_{i + 1}", propsGroup.transform, elfLampSprite, lamps[i].x, lamps[i].y, 0.72f, i % 2 == 1);
+            }
+        }
+
+        // 13. Warm Braziers & Arcane Ward Crystals at key city junctions
         if (propSprites != null && propSprites.Length > 2)
         {
             Vector2[] braziers =
             {
-                // West gate & command stall
-                new Vector2(6.6f, 15.8f), new Vector2(6.6f, 20.2f),
-                new Vector2(12.8f, 15.8f), new Vector2(12.8f, 20.2f),
-                // Central war-room corners
-                new Vector2(14.8f, 14.0f), new Vector2(21.2f, 14.0f),
-                new Vector2(14.8f, 22.0f), new Vector2(21.2f, 22.0f),
-                // North weapon forge
-                new Vector2(14.8f, 6.2f), new Vector2(19.0f, 6.2f),
-                new Vector2(15.2f, 11.6f), new Vector2(18.8f, 11.6f),
-                // South barracks
-                new Vector2(13.6f, 24.8f), new Vector2(20.6f, 24.8f),
-                new Vector2(16.6f, 29.8f),
-                // East bastion
-                new Vector2(26.6f, 16.6f), new Vector2(26.6f, 19.4f),
-                new Vector2(30.4f, 16.4f), new Vector2(30.4f, 19.6f),
+                new Vector2(7.0f, 29.5f), new Vector2(7.0f, 34.5f),
+                new Vector2(27.0f, 15.0f), new Vector2(37.0f, 15.0f),
+                new Vector2(23.2f, 46.8f), new Vector2(27.2f, 46.8f),
+                new Vector2(36.8f, 46.8f), new Vector2(41.2f, 46.8f),
             };
             for (int i = 0; i < braziers.Length; i++)
             {
@@ -381,18 +462,18 @@ public class FantasiaCaveMap25D : MonoBehaviour
 
             Vector2[] wards =
             {
-                new Vector2(14.0f, 13.0f), new Vector2(22.0f, 13.0f),
-                new Vector2(14.0f, 23.0f), new Vector2(22.0f, 23.0f),
-                new Vector2(29.4f, 16.0f), new Vector2(29.4f, 20.0f),
-                new Vector2(12.8f, 5.2f), new Vector2(21.2f, 5.2f),
+                new Vector2(24.0f, 24.0f), new Vector2(40.0f, 24.0f),
+                new Vector2(24.0f, 40.0f), new Vector2(40.0f, 40.0f),
+                new Vector2(52.0f, 28.0f), new Vector2(52.0f, 36.0f),
+                new Vector2(28.0f, 8.2f), new Vector2(36.0f, 8.2f),
             };
             for (int i = 0; i < wards.Length; i++)
             {
-                PlaceDepthProp($"WardCrystal_{i + 1}", propsGroup.transform, propSprites[1], wards[i].x, wards[i].y, 0.86f, i % 2 == 1);
+                PlaceDepthProp($"WardCrystal_{i + 1}", propsGroup.transform, propSprites[1], wards[i].x, wards[i].y, 0.88f, i % 2 == 1);
             }
         }
 
-        // 12. Dense stalagmite, crystal & mossy boulder cavern perimeter framing the hidden outpost
+        // 14. Cavern stalagmite, crystal & mossy mushroom boulder perimeter framing the underground Elf city
         if (propSprites != null && propSprites.Length >= 4)
         {
             for (int gx = 0; gx < mapWidth; gx++)
@@ -402,18 +483,19 @@ public class FantasiaCaveMap25D : MonoBehaviour
                     if (isWater[gx, gy] || isCobble[gx, gy] || isReserved[gx, gy]) continue;
                     bool nearEdge = gx <= 3 || gy <= 3 || gx >= mapWidth - 4 || gy >= mapHeight - 4;
                     int roll = rng.Next(100);
-                    if (nearEdge ? roll < 76 : roll < 28)
+                    if (nearEdge ? roll < 82 : roll < 38)
                     {
-                        int pIdx = roll < 38 ? 0 : (roll < 62 ? 1 : 3);
-                        float scale = 0.74f + (float)rng.NextDouble() * 0.36f;
-                        Vector2 pos = GridToLocal(gx, gy) + new Vector2((float)(rng.NextDouble() - 0.5) * 0.22f, (float)(rng.NextDouble() - 0.5) * 0.12f);
+                        int pIdx = roll < 36 ? 0 : (roll < 64 ? 1 : 3);
+                        float scale = 0.78f + (float)rng.NextDouble() * 0.42f;
+                        Vector2 pos = GridToLocal(gx, gy) + new Vector2((float)(rng.NextDouble() - 0.5) * 0.24f, (float)(rng.NextDouble() - 0.5) * 0.14f);
                         int order = -Mathf.RoundToInt(pos.y * sortScale);
                         CreateSpriteObject($"CP_{gx}_{gy}", propsGroup.transform, propSprites[pIdx], pos, scale, order, rng.Next(2) == 1);
                     }
                 }
             }
         }
-        EnsureCollisionTable();
+
+        RefreshCollisionFromScene(true);
     }
 
     private void MarkRect(bool[,] cobble, bool[,] reserved, bool[,] water, int x0, int x1, int y0, int y1)

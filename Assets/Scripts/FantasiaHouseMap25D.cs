@@ -54,20 +54,13 @@ public class FantasiaHouseMap25D : MonoBehaviour
 
     private const string GeneratedContainerName = "GeneratedFantasiaHouse";
 
-    [System.Serializable]
-    private struct GridRect
-    {
-        public float x0, x1, y0, y1;
-        public GridRect(float ax, float bx, float ay, float by) { x0 = ax; x1 = bx; y0 = ay; y1 = by; }
-        public bool Contains(float gx, float gy) => gx > x0 && gx < x1 && gy > y0 && gy < y1;
-    }
-
-    private readonly List<GridRect> _obstacles = new List<GridRect>();
+    private readonly List<TileMapLiveSync25D.GridRect> _obstacles = new List<TileMapLiveSync25D.GridRect>();
+    private bool _collisionBuilt;
 
     public Vector2 ExitTriggerLocal => GridToLocal(0.25f, 4.5f);
     public Vector2 ExitSpawnLocal => GridToLocal(1.55f, 4.5f);
 
-    private void Awake() => EnsureCollisionTable();
+    private void Awake() => RefreshCollisionFromScene(true);
 
     public Vector2 GridToLocal(float gx, float gy)
     {
@@ -168,28 +161,54 @@ public class FantasiaHouseMap25D : MonoBehaviour
         PlaceProp("Flower_P", props, decorPinkFlower, 2.4f, 8.2f, 0.68f, false);
         PlaceProp("Plant_SE", props, propPlant, 12.4f, 8.35f, 0.92f, false);
 
+        RefreshCollisionFromScene(true);
+    }
+
+    public void RefreshCollisionFromScene(bool syncVisuals = true)
+    {
         _obstacles.Clear();
-        EnsureCollisionTable();
+        Transform propsRoot = transform.Find(GeneratedContainerName + "/Props");
+        bool synced = TileMapLiveSync25D.CollectLiveProps(
+            propsRoot, LocalToGrid, ResolvePropSpec, _obstacles, sortScale, syncVisuals);
+        if (!synced)
+        {
+            _obstacles.Add(new TileMapLiveSync25D.GridRect(0.55f, 1.70f, 1.95f, 3.15f));
+            _obstacles.Add(new TileMapLiveSync25D.GridRect(1.55f, 3.65f, 0.65f, 2.85f));
+            _obstacles.Add(new TileMapLiveSync25D.GridRect(3.25f, 4.45f, 2.40f, 3.55f));
+            _obstacles.Add(new TileMapLiveSync25D.GridRect(4.75f, 6.25f, 0.35f, 1.75f));
+            _obstacles.Add(new TileMapLiveSync25D.GridRect(7.35f, 9.45f, 0.35f, 2.15f));
+            _obstacles.Add(new TileMapLiveSync25D.GridRect(10.8f, 12.6f, 0.35f, 2.05f));
+            _obstacles.Add(new TileMapLiveSync25D.GridRect(7.15f, 9.25f, 4.95f, 6.65f));
+            _obstacles.Add(new TileMapLiveSync25D.GridRect(0.35f, 1.35f, 2.45f, 3.40f));
+            _obstacles.Add(new TileMapLiveSync25D.GridRect(0.40f, 1.50f, 7.10f, 8.10f));
+            _obstacles.Add(new TileMapLiveSync25D.GridRect(11.45f, 12.95f, 6.15f, 7.6f));
+            _obstacles.Add(new TileMapLiveSync25D.GridRect(11.9f, 13.0f, 7.8f, 8.9f));
+        }
+        _collisionBuilt = true;
     }
 
     private void EnsureCollisionTable()
     {
-        if (_obstacles.Count > 0) return;
-        // Bedroom nook
-        _obstacles.Add(new GridRect(0.55f, 1.70f, 1.95f, 3.15f));  // Nightstand
-        _obstacles.Add(new GridRect(1.55f, 3.65f, 0.65f, 2.85f));  // Bed
-        _obstacles.Add(new GridRect(3.25f, 4.45f, 2.40f, 3.55f));  // Chest
-        _obstacles.Add(new GridRect(4.75f, 6.25f, 0.35f, 1.75f));  // Wardrobe
-        // Fireplace & bookshelf
-        _obstacles.Add(new GridRect(7.35f, 9.45f, 0.35f, 2.15f));  // Fireplace
-        _obstacles.Add(new GridRect(10.8f, 12.6f, 0.35f, 2.05f));  // Bookshelf
-        // Tea table on rug
-        _obstacles.Add(new GridRect(7.15f, 9.25f, 4.95f, 6.65f));  // TeaTable
-        // Corners & crates
-        _obstacles.Add(new GridRect(0.35f, 1.35f, 2.45f, 3.40f));  // Plant_Door
-        _obstacles.Add(new GridRect(0.40f, 1.50f, 7.10f, 8.10f));  // Plant_SW
-        _obstacles.Add(new GridRect(11.45f, 12.95f, 6.15f, 7.6f)); // Crates_Corner
-        _obstacles.Add(new GridRect(11.9f, 13.0f, 7.8f, 8.9f));    // Plant_SE
+        if (_collisionBuilt) return;
+        RefreshCollisionFromScene(true);
+    }
+
+    private static TileMapLiveSync25D.PropSpec ResolvePropSpec(string baseName)
+    {
+        if (baseName.StartsWith("Fern") || baseName.StartsWith("Frond") ||
+            baseName.StartsWith("Shrub") || baseName.StartsWith("Flower") ||
+            baseName.StartsWith("Stool") || baseName.StartsWith("Crates_Entry"))
+            return TileMapLiveSync25D.PropSpec.NonSolid(0);
+        if (baseName.StartsWith("Nightstand")) return TileMapLiveSync25D.PropSpec.Solid(0.55f, 0.58f, 0.98f);
+        if (baseName.StartsWith("Bed")) return TileMapLiveSync25D.PropSpec.Solid(1.02f, 1.05f, 1.00f);
+        if (baseName.StartsWith("Chest")) return TileMapLiveSync25D.PropSpec.Solid(0.58f, 0.55f, 0.92f);
+        if (baseName.StartsWith("Wardrobe")) return TileMapLiveSync25D.PropSpec.Solid(0.72f, 0.68f, 0.98f);
+        if (baseName.StartsWith("Fireplace")) return TileMapLiveSync25D.PropSpec.Solid(1.00f, 0.88f, 1.02f);
+        if (baseName.StartsWith("Bookshelf")) return TileMapLiveSync25D.PropSpec.Solid(0.88f, 0.82f, 0.98f);
+        if (baseName.StartsWith("TeaTable")) return TileMapLiveSync25D.PropSpec.Solid(1.00f, 0.82f, 1.04f);
+        if (baseName.StartsWith("Plant")) return TileMapLiveSync25D.PropSpec.Solid(0.50f, 0.50f, 0.92f);
+        if (baseName.StartsWith("Crates")) return TileMapLiveSync25D.PropSpec.Solid(0.72f, 0.70f, 0.96f);
+        return TileMapLiveSync25D.PropSpec.Solid(0.50f, 0.50f, 0.95f);
     }
 
     public bool IsWalkableLocal(Vector2 localPos)

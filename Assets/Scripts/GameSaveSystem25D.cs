@@ -1,0 +1,536 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+/// <summary>
+/// Real JSON save/load system (6 slots: Slot 0 = Auto-Save, Slots 1..5 = Manual Save)
+/// plus PlayerPrefs-backed game settings. Tracks real progress % from discovered zones,
+/// character level, recruited companions (max 4), and Arena duels won.
+/// </summary>
+[DisallowMultipleComponent]
+public class GameSaveSystem25D : MonoBehaviour
+{
+    public const int TotalSlots = 6; // 0 = AUTO, 1..5 = Manual
+    public const int AutoSaveSlotIndex = 0;
+
+    [Serializable]
+    public class CompanionSaveRecord
+    {
+        public string objectName;
+        public bool recruited;
+        public bool waiting;
+        public bool duelWon;
+        public string parentName;
+        public float posX;
+        public float posY;
+    }
+
+    [Serializable]
+    public class SaveSlotData
+    {
+        public int slotIndex;
+        public bool isAutoSave;
+        public string savedAtIso;
+        public string savedAtDisplay;
+        public float playtimeSeconds;
+        public int progressPercent;
+
+        public string zoneName;
+        public string zoneLabel;
+        public float playerX;
+        public float playerY;
+        public int facingDir;
+        public int outfitType;
+
+        public PlayerInventoryStatus25D.PlayerStatsSaveData stats;
+        public List<string> visitedZones = new List<string>();
+        public List<CompanionSaveRecord> companions = new List<CompanionSaveRecord>();
+        public int recruitedCount;
+        public int defeatedDuelistsCount;
+    }
+
+    [Serializable]
+    public class GameSettingsData
+    {
+        public float masterVolume = 0.85f;
+        public float zoomSensitivity = 0.45f;
+        public float uiScale = 1.0f;
+        public float cameraSmooth = 0.14f;
+        public bool fullscreen = false;
+        public bool showHotkeys = true;
+        public int touchControlMode = 0; // 0=Auto, 1=AlwaysOn, 2=Off
+    }
+
+    private struct CompanionInitialState
+    {
+        public CompanionNPC25D npc;
+        public Transform originalParent;
+        public Vector2 originalLocalPos;
+    }
+
+    [Header("Scene References")]
+    [SerializeField] private ZoneTransitionManager25D zoneManager;
+    [SerializeField] private PlayerMover25D playerMover;
+    [SerializeField] private PlayerInventoryStatus25D inventory;
+    [SerializeField] private PlayerSpriteAnimator25D playerAnimator;
+    [SerializeField] private CameraFollow25D cameraFollow;
+    [SerializeField] private GameHUD25D hud;
+
+    private const string PrefMasterVol = "Fantasia_MasterVol";
+    private const string PrefZoomSens = "Fantasia_ZoomSens";
+    private const string PrefUiScale = "Fantasia_UiScale";
+    private const string PrefCamSmooth = "Fantasia_CamSmooth";
+    private const string PrefFullscreen = "Fantasia_Fullscreen";
+    private const string PrefShowHotkeys = "Fantasia_ShowHotkeys";
+    private const string PrefTouchMode = "Fantasia_TouchMode";
+
+    private readonly HashSet<string> _visitedZones = new HashSet<string>();
+    private readonly List<CompanionInitialState> _initialCompanions = new List<CompanionInitialState>();
+    private SaveSlotData[] _cachedSummaries = new SaveSlotData[TotalSlots];
+    private float _playtimeSeconds;
+    private bool _sessionStarted;
+    private bool _suppressAutoSave;
+    private float _lastAutoSaveTime = -999f;
+
+    public GameSettingsData Settings { get; private set; } = new GameSettingsData();
+    public float PlaytimeSeconds => _playtimeSeconds;
+    public int VisitedZoneCount => _visitedZones.Count;
+    public bool HasActiveSession => _sessionStarted;
+
+    private static string SaveDir => Path.Combine(Application.persistentDataPath, "Saves");
+
+    private void Awake()
+    {
+        ResolveReferences();
+        LoadSettings();
+        ApplySettings();
+        SnapshotInitialCompanions();
+        RefreshSlotCache();
+
+        if (zoneManager != null)
+        {
+            zoneManager.OnZoneEntered += HandleZoneEntered;
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (zoneManager != null)
+        {
+            zoneManager.OnZoneEntered -= HandleZoneEntered;
+        }
+    }
+
+    private void Update()
+    {
+        if (_sessionStarted && !GameTitleMenu25D.IsOverlayOpen)
+        {
+            _playtimeSeconds += Time.unscaledDeltaTime;
+        }
+    }
+
+    public void ResolveReferences()
+    {
+        if (zoneManager == null) zoneManager = FindAnyObjectByType<ZoneTransitionManager25D>(FindObjectsInactive.Include);
+        if (playerMover == null) playerMover = FindAnyObjectByType<PlayerMover25D>(FindObjectsInactive.Include);
+        if (inventory == null) inventory = FindAnyObjectByType<PlayerInventoryStatus25D>(FindObjectsInactive.Include);
+        if (playerAnimator == null) playerAnimator = FindAnyObjectByType<PlayerSpriteAnimator25D>(FindObjectsInactive.Include);
+        if (cameraFollow == null) cameraFollow = FindAnyObjectByType<CameraFollow25D>(FindObjectsInactive.Include);
+        if (hud == null) hud = FindAnyObjectByType<GameHUD25D>(FindObjectsInactive.Include);
+    }
+
+    private void SnapshotInitialCompanions()
+    {
+        _initialCompanions.Clear();
+        CompanionNPC25D[] all = FindObjectsByType<CompanionNPC25D>(FindObjectsInactive.Include);
+        for (int i = 0; i < all.Length; i++)
+        {
+            CompanionNPC25D c = all[i];
+            if (c == null) continue;
+            _initialCompanions.Add(new CompanionInitialState
+            {
+                npc = c,
+                originalParent = c.transform.parent,
+                originalLocalPos = new Vector2(c.transform.localPosition.x, c.transform.localPosition.y)
+            });
+        }
+    }
+
+    private void HandleZoneEntered(ZoneTransitionManager25D.ActiveZone zone)
+    {
+        string zName = zone.ToString();
+        bool newlyDiscovered = _visitedZones.Add(zName);
+
+        if (_sessionStarted && !_suppressAutoSave && !GameTitleMenu25D.IsOverlayOpen)
+        {
+            if (newlyDiscovered || (Time.realtimeSinceStartup - _lastAutoSaveTime >= 20f))
+            {
+                SaveToSlot(AutoSaveSlotIndex, silent: true);
+                _lastAutoSaveTime = Time.realtimeSinceStartup;
+            }
+        }
+    }
+
+    public void RefreshSlotCache()
+    {
+        for (int i = 0; i < TotalSlots; i++)
+        {
+            _cachedSummaries[i] = ReadSlotFromDisk(i);
+        }
+    }
+
+    public SaveSlotData GetSlotSummary(int slotIndex)
+    {
+        if (slotIndex < 0 || slotIndex >= TotalSlots) return null;
+        return _cachedSummaries[slotIndex];
+    }
+
+    public int CountOccupiedSlots()
+    {
+        int cnt = 0;
+        for (int i = 0; i < TotalSlots; i++)
+        {
+            if (_cachedSummaries[i] != null) cnt++;
+        }
+        return cnt;
+    }
+
+    public int GetMostRecentSlotIndex()
+    {
+        int bestIdx = -1;
+        DateTime bestTime = DateTime.MinValue;
+        for (int i = 0; i < TotalSlots; i++)
+        {
+            SaveSlotData d = _cachedSummaries[i];
+            if (d == null) continue;
+            if (DateTime.TryParse(d.savedAtIso, out DateTime dt))
+            {
+                if (bestIdx < 0 || dt > bestTime)
+                {
+                    bestTime = dt;
+                    bestIdx = i;
+                }
+            }
+            else if (bestIdx < 0)
+            {
+                bestIdx = i;
+            }
+        }
+        return bestIdx;
+    }
+
+    public int CalculateLiveProgressPercent()
+    {
+        int totalZones = Enum.GetValues(typeof(ZoneTransitionManager25D.ActiveZone)).Length;
+        float zoneRatio = totalZones > 0 ? Mathf.Clamp01(_visitedZones.Count / (float)totalZones) : 0f;
+
+        int lv = inventory != null ? inventory.Level : 1;
+        float levelRatio = Mathf.Clamp01((lv - 1) / 9f);
+
+        int recruited = 0;
+        int duelsWon = 0;
+        CompanionNPC25D[] all = FindObjectsByType<CompanionNPC25D>(FindObjectsInactive.Include);
+        for (int i = 0; i < all.Length; i++)
+        {
+            if (all[i] == null) continue;
+            if (all[i].IsRecruited) recruited++;
+            if (all[i].IsDuelWon) duelsWon++;
+        }
+        float compRatio = Mathf.Clamp01(recruited / (float)CompanionNPC25D.MaxRecruitedCompanions);
+        float duelRatio = Mathf.Clamp01(duelsWon / 3f);
+
+        float total = (zoneRatio * 45f) + (levelRatio * 20f) + (compRatio * 20f) + (duelRatio * 15f);
+        return Mathf.Clamp(Mathf.RoundToInt(total), _sessionStarted ? 1 : 0, 100);
+    }
+
+    public void StartNewGame()
+    {
+        ResolveReferences();
+        _suppressAutoSave = true;
+        _playtimeSeconds = 0f;
+        _visitedZones.Clear();
+        _visitedZones.Add(ZoneTransitionManager25D.ActiveZone.MainHouse.ToString());
+
+        if (inventory != null) inventory.ResetForNewGame();
+        if (playerAnimator != null) playerAnimator.SetOutfit(PlayerSpriteAnimator25D.OutfitType.BlackTactical);
+
+        for (int i = 0; i < _initialCompanions.Count; i++)
+        {
+            CompanionInitialState init = _initialCompanions[i];
+            if (init.npc != null) init.npc.ResetForNewGame(init.originalParent, init.originalLocalPos);
+        }
+
+        if (zoneManager != null)
+        {
+            zoneManager.ApplyLoadedZone(
+                ZoneTransitionManager25D.ActiveZone.MainHouse,
+                zoneManager.GetMainHouseSpawnLocal(),
+                PlayerSpriteAnimator25D.FacingDirection.SE,
+                relocateCompanions: false);
+        }
+
+        _sessionStarted = true;
+        _suppressAutoSave = false;
+
+        if (hud != null) hud.ShowToast("Bắt đầu hành trình mới! (5,000,000đ)", 3.0f);
+    }
+
+    public bool SaveToSlot(int slotIndex, bool silent = false)
+    {
+        if (slotIndex < 0 || slotIndex >= TotalSlots) return false;
+        ResolveReferences();
+
+        try
+        {
+            Directory.CreateDirectory(SaveDir);
+            DateTime now = DateTime.Now;
+            ZoneTransitionManager25D.ActiveZone curZone = zoneManager != null
+                ? zoneManager.CurrentZone
+                : ZoneTransitionManager25D.ActiveZone.MainHouse;
+            _visitedZones.Add(curZone.ToString());
+
+            SaveSlotData data = new SaveSlotData
+            {
+                slotIndex = slotIndex,
+                isAutoSave = slotIndex == AutoSaveSlotIndex,
+                savedAtIso = now.ToString("o"),
+                savedAtDisplay = now.ToString("dd/MM/yyyy HH:mm"),
+                playtimeSeconds = _playtimeSeconds,
+                zoneName = curZone.ToString(),
+                zoneLabel = ZoneTransitionManager25D.GetZoneDisplayName(curZone),
+                playerX = playerMover != null ? playerMover.transform.localPosition.x : 0f,
+                playerY = playerMover != null ? playerMover.transform.localPosition.y : 0f,
+                facingDir = playerAnimator != null ? (int)playerAnimator.CurrentFacing : 0,
+                outfitType = playerAnimator != null ? (int)playerAnimator.CurrentOutfit : 0,
+                stats = inventory != null ? inventory.ExportSaveData() : new PlayerInventoryStatus25D.PlayerStatsSaveData(),
+                visitedZones = new List<string>(_visitedZones)
+            };
+
+            int recruited = 0;
+            int duelsWon = 0;
+            CompanionNPC25D[] all = FindObjectsByType<CompanionNPC25D>(FindObjectsInactive.Include);
+            for (int i = 0; i < all.Length; i++)
+            {
+                CompanionNPC25D c = all[i];
+                if (c == null) continue;
+                if (c.IsRecruited) recruited++;
+                if (c.IsDuelWon) duelsWon++;
+                data.companions.Add(new CompanionSaveRecord
+                {
+                    objectName = c.gameObject.name,
+                    recruited = c.IsRecruited,
+                    waiting = c.IsWaiting,
+                    duelWon = c.IsDuelWon,
+                    parentName = c.transform.parent != null ? c.transform.parent.name : "",
+                    posX = c.transform.localPosition.x,
+                    posY = c.transform.localPosition.y
+                });
+            }
+            data.recruitedCount = recruited;
+            data.defeatedDuelistsCount = duelsWon;
+            data.progressPercent = CalculateLiveProgressPercent();
+
+            string json = JsonUtility.ToJson(data, true);
+            File.WriteAllText(GetSlotPath(slotIndex), json);
+            _cachedSummaries[slotIndex] = data;
+
+            if (!silent && hud != null)
+            {
+                string label = slotIndex == AutoSaveSlotIndex ? "Tự động lưu" : $"Ô lưu {slotIndex}";
+                hud.ShowToast($"Đã lưu thành công vào [{label}] ({data.progressPercent}% tiến độ)!", 2.8f);
+            }
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError($"[GameSaveSystem25D] Save failed for slot {slotIndex}: {ex.Message}");
+            if (!silent && hud != null) hud.ShowToast("Lỗi khi lưu game!");
+            return false;
+        }
+    }
+
+    public bool LoadFromSlot(int slotIndex)
+    {
+        SaveSlotData data = ReadSlotFromDisk(slotIndex);
+        if (data == null) return false;
+
+        ResolveReferences();
+        _suppressAutoSave = true;
+
+        _playtimeSeconds = Mathf.Max(0f, data.playtimeSeconds);
+        _visitedZones.Clear();
+        if (data.visitedZones != null)
+        {
+            for (int i = 0; i < data.visitedZones.Count; i++)
+            {
+                if (!string.IsNullOrEmpty(data.visitedZones[i])) _visitedZones.Add(data.visitedZones[i]);
+            }
+        }
+
+        if (inventory != null && data.stats != null)
+        {
+            inventory.ImportSaveData(data.stats);
+        }
+        if (playerAnimator != null)
+        {
+            playerAnimator.SetOutfit((PlayerSpriteAnimator25D.OutfitType)Mathf.Clamp(data.outfitType, 0, 2));
+        }
+
+        // Restore companions before/after swapping zone
+        Dictionary<string, CompanionSaveRecord> recMap = new Dictionary<string, CompanionSaveRecord>();
+        if (data.companions != null)
+        {
+            for (int i = 0; i < data.companions.Count; i++)
+            {
+                CompanionSaveRecord r = data.companions[i];
+                if (r != null && !string.IsNullOrEmpty(r.objectName)) recMap[r.objectName] = r;
+            }
+        }
+
+        for (int i = 0; i < _initialCompanions.Count; i++)
+        {
+            CompanionInitialState init = _initialCompanions[i];
+            if (init.npc == null) continue;
+            if (recMap.TryGetValue(init.npc.gameObject.name, out CompanionSaveRecord rec))
+            {
+                GameObject parentGo = !string.IsNullOrEmpty(rec.parentName) ? GameObject.Find(rec.parentName) : null;
+                if (parentGo == null) parentGo = init.originalParent != null ? init.originalParent.gameObject : null;
+                if (parentGo != null && init.npc.transform.parent != parentGo.transform)
+                {
+                    init.npc.transform.SetParent(parentGo.transform, false);
+                }
+                init.npc.transform.localPosition = new Vector3(rec.posX, rec.posY, 0f);
+                init.npc.ApplySaveState(rec.recruited, rec.waiting, rec.duelWon);
+            }
+            else
+            {
+                init.npc.ResetForNewGame(init.originalParent, init.originalLocalPos);
+            }
+        }
+
+        if (!Enum.TryParse(data.zoneName, out ZoneTransitionManager25D.ActiveZone zone))
+        {
+            zone = ZoneTransitionManager25D.ActiveZone.MainHouse;
+        }
+        _visitedZones.Add(zone.ToString());
+
+        if (zoneManager != null)
+        {
+            zoneManager.ApplyLoadedZone(
+                zone,
+                new Vector2(data.playerX, data.playerY),
+                (PlayerSpriteAnimator25D.FacingDirection)Mathf.Clamp(data.facingDir, 0, 3),
+                relocateCompanions: false);
+        }
+
+        _cachedSummaries[slotIndex] = data;
+        _sessionStarted = true;
+        _suppressAutoSave = false;
+
+        if (hud != null)
+        {
+            string label = slotIndex == AutoSaveSlotIndex ? "Tự động lưu" : $"Ô lưu {slotIndex}";
+            hud.ShowToast($"Đã tải [{label}] — {data.zoneLabel} ({data.progressPercent}%)", 2.8f);
+        }
+        return true;
+    }
+
+    public bool DeleteSlot(int slotIndex)
+    {
+        if (slotIndex < 0 || slotIndex >= TotalSlots) return false;
+        try
+        {
+            string p = GetSlotPath(slotIndex);
+            if (File.Exists(p)) File.Delete(p);
+            _cachedSummaries[slotIndex] = null;
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError($"[GameSaveSystem25D] Delete failed for slot {slotIndex}: {ex.Message}");
+            return false;
+        }
+    }
+
+    private SaveSlotData ReadSlotFromDisk(int slotIndex)
+    {
+        try
+        {
+            string p = GetSlotPath(slotIndex);
+            if (!File.Exists(p)) return null;
+            string json = File.ReadAllText(p);
+            if (string.IsNullOrWhiteSpace(json)) return null;
+            return JsonUtility.FromJson<SaveSlotData>(json);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning($"[GameSaveSystem25D] Could not read slot {slotIndex}: {ex.Message}");
+            return null;
+        }
+    }
+
+    private static string GetSlotPath(int slotIndex)
+    {
+        return Path.Combine(SaveDir, $"slot_{slotIndex}.json");
+    }
+
+    public void LoadSettings()
+    {
+        Settings = new GameSettingsData
+        {
+            masterVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(PrefMasterVol, 0.85f)),
+            zoomSensitivity = Mathf.Clamp(PlayerPrefs.GetFloat(PrefZoomSens, 0.45f), 0.15f, 1.25f),
+            uiScale = Mathf.Clamp(PlayerPrefs.GetFloat(PrefUiScale, 1.0f), 0.85f, 1.20f),
+            cameraSmooth = Mathf.Clamp(PlayerPrefs.GetFloat(PrefCamSmooth, 0.14f), 0f, 0.35f),
+            fullscreen = PlayerPrefs.GetInt(PrefFullscreen, Screen.fullScreen ? 1 : 0) == 1,
+            showHotkeys = PlayerPrefs.GetInt(PrefShowHotkeys, 1) == 1,
+            touchControlMode = Mathf.Clamp(PlayerPrefs.GetInt(PrefTouchMode, 0), 0, 2)
+        };
+    }
+
+    public void SaveSettings()
+    {
+        PlayerPrefs.SetFloat(PrefMasterVol, Settings.masterVolume);
+        PlayerPrefs.SetFloat(PrefZoomSens, Settings.zoomSensitivity);
+        PlayerPrefs.SetFloat(PrefUiScale, Settings.uiScale);
+        PlayerPrefs.SetFloat(PrefCamSmooth, Settings.cameraSmooth);
+        PlayerPrefs.SetInt(PrefFullscreen, Settings.fullscreen ? 1 : 0);
+        PlayerPrefs.SetInt(PrefShowHotkeys, Settings.showHotkeys ? 1 : 0);
+        PlayerPrefs.SetInt(PrefTouchMode, Mathf.Clamp(Settings.touchControlMode, 0, 2));
+        PlayerPrefs.Save();
+        ApplySettings();
+    }
+
+    public void ResetSettingsDefaults()
+    {
+        Settings = new GameSettingsData();
+        SaveSettings();
+    }
+
+    public void ApplySettings()
+    {
+        AudioListener.volume = Mathf.Clamp01(Settings.masterVolume);
+        ResponsiveGUI25D.UserScaleMultiplier = Mathf.Clamp(Settings.uiScale, 0.85f, 1.20f);
+        if (cameraFollow != null)
+        {
+            cameraFollow.ScrollZoomSpeed = Mathf.Clamp(Settings.zoomSensitivity, 0.15f, 1.25f);
+            cameraFollow.SmoothTime = Mathf.Clamp(Settings.cameraSmooth, 0f, 0.35f);
+        }
+        if (hud != null)
+        {
+            hud.ShowHotkeysHint = Settings.showHotkeys;
+        }
+        MobileControls25D.CurrentMode = (MobileControls25D.TouchMode)Mathf.Clamp(Settings.touchControlMode, 0, 2);
+        if (!Application.isEditor && Screen.fullScreen != Settings.fullscreen)
+        {
+            Screen.fullScreen = Settings.fullscreen;
+        }
+    }
+
+    public static string FormatPlaytime(float seconds)
+    {
+        TimeSpan ts = TimeSpan.FromSeconds(Mathf.Max(0f, seconds));
+        return $"{(int)ts.TotalHours:00}:{ts.Minutes:00}:{ts.Seconds:00}";
+    }
+}

@@ -53,14 +53,17 @@ public class WardrobeInteract25D : MonoBehaviour
             ? (Vector3)houseTileMap.WardrobeLocalPosition
             : houseBounds.PixelToLocal(wardrobePointPx.x, wardrobePointPx.y);
         Vector2 playerLocal = new Vector2(playerTransform.localPosition.x, playerTransform.localPosition.y);
-        _inRange = Vector2.Distance(playerLocal, new Vector2(targetLocal.x, targetLocal.y)) <= interactRadius;
+        float effectiveRadius = houseTileMap != null ? Mathf.Max(interactRadius, 1.15f) : interactRadius;
+        _inRange = Vector2.Distance(playerLocal, new Vector2(targetLocal.x, targetLocal.y)) <= effectiveRadius;
 
         if (_inRange && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
         {
             PlayerSpriteAnimator25D.OutfitType outfit = playerAnimator.ToggleOutfit();
             _toastText = outfit == PlayerSpriteAnimator25D.OutfitType.BrownJacket
                 ? "Đã đổi trang phục: Áo khoác nâu"
-                : "Đã đổi trang phục: Đồ chiến thuật đen";
+                : (outfit == PlayerSpriteAnimator25D.OutfitType.CodeHoodie
+                    ? "Đã đổi trang phục: Hoodie I ♥ CODE"
+                    : "Đã đổi trang phục: Đồ chiến thuật đen");
             _toastTimer = 2.0f;
         }
     }

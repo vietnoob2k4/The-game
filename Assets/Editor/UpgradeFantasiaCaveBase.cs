@@ -14,7 +14,7 @@ using UnityEngine.SceneManagement;
 [InitializeOnLoad]
 public static class UpgradeFantasiaCaveBase
 {
-    private const string MarkerPath = "Library/UpgradeFantasiaCaveBase_v1.done";
+    private const string MarkerPath = "Library/UpgradeFantasiaCaveBase_v2.done";
     private const string TargetScenePath = "Assets/Scenes/SampleScene.unity";
 
     static UpgradeFantasiaCaveBase()
@@ -51,23 +51,18 @@ public static class UpgradeFantasiaCaveBase
         AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
 
         SerializedObject so = new SerializedObject(caveMap);
-        SetProp(so, "stallSprite",         "Assets/Sprites/FantasiaForest/village_stall_00.png",      new Vector2(0.5f, 0.14f));
-        SetProp(so, "forgeSprite",         "Assets/Sprites/FantasiaForest/village_blacksmith_00.png", new Vector2(0.5f, 0.16f));
-        SetProp(so, "tableSprite",         "Assets/Sprites/FantasiaHouseTiles/fh_tea_table.png",      new Vector2(0.5f, 0.16f));
-        SetProp(so, "rugSprite",           "Assets/Sprites/FantasiaHouseTiles/fh_rug_green.png",      new Vector2(0.5f, 0.50f));
-        SetProp(so, "chestSprite",         "Assets/Sprites/FantasiaHouseTiles/fh_chest.png",          new Vector2(0.5f, 0.18f));
-        SetProp(so, "cratesSprite",        "Assets/Sprites/FantasiaHouseTiles/fh_crates.png",         new Vector2(0.5f, 0.18f));
-        SetProp(so, "bookshelfSprite",     "Assets/Sprites/FantasiaHouseTiles/fh_bookshelf.png",      new Vector2(0.5f, 0.10f));
-        SetProp(so, "bedSprite",           "Assets/Sprites/FantasiaHouseTiles/fh_bed.png",            new Vector2(0.5f, 0.16f));
-        SetProp(so, "rationSacksSprite",   "Assets/Sprites/GroceryStoreTiles/gs_rice_sacks.png",      new Vector2(0.5f, 0.18f));
-        SetProp(so, "signBlankSprite",     "Assets/Sprites/FantasiaForest/decor_10.png",              new Vector2(0.5f, 0.10f));
-        SetProp(so, "signArrowSprite",     "Assets/Sprites/FantasiaForest/decor_11.png",              new Vector2(0.5f, 0.10f));
-        SetProp(so, "bridgeSprite",        "Assets/Sprites/FantasiaForest/decor_12.png",              new Vector2(0.5f, 0.45f));
-        SetProp(so, "runeStoneSprite",     "Assets/Sprites/FantasiaForest/decor_13.png",              new Vector2(0.5f, 0.12f));
-        SetProp(so, "barricadeRockSprite", "Assets/Sprites/FantasiaForest/prop_08.png",               new Vector2(0.5f, 0.16f));
-        SetProp(so, "barricadeLogSprite",  "Assets/Sprites/FantasiaForest/prop_02.png",               new Vector2(0.5f, 0.18f));
-        so.FindProperty("exitGrid").vector2IntValue = new Vector2Int(5, 18);
-        so.FindProperty("spawnGrid").vector2IntValue = new Vector2Int(7, 18);
+        SetProp(so, "stallSprite",     "Assets/Sprites/FantasiaCave/Base/cb_elf_stall.png", new Vector2(0.5f, 0.14f));
+        SetProp(so, "forgeSprite",     "Assets/Sprites/FantasiaCave/Base/cb_forge.png",     new Vector2(0.5f, 0.14f));
+        SetProp(so, "tableSprite",     "Assets/Sprites/FantasiaCave/Base/cb_war_table.png", new Vector2(0.5f, 0.16f));
+        SetProp(so, "rugSprite",       "Assets/Sprites/FantasiaCave/Base/cb_rug.png",       new Vector2(0.5f, 0.50f));
+        SetProp(so, "chestSprite",     "Assets/Sprites/FantasiaCave/Base/cb_chest.png",     new Vector2(0.5f, 0.16f));
+        SetProp(so, "cratesSprite",    "Assets/Sprites/FantasiaCave/Base/cb_crates.png",    new Vector2(0.5f, 0.14f));
+        SetProp(so, "bookshelfSprite", "Assets/Sprites/FantasiaCave/Base/cb_shelf.png",     new Vector2(0.5f, 0.10f));
+        SetProp(so, "bedSprite",       "Assets/Sprites/FantasiaCave/Base/cb_bed.png",       new Vector2(0.5f, 0.16f));
+        SetProp(so, "runeStoneSprite", "Assets/Sprites/FantasiaCave/Base/cb_monolith.png",  new Vector2(0.5f, 0.10f));
+        SetProp(so, "barricadeSprite", "Assets/Sprites/FantasiaCave/Base/cb_barricade.png", new Vector2(0.5f, 0.16f));
+        so.FindProperty("exitGrid").vector2IntValue = new Vector2Int(6, 32);
+        so.FindProperty("spawnGrid").vector2IntValue = new Vector2Int(9, 32);
         so.ApplyModifiedPropertiesWithoutUndo();
 
         caveMap.BuildCave();

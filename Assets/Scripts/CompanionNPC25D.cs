@@ -13,6 +13,7 @@ public class CompanionNPC25D : MonoBehaviour
     [Header("References")]
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField] private Transform playerTransform;
+    [SerializeField] private PlayerInventoryStatus25D inventory;
     [SerializeField] private GameHUD25D hud;
 
     [Header("Walk Sprites (8 frames per direction: SE, SW, NE, NW)")]
@@ -51,7 +52,29 @@ public class CompanionNPC25D : MonoBehaviour
         "Boudica: Kiếm của tớ luôn sẵn sàng chiến đấu!"
     };
 
+    [Header("Duel Challenge Before Recruit (Optional)")]
+    [SerializeField] private bool requireDuelToRecruit;
+    [SerializeField] private int duelMaxHp = 160;
+    [SerializeField] private int duelAttackDamage = 15;
+    [SerializeField] private float duelMoveSpeed = 2.05f;
+    [SerializeField] private float duelAttackRange = 1.15f;
+    [SerializeField] private float duelAttackCooldown = 1.15f;
+    [SerializeField] private int duelExpReward = 250;
+    [SerializeField] private int duelGoldReward = 150;
+    [SerializeField] private string duelLockedRecruitMessage = "Muốn ta đi cùng ư? Hãy chứng minh bản lĩnh bằng cách đánh bại ta trên võ đài này trước đã!";
+    [SerializeField] private string duelStartMessage = "Khá lắm! Để ta xem thực lực của ngươi đến đâu!";
+    [SerializeField] private string duelVictoryDialogue = "Ấn tượng thật! Ngươi đã đánh bại ta một cách đường đường chính chính. Nếu ngươi muốn, ta sẵn sàng đồng hành cùng ngươi!";
+    [SerializeField] private string[] postDuelDialogueLines;
+
+    [Header("Idle Patrol Before Recruit (Optional)")]
+    [SerializeField] private Vector2[] idlePatrolWaypoints;
+    [SerializeField] private float idlePatrolSpeed = 1.05f;
+    [SerializeField] private float idlePatrolPauseMin = 0.8f;
+    [SerializeField] private float idlePatrolPauseMax = 1.8f;
+
     private Vector2 _homePos;
+    private int _patrolIndex;
+    private float _patrolPauseTimer;
     private bool _recruited;
     private bool _waiting;
     private bool _inRange;
@@ -66,16 +89,101 @@ public class CompanionNPC25D : MonoBehaviour
     private Texture2D _pillBg;
     private GUIStyle _pillStyle;
 
+    // Duel runtime state
+    private bool _inDuel;
+    private bool _duelWon;
+    private int _duelHp;
+    private float _duelHitFlashTimer;
+    private float _playerAttackCooldown;
+    private Color _baseColor = Color.white;
+    private Texture2D _duelBarBgTex;
+    private Texture2D _duelBarFillTex;
+    private Texture2D _duelBarBorderTex;
+
+    public const int MaxRecruitedCompanions = 4;
+
     public bool IsRecruited => _recruited;
+    public bool IsWaiting => _waiting;
+    public bool IsInDuel => _inDuel;
+    public bool IsDuelWon => _duelWon;
+    public bool IsActivelyFollowing => _recruited && !_waiting && !_inDuel;
+
+    public void ApplySaveState(bool recruited, bool waiting, bool duelWon)
+    {
+        _recruited = recruited;
+        _waiting = waiting;
+        _duelWon = duelWon;
+        _inDuel = false;
+        _currentTarget = null;
+        _isAttacking = false;
+        _attackAnimTime = 0f;
+        _duelHp = duelMaxHp;
+        if (spriteRenderer != null) spriteRenderer.color = _baseColor;
+        ApplyWalkFrame(0);
+        UpdateDepthSort();
+    }
+
+    public void ResetForNewGame(Transform originalParent, Vector2 originalHomePos)
+    {
+        if (originalParent != null && transform.parent != originalParent)
+        {
+            transform.SetParent(originalParent, false);
+        }
+        transform.localPosition = new Vector3(originalHomePos.x, originalHomePos.y, 0f);
+        _homePos = originalHomePos;
+        _recruited = false;
+        _waiting = false;
+        _duelWon = false;
+        _inDuel = false;
+        _currentTarget = null;
+        _isAttacking = false;
+        _attackAnimTime = 0f;
+        _walkAnimTime = 0f;
+        _duelHp = duelMaxHp;
+        _patrolIndex = 0;
+        _patrolPauseTimer = 0f;
+        if (spriteRenderer != null) spriteRenderer.color = _baseColor;
+        ApplyWalkFrame(0);
+        UpdateDepthSort();
+    }
+
+    public static int CountRecruitedCompanions()
+    {
+        CompanionNPC25D[] all = FindObjectsByType<CompanionNPC25D>(FindObjectsInactive.Include);
+        int count = 0;
+        for (int i = 0; i < all.Length; i++)
+        {
+            if (all[i] != null && all[i].IsRecruited) count++;
+        }
+        return count;
+    }
+
+    public void RelocateToZone(Transform newParent, Vector2 newLocalPos)
+    {
+        if (newParent == null) return;
+        transform.SetParent(newParent, false);
+        transform.localPosition = new Vector3(newLocalPos.x, newLocalPos.y, 0f);
+        _homePos = newLocalPos;
+        _currentTarget = null;
+        _isAttacking = false;
+        _attackAnimTime = 0f;
+        _walkAnimTime = 0f;
+        ApplyWalkFrame(0);
+        UpdateDepthSort();
+    }
 
     private void Awake()
     {
         if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
-        if (hud == null) hud = FindAnyObjectByType<GameHUD25D>();
+        if (inventory == null) inventory = FindAnyObjectByType<PlayerInventoryStatus25D>(FindObjectsInactive.Include);
+        if (hud == null) hud = FindAnyObjectByType<GameHUD25D>(FindObjectsInactive.Include);
+        if (spriteRenderer != null) _baseColor = spriteRenderer.color;
         _homePos = new Vector2(transform.localPosition.x, transform.localPosition.y);
-        _pillBg = new Texture2D(1, 1, TextureFormat.RGBA32, false);
-        _pillBg.SetPixel(0, 0, new Color(0.10f, 0.11f, 0.15f, 0.90f));
-        _pillBg.Apply();
+        _duelHp = duelMaxHp;
+        _pillBg = MakeTex(new Color(0.10f, 0.11f, 0.15f, 0.90f));
+        _duelBarBgTex = MakeTex(new Color(0.08f, 0.07f, 0.12f, 0.90f));
+        _duelBarFillTex = MakeTex(new Color(0.92f, 0.22f, 0.50f, 0.96f));
+        _duelBarBorderTex = MakeTex(new Color(0.94f, 0.78f, 0.34f, 0.95f));
         UpdateDepthSort();
         ApplyWalkFrame(0);
     }
@@ -83,6 +191,17 @@ public class CompanionNPC25D : MonoBehaviour
     private void OnDestroy()
     {
         if (_pillBg != null) Destroy(_pillBg);
+        if (_duelBarBgTex != null) Destroy(_duelBarBgTex);
+        if (_duelBarFillTex != null) Destroy(_duelBarFillTex);
+        if (_duelBarBorderTex != null) Destroy(_duelBarBorderTex);
+    }
+
+    private static Texture2D MakeTex(Color c)
+    {
+        Texture2D tex = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+        tex.SetPixel(0, 0, c);
+        tex.Apply();
+        return tex;
     }
 
     private string StripPrefix(string line)
@@ -97,14 +216,35 @@ public class CompanionNPC25D : MonoBehaviour
         if (!gameObject.activeInHierarchy)
         {
             _inRange = false;
+            if (_inDuel) CancelDuelReset(silent: true);
             if (NPCDrawer25D.Instance != null) NPCDrawer25D.Instance.Close(this);
             return;
         }
 
         if (_attackCooldownTimer > 0f) _attackCooldownTimer -= Time.deltaTime;
+        if (_playerAttackCooldown > 0f) _playerAttackCooldown -= Time.deltaTime;
+
+        if (_duelHitFlashTimer > 0f)
+        {
+            _duelHitFlashTimer -= Time.deltaTime;
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.color = _duelHitFlashTimer > 0f ? new Color(1f, 0.45f, 0.55f, 1f) : _baseColor;
+            }
+        }
 
         NPCDrawer25D drawer = NPCDrawer25D.EnsureInstance(hud);
         bool drawerOpen = drawer.IsOwner(this);
+
+        // Active Arena Duel combat mode
+        if (_inDuel)
+        {
+            _inRange = false;
+            if (drawerOpen) drawer.Close(this);
+            UpdateDuelCombat(drawer);
+            UpdateDepthSort();
+            return;
+        }
 
         if (playerTransform != null && playerTransform.parent == transform.parent)
         {
@@ -277,6 +417,46 @@ public class CompanionNPC25D : MonoBehaviour
                 }
             }
         }
+        else if (!_recruited && idlePatrolWaypoints != null && idlePatrolWaypoints.Length >= 2)
+        {
+            if (_inRange && playerTransform != null)
+            {
+                FaceVector(new Vector2(
+                    playerTransform.localPosition.x - transform.localPosition.x,
+                    playerTransform.localPosition.y - transform.localPosition.y
+                ));
+                ApplyWalkFrame(0);
+            }
+            else if (_patrolPauseTimer > 0f)
+            {
+                _patrolPauseTimer -= Time.deltaTime;
+                _walkAnimTime = 0f;
+                ApplyWalkFrame(0);
+            }
+            else
+            {
+                Vector2 pos = new Vector2(transform.localPosition.x, transform.localPosition.y);
+                Vector2 target = idlePatrolWaypoints[_patrolIndex % idlePatrolWaypoints.Length];
+                Vector2 toTarget = target - pos;
+                float d = toTarget.magnitude;
+                if (d <= 0.14f)
+                {
+                    _patrolIndex = (_patrolIndex + 1) % idlePatrolWaypoints.Length;
+                    _patrolPauseTimer = Random.Range(idlePatrolPauseMin, idlePatrolPauseMax);
+                    _walkAnimTime = 0f;
+                    ApplyWalkFrame(0);
+                }
+                else
+                {
+                    Vector2 dir = toTarget / d;
+                    pos += dir * (idlePatrolSpeed * Time.deltaTime);
+                    transform.localPosition = new Vector3(pos.x, pos.y, 0f);
+                    FaceVector(dir);
+                    _walkAnimTime += Time.deltaTime * walkFps;
+                    ApplyWalkFrame(Mathf.FloorToInt(_walkAnimTime));
+                }
+            }
+        }
         else if (playerTransform != null && _inRange)
         {
             FaceVector(new Vector2(
@@ -291,7 +471,7 @@ public class CompanionNPC25D : MonoBehaviour
 
     private WolfEnemy25D FindNearestWolf()
     {
-        WolfEnemy25D[] wolves = FindObjectsByType<WolfEnemy25D>(FindObjectsSortMode.None);
+        WolfEnemy25D[] wolves = FindObjectsByType<WolfEnemy25D>();
         WolfEnemy25D best = null;
         WolfEnemy25D bestPreferred = null;
         float bestDist = combatSearchRadius;
@@ -324,30 +504,296 @@ public class CompanionNPC25D : MonoBehaviour
         return bestPreferred != null ? bestPreferred : best;
     }
 
-    private void OpenDrawer(NPCDrawer25D drawer)
+    public void StartArrangedDuel(Vector2 enemyRingLocalPos)
     {
-        string msg = (dialogueLines != null && dialogueLines.Length > 0)
-            ? StripPrefix(dialogueLines[_lineIndex % dialogueLines.Length])
-            : "Xin chào!";
+        if (_inDuel || _recruited) return;
+        transform.localPosition = new Vector3(enemyRingLocalPos.x, enemyRingLocalPos.y, 0f);
+        StartDuel(NPCDrawer25D.Instance);
+    }
+
+    private void StartDuel(NPCDrawer25D drawer)
+    {
+        if (drawer != null) drawer.Close(this);
+        _inDuel = true;
+        _recruited = false;
+        _waiting = false;
+        _duelHp = Mathf.Max(1, duelMaxHp);
+        _isAttacking = false;
+        _attackAnimTime = 0f;
+        _hitAppliedThisSwing = false;
+        _attackCooldownTimer = 0.45f;
+        _playerAttackCooldown = 0.15f;
+        _duelHitFlashTimer = 0f;
+        if (spriteRenderer != null) spriteRenderer.color = _baseColor;
+        if (hud != null)
+        {
+            string shout = !string.IsNullOrEmpty(duelStartMessage)
+                ? $"{npcName}: \"{duelStartMessage}\" — Dùng [J/Space/Click trái] để đánh!"
+                : $"Thách đấu {npcName} bắt đầu! Dùng [J/Space/Click trái] để đánh!";
+            hud.ShowToast(shout);
+        }
+    }
+
+    private void CancelDuelReset(bool silent)
+    {
+        _inDuel = false;
+        _isAttacking = false;
+        _attackAnimTime = 0f;
+        _duelHp = Mathf.Max(1, duelMaxHp);
+        _duelHitFlashTimer = 0f;
+        if (spriteRenderer != null) spriteRenderer.color = _baseColor;
+        transform.localPosition = new Vector3(_homePos.x, _homePos.y, 0f);
+        ApplyWalkFrame(0);
+        if (!silent && hud != null)
+        {
+            hud.ShowToast($"Trận thách đấu với {npcName} đã kết thúc.");
+        }
+    }
+
+    private void UpdateDuelCombat(NPCDrawer25D drawer)
+    {
+        bool validOpponent = playerTransform != null &&
+                             playerTransform.parent == transform.parent &&
+                             playerTransform.gameObject.activeInHierarchy &&
+                             (inventory == null || !inventory.IsDead);
+        if (!validOpponent)
+        {
+            CancelDuelReset(silent: inventory != null && inventory.IsDead);
+            return;
+        }
+
+        Vector2 pos = new Vector2(transform.localPosition.x, transform.localPosition.y);
+        Vector2 pPos = new Vector2(playerTransform.localPosition.x, playerTransform.localPosition.y);
+        Vector2 toPlayer = pPos - pos;
+        float distP = toPlayer.magnitude;
+
+        // 1. Check player melee/punch hit against the champion
+        if (CheckPlayerDuelHit(toPlayer, distP, drawer))
+        {
+            return;
+        }
+
+        // 2. Continue champion attack animation and apply hit on slash impact frame
+        if (_isAttacking)
+        {
+            _attackAnimTime += Time.deltaTime * attackFps;
+            int frame = Mathf.FloorToInt(_attackAnimTime);
+            if (!_hitAppliedThisSwing && frame >= 3)
+            {
+                _hitAppliedThisSwing = true;
+                float hitDist = Vector2.Distance(
+                    new Vector2(transform.localPosition.x, transform.localPosition.y),
+                    new Vector2(playerTransform.localPosition.x, playerTransform.localPosition.y)
+                );
+                if (hitDist <= duelAttackRange * 1.40f && inventory != null && !inventory.IsDead)
+                {
+                    int dmg = inventory.TakeDamage(duelAttackDamage);
+                    if (hud != null) hud.ShowToast($"{npcName} tấn công (-{dmg} HP)!");
+                }
+            }
+
+            if (frame >= 8)
+            {
+                _isAttacking = false;
+                _attackAnimTime = 0f;
+                ApplyWalkFrame(0);
+            }
+            else
+            {
+                ApplyAttackFrame(frame);
+            }
+            return;
+        }
+
+        // 3. Chase or initiate combo slash
+        if (distP <= duelAttackRange)
+        {
+            FaceVector(toPlayer);
+            if (_attackCooldownTimer <= 0f)
+            {
+                _isAttacking = true;
+                _attackAnimTime = 0f;
+                _hitAppliedThisSwing = false;
+                _attackCooldownTimer = duelAttackCooldown;
+                ApplyAttackFrame(0);
+            }
+            else
+            {
+                ApplyWalkFrame(0);
+            }
+        }
+        else
+        {
+            Vector2 dir = toPlayer / distP;
+            pos += dir * (duelMoveSpeed * Time.deltaTime);
+            transform.localPosition = new Vector3(pos.x, pos.y, 0f);
+            FaceVector(dir);
+            _walkAnimTime += Time.deltaTime * walkFps;
+            ApplyWalkFrame(Mathf.FloorToInt(_walkAnimTime));
+        }
+    }
+
+    private bool CheckPlayerDuelHit(Vector2 toPlayer, float dist, NPCDrawer25D drawer)
+    {
+        if (_playerAttackCooldown > 0f || dist > 1.48f) return false;
+        if (hud != null && hud.IsAnyPanelOpen) return false;
+
+        Keyboard kb = Keyboard.current;
+        Mouse mouse = Mouse.current;
+        bool punch = (kb != null && (kb.jKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)) ||
+                     (!MobileControls25D.IsPointerOverControl && mouse != null && mouse.leftButton.wasPressedThisFrame) ||
+                     MobileControls25D.AttackPressedThisFrame;
+        bool melee = (kb != null && kb.kKey.wasPressedThisFrame) ||
+                     (!MobileControls25D.IsPointerOverControl && mouse != null && mouse.rightButton.wasPressedThisFrame) ||
+                     MobileControls25D.MeleePressedThisFrame;
+
+        bool hasWeapon = inventory != null && inventory.HasEquippedWeapon;
+        bool isMeleeHit = melee || (punch && hasWeapon);
+        if (!punch && !melee) return false;
+        if (melee && !hasWeapon) return false;
+
+        _playerAttackCooldown = 0.28f;
+        int atk = inventory != null ? inventory.TotalAttack : 5;
+        int dmg = isMeleeHit ? atk + 4 : atk;
+        _duelHp = Mathf.Max(0, _duelHp - dmg);
+        _duelHitFlashTimer = 0.16f;
+
+        if (toPlayer.sqrMagnitude > 0.0001f)
+        {
+            Vector2 knock = -toPlayer.normalized * 0.20f;
+            transform.localPosition = new Vector3(
+                transform.localPosition.x + knock.x,
+                transform.localPosition.y + knock.y,
+                0f
+            );
+        }
+
+        if (_duelHp <= 0)
+        {
+            OnDuelVictory(drawer);
+            return true;
+        }
+
+        if (hud != null) hud.ShowToast($"Đánh trúng {npcName} (-{dmg} HP)");
+        return false;
+    }
+
+    private void OnDuelVictory(NPCDrawer25D drawer)
+    {
+        bool firstWin = !_duelWon;
+        _inDuel = false;
+        _duelWon = true;
+        _isAttacking = false;
+        _attackAnimTime = 0f;
+        _duelHitFlashTimer = 0f;
+        if (spriteRenderer != null) spriteRenderer.color = _baseColor;
+        if (playerTransform != null)
+        {
+            FaceVector(new Vector2(
+                playerTransform.localPosition.x - transform.localPosition.x,
+                playerTransform.localPosition.y - transform.localPosition.y
+            ));
+        }
+        ApplyWalkFrame(0);
+
+        if (firstWin)
+        {
+            bool leveledUp = inventory != null && inventory.AddExpAndGold(duelExpReward, duelGoldReward);
+            if (hud != null)
+            {
+                string msg = leveledUp
+                    ? $"Chiến thắng {npcName}! +{duelExpReward} EXP • +{duelGoldReward:N0} G • LÊN CẤP! Đã mở khóa Mời đồng hành!"
+                    : $"Chiến thắng {npcName}! +{duelExpReward} EXP • +{duelGoldReward:N0} G — Đã mở khóa Mời đồng hành!";
+                hud.ShowToast(msg);
+            }
+        }
+        else
+        {
+            if (inventory != null) inventory.AddExpAndGold(40, 25);
+            if (hud != null) hud.ShowToast($"Chiến thắng trận tái đấu với {npcName}! (+40 EXP • +25 G)");
+        }
+
+        if (drawer != null)
+        {
+            OpenDrawer(drawer, overrideMessage: duelVictoryDialogue);
+        }
+    }
+
+    private string[] GetActiveDialogueLines()
+    {
+        if (requireDuelToRecruit && _duelWon && postDuelDialogueLines != null && postDuelDialogueLines.Length > 0)
+        {
+            return postDuelDialogueLines;
+        }
+        return dialogueLines;
+    }
+
+    private void OpenDrawer(NPCDrawer25D drawer, string overrideMessage = null)
+    {
+        string[] activeLines = GetActiveDialogueLines();
+        int currentCount = CountRecruitedCompanions();
+        string baseMsg = !string.IsNullOrEmpty(overrideMessage)
+            ? overrideMessage
+            : ((activeLines != null && activeLines.Length > 0)
+                ? StripPrefix(activeLines[_lineIndex % activeLines.Length])
+                : "Xin chào!");
+        string msg = $"{baseMsg}\n(Đồng hành hiện tại: {currentCount}/{MaxRecruitedCompanions})";
 
         List<NPCDrawer25D.DrawerAction> actions = new List<NPCDrawer25D.DrawerAction>();
-        if (!_recruited)
+        bool duelLocked = requireDuelToRecruit && !_duelWon;
+
+        if (duelLocked)
         {
-            actions.Add(new NPCDrawer25D.DrawerAction("Mời đồng hành", () =>
+            actions.Add(new NPCDrawer25D.DrawerAction("Thách đấu!", () => StartDuel(drawer), primary: true));
+            actions.Add(new NPCDrawer25D.DrawerAction("Mời đồng hành (Cần thắng)", () =>
             {
+                drawer.SetMessage(duelLockedRecruitMessage);
+                if (hud != null) hud.ShowToast($"Phải thách đấu thắng {npcName} mới có thể mời đồng hành!");
+            }));
+        }
+        else if (!_recruited)
+        {
+            bool teamFull = currentCount >= MaxRecruitedCompanions;
+            string inviteLabel = teamFull
+                ? $"Mời đồng hành (Đầy {currentCount}/{MaxRecruitedCompanions})"
+                : "Mời đồng hành";
+            actions.Add(new NPCDrawer25D.DrawerAction(inviteLabel, () =>
+            {
+                int latestCount = CountRecruitedCompanions();
+                if (latestCount >= MaxRecruitedCompanions)
+                {
+                    string fullMsg = $"Đã đạt giới hạn tối đa {MaxRecruitedCompanions}/{MaxRecruitedCompanions} đồng hành! Hãy cho một đồng hành rời nhóm trước khi mời {npcName}.";
+                    drawer.SetMessage(fullMsg);
+                    if (hud != null) hud.ShowToast($"Nhóm đã đầy ({MaxRecruitedCompanions}/{MaxRecruitedCompanions})! Hãy cho 1 đồng hành rời nhóm trước.");
+                    return;
+                }
                 _recruited = true;
                 _waiting = false;
-                drawer.SetMessage(recruitMessage);
-                if (hud != null) hud.ShowToast($"{npcName} đã gia nhập đồng hành!");
-            }, primary: true));
+                int newCount = latestCount + 1;
+                if (hud != null) hud.ShowToast($"{npcName} đã gia nhập đồng hành! ({newCount}/{MaxRecruitedCompanions})");
+                OpenDrawer(drawer, overrideMessage: recruitMessage);
+            }, primary: !teamFull));
+            if (requireDuelToRecruit)
+            {
+                actions.Add(new NPCDrawer25D.DrawerAction("Tái đấu giao hữu", () => StartDuel(drawer)));
+            }
         }
         else if (!_waiting)
         {
             actions.Add(new NPCDrawer25D.DrawerAction("Chờ tại đây", () =>
             {
                 _waiting = true;
-                drawer.SetMessage("Được rồi, tớ sẽ đứng canh ở đây. Khi nào cần cứ gọi nhé!");
                 if (hud != null) hud.ShowToast($"{npcName} đang chờ tại đây.");
+                OpenDrawer(drawer, overrideMessage: "Được rồi, ta sẽ đứng canh ở đây. Khi nào cần cứ gọi!");
+            }));
+            actions.Add(new NPCDrawer25D.DrawerAction("Cho rời nhóm", () =>
+            {
+                _recruited = false;
+                _waiting = false;
+                _currentTarget = null;
+                int leftCount = CountRecruitedCompanions();
+                if (hud != null) hud.ShowToast($"{npcName} đã rời nhóm ({leftCount}/{MaxRecruitedCompanions}).");
+                OpenDrawer(drawer, overrideMessage: $"Được thôi, khi nào cần giúp cứ quay lại gọi ta nhé!");
             }));
         }
         else
@@ -355,25 +801,39 @@ public class CompanionNPC25D : MonoBehaviour
             actions.Add(new NPCDrawer25D.DrawerAction("Đi cùng tớ", () =>
             {
                 _waiting = false;
-                drawer.SetMessage("Sẵn sàng rồi! Lên đường thôi.");
                 if (hud != null) hud.ShowToast($"{npcName} tiếp tục đồng hành!");
+                OpenDrawer(drawer, overrideMessage: "Sẵn sàng rồi! Lên đường thôi.");
             }, primary: true));
+            actions.Add(new NPCDrawer25D.DrawerAction("Cho rời nhóm", () =>
+            {
+                _recruited = false;
+                _waiting = false;
+                _currentTarget = null;
+                int leftCount = CountRecruitedCompanions();
+                if (hud != null) hud.ShowToast($"{npcName} đã rời nhóm ({leftCount}/{MaxRecruitedCompanions}).");
+                OpenDrawer(drawer, overrideMessage: $"Được thôi, khi nào cần giúp cứ quay lại gọi ta nhé!");
+            }));
+            if (requireDuelToRecruit)
+            {
+                actions.Add(new NPCDrawer25D.DrawerAction("Tái đấu giao hữu", () => StartDuel(drawer)));
+            }
         }
 
         actions.Add(new NPCDrawer25D.DrawerAction("Nói chuyện", () => AdvanceLine(drawer)));
         actions.Add(new NPCDrawer25D.DrawerAction("Đóng", () => drawer.Close(this)));
 
-        Sprite portrait = (walkSW != null && walkSW.Length > 0 && walkSW[0] != null) ? walkSW[0]
-            : ((walkSE != null && walkSE.Length > 0 && walkSE[0] != null) ? walkSE[0]
+        Sprite portrait = (walkSE != null && walkSE.Length > 0 && walkSE[0] != null) ? walkSE[0]
+            : ((walkSW != null && walkSW.Length > 0 && walkSW[0] != null) ? walkSW[0]
                 : (spriteRenderer != null ? spriteRenderer.sprite : null));
         drawer.Open(this, npcName, msg, portrait, actions);
     }
 
     private void AdvanceLine(NPCDrawer25D drawer)
     {
-        if (dialogueLines == null || dialogueLines.Length == 0) return;
-        _lineIndex = (_lineIndex + 1) % dialogueLines.Length;
-        drawer.SetMessage(StripPrefix(dialogueLines[_lineIndex]));
+        string[] activeLines = GetActiveDialogueLines();
+        if (activeLines == null || activeLines.Length == 0) return;
+        _lineIndex = (_lineIndex + 1) % activeLines.Length;
+        drawer.SetMessage(StripPrefix(activeLines[_lineIndex]));
     }
 
     private void FaceVector(Vector2 dir)
@@ -411,6 +871,27 @@ public class CompanionNPC25D : MonoBehaviour
 
     private void OnGUI()
     {
-        // Prompts are rendered by centralized InteractionMenu25D (right-side stacked list).
+        // Interaction prompts are rendered by centralized InteractionMenu25D.
+        // During an Arena Duel, display a dramatic top-center champion HP bar!
+        if (!_inDuel || !gameObject.activeInHierarchy) return;
+
+        float bw = 380f;
+        float bh = 18f;
+        float sx = (Screen.width - bw) * 0.5f;
+        float sy = 28f;
+        float ratio = Mathf.Clamp01(_duelHp / (float)Mathf.Max(1, duelMaxHp));
+
+        if (_duelBarBorderTex != null) GUI.DrawTexture(new Rect(sx - 3f, sy - 3f, bw + 6f, bh + 6f), _duelBarBorderTex);
+        if (_duelBarBgTex != null) GUI.DrawTexture(new Rect(sx - 1f, sy - 1f, bw + 2f, bh + 2f), _duelBarBgTex);
+        if (_duelBarFillTex != null) GUI.DrawTexture(new Rect(sx, sy, bw * ratio, bh), _duelBarFillTex);
+
+        GUIStyle lbl = new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = 13,
+            fontStyle = FontStyle.Bold,
+            normal = { textColor = new Color(1f, 0.92f, 0.72f) }
+        };
+        GUI.Label(new Rect(sx, sy - 20f, bw, 19f), $"THÁCH ĐẤU: {npcName}  ({_duelHp}/{duelMaxHp})", lbl);
     }
 }
