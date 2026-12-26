@@ -10,8 +10,8 @@ using UnityEngine;
 public class FantasiaForestMap25D : MonoBehaviour
 {
     [Header("Map Size (Isometric Grid)")]
-    [SerializeField, Min(12)] private int mapWidth = 78;
-    [SerializeField, Min(12)] private int mapHeight = 54;
+    [SerializeField, Min(12)] private int mapWidth = 96;
+    [SerializeField, Min(12)] private int mapHeight = 72;
     [SerializeField] private int seed = 202607;
 
     [Header("Tile Spacing (Local Units, 2:1 Isometric)")]
@@ -43,7 +43,8 @@ public class FantasiaForestMap25D : MonoBehaviour
     [SerializeField] private Vector2Int guideGrid = new Vector2Int(19, 21);
     [SerializeField] private Vector2Int cottageGrid = new Vector2Int(24, 18);
     [SerializeField] private Vector2Int villageCenterGrid = new Vector2Int(45, 34);
-    [SerializeField] private Vector2Int fieldCenterGrid = new Vector2Int(64, 35);
+    [SerializeField] private Vector2Int fieldCenterGrid = new Vector2Int(74, 52);
+    [SerializeField] private Vector2Int goblinCampGrid = new Vector2Int(8, 63);
     [SerializeField] private Vector2Int caveEntranceGrid = new Vector2Int(70, 9);
 
     private const string GeneratedContainerName = "GeneratedForest";
@@ -54,6 +55,9 @@ public class FantasiaForestMap25D : MonoBehaviour
     public Vector2 CottageExitSpawnLocalPosition => GridToLocal(cottageGrid.x - 1.15f, cottageGrid.y + 1.45f);
     public Vector2 CaveEntranceDoorLocalPosition => GridToLocal(caveEntranceGrid.x - 0.3f, caveEntranceGrid.y + 1.2f);
     public Vector2 CaveExitSpawnLocalPosition => GridToLocal(caveEntranceGrid.x - 0.5f, caveEntranceGrid.y + 2.2f);
+    public Vector2 FieldEntranceLocalPosition => GridToLocal(59f, 44f);
+    public Vector2 FieldEastEdgeLocalPosition => GridToLocal(87f, 54f);
+    public Vector2 GoblinCampLocalPosition => GridToLocal(goblinCampGrid.x, goblinCampGrid.y);
 
     public Vector2 GridToLocal(float gx, float gy)
     {
@@ -168,16 +172,52 @@ public class FantasiaForestMap25D : MonoBehaviour
             }
         }
 
-        // Path D: Road connecting Fantasia Village directly east into the Golden Farmland & Windmill!
-        for (int gx = villageCenterGrid.x; gx <= fieldCenterGrid.x; gx++)
+        // Path D: Wide farm highway from Fantasia Village SE into the MASSIVE Golden Wheat Field Kingdom!
+        int fRoadX = villageCenterGrid.x + 2;
+        int fRoadY = villageCenterGrid.y + 2;
+        while (fRoadX < fieldCenterGrid.x || fRoadY < fieldCenterGrid.y)
         {
-            int py = Mathf.Clamp(villageCenterGrid.y + Mathf.RoundToInt(0.6f * Mathf.Sin((gx - villageCenterGrid.x) * 0.25f)), 2, mapHeight - 3);
-            isPath[gx, py] = true;
-            isWater[gx, py] = false;
-            isBridge[gx, py] = false;
+            if (fRoadX >= 0 && fRoadX < mapWidth && fRoadY >= 0 && fRoadY < mapHeight)
+            {
+                isPath[fRoadX, fRoadY] = true;
+                isWater[fRoadX, fRoadY] = false;
+                isBridge[fRoadX, fRoadY] = false;
+                if (fRoadY + 1 < mapHeight) { isPath[fRoadX, fRoadY + 1] = true; isWater[fRoadX, fRoadY + 1] = false; }
+            }
+            if (fRoadX < fieldCenterGrid.x && (fRoadY >= fieldCenterGrid.y || (fRoadX + fRoadY) % 2 == 0)) fRoadX++;
+            else if (fRoadY < fieldCenterGrid.y) fRoadY++;
+        }
+        // Farm cross-roads slicing the dedicated 36x34 SE Golden Wheat Field zone
+        for (int gx = 57; gx <= 91; gx++)
+        {
+            isPath[gx, fieldCenterGrid.y] = true;
+            isPath[gx, fieldCenterGrid.y + 1] = true;
+            isWater[gx, fieldCenterGrid.y] = false;
+            isWater[gx, fieldCenterGrid.y + 1] = false;
+        }
+        for (int gy = 37; gy <= 67; gy++)
+        {
+            isPath[fieldCenterGrid.x, gy] = true;
+            isPath[fieldCenterGrid.x + 1, gy] = true;
+            isWater[fieldCenterGrid.x, gy] = false;
+            isWater[fieldCenterGrid.x + 1, gy] = false;
         }
 
-        // 3. Carve spawn clearing, central stone plaza, cottage yard, Village, and Open Golden Fields
+        // Path E: Forest hunting trail down to the SW Goblin Camp corner!
+        int gRoadX = spawnGrid.x - 4;
+        int gRoadY = spawnGrid.y + 4;
+        while (gRoadX > goblinCampGrid.x + 2 || gRoadY < goblinCampGrid.y - 2)
+        {
+            if (gRoadX >= 0 && gRoadX < mapWidth && gRoadY >= 0 && gRoadY < mapHeight)
+            {
+                isPath[gRoadX, gRoadY] = true;
+                if (isWater[gRoadX, gRoadY]) isBridge[gRoadX, gRoadY] = true;
+            }
+            if (gRoadX > goblinCampGrid.x + 2 && (gRoadY >= goblinCampGrid.y - 2 || (gRoadX + gRoadY) % 2 == 0)) gRoadX--;
+            else if (gRoadY < goblinCampGrid.y - 2) gRoadY++;
+        }
+
+        // 3. Carve spawn clearing, central stone plaza, cottage yard, Village, SW Goblin Camp, and MASSIVE SE Golden Fields
         for (int gx = 0; gx < mapWidth; gx++)
         {
             for (int gy = 0; gy < mapHeight; gy++)
@@ -186,7 +226,8 @@ public class FantasiaForestMap25D : MonoBehaviour
                 float dCenter = Vector2.Distance(new Vector2(gx, gy), new Vector2(centerX, centerY));
                 float dCottage = Vector2.Distance(new Vector2(gx, gy), new Vector2(cottageGrid.x, cottageGrid.y));
                 float dVillage = Vector2.Distance(new Vector2(gx, gy), new Vector2(villageCenterGrid.x, villageCenterGrid.y));
-                float dField = Vector2.Distance(new Vector2(gx, gy), new Vector2(fieldCenterGrid.x, fieldCenterGrid.y));
+                float dGoblin = Vector2.Distance(new Vector2(gx, gy), new Vector2(goblinCampGrid.x + 1.5f, goblinCampGrid.y - 1f));
+                bool inHugeField = gx >= 56 && gx <= 92 && gy >= 35 && gy <= 69;
                 if (dSpawn <= 3.1f)
                 {
                     isClearing[gx, gy] = true;
@@ -203,7 +244,7 @@ public class FantasiaForestMap25D : MonoBehaviour
                     isWater[gx, gy] = false;
                     isBridge[gx, gy] = false;
                 }
-                if (dVillage <= 10.5f || dField <= 11.5f)
+                if (dVillage <= 10.5f || inHugeField || dGoblin <= 8.5f)
                 {
                     isClearing[gx, gy] = true;
                     isWater[gx, gy] = false;
@@ -386,53 +427,83 @@ public class FantasiaForestMap25D : MonoBehaviour
             CreateDepthSortedObject("Village_Bush_2", propsGroup.transform, decorSprites[5], GridToLocal(vx + 7.6f, vy + 1.2f), 0.72f);
         }
 
-        // 5c. Golden Farmland & Windmill Meadow right next to the village!
+        // 5c. MASSIVE SE Golden Farmland & Dual-Windmill Kingdom (36x34 standalone-sized meadow!)
         int fx = fieldCenterGrid.x;
         int fy = fieldCenterGrid.y;
         if (fieldWindmillSprite != null)
         {
-            GameObject wmObj = CreateDepthSortedObject("Field_Windmill", propsGroup.transform, fieldWindmillSprite, GridToLocal(fx + 2.5f, fy - 4.8f), 1.05f);
-            if (fieldWindmillSailsSprite != null)
+            Vector2[] mills = { new Vector2(fx + 9.5f, fy - 11.5f), new Vector2(fx - 10.5f, fy + 10.5f) };
+            for (int m = 0; m < mills.Length; m++)
             {
-                SpriteRenderer wmSr = wmObj.GetComponent<SpriteRenderer>();
-                GameObject sailsObj = new GameObject("Windmill_Sails");
-                sailsObj.transform.SetParent(wmObj.transform, false);
-                sailsObj.transform.localPosition = new Vector3(-0.46f, 2.13f, 0f);
-                sailsObj.transform.localScale = new Vector3(0.92f, 1.0f, 1.0f);
-                SpriteRenderer sSr = sailsObj.AddComponent<SpriteRenderer>();
-                sSr.sprite = fieldWindmillSailsSprite;
-                if (spriteMaterial != null) sSr.sharedMaterial = spriteMaterial;
-                sSr.sortingOrder = (wmSr != null ? wmSr.sortingOrder : 0) + 1;
-                sailsObj.AddComponent<WindmillSpin25D>();
+                float sc = m == 0 ? 1.12f : 0.96f;
+                GameObject wmObj = CreateDepthSortedObject($"Field_Windmill_{m + 1}", propsGroup.transform, fieldWindmillSprite, GridToLocal(mills[m].x, mills[m].y), sc);
+                if (fieldWindmillSailsSprite != null)
+                {
+                    SpriteRenderer wmSr = wmObj.GetComponent<SpriteRenderer>();
+                    GameObject sailsObj = new GameObject("Windmill_Sails");
+                    sailsObj.transform.SetParent(wmObj.transform, false);
+                    sailsObj.transform.localPosition = new Vector3(-0.46f, 2.13f, 0f);
+                    sailsObj.transform.localScale = new Vector3(0.92f, 1.0f, 1.0f);
+                    SpriteRenderer sSr = sailsObj.AddComponent<SpriteRenderer>();
+                    sSr.sprite = fieldWindmillSailsSprite;
+                    if (spriteMaterial != null) sSr.sharedMaterial = spriteMaterial;
+                    sSr.sortingOrder = (wmSr != null ? wmSr.sortingOrder : 0) + 1;
+                    sailsObj.AddComponent<WindmillSpin25D>();
+                }
             }
         }
         if (fieldWheatSprite != null)
         {
-            Vector2[] wheatPlots =
+            // Four vast golden wheat quadrants sliced cleanly by walkable dirt farm roads!
+            int plotIdx = 0;
+            float[] quadXs = { 59.5f, 62.6f, 65.7f, 68.8f, 71.8f,  77.2f, 80.3f, 83.4f, 86.5f, 89.5f };
+            float[] quadYs = { 38.5f, 41.8f, 45.1f, 48.4f,  55.6f, 58.9f, 62.2f, 65.5f };
+            for (int xi = 0; xi < quadXs.Length; xi++)
             {
-                new Vector2(fx - 5.2f, fy - 3.2f), new Vector2(fx - 2.6f, fy - 3.2f), new Vector2(fx + 0.0f, fy - 3.2f),
-                new Vector2(fx - 5.2f, fy + 2.4f), new Vector2(fx - 2.6f, fy + 2.4f), new Vector2(fx + 0.0f, fy + 2.4f),
-                new Vector2(fx + 2.6f, fy + 2.4f), new Vector2(fx + 5.2f, fy + 2.4f),
-                new Vector2(fx - 2.6f, fy + 5.2f), new Vector2(fx + 0.0f, fy + 5.2f), new Vector2(fx + 2.6f, fy + 5.2f),
-                new Vector2(fx + 5.2f, fy - 1.2f)
-            };
-            for (int i = 0; i < wheatPlots.Length; i++)
-            {
-                Vector2 wp = GridToLocal(wheatPlots[i].x, wheatPlots[i].y);
-                GameObject plotObj = CreateSpriteObject($"WheatPlot_{i + 1}", terrainGroup.transform, fieldWheatSprite, wp, 0.96f, -15000 + Mathf.RoundToInt((wheatPlots[i].x + wheatPlots[i].y) * 2));
-                if (fieldWheatSwayFrames != null && fieldWheatSwayFrames.Length >= 2)
+                for (int yi = 0; yi < quadYs.Length; yi++)
                 {
-                    WheatSway25D sway = plotObj.AddComponent<WheatSway25D>();
-                    sway.Setup(plotObj.GetComponent<SpriteRenderer>(), fieldWheatSwayFrames, i * 0.7f);
+                    float wx = quadXs[xi];
+                    float wy = quadYs[yi];
+                    // Keep space open around the two windmills & Farmer entrance signpost!
+                    if (Vector2.Distance(new Vector2(wx, wy), new Vector2(fx + 9.5f, fy - 11.5f)) < 4.5f) continue;
+                    if (Vector2.Distance(new Vector2(wx, wy), new Vector2(fx - 10.5f, fy + 10.5f)) < 4.2f) continue;
+                    if (Vector2.Distance(new Vector2(wx, wy), new Vector2(59f, 44f)) < 2.6f) continue;
+
+                    plotIdx++;
+                    Vector2 wp = GridToLocal(wx, wy);
+                    int sortOrd = -Mathf.RoundToInt(wp.y * sortScale) - 18;
+                    GameObject plotObj = CreateSpriteObject($"WheatPlot_{plotIdx}", terrainGroup.transform, fieldWheatSprite, wp, 1.02f, sortOrd);
+                    if (fieldWheatSwayFrames != null && fieldWheatSwayFrames.Length >= 2)
+                    {
+                        WheatSway25D sway = plotObj.AddComponent<WheatSway25D>();
+                        sway.Setup(plotObj.GetComponent<SpriteRenderer>(), fieldWheatSwayFrames, wx * 0.45f + wy * 0.35f);
+                    }
                 }
             }
         }
         if (decorSprites != null && decorSprites.Length >= 12)
         {
-            CreateDepthSortedObject("Field_Signpost", propsGroup.transform, decorSprites[10], GridToLocal(fx - 7.8f, fy - 0.8f), 0.72f);
-            CreateDepthSortedObject("Field_Flower_1", propsGroup.transform, decorSprites[6], GridToLocal(fx - 6.8f, fy + 4.4f), 0.62f);
-            CreateDepthSortedObject("Field_Flower_2", propsGroup.transform, decorSprites[7], GridToLocal(fx + 7.2f, fy + 4.6f), 0.62f);
-            CreateDepthSortedObject("Field_Flower_3", propsGroup.transform, decorSprites[6], GridToLocal(fx + 6.4f, fy - 3.6f), 0.62f);
+            CreateDepthSortedObject("Field_Signpost", propsGroup.transform, decorSprites[10], GridToLocal(57.8f, 44.2f), 0.76f);
+            CreateDepthSortedObject("Field_CrossSign", propsGroup.transform, decorSprites[11], GridToLocal(fx - 1.5f, fy - 1.5f), 0.74f);
+            Vector2[] fieldFlowers =
+            {
+                new Vector2(57.5f, 37.5f), new Vector2(72.8f, 36.8f), new Vector2(90.5f, 37.5f),
+                new Vector2(57.5f, 51.0f), new Vector2(90.5f, 51.0f), new Vector2(72.8f, 67.5f),
+                new Vector2(90.5f, 67.5f), new Vector2(58.5f, 67.5f)
+            };
+            for (int fi = 0; fi < fieldFlowers.Length; fi++)
+            {
+                CreateDepthSortedObject($"Field_Flower_{fi + 1}", propsGroup.transform, decorSprites[fi % 2 == 0 ? 6 : 7], GridToLocal(fieldFlowers[fi].x, fieldFlowers[fi].y), 0.66f);
+            }
+        }
+
+        // 5c2. SW Goblin Camp props (stumps, ancient gravestone & eerie rocks in the SW corner!)
+        if (propSprites != null && propSprites.Length > 8 && decorSprites != null && decorSprites.Length > 13)
+        {
+            CreateDepthSortedObject("Goblin_Totem", propsGroup.transform, decorSprites[13], GridToLocal(goblinCampGrid.x - 2.5f, goblinCampGrid.y + 3.0f), 0.88f);
+            CreateDepthSortedObject("Goblin_Log_1", propsGroup.transform, propSprites[2], GridToLocal(goblinCampGrid.x + 4.5f, goblinCampGrid.y + 3.5f), 0.76f);
+            CreateDepthSortedObject("Goblin_Rock_1", propsGroup.transform, propSprites[8], GridToLocal(goblinCampGrid.x - 3.5f, goblinCampGrid.y - 2.5f), 0.82f);
+            CreateDepthSortedObject("Goblin_Sign", propsGroup.transform, decorSprites[10], GridToLocal(goblinCampGrid.x + 8.5f, goblinCampGrid.y - 6.0f), 0.72f);
         }
 
         // 5d. Cave Entrance in the far-east corner of Fantasia Forest

@@ -20,6 +20,7 @@ public class PlayerMover25D : MonoBehaviour
     [SerializeField] private GroceryStoreMap25D groceryTileMap;
     [SerializeField] private ModularCityMap25D cityTileMap;
     [SerializeField] private FantasiaHouseMap25D fantasiaHouseTileMap;
+    [SerializeField] private FantasiaCaveMap25D caveTileMap;
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField] private PlayerSpriteAnimator25D spriteAnimator;
     [SerializeField] private PlayerInventoryStatus25D inventory;
@@ -77,7 +78,9 @@ public class PlayerMover25D : MonoBehaviour
                                         ? cityTileMap.ClampMove(current, delta)
                                         : (fantasiaHouseTileMap != null
                                             ? fantasiaHouseTileMap.ClampMove(current, delta)
-                                            : (walkBounds != null ? walkBounds.ClampMove(current, delta) : current + delta)))))));
+                                            : (caveTileMap != null
+                                                ? caveTileMap.ClampMove(current, delta)
+                                                : (walkBounds != null ? walkBounds.ClampMove(current, delta) : current + delta))))))));
                 transform.localPosition = new Vector3(next.x, next.y, 0f);
             }
             else
@@ -152,6 +155,11 @@ public class PlayerMover25D : MonoBehaviour
         fantasiaHouseTileMap = tileMap;
     }
 
+    public void SetCaveTileMap(FantasiaCaveMap25D tileMap)
+    {
+        caveTileMap = tileMap;
+    }
+
     public void UpdatePlaneDepthSort()
     {
         if (!moveInLocalPlane || spriteRenderer == null)
@@ -175,13 +183,16 @@ public class PlayerMover25D : MonoBehaviour
         bool meleePressed = (kb != null && kb.kKey.wasPressedThisFrame) ||
                             (mouse != null && mouse.rightButton.wasPressedThisFrame);
 
+        bool hasWeapon = inventory != null && inventory.HasEquippedWeapon;
         if (punchPressed)
         {
-            spriteAnimator.PlayPunch();
+            // When a weapon (e.g. Dao bếp / sword) is equipped, primary attack slashes with it!
+            if (hasWeapon) spriteAnimator.PlayMelee();
+            else spriteAnimator.PlayPunch();
         }
         else if (meleePressed)
         {
-            if (inventory != null && !inventory.HasEquippedWeapon)
+            if (!hasWeapon)
             {
                 if (hud != null) hud.ShowToast("Chưa trang bị vũ khí — Nhặt dao rồi mở [I] để trang bị!");
                 return;

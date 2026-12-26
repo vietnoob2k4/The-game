@@ -219,10 +219,15 @@ public class ZoneTransitionManager25D : MonoBehaviour
     private bool _isTransitioning;
     private float _cooldownTimer;
     private float _fadeAlpha;
+    private Color _fadeColor = Color.black;
     private Texture2D _fadeTex;
     private Transform _defaultCameraTarget;
     private float _defaultCameraOrthoSize = 3.95f;
     private float _defaultCameraSmoothTime;
+
+    public ActiveZone CurrentZone => _currentZone;
+    public bool IsTransitioning => _isTransitioning;
+    public bool IsMotorcycleRiding => motorcycle != null && motorcycle.IsRiding;
 
     private void Awake()
     {
@@ -296,7 +301,15 @@ public class ZoneTransitionManager25D : MonoBehaviour
         }
 
         bool pressInteract = Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
+        if (NPCDrawer25D.Instance != null && NPCDrawer25D.Instance.IsOpen)
+        {
+            pressInteract = false;
+        }
         Vector2 playerLocal = new Vector2(playerMover.transform.localPosition.x, playerMover.transform.localPosition.y);
+        if (pressInteract && IsNearAnyInteractable(playerLocal))
+        {
+            pressInteract = false;
+        }
 
         if (_currentZone == ActiveZone.FantasiaForest)
         {
@@ -419,12 +432,12 @@ public class ZoneTransitionManager25D : MonoBehaviour
                     Vector2 hallElev = hallwayMap != null ? hallwayMap.ElevatorSpawnLocal : hallwayElevatorSpawnPx;
                     StartCoroutine(DoTransition(ActiveZone.Hallway, hallElev, PlayerSpriteAnimator25D.FacingDirection.SW));
                 }
-                else if (neighborhoodRoot != null && CheckLocal(streetMap.StreetLeftExitLocal, playerLocal, pressInteract))
+                else if (neighborhoodRoot != null && CheckRoadExit(streetMap.StreetLeftExitLocal, playerLocal))
                 {
                     Vector2 nbSpawn = neighborhoodMap != null ? neighborhoodMap.NbRightSpawnLocal : neighborhoodSpawnPx;
                     StartCoroutine(DoTransition(ActiveZone.Neighborhood, nbSpawn, PlayerSpriteAnimator25D.FacingDirection.SW));
                 }
-                else if (gymStreetRoot != null && CheckLocal(streetMap.StreetRightExitLocal, playerLocal, pressInteract))
+                else if (gymStreetRoot != null && CheckRoadExit(streetMap.StreetRightExitLocal, playerLocal))
                 {
                     Vector2 gsSpawn = gymStreetMap != null ? gymStreetMap.GymStLeftSpawnLocal : gymLeftSpawnPx;
                     StartCoroutine(DoTransition(ActiveZone.GymStreet, gsSpawn, PlayerSpriteAnimator25D.FacingDirection.NE));
@@ -451,12 +464,12 @@ public class ZoneTransitionManager25D : MonoBehaviour
             bool isRiding = motorcycle != null && motorcycle.IsRiding;
             if (gymStreetMap != null)
             {
-                if (CheckLocal(gymStreetMap.GymStLeftExitLocal, playerLocal, pressInteract))
+                if (CheckRoadExit(gymStreetMap.GymStLeftExitLocal, playerLocal))
                 {
                     Vector2 sSpawn = streetMap != null ? streetMap.StreetRightSpawnLocal : streetRightSpawnPx;
                     StartCoroutine(DoTransition(ActiveZone.Street, sSpawn, PlayerSpriteAnimator25D.FacingDirection.SW));
                 }
-                else if (parkRoot != null && CheckLocal(gymStreetMap.GymStRightExitLocal, playerLocal, pressInteract))
+                else if (parkRoot != null && CheckRoadExit(gymStreetMap.GymStRightExitLocal, playerLocal))
                 {
                     Vector2 pSpawn = parkMap != null ? parkMap.ParkLeftSpawnLocal : parkLeftSpawnPx;
                     StartCoroutine(DoTransition(ActiveZone.Park, pSpawn, PlayerSpriteAnimator25D.FacingDirection.NE));
@@ -487,12 +500,12 @@ public class ZoneTransitionManager25D : MonoBehaviour
         {
             if (parkMap != null)
             {
-                if (CheckLocal(parkMap.ParkLeftExitLocal, playerLocal, pressInteract))
+                if (CheckRoadExit(parkMap.ParkLeftExitLocal, playerLocal))
                 {
                     Vector2 gsSpawn = gymStreetMap != null ? gymStreetMap.GymStRightSpawnLocal : gymRightSpawnPx;
                     StartCoroutine(DoTransition(ActiveZone.GymStreet, gsSpawn, PlayerSpriteAnimator25D.FacingDirection.SW));
                 }
-                else if (eastStreetRoot != null && CheckLocal(parkMap.ParkRightExitLocal, playerLocal, pressInteract))
+                else if (eastStreetRoot != null && CheckRoadExit(parkMap.ParkRightExitLocal, playerLocal))
                 {
                     Vector2 eSpawn = eastStreetMap != null ? eastStreetMap.EastLeftSpawnLocal : eastLeftSpawnPx;
                     StartCoroutine(DoTransition(ActiveZone.EastStreet, eSpawn, PlayerSpriteAnimator25D.FacingDirection.NE));
@@ -514,7 +527,7 @@ public class ZoneTransitionManager25D : MonoBehaviour
             bool isRiding = motorcycle != null && motorcycle.IsRiding;
             if (eastStreetMap != null)
             {
-                if (CheckLocal(eastStreetMap.EastLeftExitLocal, playerLocal, pressInteract))
+                if (CheckRoadExit(eastStreetMap.EastLeftExitLocal, playerLocal))
                 {
                     Vector2 pSpawn = parkMap != null ? parkMap.ParkRightSpawnLocal : parkRightSpawnPx;
                     StartCoroutine(DoTransition(ActiveZone.Park, pSpawn, PlayerSpriteAnimator25D.FacingDirection.SW));
@@ -575,7 +588,7 @@ public class ZoneTransitionManager25D : MonoBehaviour
             bool isRiding = motorcycle != null && motorcycle.IsRiding;
             if (neighborhoodMap != null)
             {
-                if (CheckLocal(neighborhoodMap.NbRightExitLocal, playerLocal, pressInteract))
+                if (CheckRoadExit(neighborhoodMap.NbRightExitLocal, playerLocal))
                 {
                     Vector2 sSpawn = streetMap != null ? streetMap.StreetLeftSpawnLocal : streetLeftSpawnPx;
                     StartCoroutine(DoTransition(ActiveZone.Street, sSpawn, PlayerSpriteAnimator25D.FacingDirection.NE));
@@ -637,10 +650,39 @@ public class ZoneTransitionManager25D : MonoBehaviour
         }
     }
 
+    private bool IsNearAnyInteractable(Vector2 playerLocal)
+    {
+        Transform parent = playerMover != null ? playerMover.transform.parent : null;
+        if (parent == null) return false;
+        MonoBehaviour[] behaviours = parent.GetComponentsInChildren<MonoBehaviour>(false);
+        for (int i = 0; i < behaviours.Length; i++)
+        {
+            MonoBehaviour b = behaviours[i];
+            if (b == null) continue;
+            float radius = 0f;
+            if (b is TeleportPillar25D tp) radius = tp.InteractRadius + 0.15f;
+            else if (b is NeighborNPC25D || b is ShopNPC25D || b is GoldShopNPC25D ||
+                     b is BlacksmithNPC25D || b is FarmerNPC25D || b is CompanionNPC25D ||
+                     b is FollowNPC25D || b is GymPatrolNPC25D || b is CaveExpMerchantNPC25D ||
+                     b is KnifePickup25D)
+                radius = 1.15f;
+            else continue;
+
+            Vector2 bp = new Vector2(b.transform.localPosition.x, b.transform.localPosition.y);
+            if (Vector2.Distance(playerLocal, bp) <= radius) return true;
+        }
+        return false;
+    }
+
     private bool CheckLocal(Vector2 triggerLocal, Vector2 playerLocal, bool pressInteract)
     {
         float dist = Vector2.Distance(playerLocal, triggerLocal);
-        return dist <= 0.85f || (pressInteract && dist <= 1.55f);
+        return dist <= 0.60f || (pressInteract && dist <= 0.95f);
+    }
+
+    private bool CheckRoadExit(Vector2 triggerLocal, Vector2 playerLocal)
+    {
+        return Vector2.Distance(playerLocal, triggerLocal) <= 0.90f;
     }
 
     private bool CheckDoor(ApartmentWalkBounds25D bounds, Vector2 triggerPx, Vector2 playerLocal, bool pressInteract)
@@ -663,6 +705,42 @@ public class ZoneTransitionManager25D : MonoBehaviour
         if (_isTransitioning || streetRoot == null) return;
         Vector2 ret = streetMap != null ? streetMap.StreetFantasiaReturnLocal : streetReturnFromFantasiaPx;
         StartCoroutine(DoTransition(ActiveZone.Street, ret, PlayerSpriteAnimator25D.FacingDirection.SW));
+    }
+
+    /// <summary>
+    /// Warps the player to any Teleport Pillar waypoint (same-zone or cross-zone)
+    /// with a brief glowing cyan magic flash fade.
+    /// </summary>
+    public void TeleportTo(
+        ActiveZone targetZone,
+        Vector2 targetLocalPos,
+        PlayerSpriteAnimator25D.FacingDirection facing,
+        string destinationLabel = null)
+    {
+        if (_isTransitioning || playerMover == null) return;
+        if (IsMotorcycleRiding)
+        {
+            GameHUD25D activeHud = FindAnyObjectByType<GameHUD25D>();
+            if (activeHud != null) activeHud.ShowToast("Hãy xuống xe trước khi dùng Trụ dịch chuyển!");
+            return;
+        }
+        StartCoroutine(DoTeleportRoutine(targetZone, targetLocalPos, facing, destinationLabel));
+    }
+
+    private IEnumerator DoTeleportRoutine(
+        ActiveZone targetZone,
+        Vector2 targetLocalPos,
+        PlayerSpriteAnimator25D.FacingDirection facing,
+        string destinationLabel)
+    {
+        _fadeColor = new Color(0.62f, 0.94f, 1.0f, 1f);
+        yield return StartCoroutine(DoTransition(targetZone, targetLocalPos, facing));
+        _fadeColor = Color.black;
+        if (!string.IsNullOrEmpty(destinationLabel))
+        {
+            GameHUD25D activeHud = FindAnyObjectByType<GameHUD25D>();
+            if (activeHud != null) activeHud.ShowToast($"Đã dịch chuyển tới {destinationLabel}!");
+        }
     }
 
     private IEnumerator DoTransition(ActiveZone targetZone, Vector2 spawnPx, PlayerSpriteAnimator25D.FacingDirection facing)
@@ -846,6 +924,7 @@ public class ZoneTransitionManager25D : MonoBehaviour
         playerMover.SetGroceryTileMap(useGroceryTileMap ? groceryMap : null);
         playerMover.SetCityTileMap(targetCityMap);
         playerMover.SetFantasiaHouseTileMap(useFantasiaHouseTileMap ? fantasiaHouseMap : null);
+        playerMover.SetCaveTileMap(targetZone == ActiveZone.FantasiaCave ? fantasiaCaveMap : null);
         playerMover.UpdatePlaneDepthSort();
 
         if (playerAnimator != null)
@@ -891,7 +970,7 @@ public class ZoneTransitionManager25D : MonoBehaviour
             return;
         }
         Color prev = GUI.color;
-        GUI.color = new Color(0f, 0f, 0f, _fadeAlpha);
+        GUI.color = new Color(_fadeColor.r, _fadeColor.g, _fadeColor.b, _fadeAlpha);
         GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), _fadeTex);
         GUI.color = prev;
     }

@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 62175566b9f43bb8fa13d9168599580a
+guid: e795fc25ef83c527aac4abd0b5b15079
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -3904857263888494736
-    second: city_tea_stall_0
+      213: 5972025523248623268
+    second: office_floor_wood_1_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -50,7 +50,7 @@ TextureImporter:
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 9
-  spritePivot: {x: 0.5, y: 0.16}
+  spritePivot: {x: 0.5, y: 0.6}
   spritePixelsToUnits: 100
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
@@ -154,13 +154,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: city_tea_stall_0
+      name: office_floor_wood_1_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 120
-        height: 140
+        width: 128
+        height: 80
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -169,8 +169,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 07f825fd1092fc9c0800000000000000
-      internalID: -3904857263888494736
+      spriteID: 4aeecce7295e0e250800000000000000
+      internalID: 5972025523248623268
       vertices: []
       indices: 
       edges: []

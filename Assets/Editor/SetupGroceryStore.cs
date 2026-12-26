@@ -25,7 +25,7 @@ public static class SetupGroceryStore
         // Superseded by RestorePixelArtMaps.cs (authentic pixel-art mode).
     }
 
-    [MenuItem("Tools/Setup Grocery Store (Fantasia Style)")]
+    // Superseded by SetupPixelWorldV2.cs.
     public static void MenuRunSetup() => RunSetup(silent: false);
 
     private static void RunSetup(bool silent)

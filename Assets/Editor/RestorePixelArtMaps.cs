@@ -43,7 +43,7 @@ public static class RestorePixelArtMaps
         // Superseded by SetupPixelWorldV2.cs (full AI pixel-art modular world!).
     }
 
-    [MenuItem("Tools/Restore Authentic Pixel Art Maps")]
+    // Superseded by SetupPixelWorldV2.cs.
     public static void MenuRunRestore() => RunRestore(silent: false);
 
     private static void RunRestore(bool silent)

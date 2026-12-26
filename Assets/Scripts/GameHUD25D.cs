@@ -98,7 +98,7 @@ public class GameHUD25D : MonoBehaviour
         }
 
         Keyboard kb = Keyboard.current;
-        if (kb == null) return;
+        if (kb == null || _externalPanelOpen) return;
 
         if (kb.iKey.wasPressedThisFrame || kb.tabKey.wasPressedThisFrame)
         {

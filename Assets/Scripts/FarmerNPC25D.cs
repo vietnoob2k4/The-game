@@ -180,7 +180,7 @@ public class FarmerNPC25D : MonoBehaviour
             new NPCDrawer25D.DrawerAction("Đóng", () => drawer.Close(this))
         };
 
-        Sprite portrait = spriteRenderer != null ? spriteRenderer.sprite : idleSW;
+        Sprite portrait = idleSW != null ? idleSW : (idleSE != null ? idleSE : (spriteRenderer != null ? spriteRenderer.sprite : null));
         drawer.Open(this, npcName, msg, portrait, actions);
     }
 

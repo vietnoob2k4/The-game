@@ -1,0 +1,346 @@
+using System;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+/// <summary>
+/// Interactive 8-frame animated glowing rune Teleport Pillar (Trụ dịch chuyển).
+/// Walk close and press [E] to open a centered waypoint modal and warp instantly
+/// across Fantasia & the City (e.g. Spawn Forest, Village, Wheat Kingdom, Cave, SW Goblin Camp, Street).
+/// </summary>
+[DisallowMultipleComponent]
+public class TeleportPillar25D : MonoBehaviour
+{
+    [Serializable]
+    public struct WaypointEntry
+    {
+        public string id;
+        public string label;
+        public string region;
+        public ZoneTransitionManager25D.ActiveZone zone;
+        public Vector2 arrivalLocalPos;
+    }
+
+    [Header("Identity")]
+    [SerializeField] private string waypointId = "TP_Fantasia_Spawn";
+    [SerializeField] private string displayName = "Rừng Khởi Đầu";
+    [SerializeField] private string regionLabel = "Fantasia";
+
+    [Header("Animation")]
+    [SerializeField] private SpriteRenderer spriteRenderer;
+    [SerializeField] private Sprite[] frames;
+    [SerializeField, Min(1f)] private float fps = 7.5f;
+    [SerializeField] private float sortScale = 100f;
+
+    [Header("Interaction")]
+    [SerializeField] private Transform playerTransform;
+    [SerializeField] private ZoneTransitionManager25D zoneManager;
+    [SerializeField] private GameHUD25D hud;
+    [SerializeField, Min(0.4f)] private float interactRadius = 1.2f;
+    [SerializeField] private WaypointEntry[] allWaypoints;
+
+    private static TeleportPillar25D _activeModalOwner;
+
+    private bool _inRange;
+    private bool _modalOpen;
+    private float _animPhase;
+    private Vector2 _scroll;
+
+    private Texture2D _backdropTex;
+    private Texture2D _panelTex;
+    private Texture2D _borderTex;
+    private Texture2D _rowTex;
+    private Texture2D _rowCurrentTex;
+    private Texture2D _btnTex;
+    private Texture2D _btnHoverTex;
+    private Texture2D _pillTex;
+
+    public float InteractRadius => interactRadius;
+    public static bool IsAnyModalOpen => _activeModalOwner != null && _activeModalOwner._modalOpen;
+
+    private void Awake()
+    {
+        if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
+        if (zoneManager == null) zoneManager = FindAnyObjectByType<ZoneTransitionManager25D>(FindObjectsInactive.Include);
+        if (hud == null) hud = FindAnyObjectByType<GameHUD25D>(FindObjectsInactive.Include);
+        if (playerTransform == null)
+        {
+            PlayerMover25D m = FindAnyObjectByType<PlayerMover25D>(FindObjectsInactive.Include);
+            if (m != null) playerTransform = m.transform;
+        }
+        _animPhase = (transform.localPosition.x * 0.43f + transform.localPosition.y * 0.29f);
+        UpdateDepthSort();
+        InitTextures();
+    }
+
+    private void OnDestroy()
+    {
+        if (_activeModalOwner == this)
+        {
+            if (hud != null) hud.SetExternalPanelOpen(false);
+            _activeModalOwner = null;
+        }
+        DestroyTex(_backdropTex);
+        DestroyTex(_panelTex);
+        DestroyTex(_borderTex);
+        DestroyTex(_rowTex);
+        DestroyTex(_rowCurrentTex);
+        DestroyTex(_btnTex);
+        DestroyTex(_btnHoverTex);
+        DestroyTex(_pillTex);
+    }
+
+    private void OnDisable()
+    {
+        if (_modalOpen) CloseModal();
+    }
+
+    private void Update()
+    {
+        // 1. Animate floating crystal & glowing rune pedestal
+        if (spriteRenderer != null && frames != null && frames.Length > 0)
+        {
+            int idx = Mathf.FloorToInt(Time.time * fps + _animPhase) % frames.Length;
+            if (idx < 0) idx += frames.Length;
+            Sprite s = frames[idx];
+            if (s != null && spriteRenderer.sprite != s) spriteRenderer.sprite = s;
+        }
+
+        // 2. Check modal close key
+        if (_modalOpen)
+        {
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            {
+                CloseModal();
+            }
+            return;
+        }
+
+        // 3. Check player proximity inside the same map root
+        bool sameZone = playerTransform != null &&
+                        playerTransform.parent == transform.parent &&
+                        playerTransform.gameObject.activeInHierarchy;
+        if (!sameZone)
+        {
+            _inRange = false;
+            return;
+        }
+
+        Vector2 p = new Vector2(playerTransform.localPosition.x, playerTransform.localPosition.y);
+        Vector2 self = new Vector2(transform.localPosition.x, transform.localPosition.y);
+        _inRange = Vector2.Distance(p, self) <= interactRadius;
+
+        if (_inRange && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+        {
+            if (zoneManager != null && zoneManager.IsTransitioning) return;
+            if (hud != null && hud.IsAnyPanelOpen) return;
+            if (NPCDrawer25D.Instance != null && NPCDrawer25D.Instance.IsOpen) return;
+            if (zoneManager != null && zoneManager.IsMotorcycleRiding)
+            {
+                if (hud != null) hud.ShowToast("Hãy xuống xe trước khi dùng Trụ dịch chuyển!");
+                return;
+            }
+            OpenModal();
+        }
+    }
+
+    public void UpdateDepthSort()
+    {
+        if (spriteRenderer != null)
+        {
+            spriteRenderer.sortingOrder = -Mathf.RoundToInt(transform.localPosition.y * sortScale);
+        }
+    }
+
+    private void OpenModal()
+    {
+        if (_activeModalOwner != null && _activeModalOwner != this)
+        {
+            _activeModalOwner.CloseModal();
+        }
+        _modalOpen = true;
+        _activeModalOwner = this;
+        if (hud != null) hud.SetExternalPanelOpen(true);
+    }
+
+    private void CloseModal()
+    {
+        _modalOpen = false;
+        if (_activeModalOwner == this) _activeModalOwner = null;
+        if (hud != null) hud.SetExternalPanelOpen(false);
+    }
+
+    private void OnGUI()
+    {
+        if (_modalOpen)
+        {
+            DrawTeleportModal();
+            return;
+        }
+
+        if (!_inRange || Camera.main == null) return;
+        if (hud != null && hud.IsAnyPanelOpen) return;
+        if (NPCDrawer25D.Instance != null && NPCDrawer25D.Instance.IsOpen) return;
+
+        // Floating interaction prompt above the glowing crystal
+        Vector3 worldTop = transform.position + transform.up * 1.45f;
+        Vector3 sp = Camera.main.WorldToScreenPoint(worldTop);
+        if (sp.z < 0f) return;
+
+        string label = $"[E] Trụ dịch chuyển • {displayName}";
+        GUIStyle st = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = 13,
+            fontStyle = FontStyle.Bold,
+            alignment = TextAnchor.MiddleCenter
+        };
+        st.normal.textColor = new Color(0.84f, 0.97f, 1f, 1f);
+        Vector2 sz = st.CalcSize(new GUIContent(label));
+        Rect pill = new Rect(sp.x - (sz.x + 22f) * 0.5f, (Screen.height - sp.y) - 18f, sz.x + 22f, 28f);
+        GUI.DrawTexture(new Rect(pill.x - 1f, pill.y - 1f, pill.width + 2f, pill.height + 2f), _borderTex);
+        GUI.DrawTexture(pill, _pillTex);
+        GUI.Label(pill, label, st);
+    }
+
+    private void DrawTeleportModal()
+    {
+        float sw = Screen.width;
+        float sh = Screen.height;
+
+        // Dimmed backdrop
+        GUI.DrawTexture(new Rect(0f, 0f, sw, sh), _backdropTex);
+
+        float pw = Mathf.Min(500f, sw - 40f);
+        int count = allWaypoints != null ? allWaypoints.Length : 0;
+        float rowH = 58f;
+        float contentH = count * (rowH + 8f);
+        float maxListH = Mathf.Min(360f, sh - 210f);
+        float listH = Mathf.Min(contentH, Mathf.Max(120f, maxListH));
+        float ph = listH + 132f;
+        Rect panel = new Rect((sw - pw) * 0.5f, (sh - ph) * 0.5f, pw, ph);
+
+        // Glowing cyan outer rune border + dark obsidian card
+        GUI.DrawTexture(new Rect(panel.x - 2f, panel.y - 2f, panel.width + 4f, panel.height + 4f), _borderTex);
+        GUI.DrawTexture(panel, _panelTex);
+
+        GUIStyle titleSt = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = 18,
+            fontStyle = FontStyle.Bold,
+            alignment = TextAnchor.MiddleCenter
+        };
+        titleSt.normal.textColor = new Color(0.56f, 0.92f, 1f, 1f);
+        GUI.Label(new Rect(panel.x + 16f, panel.y + 14f, panel.width - 32f, 28f), "✦ TRỤ DỊCH CHUYỂN ✦", titleSt);
+
+        GUIStyle subSt = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = 12,
+            alignment = TextAnchor.MiddleCenter
+        };
+        subSt.normal.textColor = new Color(0.76f, 0.84f, 0.92f, 1f);
+        GUI.Label(new Rect(panel.x + 16f, panel.y + 42f, panel.width - 32f, 20f), $"Vị trí hiện tại: {displayName} ({regionLabel})", subSt);
+
+        // Scrollable waypoint destination rows
+        Rect scrollOuter = new Rect(panel.x + 18f, panel.y + 70f, panel.width - 36f, listH);
+        Rect scrollInner = new Rect(0f, 0f, scrollOuter.width - (contentH > listH ? 18f : 0f), Mathf.Max(contentH, listH));
+        _scroll = GUI.BeginScrollView(scrollOuter, _scroll, scrollInner);
+
+        GUIStyle nameSt = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = 14,
+            fontStyle = FontStyle.Bold,
+            alignment = TextAnchor.MiddleLeft
+        };
+        nameSt.normal.textColor = Color.white;
+
+        GUIStyle regionSt = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = 11,
+            alignment = TextAnchor.MiddleLeft
+        };
+        regionSt.normal.textColor = new Color(0.64f, 0.86f, 0.96f, 1f);
+
+        GUIStyle btnSt = new GUIStyle(GUI.skin.button)
+        {
+            fontSize = 12,
+            fontStyle = FontStyle.Bold
+        };
+        btnSt.normal.textColor = new Color(0.06f, 0.14f, 0.22f, 1f);
+        btnSt.hover.textColor = Color.black;
+        btnSt.normal.background = _btnTex;
+        btnSt.hover.background = _btnHoverTex;
+        btnSt.active.background = _btnHoverTex;
+
+        GUIStyle curBadgeSt = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = 11,
+            fontStyle = FontStyle.Bold,
+            alignment = TextAnchor.MiddleCenter
+        };
+        curBadgeSt.normal.textColor = new Color(0.56f, 0.94f, 0.72f, 1f);
+
+        for (int i = 0; i < count; i++)
+        {
+            WaypointEntry wp = allWaypoints[i];
+            bool isHere = wp.id == waypointId;
+            Rect r = new Rect(0f, i * (rowH + 8f), scrollInner.width, rowH);
+            GUI.DrawTexture(r, isHere ? _rowCurrentTex : _rowTex);
+
+            GUI.Label(new Rect(r.x + 14f, r.y + 8f, r.width - 134f, 22f), wp.label, nameSt);
+            GUI.Label(new Rect(r.x + 14f, r.y + 30f, r.width - 134f, 18f), $"Khu vực: {wp.region}", regionSt);
+
+            Rect btnR = new Rect(r.x + r.width - 116f, r.y + 13f, 102f, 32f);
+            if (isHere)
+            {
+                GUI.Label(btnR, "● Đang ở đây", curBadgeSt);
+            }
+            else if (GUI.Button(btnR, "Dịch chuyển", btnSt))
+            {
+                CloseModal();
+                if (zoneManager != null)
+                {
+                    zoneManager.TeleportTo(wp.zone, wp.arrivalLocalPos, PlayerSpriteAnimator25D.FacingDirection.SE, wp.label);
+                }
+                GUI.EndScrollView();
+                return;
+            }
+        }
+        GUI.EndScrollView();
+
+        // Close button
+        GUIStyle closeSt = new GUIStyle(GUI.skin.button)
+        {
+            fontSize = 12,
+            fontStyle = FontStyle.Bold
+        };
+        Rect closeRect = new Rect(panel.x + (panel.width - 128f) * 0.5f, panel.y + panel.height - 46f, 128f, 32f);
+        if (GUI.Button(closeRect, "Đóng (ESC)", closeSt))
+        {
+            CloseModal();
+        }
+    }
+
+    private void InitTextures()
+    {
+        _backdropTex = MakeTex(new Color(0.02f, 0.04f, 0.08f, 0.62f));
+        _panelTex = MakeTex(new Color(0.08f, 0.11f, 0.18f, 0.96f));
+        _borderTex = MakeTex(new Color(0.32f, 0.84f, 0.98f, 0.92f));
+        _rowTex = MakeTex(new Color(0.13f, 0.18f, 0.27f, 0.95f));
+        _rowCurrentTex = MakeTex(new Color(0.10f, 0.26f, 0.24f, 0.95f));
+        _btnTex = MakeTex(new Color(0.42f, 0.88f, 0.98f, 1f));
+        _btnHoverTex = MakeTex(new Color(0.68f, 0.95f, 1f, 1f));
+        _pillTex = MakeTex(new Color(0.06f, 0.12f, 0.20f, 0.90f));
+    }
+
+    private static Texture2D MakeTex(Color c)
+    {
+        Texture2D t = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+        t.SetPixel(0, 0, c);
+        t.Apply();
+        return t;
+    }
+
+    private static void DestroyTex(Texture2D t)
+    {
+        if (t != null) Destroy(t);
+    }
+}

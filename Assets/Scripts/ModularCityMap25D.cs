@@ -167,7 +167,7 @@ public class ModularCityMap25D : MonoBehaviour
     public Vector2 StreetLeftSpawnLocal => GridToLocal(1.8f, 7.2f);
     public Vector2 StreetRightExitLocal => GridToLocal(19.0f, 7.2f);
     public Vector2 StreetRightSpawnLocal => GridToLocal(17.4f, 7.2f);
-    public Vector2 PeronaNpcLocal => GridToLocal(10.4f, 2.2f);
+    public Vector2 PeronaNpcLocal => GridToLocal(11.6f, 2.7f);
     public Vector2 StreetFantasiaReturnLocal => GridToLocal(9.6f, 3.4f);
     public Vector2 StreetBikeSpawnLocal => GridToLocal(13.6f, 5.8f);
 

@@ -22,6 +22,8 @@ public class KnifePickup25D : MonoBehaviour
     private GUIStyle _pillStyle;
     private Texture2D _pillBg;
 
+    public Texture2D KnifeIconTexture => knifeIconTexture;
+
     private void Awake()
     {
         _baseLocalPos = transform.localPosition;
@@ -71,7 +73,7 @@ public class KnifePickup25D : MonoBehaviour
             {
                 id = "knife",
                 displayName = "Dao bếp",
-                description = "Con dao sắc lấy từ trong nhà. Trang bị để tăng sát thương và dùng chiêu chém [K].",
+                description = "Con dao sắc lấy từ trong nhà. Trang bị trong túi đồ [I] để tăng sát thương và chém quái.",
                 category = PlayerInventoryStatus25D.ItemCategory.Weapon,
                 quantity = 1,
                 attackBonus = 12,
@@ -83,7 +85,7 @@ public class KnifePickup25D : MonoBehaviour
         _inRange = false;
         if (hud != null)
         {
-            hud.ShowToast("Đã nhặt: Dao bếp (+12 ATK) — Nhấn [I] để trang bị");
+            hud.ShowToast("Đã nhặt: Dao bếp (+12 ATK) — Nhấn [I] để trang bị!");
         }
         gameObject.SetActive(false);
     }

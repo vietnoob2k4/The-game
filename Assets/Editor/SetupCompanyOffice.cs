@@ -24,7 +24,7 @@ public static class SetupCompanyOffice
         // Superseded by RestorePixelArtMaps.cs (authentic pixel-art mode).
     }
 
-    [MenuItem("Tools/Setup Company Office (Fantasia Style)")]
+    // Superseded by SetupPixelWorldV2.cs.
     public static void MenuRunSetup() => RunSetup(silent: false);
 
     private static void RunSetup(bool silent)

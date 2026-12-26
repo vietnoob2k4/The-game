@@ -27,7 +27,7 @@ public static class SetupGoldShopAndCity
         // Superseded by RestorePixelArtMaps.cs (authentic pixel-art mode).
     }
 
-    [MenuItem("Tools/Setup GoldShop & City Maps (Fantasia Style)")]
+    // Superseded by SetupPixelWorldV2.cs.
     public static void MenuRunSetup() => RunSetup(silent: false);
 
     private static void RunSetup(bool silent)

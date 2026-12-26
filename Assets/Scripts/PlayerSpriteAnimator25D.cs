@@ -286,6 +286,46 @@ public class PlayerSpriteAnimator25D : MonoBehaviour
         UpdateHeldWeaponVisual();
     }
 
+    // Exact fist anchor (local X, local Y, blade Euler Z) matched to each 168x189 frame of MainCharacterMeleeSheet
+    private static readonly Vector3[] MeleeHandSE =
+    {
+        new Vector3( 0.233f, 0.850f,  48f),
+        new Vector3(-0.208f, 0.960f,  78f),
+        new Vector3( 0.325f, 0.817f,  25f),
+        new Vector3( 0.317f, 0.608f, -22f),
+        new Vector3( 0.333f, 0.667f, -14f),
+        new Vector3( 0.254f, 0.850f,  40f),
+    };
+    private static readonly Vector3[] MeleeHandSW =
+    {
+        new Vector3(-0.250f, 0.850f, -48f),
+        new Vector3(-0.250f, 0.925f, -72f),
+        new Vector3(-0.358f, 0.800f, -25f),
+        new Vector3(-0.317f, 0.608f,  22f),
+        new Vector3(-0.325f, 0.658f,  14f),
+        new Vector3(-0.242f, 0.850f, -40f),
+    };
+    private static readonly Vector3[] MeleeHandNE =
+    {
+        new Vector3( 0.217f, 0.875f,  10f),
+        new Vector3( 0.250f, 1.000f,  32f),
+        new Vector3( 0.308f, 0.917f, -12f),
+        new Vector3( 0.367f, 0.650f, -72f),
+        new Vector3( 0.383f, 0.683f, -62f),
+        new Vector3( 0.233f, 0.875f,   6f),
+    };
+    private static readonly Vector3[] MeleeHandNW =
+    {
+        new Vector3(-0.233f, 0.867f, -10f),
+        new Vector3( 0.183f, 1.025f, -32f),
+        new Vector3(-0.333f, 0.900f,  12f),
+        new Vector3(-0.383f, 0.642f,  72f),
+        new Vector3(-0.375f, 0.675f,  62f),
+        new Vector3(-0.217f, 0.867f,  -6f),
+    };
+
+    private const float WeaponVisualScale = 1.35f;
+
     private void UpdateHeldWeaponVisual()
     {
         if (heldWeaponRenderer == null)
@@ -293,50 +333,59 @@ public class PlayerSpriteAnimator25D : MonoBehaviour
             return;
         }
 
-        bool hasKnife = !_weaponVisualHidden && inventory != null && inventory.EquippedWeaponId == "knife";
-        if (!hasKnife)
+        // Display held weapon when equipped (distinct blade scale & metallic tint per weapon tier)
+        bool hasWeapon = !_weaponVisualHidden && inventory != null && inventory.HasEquippedWeapon;
+        if (!hasWeapon)
         {
             heldWeaponRenderer.enabled = false;
+            heldWeaponRenderer.color = Color.white;
             return;
         }
 
+        float weaponScale = WeaponVisualScale;
+        Color weaponTint = Color.white;
+        switch (inventory.EquippedWeaponId)
+        {
+            case "iron_sword":
+                weaponScale = 1.58f;
+                weaponTint = new Color(0.84f, 0.90f, 0.96f, 1f);
+                break;
+            case "steel_longsword":
+                weaponScale = 1.74f;
+                weaponTint = new Color(0.92f, 0.97f, 1.0f, 1f);
+                break;
+            case "wolfking_greatsword":
+                weaponScale = 1.95f;
+                weaponTint = new Color(0.70f, 0.92f, 1.0f, 1f);
+                break;
+        }
+
         heldWeaponRenderer.enabled = true;
+        heldWeaponRenderer.color = weaponTint;
 
         Sprite knifeSprite = knifeSE;
-        Vector3 localPos = new Vector3(0.20f, 0.56f, 0f);
-        float baseAngle = -14f;
+        Vector2 gripUV = new Vector2(0.23f, 0.70f);
+        Vector2 handPos;
+        float angleZ;
         int orderDelta = 1;
-        float swingDir = -1f;
 
         switch (currentFacing)
         {
             case FacingDirection.SE:
                 knifeSprite = knifeSE;
-                localPos = new Vector3(0.20f, 0.56f, 0f);
-                baseAngle = -14f;
-                orderDelta = 1;
-                swingDir = -1f;
+                gripUV = new Vector2(0.23f, 0.70f);
                 break;
             case FacingDirection.SW:
                 knifeSprite = knifeSW;
-                localPos = new Vector3(-0.20f, 0.56f, 0f);
-                baseAngle = 14f;
-                orderDelta = 1;
-                swingDir = 1f;
+                gripUV = new Vector2(0.77f, 0.70f);
                 break;
             case FacingDirection.NE:
                 knifeSprite = knifeNE;
-                localPos = new Vector3(0.22f, 0.60f, 0f);
-                baseAngle = 10f;
-                orderDelta = -1;
-                swingDir = -1f;
+                gripUV = new Vector2(0.24f, 0.27f);
                 break;
             case FacingDirection.NW:
                 knifeSprite = knifeNW;
-                localPos = new Vector3(-0.22f, 0.60f, 0f);
-                baseAngle = -10f;
-                orderDelta = -1;
-                swingDir = 1f;
+                gripUV = new Vector2(0.76f, 0.27f);
                 break;
         }
 
@@ -345,22 +394,63 @@ public class PlayerSpriteAnimator25D : MonoBehaviour
             heldWeaponRenderer.sprite = knifeSprite;
         }
 
-        float bobY = 0f;
-        float swingAngle = 0f;
         if (_attackState == AttackState.MeleeSwing)
         {
-            float t = _frameIndex / 5f;
-            swingAngle = Mathf.Lerp(-55f, 70f, t) * swingDir;
-            localPos.x += swingDir * -0.10f * Mathf.Sin(t * Mathf.PI);
-            localPos.y += 0.04f * Mathf.Sin(t * Mathf.PI);
+            Vector3[] anchors = currentFacing == FacingDirection.SE ? MeleeHandSE
+                : (currentFacing == FacingDirection.SW ? MeleeHandSW
+                    : (currentFacing == FacingDirection.NE ? MeleeHandNE : MeleeHandNW));
+            int f = Mathf.Clamp(_frameIndex, 0, anchors.Length - 1);
+            handPos = new Vector2(anchors[f].x, anchors[f].y);
+            angleZ = anchors[f].z;
+            orderDelta = 1;
         }
-        else if (_frameIndex > 0)
+        else
         {
-            bobY = ((_frameIndex % 2 == 0) ? 0.025f : -0.015f);
+            // Idle / Walk hand anchor aligned to MainCharacterSheet & MainCharacterBrownSheet
+            float bobY = _frameIndex > 0 ? ((_frameIndex % 2 == 0) ? 0.022f : -0.014f) : 0f;
+            switch (currentFacing)
+            {
+                case FacingDirection.SE:
+                    handPos = new Vector2(0.19f, 0.52f + bobY);
+                    angleZ = 24f;
+                    orderDelta = 1;
+                    break;
+                case FacingDirection.SW:
+                    handPos = new Vector2(-0.20f, 0.52f + bobY);
+                    angleZ = -24f;
+                    orderDelta = 1;
+                    break;
+                case FacingDirection.NE:
+                    handPos = new Vector2(0.19f, 0.45f + bobY);
+                    angleZ = -6f;
+                    orderDelta = 1;
+                    break;
+                default: // NW
+                    handPos = new Vector2(-0.19f, 0.45f + bobY);
+                    angleZ = 6f;
+                    orderDelta = 1;
+                    break;
+            }
         }
 
-        heldWeaponRenderer.transform.localPosition = new Vector3(localPos.x, localPos.y + bobY, 0f);
-        heldWeaponRenderer.transform.localRotation = Quaternion.Euler(0f, 0f, baseAngle + swingAngle);
+        heldWeaponRenderer.transform.localScale = Vector3.one * weaponScale;
+        Quaternion rot = Quaternion.Euler(0f, 0f, angleZ);
+
+        // Offset sprite center so rotation pivots directly around the handle grip inside the player's fist!
+        Vector3 centerOffset = Vector3.zero;
+        Sprite activeSprite = heldWeaponRenderer.sprite;
+        if (activeSprite != null && activeSprite.pixelsPerUnit > 0f)
+        {
+            Vector2 spriteSize = new Vector2(activeSprite.rect.width, activeSprite.rect.height) / activeSprite.pixelsPerUnit;
+            Vector2 pivotUV = new Vector2(
+                activeSprite.pivot.x / Mathf.Max(1f, activeSprite.rect.width),
+                activeSprite.pivot.y / Mathf.Max(1f, activeSprite.rect.height));
+            Vector2 gripFromPivot = Vector2.Scale(gripUV - pivotUV, spriteSize) * weaponScale;
+            centerOffset = rot * new Vector3(gripFromPivot.x, gripFromPivot.y, 0f);
+        }
+
+        heldWeaponRenderer.transform.localPosition = new Vector3(handPos.x, handPos.y, 0f) - centerOffset;
+        heldWeaponRenderer.transform.localRotation = rot;
         heldWeaponRenderer.sortingOrder = spriteRenderer.sortingOrder + orderDelta;
     }
 }

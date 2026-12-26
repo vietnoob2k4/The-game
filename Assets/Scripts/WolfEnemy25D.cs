@@ -38,6 +38,7 @@ public class WolfEnemy25D : MonoBehaviour
     [SerializeField] private int expReward = 25;
     [SerializeField] private int goldReward = 50;
     [SerializeField] private float respawnSeconds = 15f;
+    [SerializeField] private float respawnMaxSeconds = 0f;
 
     [Header("Behavior")]
     [SerializeField] private float moveSpeed = 1.45f;
@@ -86,16 +87,17 @@ public class WolfEnemy25D : MonoBehaviour
         if (_hp <= 0)
         {
             _dead = true;
-            _respawnTimer = respawnSeconds;
+            _respawnTimer = GetRespawnDuration();
             if (spriteRenderer != null) spriteRenderer.enabled = false;
             if (grantReward)
             {
                 bool leveledUp = inventory != null && inventory.AddExpAndGold(expReward, goldReward);
                 if (hud != null)
                 {
+                    string bossNote = isBoss ? " • Boss hồi sinh sau ~3-5 phút" : "";
                     string msg = leveledUp
-                        ? $"{attackerName} hạ {enemyName}! +{expReward} EXP • LÊN CẤP!"
-                        : $"{attackerName} hạ {enemyName}! +{expReward} EXP • +{goldReward:N0} G";
+                        ? $"{attackerName} hạ {enemyName}! +{expReward} EXP • LÊN CẤP!{bossNote}"
+                        : $"{attackerName} hạ {enemyName}! +{expReward} EXP • +{goldReward:N0} G{bossNote}";
                     hud.ShowToast(msg);
                 }
             }
@@ -246,12 +248,14 @@ public class WolfEnemy25D : MonoBehaviour
         bool melee = (kb != null && kb.kKey.wasPressedThisFrame) ||
                      (mouse != null && mouse.rightButton.wasPressedThisFrame);
 
+        bool hasWeapon = inventory != null && inventory.HasEquippedWeapon;
+        bool isMeleeHit = melee || (punch && hasWeapon);
         if (!punch && !melee) return;
-        if (melee && inventory != null && !inventory.HasEquippedWeapon) return;
+        if (melee && !hasWeapon) return;
 
         _playerAttackCooldown = 0.28f;
         int atk = inventory != null ? inventory.TotalAttack : 5;
-        int dmg = melee ? atk + 4 : atk;
+        int dmg = isMeleeHit ? atk + 4 : atk;
         _hp -= dmg;
         _hitFlashTimer = 0.16f;
 
@@ -266,14 +270,15 @@ public class WolfEnemy25D : MonoBehaviour
         if (_hp <= 0)
         {
             _dead = true;
-            _respawnTimer = respawnSeconds;
+            _respawnTimer = GetRespawnDuration();
             if (spriteRenderer != null) spriteRenderer.enabled = false;
             bool leveledUp = inventory != null && inventory.AddExpAndGold(expReward, goldReward);
             if (hud != null)
             {
+                string bossNote = isBoss ? " • Boss hồi sinh sau ~3-5 phút" : "";
                 string msg = leveledUp
-                    ? $"Hạ gục {enemyName}! +{expReward} EXP • LÊN CẤP!"
-                    : $"Hạ gục {enemyName}! +{expReward} EXP • +{goldReward:N0} G";
+                    ? $"Hạ gục {enemyName}! +{expReward} EXP • LÊN CẤP!{bossNote}"
+                    : $"Hạ gục {enemyName}! +{expReward} EXP • +{goldReward:N0} G{bossNote}";
                 hud.ShowToast(msg);
             }
         }
@@ -283,17 +288,31 @@ public class WolfEnemy25D : MonoBehaviour
         }
     }
 
+    private float GetRespawnDuration()
+    {
+        return respawnMaxSeconds > respawnSeconds
+            ? Random.Range(respawnSeconds, respawnMaxSeconds)
+            : respawnSeconds;
+    }
+
     private void Respawn()
     {
         _dead = false;
         _hp = maxHp;
-        transform.localPosition = new Vector3(_homePos.x, _homePos.y, 0f);
+        float jitter = isBoss ? 0.15f : 0.45f;
+        Vector2 spawnPos = _homePos + new Vector2(Random.Range(-jitter, jitter), Random.Range(-jitter * 0.5f, jitter * 0.5f));
+        transform.localPosition = new Vector3(spawnPos.x, spawnPos.y, 0f);
+        _patrolTarget = _homePos;
         if (spriteRenderer != null)
         {
             spriteRenderer.enabled = true;
             spriteRenderer.color = _baseColor;
         }
         UpdateDepthSort();
+        if (isBoss && hud != null && playerTransform != null && playerTransform.parent == transform.parent && playerTransform.gameObject.activeInHierarchy)
+        {
+            hud.ShowToast($"{enemyName} đã hồi sinh!");
+        }
     }
 
     private void SetFacingFromVector(Vector2 dir)

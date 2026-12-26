@@ -363,7 +363,9 @@ public class CompanionNPC25D : MonoBehaviour
         actions.Add(new NPCDrawer25D.DrawerAction("Nói chuyện", () => AdvanceLine(drawer)));
         actions.Add(new NPCDrawer25D.DrawerAction("Đóng", () => drawer.Close(this)));
 
-        Sprite portrait = spriteRenderer != null ? spriteRenderer.sprite : (walkSE != null && walkSE.Length > 0 ? walkSE[0] : null);
+        Sprite portrait = (walkSW != null && walkSW.Length > 0 && walkSW[0] != null) ? walkSW[0]
+            : ((walkSE != null && walkSE.Length > 0 && walkSE[0] != null) ? walkSE[0]
+                : (spriteRenderer != null ? spriteRenderer.sprite : null));
         drawer.Open(this, npcName, msg, portrait, actions);
     }
 

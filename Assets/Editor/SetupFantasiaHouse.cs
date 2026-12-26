@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 [InitializeOnLoad]
 public static class SetupFantasiaHouse
 {
-    private const string MarkerPath = "Library/SetupFantasiaHouse_v1.done";
+    private const string MarkerPath = "Library/SetupFantasiaHouse_v2.done";
     private const string TargetScenePath = "Assets/Scenes/SampleScene.unity";
     private const string FHTiles = "Assets/Sprites/FantasiaHouseTiles";
     private const string GoldTiles = "Assets/Sprites/GoldShopTiles";

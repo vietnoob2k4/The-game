@@ -50,7 +50,7 @@ public static class SetupFantasiaForest
         };
     }
 
-    [MenuItem("Tools/Setup Fantasia Forest")]
+    // Menu disabled to prevent overwriting the pixel-art FantasiaHouseRoot. Use Tools/Upgrade Fantasia Forest V2 instead.
     public static void MenuRunSetup()
     {
         RunSetup(silent: false);

@@ -136,7 +136,7 @@ public class CaveExpMerchantNPC25D : MonoBehaviour
         actions.Add(new NPCDrawer25D.DrawerAction("Nói chuyện", () => AdvanceLine(drawer)));
         actions.Add(new NPCDrawer25D.DrawerAction("Đóng", () => drawer.Close(this)));
 
-        Sprite portrait = spriteRenderer != null ? spriteRenderer.sprite : idleSE;
+        Sprite portrait = idleSW != null ? idleSW : (idleSE != null ? idleSE : (spriteRenderer != null ? spriteRenderer.sprite : null));
         drawer.Open(this, npcName, msg, portrait, actions);
     }
 
