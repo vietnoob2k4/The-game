@@ -15,11 +15,17 @@ using UnityEngine.SceneManagement;
 [InitializeOnLoad]
 public static class SetupFantasiaForest
 {
-    private const string MarkerPath = "Library/SetupFantasiaForest_v18.done";
+    private const string MarkerPath = "Library/SetupFantasiaForest_v22.done";
     private const string TargetScenePath = "Assets/Scenes/SampleScene.unity";
     private const string SpritesFolder = "Assets/Sprites/FantasiaForest";
     private const string WolfSheetPath = "Assets/Sprites/FantasiaForest/WolfSheet.png";
     private const string WolfKingSheetPath = "Assets/Sprites/FantasiaForest/WolfKingSheet.png";
+    private const string GoblinSheetPath = "Assets/Sprites/FantasiaForest/GoblinSheet.png";
+    private const string GoblinAttackSheetPath = "Assets/Sprites/FantasiaForest/GoblinAttackSheet.png";
+    private const string GoblinKingWalkPath = "Assets/Sprites/FantasiaForest/GoblinKingWalkSheet.png";
+    private const string GoblinKingAttackPath = "Assets/Sprites/FantasiaForest/GoblinKingAttackSheet.png";
+    private const string GoblinSlayerWalkPath = "Assets/Sprites/FantasiaForest/GoblinSlayerWalkSheet.png";
+    private const string GoblinSlayerAttackPath = "Assets/Sprites/FantasiaForest/GoblinSlayerAttackSheet.png";
     private const string BoudicaWalkPath = "Assets/Sprites/FantasiaForest/BoudicaWalkSheet.png";
     private const string BoudicaAttackPath = "Assets/Sprites/FantasiaForest/BoudicaAttackSheet.png";
     private const string VillageGuardSheetPath = "Assets/Sprites/FantasiaForest/VillageGuardSheet.png";
@@ -121,11 +127,12 @@ public static class SetupFantasiaForest
                 sgSo.FindProperty("actionMode").enumValueIndex = (int)NeighborNPC25D.ActionMode.GoToFantasia;
                 sgSo.FindProperty("zoneManager").objectReferenceValue = zm;
                 sgSo.FindProperty("returnToCityMode").boolValue = false;
+                sgSo.FindProperty("promptLabel").stringValue = "[E] Perona";
                 SerializedProperty lines = sgSo.FindProperty("dialogueLines");
                 lines.arraySize = 3;
-                lines.GetArrayElementAtIndex(0).stringValue = "Cô gái tóc hồng: Tớ biết lối bí mật dẫn tới Fantasia đấy! Cậu muốn đi tới khu rừng khởi đầu cùng tớ không?";
-                lines.GetArrayElementAtIndex(1).stringValue = "Cô gái tóc hồng: Khu rừng Fantasia rộng lớn lắm, có dòng suối, cầu gỗ và cổ thụ khắp nơi!";
-                lines.GetArrayElementAtIndex(2).stringValue = "Cô gái tóc hồng: Bấm \"Đi tới Fantasia\" bất cứ lúc nào cậu sẵn sàng nhé!";
+                lines.GetArrayElementAtIndex(0).stringValue = "Perona: Tớ biết lối bí mật dẫn tới Fantasia đấy! Cậu muốn đi tới khu rừng khởi đầu cùng tớ không?";
+                lines.GetArrayElementAtIndex(1).stringValue = "Perona: Khu rừng Fantasia rộng lớn lắm, có dòng suối, cầu gỗ và cổ thụ khắp nơi!";
+                lines.GetArrayElementAtIndex(2).stringValue = "Perona: Bấm \"Đi tới Fantasia\" bất cứ lúc nào cậu sẵn sàng nhé!";
                 sgSo.ApplyModifiedPropertiesWithoutUndo();
             }
         }
@@ -178,6 +185,15 @@ public static class SetupFantasiaForest
         // 2b2. Spawn the Wolf King Boss in the far north-east corner of the forest
         SpawnWolfKingBoss(forestRoot.transform, forestMap, player, spriteMat);
 
+        // 2b3. Slice & spawn Goblin monsters in the north-west quadrant of Fantasia Forest
+        SpawnFantasiaGoblins(forestRoot.transform, forestMap, player, spriteMat);
+
+        // 2b4. Spawn Goblin Slayer fighting the Goblins in the north-west quadrant (recruitable companion)
+        SpawnGoblinSlayerCompanion(forestRoot.transform, forestMap, player, spriteMat);
+
+        // 2b5. Spawn the Goblin King Boss deep in the far north-west corner behind the Goblin pack
+        SpawnGoblinKingBoss(forestRoot.transform, forestMap, player, spriteMat);
+
         // 2c. Place recruitable companion Boudica outside the cottage
         SpawnBoudicaCompanion(forestRoot.transform, forestMap, player, spriteMat);
 
@@ -219,14 +235,14 @@ public static class SetupFantasiaForest
             gSo.FindProperty("idleSW").objectReferenceValue = sgSW;
             gSo.FindProperty("idleNE").objectReferenceValue = sgNE;
             gSo.FindProperty("idleNW").objectReferenceValue = sgNW;
-            gSo.FindProperty("promptLabel").stringValue = "[E] Cô gái tóc hồng";
+            gSo.FindProperty("promptLabel").stringValue = "[E] Perona";
             gSo.FindProperty("actionMode").enumValueIndex = (int)NeighborNPC25D.ActionMode.GoToFantasia;
             gSo.FindProperty("zoneManager").objectReferenceValue = zm;
             gSo.FindProperty("returnToCityMode").boolValue = true;
             SerializedProperty gLines = gSo.FindProperty("dialogueLines");
             gLines.arraySize = 2;
-            gLines.GetArrayElementAtIndex(0).stringValue = "Cô gái tóc hồng: Chào mừng đến với khu rừng khởi đầu của Fantasia! Cứ tự do khám phá nhé.";
-            gLines.GetArrayElementAtIndex(1).stringValue = "Cô gái tóc hồng: Khi nào muốn quay lại thành phố thì gọi tớ nhé!";
+            gLines.GetArrayElementAtIndex(0).stringValue = "Perona: Chào mừng đến với khu rừng khởi đầu của Fantasia! Cứ tự do khám phá nhé.";
+            gLines.GetArrayElementAtIndex(1).stringValue = "Perona: Khi nào muốn quay lại thành phố thì gọi tớ nhé!";
             gSo.ApplyModifiedPropertiesWithoutUndo();
             gNpc.UpdateDepthSort();
         }
@@ -760,6 +776,142 @@ public static class SetupFantasiaForest
         comp.UpdateDepthSort();
     }
 
+    private static void SpawnGoblinSlayerCompanion(Transform forestRoot, FantasiaForestMap25D forestMap, PlayerMover25D player, Material spriteMat)
+    {
+        if (!File.Exists(GoblinSlayerWalkPath) || !File.Exists(GoblinSlayerAttackPath)) return;
+
+        float[] rowY = { 567f, 378f, 189f, 0f };
+        float[] pivotY = { 8f / 189f, 8f / 189f, 8f / 189f, 8f / 189f };
+        Sprite[][] walkFrames = SliceCharacterGridSheet(
+            GoblinSlayerWalkPath, "GoblinSlayerWalk", 120f, startCol: 0, frameCount: 8, cellW: 168f, cellH: 189f,
+            rowRectY: rowY, rowPivotY: pivotY);
+        Sprite[][] atkFrames = SliceCharacterGridSheet(
+            GoblinSlayerAttackPath, "GoblinSlayerAtk", 120f, startCol: 0, frameCount: 8, cellW: 168f, cellH: 189f,
+            rowRectY: rowY, rowPivotY: pivotY);
+
+        if (walkFrames == null || atkFrames == null) return;
+
+        GameObject gsObj = new GameObject("GoblinSlayer_NPC");
+        gsObj.transform.SetParent(forestRoot, false);
+        // Right in the middle of the north-west Goblin pack so the player finds him actively fighting them
+        Vector2 pos = forestMap.GridToLocal(10, 10);
+        gsObj.transform.localPosition = new Vector3(pos.x, pos.y, 0f);
+        gsObj.transform.localScale = Vector3.one * 0.50f;
+
+        SpriteRenderer gsSr = gsObj.AddComponent<SpriteRenderer>();
+        gsSr.sprite = walkFrames[0][0];
+        if (spriteMat != null) gsSr.sharedMaterial = spriteMat;
+
+        GameHUD25D hud = Object.FindAnyObjectByType<GameHUD25D>(FindObjectsInactive.Include);
+        CompanionNPC25D comp = gsObj.AddComponent<CompanionNPC25D>();
+        SerializedObject cSo = new SerializedObject(comp);
+        cSo.FindProperty("spriteRenderer").objectReferenceValue = gsSr;
+        if (player != null) cSo.FindProperty("playerTransform").objectReferenceValue = player.transform;
+        if (hud != null) cSo.FindProperty("hud").objectReferenceValue = hud;
+        cSo.FindProperty("npcName").stringValue = "Goblin Slayer";
+        cSo.FindProperty("promptLabel").stringValue = "[E] Goblin Slayer";
+        cSo.FindProperty("followDistance").floatValue = 0.85f;
+        cSo.FindProperty("moveSpeed").floatValue = 2.15f;
+        cSo.FindProperty("walkFps").floatValue = 9f;
+        cSo.FindProperty("attackFps").floatValue = 13f;
+        cSo.FindProperty("attackDamage").intValue = 14;
+        cSo.FindProperty("combatSearchRadius").floatValue = 4.5f;
+        cSo.FindProperty("attackRange").floatValue = 0.98f;
+        cSo.FindProperty("attackCooldown").floatValue = 0.95f;
+        cSo.FindProperty("interactRadius").floatValue = 1.25f;
+        cSo.FindProperty("fightBeforeRecruit").boolValue = true;
+        cSo.FindProperty("guardRadius").floatValue = 4.2f;
+        cSo.FindProperty("preferredTargetName").stringValue = "Goblin";
+        cSo.FindProperty("recruitMessage").stringValue = "Được. Nếu trên đường có goblin, ta sẽ đi cùng ngươi.";
+
+        SerializedProperty lines = cSo.FindProperty("dialogueLines");
+        lines.arraySize = 3;
+        lines.GetArrayElementAtIndex(0).stringValue = "Goblin Slayer: ...Chỉ là một ổ goblin nhỏ thôi. Ta sẽ tiêu diệt hết.";
+        lines.GetArrayElementAtIndex(1).stringValue = "Goblin Slayer: Ngươi cũng đi săn ở khu rừng tây bắc này à? Cẩn thận đấy.";
+        lines.GetArrayElementAtIndex(2).stringValue = "Goblin Slayer: Goblin không bao giờ dừng lại cho đến khi con cuối cùng ngã xuống.";
+
+        AssignSpriteArray(cSo.FindProperty("walkSE"), walkFrames[0]);
+        AssignSpriteArray(cSo.FindProperty("walkSW"), walkFrames[1]);
+        AssignSpriteArray(cSo.FindProperty("walkNE"), walkFrames[2]);
+        AssignSpriteArray(cSo.FindProperty("walkNW"), walkFrames[3]);
+        AssignSpriteArray(cSo.FindProperty("attackSE"), atkFrames[0]);
+        AssignSpriteArray(cSo.FindProperty("attackSW"), atkFrames[1]);
+        AssignSpriteArray(cSo.FindProperty("attackNE"), atkFrames[2]);
+        AssignSpriteArray(cSo.FindProperty("attackNW"), atkFrames[3]);
+
+        cSo.ApplyModifiedPropertiesWithoutUndo();
+        comp.UpdateDepthSort();
+    }
+
+    private static void SpawnGoblinKingBoss(Transform forestRoot, FantasiaForestMap25D forestMap, PlayerMover25D player, Material spriteMat)
+    {
+        if (!File.Exists(GoblinKingWalkPath)) return;
+
+        float[] rowY = { 567f, 378f, 189f, 0f };
+        float[] pivotY = { 17f / 189f, 17f / 189f, 17f / 189f, 17f / 189f };
+        Sprite[][] walkFrames = SliceCharacterGridSheet(
+            GoblinKingWalkPath, "GoblinKingWalk", 120f, startCol: 0, frameCount: 8, cellW: 168f, cellH: 189f,
+            rowRectY: rowY, rowPivotY: pivotY);
+
+        if (walkFrames == null || walkFrames.Length < 4 || walkFrames[0].Length == 0) return;
+
+        Sprite[][] atkFrames = null;
+        if (File.Exists(GoblinKingAttackPath))
+        {
+            atkFrames = SliceCharacterGridSheet(
+                GoblinKingAttackPath, "GoblinKingAtk", 120f, startCol: 0, frameCount: 8, cellW: 168f, cellH: 189f,
+                rowRectY: rowY, rowPivotY: pivotY);
+        }
+
+        PlayerInventoryStatus25D inv = Object.FindAnyObjectByType<PlayerInventoryStatus25D>(FindObjectsInactive.Include);
+        GameHUD25D hud = Object.FindAnyObjectByType<GameHUD25D>(FindObjectsInactive.Include);
+
+        GameObject bossObj = new GameObject("GoblinKing_Boss");
+        bossObj.transform.SetParent(forestRoot, false);
+        // Far north-west corner behind the Goblin pack and Goblin Slayer
+        Vector2 cornerPos = forestMap.GridToLocal(5, 5);
+        bossObj.transform.localPosition = new Vector3(cornerPos.x, cornerPos.y, 0f);
+        bossObj.transform.localScale = Vector3.one * 0.88f;
+
+        SpriteRenderer bSr = bossObj.AddComponent<SpriteRenderer>();
+        bSr.sprite = walkFrames[0][0]; // SE facing toward incoming challengers
+        if (spriteMat != null) bSr.sharedMaterial = spriteMat;
+
+        WolfEnemy25D boss = bossObj.AddComponent<WolfEnemy25D>();
+        SerializedObject bSo = new SerializedObject(boss);
+        bSo.FindProperty("spriteRenderer").objectReferenceValue = bSr;
+        if (player != null) bSo.FindProperty("playerTransform").objectReferenceValue = player.transform;
+        if (inv != null) bSo.FindProperty("inventory").objectReferenceValue = inv;
+        if (hud != null) bSo.FindProperty("hud").objectReferenceValue = hud;
+        bSo.FindProperty("enemyName").stringValue = "Vua Goblin";
+        bSo.FindProperty("attackVerb").stringValue = "đập";
+        bSo.FindProperty("isBoss").boolValue = true;
+        bSo.FindProperty("maxHp").intValue = 220;
+        bSo.FindProperty("attackDamage").intValue = 20;
+        bSo.FindProperty("expReward").intValue = 200;
+        bSo.FindProperty("goldReward").intValue = 450;
+        bSo.FindProperty("respawnSeconds").floatValue = 45f;
+        bSo.FindProperty("moveSpeed").floatValue = 1.45f;
+        bSo.FindProperty("patrolRadius").floatValue = 1.3f;
+        bSo.FindProperty("aggroRadius").floatValue = 4.2f;
+        bSo.FindProperty("leashRadius").floatValue = 8.0f;
+        bSo.FindProperty("biteRadius").floatValue = 0.95f;
+        AssignSpriteArray(bSo.FindProperty("framesSE"), walkFrames[0]);
+        AssignSpriteArray(bSo.FindProperty("framesSW"), walkFrames[1]);
+        AssignSpriteArray(bSo.FindProperty("framesNE"), walkFrames[2]);
+        AssignSpriteArray(bSo.FindProperty("framesNW"), walkFrames[3]);
+        if (atkFrames != null && atkFrames.Length >= 4 && atkFrames[0].Length > 0)
+        {
+            AssignSpriteArray(bSo.FindProperty("attackSE"), atkFrames[0]);
+            AssignSpriteArray(bSo.FindProperty("attackSW"), atkFrames[1]);
+            AssignSpriteArray(bSo.FindProperty("attackNE"), atkFrames[2]);
+            AssignSpriteArray(bSo.FindProperty("attackNW"), atkFrames[3]);
+            bSo.FindProperty("attackFps").floatValue = 12f;
+        }
+        bSo.ApplyModifiedPropertiesWithoutUndo();
+        boss.UpdateDepthSort();
+    }
+
     private static void SpawnWolfKingBoss(Transform forestRoot, FantasiaForestMap25D forestMap, PlayerMover25D player, Material spriteMat)
     {
         if (!File.Exists(WolfKingSheetPath)) return;
@@ -860,6 +1012,86 @@ public static class SetupFantasiaForest
             AssignSpriteArray(wSo.FindProperty("framesNW"), wolfFrames[3]);
             wSo.ApplyModifiedPropertiesWithoutUndo();
             w.UpdateDepthSort();
+        }
+    }
+
+    private static void SpawnFantasiaGoblins(Transform forestRoot, FantasiaForestMap25D forestMap, PlayerMover25D player, Material spriteMat)
+    {
+        if (!File.Exists(GoblinSheetPath)) return;
+
+        float[] goblinRowY = { 567f, 378f, 189f, 0f };
+        float[] goblinPivotY = { 17f / 189f, 17f / 189f, 17f / 189f, 17f / 189f };
+        Sprite[][] goblinFrames = SliceCharacterGridSheet(
+            GoblinSheetPath, "Goblin", 120f, startCol: 0, frameCount: 8, cellW: 168f, cellH: 189f,
+            rowRectY: goblinRowY, rowPivotY: goblinPivotY);
+
+        if (goblinFrames == null || goblinFrames.Length < 4 || goblinFrames[0].Length == 0) return;
+
+        Sprite[][] goblinAtkFrames = null;
+        if (File.Exists(GoblinAttackSheetPath))
+        {
+            goblinAtkFrames = SliceCharacterGridSheet(
+                GoblinAttackSheetPath, "GoblinAtk", 120f, startCol: 0, frameCount: 8, cellW: 168f, cellH: 189f,
+                rowRectY: goblinRowY, rowPivotY: goblinPivotY);
+        }
+
+        // North-west quadrant of Fantasia Forest (low gx, low gy — bamboo grove area, away from river)
+        Vector2Int[] spawnSpots =
+        {
+            new Vector2Int(8, 8),
+            new Vector2Int(11, 10),
+            new Vector2Int(13, 8),
+            new Vector2Int(10, 14),
+            new Vector2Int(7, 12)
+        };
+
+        PlayerInventoryStatus25D inv = Object.FindAnyObjectByType<PlayerInventoryStatus25D>(FindObjectsInactive.Include);
+        GameHUD25D hud = Object.FindAnyObjectByType<GameHUD25D>(FindObjectsInactive.Include);
+
+        for (int i = 0; i < spawnSpots.Length; i++)
+        {
+            GameObject goblinObj = new GameObject($"Goblin_{i + 1}");
+            goblinObj.transform.SetParent(forestRoot, false);
+            Vector2 pos = forestMap.GridToLocal(spawnSpots[i].x, spawnSpots[i].y);
+            goblinObj.transform.localPosition = new Vector3(pos.x, pos.y, 0f);
+            goblinObj.transform.localScale = Vector3.one * 0.52f;
+
+            SpriteRenderer gSr = goblinObj.AddComponent<SpriteRenderer>();
+            gSr.sprite = goblinFrames[0][0];
+            if (spriteMat != null) gSr.sharedMaterial = spriteMat;
+
+            WolfEnemy25D g = goblinObj.AddComponent<WolfEnemy25D>();
+            SerializedObject gSo = new SerializedObject(g);
+            gSo.FindProperty("spriteRenderer").objectReferenceValue = gSr;
+            if (player != null) gSo.FindProperty("playerTransform").objectReferenceValue = player.transform;
+            if (inv != null) gSo.FindProperty("inventory").objectReferenceValue = inv;
+            if (hud != null) gSo.FindProperty("hud").objectReferenceValue = hud;
+            gSo.FindProperty("enemyName").stringValue = "Goblin";
+            gSo.FindProperty("attackVerb").stringValue = "đánh";
+            gSo.FindProperty("maxHp").intValue = 45;
+            gSo.FindProperty("attackDamage").intValue = 10;
+            gSo.FindProperty("expReward").intValue = 35;
+            gSo.FindProperty("goldReward").intValue = 65;
+            gSo.FindProperty("respawnSeconds").floatValue = 18f;
+            gSo.FindProperty("moveSpeed").floatValue = 1.35f;
+            gSo.FindProperty("patrolRadius").floatValue = 1.8f;
+            gSo.FindProperty("aggroRadius").floatValue = 3.5f;
+            gSo.FindProperty("leashRadius").floatValue = 6.5f;
+            gSo.FindProperty("biteRadius").floatValue = 0.72f;
+            AssignSpriteArray(gSo.FindProperty("framesSE"), goblinFrames[0]);
+            AssignSpriteArray(gSo.FindProperty("framesSW"), goblinFrames[1]);
+            AssignSpriteArray(gSo.FindProperty("framesNE"), goblinFrames[2]);
+            AssignSpriteArray(gSo.FindProperty("framesNW"), goblinFrames[3]);
+            if (goblinAtkFrames != null && goblinAtkFrames.Length >= 4 && goblinAtkFrames[0].Length > 0)
+            {
+                AssignSpriteArray(gSo.FindProperty("attackSE"), goblinAtkFrames[0]);
+                AssignSpriteArray(gSo.FindProperty("attackSW"), goblinAtkFrames[1]);
+                AssignSpriteArray(gSo.FindProperty("attackNE"), goblinAtkFrames[2]);
+                AssignSpriteArray(gSo.FindProperty("attackNW"), goblinAtkFrames[3]);
+                gSo.FindProperty("attackFps").floatValue = 13f;
+            }
+            gSo.ApplyModifiedPropertiesWithoutUndo();
+            g.UpdateDepthSort();
         }
     }
 

@@ -703,12 +703,12 @@ public static class Setup25DScene
             nb2So.FindProperty("idleSW").objectReferenceValue = hallNeighbor2Frames[1][0];
             nb2So.FindProperty("idleNE").objectReferenceValue = hallNeighbor2Frames[2][0];
             nb2So.FindProperty("idleNW").objectReferenceValue = hallNeighbor2Frames[3][0];
-            nb2So.FindProperty("promptLabel").stringValue = "[E] Hàng xóm phòng bên";
+            nb2So.FindProperty("promptLabel").stringValue = "[E] Nonko";
             SerializedProperty nb2Lines = nb2So.FindProperty("dialogueLines");
             nb2Lines.arraySize = 3;
-            nb2Lines.GetArrayElementAtIndex(0).stringValue = "Hàng xóm phòng bên: Ơ chào em... làm một ngụm không?";
-            nb2Lines.GetArrayElementAtIndex(1).stringValue = "Hàng xóm phòng bên: Chìa khoá chị đâu rồi nhỉ... nãy mới cầm đây mà.";
-            nb2Lines.GetArrayElementAtIndex(2).stringValue = "Hàng xóm phòng bên: Thang máy hôm nay hơi chậm, đi cầu thang lên tầng thượng hóng gió đi!";
+            nb2Lines.GetArrayElementAtIndex(0).stringValue = "Nonko: Ơ chào em... làm một ngụm không?";
+            nb2Lines.GetArrayElementAtIndex(1).stringValue = "Nonko: Chìa khoá chị đâu rồi nhỉ... nãy mới cầm đây mà.";
+            nb2Lines.GetArrayElementAtIndex(2).stringValue = "Nonko: Thang máy hôm nay hơi chậm, đi cầu thang lên tầng thượng hóng gió đi!";
             nb2So.ApplyModifiedPropertiesWithoutUndo();
             nb2.UpdateDepthSort();
         }
@@ -735,12 +735,12 @@ public static class Setup25DScene
             sgSo.FindProperty("idleSW").objectReferenceValue = streetGirlFrames[1][0];
             sgSo.FindProperty("idleNE").objectReferenceValue = streetGirlFrames[2][0];
             sgSo.FindProperty("idleNW").objectReferenceValue = streetGirlFrames[3][0];
-            sgSo.FindProperty("promptLabel").stringValue = "[E] Cô gái tóc hồng";
+            sgSo.FindProperty("promptLabel").stringValue = "[E] Perona";
             SerializedProperty linesProp = sgSo.FindProperty("dialogueLines");
             linesProp.arraySize = 3;
-            linesProp.GetArrayElementAtIndex(0).stringValue = "Cô gái tóc hồng: Này! Trời hôm nay mát thật đấy, ra phố chơi à?";
-            linesProp.GetArrayElementAtIndex(1).stringValue = "Cô gái tóc hồng: Tớ đang đợi bạn ở quán trà đá góc đường.";
-            linesProp.GetArrayElementAtIndex(2).stringValue = "Cô gái tóc hồng: Cái mũ này đẹp chứ? Đừng chọc vào nó đấy!";
+            linesProp.GetArrayElementAtIndex(0).stringValue = "Perona: Này! Trời hôm nay mát thật đấy, ra phố chơi à?";
+            linesProp.GetArrayElementAtIndex(1).stringValue = "Perona: Tớ đang đợi bạn ở quán trà đá góc đường.";
+            linesProp.GetArrayElementAtIndex(2).stringValue = "Perona: Cái mũ này đẹp chứ? Đừng chọc vào nó đấy!";
             sgSo.ApplyModifiedPropertiesWithoutUndo();
             sg.UpdateDepthSort();
         }
@@ -911,12 +911,12 @@ public static class Setup25DScene
             },
             0.56f,
             1.05f,
-            "[E] Võ sĩ áo xanh",
+            "[E] Chunli",
             new[]
             {
-                "Võ sĩ áo xanh: Chào bạn! Hôm nay bạn định tập bao cát hay đẩy tạ?",
-                "Võ sĩ áo xanh: Muốn khỏe nhanh thì nhớ khởi động kỹ trước khi nâng nặng nhé.",
-                "Võ sĩ áo xanh: Nếu cần người tập cùng thì cứ gọi mình!"
+                "Chunli: Chào bạn! Hôm nay bạn định tập bao cát hay đẩy tạ?",
+                "Chunli: Muốn khỏe nhanh thì nhớ khởi động kỹ trước khi nâng nặng nhé.",
+                "Chunli: Nếu cần người tập cùng thì cứ gọi mình!"
             });
 
         CreateGymPatrolNpc(
@@ -938,12 +938,12 @@ public static class Setup25DScene
             },
             0.56f,
             0.95f,
-            "[E] Cô gái tóc vàng",
+            "[E] Cammy",
             new[]
             {
-                "Cô gái tóc vàng: Ôi, nhạc ở phòng gym hôm nay sôi động quá!",
-                "Cô gái tóc vàng: Mình vừa tập xong máy kéo cáp, giờ đi bộ thả lỏng một chút.",
-                "Cô gái tóc vàng: Phòng thay đồ ở góc phải kia kìa, tiện lắm đấy."
+                "Cammy: Ôi, nhạc ở phòng gym hôm nay sôi động quá!",
+                "Cammy: Mình vừa tập xong máy kéo cáp, giờ đi bộ thả lỏng một chút.",
+                "Cammy: Phòng thay đồ ở góc phải kia kìa, tiện lắm đấy."
             });
 
         // 6d1c. Gym Manager NPC behind the reception desk inside GymInteriorRoot
@@ -971,12 +971,12 @@ public static class Setup25DScene
             mgrSo.FindProperty("idleSW").objectReferenceValue = gymManagerFrames[1][0];
             mgrSo.FindProperty("idleNE").objectReferenceValue = gymManagerFrames[2][0];
             mgrSo.FindProperty("idleNW").objectReferenceValue = gymManagerFrames[3][0];
-            mgrSo.FindProperty("promptLabel").stringValue = "[E] Quản lý phòng gym";
+            mgrSo.FindProperty("promptLabel").stringValue = "[E] Yaya";
             SerializedProperty mgrLines = mgrSo.FindProperty("dialogueLines");
             mgrLines.arraySize = 3;
-            mgrLines.GetArrayElementAtIndex(0).stringValue = "Quản lý phòng gym: Chào mừng bạn đến phòng tập! Hôm nay muốn tập bài gì nào?";
-            mgrLines.GetArrayElementAtIndex(1).stringValue = "Quản lý phòng gym: Khu tạ và bao cát bên trong, còn tủ đồ ở góc phải nhé.";
-            mgrLines.GetArrayElementAtIndex(2).stringValue = "Quản lý phòng gym: Tập đều mỗi ngày sẽ khoẻ và tăng sức mạnh rất nhanh đấy!";
+            mgrLines.GetArrayElementAtIndex(0).stringValue = "Yaya: Chào mừng bạn đến phòng tập! Hôm nay muốn tập bài gì nào?";
+            mgrLines.GetArrayElementAtIndex(1).stringValue = "Yaya: Khu tạ và bao cát bên trong, còn tủ đồ ở góc phải nhé.";
+            mgrLines.GetArrayElementAtIndex(2).stringValue = "Yaya: Tập đều mỗi ngày sẽ khoẻ và tăng sức mạnh rất nhanh đấy!";
             mgrSo.ApplyModifiedPropertiesWithoutUndo();
             mgr.UpdateDepthSort();
         }

@@ -40,6 +40,10 @@ public class CompanionNPC25D : MonoBehaviour
     [SerializeField] private float attackCooldown = 1.05f;
     [SerializeField] private float interactRadius = 0.95f;
     [SerializeField] private float sortScale = 100f;
+    [SerializeField] private bool fightBeforeRecruit;
+    [SerializeField] private float guardRadius = 3.6f;
+    [SerializeField] private string preferredTargetName = "";
+    [SerializeField] private string recruitMessage = "Được thôi! Từ giờ tớ sẽ đi cùng và bảo vệ cậu trong rừng Fantasia.";
     [SerializeField] private string[] dialogueLines =
     {
         "Boudica: Xin chào! Cậu sống ở ngôi nhà gỗ trong rừng này à?",
@@ -47,6 +51,7 @@ public class CompanionNPC25D : MonoBehaviour
         "Boudica: Kiếm của tớ luôn sẵn sàng chiến đấu!"
     };
 
+    private Vector2 _homePos;
     private bool _recruited;
     private bool _waiting;
     private bool _inRange;
@@ -67,6 +72,7 @@ public class CompanionNPC25D : MonoBehaviour
     {
         if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
         if (hud == null) hud = FindAnyObjectByType<GameHUD25D>();
+        _homePos = new Vector2(transform.localPosition.x, transform.localPosition.y);
         _pillBg = new Texture2D(1, 1, TextureFormat.RGBA32, false);
         _pillBg.SetPixel(0, 0, new Color(0.10f, 0.11f, 0.15f, 0.90f));
         _pillBg.Apply();
@@ -167,7 +173,7 @@ public class CompanionNPC25D : MonoBehaviour
                     );
                     if (dir.magnitude <= attackRange * 1.45f)
                     {
-                        _currentTarget.TakeExternalDamage(attackDamage, dir, npcName);
+                        _currentTarget.TakeExternalDamage(attackDamage, dir, npcName, grantReward: _recruited);
                     }
                 }
             }
@@ -186,9 +192,9 @@ public class CompanionNPC25D : MonoBehaviour
             return;
         }
 
-        if (_recruited && !_waiting)
+        if ((_recruited && !_waiting) || (!_recruited && fightBeforeRecruit))
         {
-            // 1. Try engaging nearby wolves first
+            // 1. Try engaging nearby enemies first (Goblin Slayer fights even before recruit)
             WolfEnemy25D wolf = FindNearestWolf();
             if (wolf != null)
             {
@@ -224,9 +230,9 @@ public class CompanionNPC25D : MonoBehaviour
                     ApplyWalkFrame(Mathf.FloorToInt(_walkAnimTime));
                 }
             }
-            else if (playerTransform != null && playerTransform.parent == transform.parent)
+            else if (_recruited && !_waiting && playerTransform != null && playerTransform.parent == transform.parent)
             {
-                // 2. Otherwise follow behind the player
+                // 2. Otherwise follow behind the player (only once recruited)
                 Vector2 pos = new Vector2(transform.localPosition.x, transform.localPosition.y);
                 Vector2 pPos = new Vector2(playerTransform.localPosition.x, playerTransform.localPosition.y);
                 Vector2 toPlayer = pPos - pos;
@@ -249,6 +255,27 @@ public class CompanionNPC25D : MonoBehaviour
                     ApplyWalkFrame(0);
                 }
             }
+            else if (!_recruited && fightBeforeRecruit)
+            {
+                // Return to guard spot while waiting for goblins to respawn
+                Vector2 pos = new Vector2(transform.localPosition.x, transform.localPosition.y);
+                Vector2 toHome = _homePos - pos;
+                float distH = toHome.magnitude;
+                if (distH > 0.18f)
+                {
+                    Vector2 dir = toHome / distH;
+                    pos += dir * (moveSpeed * 0.72f * Time.deltaTime);
+                    transform.localPosition = new Vector3(pos.x, pos.y, 0f);
+                    FaceVector(dir);
+                    _walkAnimTime += Time.deltaTime * walkFps;
+                    ApplyWalkFrame(Mathf.FloorToInt(_walkAnimTime));
+                }
+                else
+                {
+                    _walkAnimTime = 0f;
+                    ApplyWalkFrame(0);
+                }
+            }
         }
         else if (playerTransform != null && _inRange)
         {
@@ -266,21 +293,35 @@ public class CompanionNPC25D : MonoBehaviour
     {
         WolfEnemy25D[] wolves = FindObjectsByType<WolfEnemy25D>(FindObjectsSortMode.None);
         WolfEnemy25D best = null;
+        WolfEnemy25D bestPreferred = null;
         float bestDist = combatSearchRadius;
+        float bestPreferredDist = combatSearchRadius;
         Vector2 pos = new Vector2(transform.localPosition.x, transform.localPosition.y);
+        bool hasPreferred = !string.IsNullOrEmpty(preferredTargetName);
 
         for (int i = 0; i < wolves.Length; i++)
         {
             WolfEnemy25D w = wolves[i];
             if (w == null || !w.IsAlive || w.transform.parent != transform.parent) continue;
-            float d = Vector2.Distance(pos, new Vector2(w.transform.localPosition.x, w.transform.localPosition.y));
+            Vector2 wPos = new Vector2(w.transform.localPosition.x, w.transform.localPosition.y);
+            if (!_recruited && fightBeforeRecruit && Vector2.Distance(_homePos, wPos) > guardRadius) continue;
+
+            float d = Vector2.Distance(pos, wPos);
+            if (hasPreferred && w.EnemyName == preferredTargetName)
+            {
+                if (d < bestPreferredDist)
+                {
+                    bestPreferredDist = d;
+                    bestPreferred = w;
+                }
+            }
             if (d < bestDist)
             {
                 bestDist = d;
                 best = w;
             }
         }
-        return best;
+        return bestPreferred != null ? bestPreferred : best;
     }
 
     private void OpenDrawer(NPCDrawer25D drawer)
@@ -296,7 +337,7 @@ public class CompanionNPC25D : MonoBehaviour
             {
                 _recruited = true;
                 _waiting = false;
-                drawer.SetMessage("Được thôi! Từ giờ tớ sẽ đi cùng và bảo vệ cậu trong rừng Fantasia.");
+                drawer.SetMessage(recruitMessage);
                 if (hud != null) hud.ShowToast($"{npcName} đã gia nhập đồng hành!");
             }, primary: true));
         }

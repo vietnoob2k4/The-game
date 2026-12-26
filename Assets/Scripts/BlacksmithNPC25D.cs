@@ -32,9 +32,20 @@ public class BlacksmithNPC25D : MonoBehaviour
 
     private float _animTimer;
     private bool _inRange;
+    private bool _shopOpen;
     private int _lineIndex;
-    private Texture2D _pillBg;
-    private GUIStyle _pillStyle;
+    private Texture2D _panelBg;
+    private Texture2D _rowBg;
+    private Texture2D _goldBorder;
+    private Texture2D _borderCol;
+    private Texture2D _btnBg;
+    private Texture2D _btnHoverBg;
+    private Texture2D _disabledBg;
+    private GUIStyle _titleStyle;
+    private GUIStyle _textStyle;
+    private GUIStyle _mutedStyle;
+    private GUIStyle _btnStyle;
+    private GUIStyle _disabledBtnStyle;
 
     private struct WeaponOffer
     {
@@ -67,15 +78,25 @@ public class BlacksmithNPC25D : MonoBehaviour
         if (inventory == null) inventory = FindAnyObjectByType<PlayerInventoryStatus25D>();
         if (hud == null) hud = FindAnyObjectByType<GameHUD25D>();
 
-        _pillBg = new Texture2D(1, 1, TextureFormat.RGBA32, false);
-        _pillBg.SetPixel(0, 0, new Color(0.10f, 0.11f, 0.15f, 0.90f));
-        _pillBg.Apply();
+        _panelBg = MakeTex(new Color(0.10f, 0.11f, 0.15f, 0.96f));
+        _rowBg = MakeTex(new Color(0.16f, 0.18f, 0.24f, 0.98f));
+        _goldBorder = MakeTex(new Color(0.90f, 0.72f, 0.34f, 1f));
+        _borderCol = MakeTex(new Color(0.30f, 0.34f, 0.42f, 1f));
+        _btnBg = MakeTex(new Color(0.24f, 0.48f, 0.34f, 1f));
+        _btnHoverBg = MakeTex(new Color(0.30f, 0.60f, 0.42f, 1f));
+        _disabledBg = MakeTex(new Color(0.24f, 0.26f, 0.32f, 1f));
         UpdateDepthSort();
     }
 
     private void OnDestroy()
     {
-        if (_pillBg != null) Destroy(_pillBg);
+        if (_panelBg != null) Destroy(_panelBg);
+        if (_rowBg != null) Destroy(_rowBg);
+        if (_goldBorder != null) Destroy(_goldBorder);
+        if (_borderCol != null) Destroy(_borderCol);
+        if (_btnBg != null) Destroy(_btnBg);
+        if (_btnHoverBg != null) Destroy(_btnHoverBg);
+        if (_disabledBg != null) Destroy(_disabledBg);
     }
 
     private string ExtractNpcName()
@@ -106,6 +127,7 @@ public class BlacksmithNPC25D : MonoBehaviour
         if (!gameObject.activeInHierarchy || playerTransform == null || playerTransform.parent != transform.parent)
         {
             _inRange = false;
+            if (_shopOpen) SetShopOpen(false);
             if (NPCDrawer25D.Instance != null) NPCDrawer25D.Instance.Close(this);
             return;
         }
@@ -121,7 +143,15 @@ public class BlacksmithNPC25D : MonoBehaviour
 
         if (!_inRange)
         {
+            if (_shopOpen) SetShopOpen(false);
             if (drawerOpen) drawer.Close(this);
+            return;
+        }
+
+        if (_shopOpen)
+        {
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+                SetShopOpen(false);
             return;
         }
 
@@ -135,6 +165,12 @@ public class BlacksmithNPC25D : MonoBehaviour
         }
     }
 
+    private void SetShopOpen(bool open)
+    {
+        _shopOpen = open;
+        if (hud != null) hud.SetExternalPanelOpen(open);
+    }
+
     private void OpenDrawer(NPCDrawer25D drawer)
     {
         string npcName = ExtractNpcName();
@@ -142,41 +178,34 @@ public class BlacksmithNPC25D : MonoBehaviour
             ? StripPrefix(dialogueLines[_lineIndex % dialogueLines.Length])
             : "Keng! Keng!";
 
-        var actions = new List<NPCDrawer25D.DrawerAction>();
-        for (int i = 0; i < Offers.Length; i++)
+        var actions = new List<NPCDrawer25D.DrawerAction>
         {
-            WeaponOffer offer = Offers[i];
-            actions.Add(new NPCDrawer25D.DrawerAction(
-                $"{offer.name} (+{offer.attackBonus} ATK • {offer.priceGold} G)",
-                () => TryBuyWeapon(drawer, offer),
-                primary: i == 0
-            ));
-        }
-
-        actions.Add(new NPCDrawer25D.DrawerAction("Nói chuyện", () => AdvanceLine(drawer)));
-        actions.Add(new NPCDrawer25D.DrawerAction("Đóng", () => drawer.Close(this)));
+            new NPCDrawer25D.DrawerAction("Mở cửa hàng", () => { drawer.Close(this); SetShopOpen(true); }, primary: true),
+            new NPCDrawer25D.DrawerAction("Nói chuyện", () => AdvanceLine(drawer)),
+            new NPCDrawer25D.DrawerAction("Đóng", () => drawer.Close(this))
+        };
 
         Sprite portrait = spriteRenderer != null ? spriteRenderer.sprite : null;
         drawer.Open(this, npcName, msg, portrait, actions);
     }
 
-    private void TryBuyWeapon(NPCDrawer25D drawer, WeaponOffer offer)
+    private void TryBuyWeapon(WeaponOffer offer)
     {
         if (inventory == null)
         {
-            drawer.SetMessage("Chưa tìm thấy túi đồ nhân vật.");
+            if (hud != null) hud.ShowToast("Chưa tìm thấy túi đồ nhân vật.");
             return;
         }
 
         if (inventory.FindItem(offer.id) != null)
         {
-            drawer.SetMessage($"Cậu đã sở hữu {offer.name} rồi! Mở túi đồ [I] để trang bị nhé.");
+            if (hud != null) hud.ShowToast($"Bạn đã sở hữu {offer.name} rồi!");
             return;
         }
 
         if (!inventory.SpendGold(offer.priceGold))
         {
-            drawer.SetMessage($"Chưa đủ {offer.priceGold} G để mua {offer.name}. Hiện có: {inventory.FantasiaGold:N0} G.");
+            if (hud != null) hud.ShowToast($"Chưa đủ {offer.priceGold} G! Hiện có: {inventory.FantasiaGold:N0} G");
             return;
         }
 
@@ -193,12 +222,11 @@ public class BlacksmithNPC25D : MonoBehaviour
         if (!added)
         {
             inventory.AddGold(offer.priceGold);
-            drawer.SetMessage("Túi đồ đã đầy! Hãy dọn bớt đồ rồi quay lại nhé.");
+            if (hud != null) hud.ShowToast("Túi đồ đã đầy!");
             return;
         }
 
-        drawer.SetMessage($"Rèn xong! Đã mua {offer.name} (+{offer.attackBonus} ATK). Mở [I] để trang bị và nhấn [K] để chém!");
-        if (hud != null) hud.ShowToast($"Đã mua {offer.name} (-{offer.priceGold} G)!");
+        if (hud != null) hud.ShowToast($"Đã mua {offer.name} (+{offer.attackBonus} ATK, -{offer.priceGold} G) — Mở [I] trang bị!");
     }
 
     private void AdvanceLine(NPCDrawer25D drawer)
@@ -216,8 +244,108 @@ public class BlacksmithNPC25D : MonoBehaviour
         }
     }
 
+    private void InitStyles()
+    {
+        if (_titleStyle != null) return;
+        _titleStyle = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = 16,
+            fontStyle = FontStyle.Bold,
+            normal = { textColor = new Color(0.95f, 0.80f, 0.42f) }
+        };
+        _textStyle = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = 13,
+            wordWrap = true,
+            normal = { textColor = new Color(0.94f, 0.95f, 0.97f) }
+        };
+        _mutedStyle = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = 12,
+            wordWrap = true,
+            normal = { textColor = new Color(0.68f, 0.72f, 0.80f) }
+        };
+        _btnStyle = new GUIStyle(GUI.skin.button)
+        {
+            fontSize = 13,
+            fontStyle = FontStyle.Bold,
+            normal = { textColor = Color.white, background = _btnBg },
+            hover = { textColor = new Color(1f, 0.94f, 0.70f), background = _btnHoverBg }
+        };
+        _disabledBtnStyle = new GUIStyle(_btnStyle)
+        {
+            normal = { textColor = new Color(0.75f, 0.78f, 0.84f), background = _disabledBg },
+            hover = { textColor = new Color(0.75f, 0.78f, 0.84f), background = _disabledBg }
+        };
+    }
+
     private void OnGUI()
     {
-        // Prompts are rendered by centralized InteractionMenu25D (right-side stacked list).
+        if (!_shopOpen) return;
+        InitStyles();
+
+        Matrix4x4 prev = ResponsiveGUI25D.Begin(out float vw, out float vh);
+        DrawShopPanel(vw, vh);
+        ResponsiveGUI25D.End(prev);
+    }
+
+    private void DrawShopPanel(float vw, float vh)
+    {
+        float pw = Mathf.Min(580f, vw - 24f);
+        float ph = Mathf.Min(370f, vh - 24f);
+        Rect panel = new Rect((vw - pw) * 0.5f, (vh - ph) * 0.5f, pw, ph);
+        DrawBordered(panel, _panelBg, _goldBorder, 2f);
+
+        GUI.Label(new Rect(panel.x + 18f, panel.y + 12f, 240f, 26f), "LÒ RÈN LÀNG", _titleStyle);
+        string goldText = inventory != null ? $"Vàng: {inventory.FantasiaGold:N0} G" : "Vàng: 0 G";
+        GUI.Label(new Rect(panel.xMax - 236f, panel.y + 14f, 150f, 22f), goldText, _titleStyle);
+        if (GUI.Button(new Rect(panel.xMax - 76f, panel.y + 12f, 60f, 24f), "Đóng", _btnStyle))
+        {
+            SetShopOpen(false);
+        }
+
+        float gap = 10f;
+        float startX = panel.x + 18f;
+        float startY = panel.y + 52f;
+        float cardW = pw - 36f;
+        float cardH = Mathf.Clamp((ph - 76f - gap * (Offers.Length - 1)) / Offers.Length, 78f, 96f);
+
+        for (int i = 0; i < Offers.Length; i++)
+        {
+            WeaponOffer offer = Offers[i];
+            bool owned = inventory != null && inventory.FindItem(offer.id) != null;
+            Rect cr = new Rect(startX, startY + i * (cardH + gap), cardW, cardH);
+            DrawBordered(cr, _rowBg, _borderCol, 1f);
+
+            float tx = cr.x + 14f;
+            float tw = cr.width - 122f;
+            GUI.Label(new Rect(tx, cr.y + 10f, tw, 24f), $"{offer.name}   (+{offer.attackBonus} ATK)", _titleStyle);
+            GUI.Label(new Rect(tx, cr.y + 34f, tw, 28f), offer.desc, _mutedStyle);
+            GUI.Label(new Rect(tx, cr.yMax - 24f, tw, 20f), $"{offer.priceGold:N0} G", _textStyle);
+
+            Rect br = new Rect(cr.xMax - 96f, cr.y + (cr.height - 34f) * 0.5f, 82f, 34f);
+            if (owned)
+            {
+                GUI.Button(br, "Đã có", _disabledBtnStyle);
+            }
+            else if (GUI.Button(br, "Mua", _btnStyle))
+            {
+                TryBuyWeapon(offer);
+            }
+        }
+    }
+
+    private void DrawBordered(Rect rect, Texture2D bg, Texture2D border, float thickness)
+    {
+        GUI.DrawTexture(rect, border);
+        GUI.DrawTexture(new Rect(rect.x + thickness, rect.y + thickness, rect.width - thickness * 2f, rect.height - thickness * 2f), bg);
+    }
+
+    private static Texture2D MakeTex(Color col)
+    {
+        Texture2D t = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+        t.SetPixel(0, 0, col);
+        t.Apply();
+        return t;
     }
 }

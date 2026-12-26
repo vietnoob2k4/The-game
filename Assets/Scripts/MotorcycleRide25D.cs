@@ -15,6 +15,7 @@ public class MotorcycleRide25D : MonoBehaviour
     [SerializeField] private PlayerMover25D playerMover;
     [SerializeField] private PlayerSpriteAnimator25D playerAnimator;
     [SerializeField] private ApartmentWalkBounds25D streetBounds;
+    [SerializeField] private ModularCityMap25D cityMap;
     [SerializeField] private GameHUD25D hud;
 
     [Header("Parked Sprites (4 directions)")]
@@ -43,11 +44,13 @@ public class MotorcycleRide25D : MonoBehaviour
 
     public bool IsRiding => _isRiding;
 
-    public void MoveWithPlayerToZone(Transform newRoot, ApartmentWalkBounds25D newBounds, float newScale, PlayerSpriteAnimator25D.FacingDirection newFacing)
+    public void MoveWithPlayerToZone(Transform newRoot, ApartmentWalkBounds25D newBounds, float newScale, PlayerSpriteAnimator25D.FacingDirection newFacing, ModularCityMap25D newCityMap = null)
     {
         if (!_isRiding) return;
         if (streetBounds != null) streetBounds.ClearDynamicObstacle();
+        if (cityMap != null) cityMap.ClearDynamicObstacle();
         streetBounds = newBounds;
+        cityMap = newCityMap;
         if (newRoot != null)
         {
             transform.SetParent(newRoot, false);
@@ -116,6 +119,7 @@ public class MotorcycleRide25D : MonoBehaviour
         _isRiding = true;
         _inRange = false;
         if (streetBounds != null) streetBounds.ClearDynamicObstacle();
+        if (cityMap != null) cityMap.ClearDynamicObstacle();
         if (playerRenderer != null) playerRenderer.enabled = false;
         if (playerAnimator != null) playerAnimator.SetWeaponVisualHidden(true);
         if (playerMover != null) playerMover.SetRidingMode(true, rideSpeed);
@@ -144,7 +148,7 @@ public class MotorcycleRide25D : MonoBehaviour
         foreach (Vector2 off in offsets)
         {
             Vector2 cand = bikePos + off;
-            if (streetBounds == null || streetBounds.IsWalkableLocal(cand))
+            if (cityMap != null ? cityMap.IsWalkableLocal(cand) : (streetBounds == null || streetBounds.IsWalkableLocal(cand)))
             {
                 exitPos = cand;
                 break;
@@ -216,6 +220,11 @@ public class MotorcycleRide25D : MonoBehaviour
 
     private void UpdateBikeObstacle()
     {
+        if (cityMap != null)
+        {
+            cityMap.SetDynamicObstacleLocal(new Vector2(transform.localPosition.x, transform.localPosition.y));
+            return;
+        }
         if (streetBounds == null) return;
         // Convert current bike bottom-center local position back to pixel coords for dynamic obstacle
         float px = 1344f * 0.5f + transform.localPosition.x * 100f;

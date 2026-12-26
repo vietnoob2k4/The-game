@@ -9,6 +9,7 @@ using UnityEngine.InputSystem;
 public class WardrobeInteract25D : MonoBehaviour
 {
     [SerializeField] private ApartmentWalkBounds25D houseBounds;
+    [SerializeField] private MainHouseMap25D houseTileMap;
     [SerializeField] private Transform playerTransform;
     [SerializeField] private PlayerSpriteAnimator25D playerAnimator;
     [SerializeField] private Vector2 wardrobePointPx = new Vector2(655f, 290f);
@@ -42,13 +43,15 @@ public class WardrobeInteract25D : MonoBehaviour
             _toastTimer -= Time.deltaTime;
         }
 
-        if (houseBounds == null || playerTransform == null || playerAnimator == null || !gameObject.activeInHierarchy)
+        if ((houseTileMap == null && houseBounds == null) || playerTransform == null || playerAnimator == null || !gameObject.activeInHierarchy)
         {
             _inRange = false;
             return;
         }
 
-        Vector3 targetLocal = houseBounds.PixelToLocal(wardrobePointPx.x, wardrobePointPx.y);
+        Vector3 targetLocal = houseTileMap != null
+            ? (Vector3)houseTileMap.WardrobeLocalPosition
+            : houseBounds.PixelToLocal(wardrobePointPx.x, wardrobePointPx.y);
         Vector2 playerLocal = new Vector2(playerTransform.localPosition.x, playerTransform.localPosition.y);
         _inRange = Vector2.Distance(playerLocal, new Vector2(targetLocal.x, targetLocal.y)) <= interactRadius;
 

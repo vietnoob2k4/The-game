@@ -169,7 +169,8 @@ public class NPCDrawer25D : MonoBehaviour
             fontSize = 13,
             fontStyle = FontStyle.Bold,
             alignment = TextAnchor.MiddleCenter,
-            padding = new RectOffset(14, 14, 6, 6),
+            wordWrap = true,
+            padding = new RectOffset(12, 12, 5, 5),
             normal = { textColor = Color.white, background = _btnBg },
             hover = { textColor = new Color(1f, 0.93f, 0.68f), background = _btnHoverBg }
         };
@@ -180,6 +181,8 @@ public class NPCDrawer25D : MonoBehaviour
         };
     }
 
+    private Vector2 _actionsScroll;
+
     private void OnGUI()
     {
         if (_animT <= 0.001f) return;
@@ -189,7 +192,45 @@ public class NPCDrawer25D : MonoBehaviour
 
         float eased = Mathf.SmoothStep(0f, 1f, _animT);
         float w = Mathf.Min(780f, vw - 28f);
-        float h = 154f;
+        bool hasPortrait = _portrait != null && _portrait.texture != null;
+        float pSize = hasPortrait ? 98f : 0f;
+        float innerPad = 14f;
+        float headerH = 30f;
+        float contentOffsetX = hasPortrait ? (14f + pSize + 14f) : 16f;
+        float textW = Mathf.Max(160f, w - contentOffsetX - innerPad);
+
+        // Wrap action buttons into rows so they NEVER overflow horizontally!
+        const float bh = 32f;
+        const float gapX = 8f;
+        const float gapY = 8f;
+        var rows = new List<List<(int idx, float width)>>();
+        var currentRow = new List<(int idx, float width)>();
+        float rowUsed = 0f;
+
+        for (int i = 0; i < _actions.Count; i++)
+        {
+            DrawerAction act = _actions[i];
+            GUIStyle style = act.primary ? _primaryBtnStyle : _btnStyle;
+            float desiredW = Mathf.Clamp(style.CalcSize(new GUIContent(act.label)).x + 12f, 78f, textW);
+            float needed = currentRow.Count == 0 ? desiredW : (gapX + desiredW);
+            if (currentRow.Count > 0 && rowUsed + needed > textW)
+            {
+                rows.Add(currentRow);
+                currentRow = new List<(int idx, float width)>();
+                rowUsed = 0f;
+                needed = desiredW;
+            }
+            currentRow.Add((i, desiredW));
+            rowUsed += needed;
+        }
+        if (currentRow.Count > 0) rows.Add(currentRow);
+
+        float msgH = Mathf.Max(52f, _msgStyle.CalcHeight(new GUIContent(_message), textW) + 6f);
+        float totalActionsH = rows.Count > 0 ? (rows.Count * bh + (rows.Count - 1) * gapY) : 0f;
+        float desiredBodyH = Mathf.Max(hasPortrait ? (pSize + 18f) : 0f, 12f + msgH + 10f + totalActionsH + 14f);
+        float maxPanelH = Mathf.Max(154f, vh - 32f);
+        float h = Mathf.Clamp(headerH + desiredBodyH + 4f, 154f, maxPanelH);
+
         float x = (vw - w) * 0.5f;
         float hiddenY = vh + 14f;
         float shownY = vh - h - 16f;
@@ -199,45 +240,72 @@ public class NPCDrawer25D : MonoBehaviour
         DrawBordered(panel, _panelBg, _goldBorder, 2f);
 
         // Header strip with NPC name
-        Rect header = new Rect(panel.x + 2f, panel.y + 2f, panel.width - 4f, 30f);
+        Rect header = new Rect(panel.x + 2f, panel.y + 2f, panel.width - 4f, headerH);
         GUI.DrawTexture(header, _headerBg);
         GUI.Label(new Rect(header.x + 14f, header.y, header.width - 28f, header.height), _npcName, _nameStyle);
 
         // Optional portrait on left
-        float textX = panel.x + 16f;
-        if (_portrait != null && _portrait.texture != null)
+        float textX = panel.x + contentOffsetX;
+        if (hasPortrait)
         {
-            float pSize = 98f;
             Rect pr = new Rect(panel.x + 14f, header.yMax + 10f, pSize, pSize);
             DrawBordered(pr, _headerBg, _goldBorder, 1.5f);
             Rect sr = _portrait.textureRect;
             Texture tex = _portrait.texture;
             Rect uv = new Rect(sr.x / tex.width, sr.y / tex.height, sr.width / tex.width, sr.height / tex.height);
             GUI.DrawTextureWithTexCoords(new Rect(pr.x + 4f, pr.y + 4f, pr.width - 8f, pr.height - 8f), tex, uv, true);
-            textX = pr.xMax + 14f;
         }
 
         // Message body
-        float textW = panel.xMax - textX - 16f;
-        GUI.Label(new Rect(textX, header.yMax + 12f, textW, 60f), _message, _msgStyle);
+        float maxMsgH = Mathf.Max(40f, panel.yMax - (header.yMax + 12f) - Mathf.Min(totalActionsH, 120f) - 24f);
+        float shownMsgH = Mathf.Min(msgH, maxMsgH);
+        GUI.Label(new Rect(textX, header.yMax + 10f, textW, shownMsgH), _message, _msgStyle);
 
-        // Action buttons row (right-aligned along bottom of drawer)
-        float bx = panel.xMax - 14f;
-        float by = panel.yMax - 42f;
-        float bh = 30f;
-        for (int i = _actions.Count - 1; i >= 0; i--)
+        // Action buttons area (right-aligned per row, scrollable if ever taller than remaining space)
+        float actionsTop = Mathf.Max(header.yMax + 12f + shownMsgH + 6f, panel.yMax - 14f - totalActionsH);
+        float availActionsH = Mathf.Max(bh, panel.yMax - 12f - actionsTop);
+        Rect viewRect = new Rect(textX, actionsTop, textW, availActionsH);
+        bool needScroll = totalActionsH > availActionsH + 1f;
+        float contentW = needScroll ? Mathf.Max(80f, textW - 18f) : textW;
+
+        if (needScroll)
         {
-            DrawerAction act = _actions[i];
-            GUIStyle style = act.primary ? _primaryBtnStyle : _btnStyle;
-            float bw = Mathf.Max(82f, style.CalcSize(new GUIContent(act.label)).x + 14f);
-            bx -= bw;
-            if (GUI.Button(new Rect(bx, by, bw, bh), act.label, style))
-            {
-                act.onClick?.Invoke();
-                break; // Callback may modify/close drawer
-            }
-            bx -= 8f;
+            _actionsScroll = GUI.BeginScrollView(viewRect, _actionsScroll, new Rect(0f, 0f, contentW, totalActionsH));
         }
+        else
+        {
+            GUI.BeginGroup(viewRect);
+        }
+
+        bool clicked = false;
+        for (int r = 0; r < rows.Count && !clicked; r++)
+        {
+            var row = rows[r];
+            float rowW = 0f;
+            for (int j = 0; j < row.Count; j++)
+            {
+                rowW += row[j].width + (j > 0 ? gapX : 0f);
+            }
+            float bx = Mathf.Max(0f, contentW - rowW);
+            float by = r * (bh + gapY);
+
+            for (int j = 0; j < row.Count; j++)
+            {
+                DrawerAction act = _actions[row[j].idx];
+                float bw = Mathf.Min(row[j].width, contentW);
+                GUIStyle style = act.primary ? _primaryBtnStyle : _btnStyle;
+                if (GUI.Button(new Rect(bx, by, bw, bh), act.label, style))
+                {
+                    act.onClick?.Invoke();
+                    clicked = true;
+                    break;
+                }
+                bx += bw + gapX;
+            }
+        }
+
+        if (needScroll) GUI.EndScrollView();
+        else GUI.EndGroup();
 
         ResponsiveGUI25D.End(prev);
     }

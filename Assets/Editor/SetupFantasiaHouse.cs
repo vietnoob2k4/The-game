@@ -1,0 +1,185 @@
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+/// <summary>
+/// Rebuilds FantasiaHouseRoot into a spacious 14x10 modular 2:1 isometric wooden cottage
+/// using 100% authentic game pixel-art assets from FantasiaHouseTiles/, GoldShopTiles/,
+/// and FantasiaForest/. Wires ZoneTransitionManager25D.fantasiaHouseMap automatically!
+/// </summary>
+[InitializeOnLoad]
+public static class SetupFantasiaHouse
+{
+    private const string MarkerPath = "Library/SetupFantasiaHouse_v1.done";
+    private const string TargetScenePath = "Assets/Scenes/SampleScene.unity";
+    private const string FHTiles = "Assets/Sprites/FantasiaHouseTiles";
+    private const string GoldTiles = "Assets/Sprites/GoldShopTiles";
+    private const string FFDir = "Assets/Sprites/FantasiaForest";
+
+    static SetupFantasiaHouse()
+    {
+        EditorApplication.delayCall += () =>
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating) return;
+            if (File.Exists(MarkerPath)) return;
+            RunSetup(silent: true);
+        };
+    }
+
+    [MenuItem("Tools/Setup Fantasia House (Pixel Art)")]
+    public static void MenuRunSetup() => RunSetup(silent: false);
+
+    private static void RunSetup(bool silent)
+    {
+        if (!Directory.Exists(FHTiles))
+        {
+            if (!silent) Debug.LogError($"[SetupFantasiaHouse] Missing folder: {FHTiles}");
+            return;
+        }
+
+        Scene activeScene = SceneManager.GetActiveScene();
+        if (activeScene.path != TargetScenePath)
+        {
+            if (silent) return;
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            activeScene = EditorSceneManager.OpenScene(TargetScenePath, OpenSceneMode.Single);
+        }
+
+        GameObject fhRoot = FindByNameInScene("FantasiaHouseRoot");
+        if (fhRoot == null)
+        {
+            if (!silent) Debug.LogWarning("[SetupFantasiaHouse] FantasiaHouseRoot not found.");
+            return;
+        }
+
+        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        Material spriteMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Sprite25D_Unlit.mat");
+        Transform oldBg = fhRoot.transform.Find("FantasiaHouse_BG");
+        if (oldBg != null)
+        {
+            SpriteRenderer osr = oldBg.GetComponent<SpriteRenderer>();
+            if (osr != null && osr.sharedMaterial != null) spriteMat = osr.sharedMaterial;
+            Object.DestroyImmediate(oldBg.gameObject);
+        }
+        ApartmentWalkBounds25D oldBounds = fhRoot.GetComponent<ApartmentWalkBounds25D>();
+        if (oldBounds != null) oldBounds.enabled = false;
+
+        // Configure FantasiaHouseTiles sprites with exact manifest pivots
+        Sprite f0 = Cfg($"{FHTiles}/fh_floor_oak_0.png", new Vector2(0.5f, 0.6f));
+        Sprite f1 = Cfg($"{FHTiles}/fh_floor_oak_1.png", new Vector2(0.5f, 0.6f));
+        Sprite fd = Cfg($"{FHTiles}/fh_floor_oak_dark.png", new Vector2(0.5f, 0.6f));
+        Sprite wSE = Cfg($"{FHTiles}/fh_wall_se.png", new Vector2(0.5f, 0.1456f));
+        Sprite wSW = Cfg($"{FHTiles}/fh_wall_sw.png", new Vector2(0.5f, 0.1456f));
+        Sprite wwSE = Cfg($"{FHTiles}/fh_wall_window_se.png", new Vector2(0.5f, 0.1456f));
+        Sprite wwSW = Cfg($"{FHTiles}/fh_wall_window_sw.png", new Vector2(0.5f, 0.1456f));
+        Sprite dSE = Cfg($"{FHTiles}/fh_door_se.png", new Vector2(0.5f, 0.1456f));
+        Sprite pMat = Cfg($"{FHTiles}/fh_doormat.png", new Vector2(0.5f, 0.5f));
+        Sprite pRug = Cfg($"{FHTiles}/fh_rug_green.png", new Vector2(0.5f, 0.5f));
+        Sprite pBed = Cfg($"{FHTiles}/fh_bed.png", new Vector2(0.5f, 0.2f));
+        Sprite pNs = Cfg($"{FHTiles}/fh_nightstand.png", new Vector2(0.5f, 0.18f));
+        Sprite pChest = Cfg($"{FHTiles}/fh_chest.png", new Vector2(0.5f, 0.22f));
+        Sprite pWard = Cfg($"{FHTiles}/fh_wardrobe.png", new Vector2(0.5f, 0.15f));
+        Sprite pFire = Cfg($"{FHTiles}/fh_fireplace.png", new Vector2(0.46f, 0.12f));
+        Sprite pBook = Cfg($"{FHTiles}/fh_bookshelf.png", new Vector2(0.5f, 0.14f));
+        Sprite pTable = Cfg($"{FHTiles}/fh_tea_table.png", new Vector2(0.5f, 0.22f));
+        Sprite pCrates = Cfg($"{FHTiles}/fh_crates.png", new Vector2(0.5f, 0.18f));
+        Sprite pPlant = Cfg($"{FHTiles}/fh_plant.png", new Vector2(0.5f, 0.12f));
+        Sprite pStool = AssetDatabase.LoadAssetAtPath<Sprite>($"{GoldTiles}/gold_stool_wood.png");
+
+        // Authentic FantasiaForest foliage
+        Sprite dFern = AssetDatabase.LoadAssetAtPath<Sprite>($"{FFDir}/decor_00.png");
+        Sprite dFrond = AssetDatabase.LoadAssetAtPath<Sprite>($"{FFDir}/decor_01.png");
+        Sprite dVine = AssetDatabase.LoadAssetAtPath<Sprite>($"{FFDir}/decor_02.png");
+        Sprite dShrub = AssetDatabase.LoadAssetAtPath<Sprite>($"{FFDir}/decor_04.png");
+        Sprite dWhite = AssetDatabase.LoadAssetAtPath<Sprite>($"{FFDir}/decor_05.png");
+        Sprite dOrange = AssetDatabase.LoadAssetAtPath<Sprite>($"{FFDir}/decor_06.png");
+        Sprite dPink = AssetDatabase.LoadAssetAtPath<Sprite>($"{FFDir}/decor_07.png");
+
+        FantasiaHouseMap25D map = fhRoot.GetComponent<FantasiaHouseMap25D>();
+        if (map == null) map = fhRoot.AddComponent<FantasiaHouseMap25D>();
+        SerializedObject so = new SerializedObject(map);
+        so.FindProperty("spriteMaterial").objectReferenceValue = spriteMat;
+        so.FindProperty("floorOak0").objectReferenceValue = f0;
+        so.FindProperty("floorOak1").objectReferenceValue = f1;
+        so.FindProperty("floorOakDark").objectReferenceValue = fd;
+        so.FindProperty("wallSE").objectReferenceValue = wSE;
+        so.FindProperty("wallSW").objectReferenceValue = wSW;
+        so.FindProperty("wallWindowSE").objectReferenceValue = wwSE;
+        so.FindProperty("wallWindowSW").objectReferenceValue = wwSW;
+        so.FindProperty("doorSE").objectReferenceValue = dSE;
+        so.FindProperty("propDoormat").objectReferenceValue = pMat;
+        so.FindProperty("propRugGreen").objectReferenceValue = pRug;
+        so.FindProperty("propBed").objectReferenceValue = pBed;
+        so.FindProperty("propNightstand").objectReferenceValue = pNs;
+        so.FindProperty("propChest").objectReferenceValue = pChest;
+        so.FindProperty("propWardrobe").objectReferenceValue = pWard;
+        so.FindProperty("propFireplace").objectReferenceValue = pFire;
+        so.FindProperty("propBookshelf").objectReferenceValue = pBook;
+        so.FindProperty("propTeaTable").objectReferenceValue = pTable;
+        so.FindProperty("propStoolWood").objectReferenceValue = pStool;
+        so.FindProperty("propCrates").objectReferenceValue = pCrates;
+        so.FindProperty("propPlant").objectReferenceValue = pPlant;
+        so.FindProperty("decorFern").objectReferenceValue = dFern;
+        so.FindProperty("decorFrond").objectReferenceValue = dFrond;
+        so.FindProperty("decorVine").objectReferenceValue = dVine;
+        so.FindProperty("decorShrub").objectReferenceValue = dShrub;
+        so.FindProperty("decorWhiteFlower").objectReferenceValue = dWhite;
+        so.FindProperty("decorOrangeFlower").objectReferenceValue = dOrange;
+        so.FindProperty("decorPinkFlower").objectReferenceValue = dPink;
+        so.ApplyModifiedPropertiesWithoutUndo();
+        map.BuildMap();
+
+        ZoneTransitionManager25D zm = Object.FindAnyObjectByType<ZoneTransitionManager25D>(FindObjectsInactive.Include);
+        if (zm != null)
+        {
+            SerializedObject zmSo = new SerializedObject(zm);
+            zmSo.FindProperty("fantasiaHouseMap").objectReferenceValue = map;
+            zmSo.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        EditorSceneManager.MarkSceneDirty(activeScene);
+        EditorSceneManager.SaveScene(activeScene);
+        Directory.CreateDirectory(Path.GetDirectoryName(MarkerPath));
+        File.WriteAllText(MarkerPath, "ok");
+
+        Debug.Log("[SetupFantasiaHouse] Rebuilt FantasiaHouseRoot with 14x10 authentic pixel-art rustic wooden cottage.");
+    }
+
+    private static Sprite Cfg(string assetPath, Vector2 pivot)
+    {
+        if (!File.Exists(assetPath)) return null;
+        TextureImporter imp = AssetImporter.GetAtPath(assetPath) as TextureImporter;
+        if (imp != null)
+        {
+            imp.textureType = TextureImporterType.Sprite;
+            imp.spriteImportMode = SpriteImportMode.Single;
+            imp.spritePixelsPerUnit = 100f;
+            imp.wrapMode = TextureWrapMode.Clamp;
+            imp.alphaIsTransparency = true;
+            imp.mipmapEnabled = false;
+            imp.filterMode = FilterMode.Bilinear;
+            imp.textureCompression = TextureImporterCompression.Uncompressed;
+            TextureImporterSettings st = new TextureImporterSettings();
+            imp.ReadTextureSettings(st);
+            st.spriteAlignment = (int)SpriteAlignment.Custom;
+            st.spritePivot = pivot;
+            imp.SetTextureSettings(st);
+            imp.SaveAndReimport();
+        }
+        return AssetDatabase.LoadAssetAtPath<Sprite>(assetPath);
+    }
+
+    private static GameObject FindByNameInScene(string targetName)
+    {
+        Scene scene = SceneManager.GetActiveScene();
+        foreach (GameObject root in scene.GetRootGameObjects())
+        {
+            if (root.name == targetName) return root;
+            foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+                if (t.name == targetName) return t.gameObject;
+        }
+        return null;
+    }
+}

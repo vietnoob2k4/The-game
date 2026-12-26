@@ -1,0 +1,467 @@
+{
+  "floors": {
+    "city_sidewalk": {
+      "file": "city_sidewalk.png",
+      "w": 128,
+      "h": 80,
+      "pivot": [
+        0.5,
+        0.6
+      ]
+    },
+    "city_sidewalk_alt": {
+      "file": "city_sidewalk_alt.png",
+      "w": 128,
+      "h": 80,
+      "pivot": [
+        0.5,
+        0.6
+      ]
+    },
+    "city_asphalt_0": {
+      "file": "city_asphalt_0.png",
+      "w": 128,
+      "h": 80,
+      "pivot": [
+        0.5,
+        0.6
+      ]
+    },
+    "city_asphalt_1": {
+      "file": "city_asphalt_1.png",
+      "w": 128,
+      "h": 80,
+      "pivot": [
+        0.5,
+        0.6
+      ]
+    },
+    "city_lane_dash": {
+      "file": "city_lane_dash.png",
+      "w": 128,
+      "h": 80,
+      "pivot": [
+        0.5,
+        0.6
+      ]
+    },
+    "city_crosswalk": {
+      "file": "city_crosswalk.png",
+      "w": 128,
+      "h": 80,
+      "pivot": [
+        0.5,
+        0.6
+      ]
+    },
+    "city_grass_0": {
+      "file": "city_grass_0.png",
+      "w": 128,
+      "h": 80,
+      "pivot": [
+        0.5,
+        0.6
+      ]
+    },
+    "city_grass_1": {
+      "file": "city_grass_1.png",
+      "w": 128,
+      "h": 80,
+      "pivot": [
+        0.5,
+        0.6
+      ]
+    },
+    "city_park_path": {
+      "file": "city_park_path.png",
+      "w": 128,
+      "h": 80,
+      "pivot": [
+        0.5,
+        0.6
+      ]
+    },
+    "roof_terracotta": {
+      "file": "roof_terracotta.png",
+      "w": 128,
+      "h": 80,
+      "pivot": [
+        0.5,
+        0.6
+      ]
+    },
+    "roof_concrete": {
+      "file": "roof_concrete.png",
+      "w": 128,
+      "h": 80,
+      "pivot": [
+        0.5,
+        0.6
+      ]
+    }
+  },
+  "walls": {
+    "city_bldg_apt_sw": {
+      "file": "city_bldg_apt_sw.png",
+      "w": 194,
+      "h": 231,
+      "pivot": [
+        0.42,
+        0.14
+      ]
+    },
+    "city_bldg_lobby_sw": {
+      "file": "city_bldg_lobby_sw.png",
+      "w": 202,
+      "h": 230,
+      "pivot": [
+        0.42,
+        0.14
+      ]
+    },
+    "city_bldg_cafe_sw": {
+      "file": "city_bldg_cafe_sw.png",
+      "w": 204,
+      "h": 230,
+      "pivot": [
+        0.42,
+        0.14
+      ]
+    },
+    "city_bldg_gold_sw": {
+      "file": "city_bldg_gold_sw.png",
+      "w": 199,
+      "h": 235,
+      "pivot": [
+        0.42,
+        0.14
+      ]
+    },
+    "city_bldg_store_sw": {
+      "file": "city_bldg_store_sw.png",
+      "w": 205,
+      "h": 237,
+      "pivot": [
+        0.42,
+        0.14
+      ]
+    },
+    "city_bldg_gym_sw": {
+      "file": "city_bldg_gym_sw.png",
+      "w": 206,
+      "h": 232,
+      "pivot": [
+        0.42,
+        0.14
+      ]
+    },
+    "city_bldg_office_sw": {
+      "file": "city_bldg_office_sw.png",
+      "w": 190,
+      "h": 271,
+      "pivot": [
+        0.42,
+        0.13
+      ]
+    }
+  },
+  "props": {
+    "city_bus_stop": {
+      "file": "city_bus_stop.png",
+      "w": 219,
+      "h": 210,
+      "pivot": [
+        0.5,
+        0.18
+      ]
+    },
+    "city_boba_cart": {
+      "file": "city_boba_cart.png",
+      "w": 128,
+      "h": 159,
+      "pivot": [
+        0.5,
+        0.14
+      ]
+    },
+    "city_guard_booth": {
+      "file": "city_guard_booth.png",
+      "w": 120,
+      "h": 152,
+      "pivot": [
+        0.5,
+        0.16
+      ]
+    },
+    "city_tree": {
+      "file": "city_tree.png",
+      "w": 168,
+      "h": 235,
+      "pivot": [
+        0.5,
+        0.1
+      ]
+    },
+    "city_vending": {
+      "file": "city_vending.png",
+      "w": 70,
+      "h": 122,
+      "pivot": [
+        0.5,
+        0.14
+      ]
+    },
+    "city_cafe_set": {
+      "file": "city_cafe_set.png",
+      "w": 118,
+      "h": 88,
+      "pivot": [
+        0.5,
+        0.22
+      ]
+    },
+    "city_flower_bed": {
+      "file": "city_flower_bed.png",
+      "w": 147,
+      "h": 99,
+      "pivot": [
+        0.5,
+        0.24
+      ]
+    },
+    "city_trash_green": {
+      "file": "city_trash_green.png",
+      "w": 57,
+      "h": 78,
+      "pivot": [
+        0.5,
+        0.14
+      ]
+    },
+    "city_scooter": {
+      "file": "city_scooter.png",
+      "w": 96,
+      "h": 97,
+      "pivot": [
+        0.5,
+        0.18
+      ]
+    },
+    "city_menu_stand": {
+      "file": "city_menu_stand.png",
+      "w": 54,
+      "h": 74,
+      "pivot": [
+        0.5,
+        0.14
+      ]
+    },
+    "city_lamp": {
+      "file": "city_lamp.png",
+      "w": 61,
+      "h": 162,
+      "pivot": [
+        0.5,
+        0.08
+      ]
+    },
+    "city_traffic_light": {
+      "file": "city_traffic_light.png",
+      "w": 49,
+      "h": 163,
+      "pivot": [
+        0.5,
+        0.08
+      ]
+    },
+    "city_electric_pole": {
+      "file": "city_electric_pole.png",
+      "w": 108,
+      "h": 179,
+      "pivot": [
+        0.5,
+        0.08
+      ]
+    },
+    "roof_pergola": {
+      "file": "roof_pergola.png",
+      "w": 288,
+      "h": 278,
+      "pivot": [
+        0.5,
+        0.2
+      ]
+    },
+    "roof_bougainvillea": {
+      "file": "roof_bougainvillea.png",
+      "w": 126,
+      "h": 168,
+      "pivot": [
+        0.5,
+        0.11
+      ]
+    },
+    "roof_tall_tree": {
+      "file": "roof_tall_tree.png",
+      "w": 133,
+      "h": 211,
+      "pivot": [
+        0.5,
+        0.11
+      ]
+    },
+    "roof_citrus_pot": {
+      "file": "roof_citrus_pot.png",
+      "w": 109,
+      "h": 152,
+      "pivot": [
+        0.5,
+        0.12
+      ]
+    },
+    "roof_trellis_hedge": {
+      "file": "roof_trellis_hedge.png",
+      "w": 136,
+      "h": 199,
+      "pivot": [
+        0.5,
+        0.16
+      ]
+    },
+    "roof_pot_cluster": {
+      "file": "roof_pot_cluster.png",
+      "w": 112,
+      "h": 103,
+      "pivot": [
+        0.5,
+        0.16
+      ]
+    },
+    "roof_veg_box": {
+      "file": "roof_veg_box.png",
+      "w": 146,
+      "h": 107,
+      "pivot": [
+        0.5,
+        0.22
+      ]
+    },
+    "roof_water_tank": {
+      "file": "roof_water_tank.png",
+      "w": 121,
+      "h": 129,
+      "pivot": [
+        0.5,
+        0.18
+      ]
+    },
+    "roof_solar_heater": {
+      "file": "roof_solar_heater.png",
+      "w": 135,
+      "h": 127,
+      "pivot": [
+        0.5,
+        0.18
+      ]
+    },
+    "roof_ac_unit": {
+      "file": "roof_ac_unit.png",
+      "w": 78,
+      "h": 82,
+      "pivot": [
+        0.5,
+        0.18
+      ]
+    },
+    "roof_drying_rack": {
+      "file": "roof_drying_rack.png",
+      "w": 138,
+      "h": 140,
+      "pivot": [
+        0.5,
+        0.16
+      ]
+    },
+    "roof_tea_table": {
+      "file": "roof_tea_table.png",
+      "w": 150,
+      "h": 107,
+      "pivot": [
+        0.5,
+        0.26
+      ]
+    },
+    "park_bush": {
+      "file": "park_bush.png",
+      "w": 88,
+      "h": 73,
+      "pivot": [
+        0.5,
+        0.2
+      ]
+    },
+    "roof_crates": {
+      "file": "roof_crates.png",
+      "w": 105,
+      "h": 84,
+      "pivot": [
+        0.5,
+        0.2
+      ]
+    },
+    "park_gazebo": {
+      "file": "park_gazebo.png",
+      "w": 246,
+      "h": 267,
+      "pivot": [
+        0.5,
+        0.18
+      ]
+    },
+    "park_fountain": {
+      "file": "park_fountain.png",
+      "w": 199,
+      "h": 192,
+      "pivot": [
+        0.5,
+        0.24
+      ]
+    },
+    "park_lotus_pond": {
+      "file": "park_lotus_pond.png",
+      "w": 288,
+      "h": 145,
+      "pivot": [
+        0.5,
+        0.34
+      ]
+    },
+    "park_fitness": {
+      "file": "park_fitness.png",
+      "w": 145,
+      "h": 138,
+      "pivot": [
+        0.5,
+        0.14
+      ]
+    },
+    "park_bench": {
+      "file": "park_bench.png",
+      "w": 107,
+      "h": 101,
+      "pivot": [
+        0.5,
+        0.18
+      ]
+    },
+    "park_hedge": {
+      "file": "park_hedge.png",
+      "w": 156,
+      "h": 108,
+      "pivot": [
+        0.5,
+        0.22
+      ]
+    }
+  }
+}

@@ -13,6 +13,13 @@ public class PlayerMover25D : MonoBehaviour
     [SerializeField] private bool moveInLocalPlane = true;
     [SerializeField] private float sortScale = 100f;
     [SerializeField] private ApartmentWalkBounds25D walkBounds;
+    [SerializeField] private MainHouseMap25D houseTileMap;
+    [SerializeField] private HallwayMap25D hallwayTileMap;
+    [SerializeField] private GymInteriorMap25D gymTileMap;
+    [SerializeField] private CompanyOfficeMap25D officeTileMap;
+    [SerializeField] private GroceryStoreMap25D groceryTileMap;
+    [SerializeField] private ModularCityMap25D cityTileMap;
+    [SerializeField] private FantasiaHouseMap25D fantasiaHouseTileMap;
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField] private PlayerSpriteAnimator25D spriteAnimator;
     [SerializeField] private PlayerInventoryStatus25D inventory;
@@ -56,7 +63,21 @@ public class PlayerMover25D : MonoBehaviour
             {
                 Vector2 current = new Vector2(transform.localPosition.x, transform.localPosition.y);
                 Vector2 delta = new Vector2(input.x * moveSpeed, input.y * moveSpeed * verticalSpeedScale) * Time.deltaTime;
-                Vector2 next = walkBounds != null ? walkBounds.ClampMove(current, delta) : current + delta;
+                Vector2 next = houseTileMap != null
+                    ? houseTileMap.ClampMove(current, delta)
+                    : (hallwayTileMap != null
+                        ? hallwayTileMap.ClampMove(current, delta)
+                        : (gymTileMap != null
+                            ? gymTileMap.ClampMove(current, delta)
+                            : (officeTileMap != null
+                                ? officeTileMap.ClampMove(current, delta)
+                                : (groceryTileMap != null
+                                    ? groceryTileMap.ClampMove(current, delta)
+                                    : (cityTileMap != null
+                                        ? cityTileMap.ClampMove(current, delta)
+                                        : (fantasiaHouseTileMap != null
+                                            ? fantasiaHouseTileMap.ClampMove(current, delta)
+                                            : (walkBounds != null ? walkBounds.ClampMove(current, delta) : current + delta)))))));
                 transform.localPosition = new Vector3(next.x, next.y, 0f);
             }
             else
@@ -94,6 +115,41 @@ public class PlayerMover25D : MonoBehaviour
     public void SetWalkBounds(ApartmentWalkBounds25D bounds)
     {
         walkBounds = bounds;
+    }
+
+    public void SetHouseTileMap(MainHouseMap25D tileMap)
+    {
+        houseTileMap = tileMap;
+    }
+
+    public void SetHallwayTileMap(HallwayMap25D tileMap)
+    {
+        hallwayTileMap = tileMap;
+    }
+
+    public void SetGymTileMap(GymInteriorMap25D tileMap)
+    {
+        gymTileMap = tileMap;
+    }
+
+    public void SetOfficeTileMap(CompanyOfficeMap25D tileMap)
+    {
+        officeTileMap = tileMap;
+    }
+
+    public void SetGroceryTileMap(GroceryStoreMap25D tileMap)
+    {
+        groceryTileMap = tileMap;
+    }
+
+    public void SetCityTileMap(ModularCityMap25D tileMap)
+    {
+        cityTileMap = tileMap;
+    }
+
+    public void SetFantasiaHouseTileMap(FantasiaHouseMap25D tileMap)
+    {
+        fantasiaHouseTileMap = tileMap;
     }
 
     public void UpdatePlaneDepthSort()

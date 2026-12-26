@@ -22,8 +22,16 @@ public class WolfEnemy25D : MonoBehaviour
     [SerializeField] private Sprite[] framesNW;
     [SerializeField] private float fps = 9f;
 
+    [Header("Attack Animation Frames (Optional, 8 per direction)")]
+    [SerializeField] private Sprite[] attackSE;
+    [SerializeField] private Sprite[] attackSW;
+    [SerializeField] private Sprite[] attackNE;
+    [SerializeField] private Sprite[] attackNW;
+    [SerializeField] private float attackFps = 13f;
+
     [Header("Stats")]
     [SerializeField] private string enemyName = "Sói hoang";
+    [SerializeField] private string attackVerb = "cắn";
     [SerializeField] private bool isBoss;
     [SerializeField] private int maxHp = 35;
     [SerializeField] private int attackDamage = 8;
@@ -44,6 +52,8 @@ public class WolfEnemy25D : MonoBehaviour
     private Vector2 _patrolTarget;
     private float _patrolWaitTimer;
     private float _animTimer;
+    private float _attackAnimTimer;
+    private float _attackAnimDuration;
     private float _biteTimer;
     private float _hitFlashTimer;
     private float _playerAttackCooldown;
@@ -56,8 +66,9 @@ public class WolfEnemy25D : MonoBehaviour
     private Texture2D _barFillTex;
 
     public bool IsAlive => !_dead && gameObject.activeInHierarchy;
+    public string EnemyName => enemyName;
 
-    public void TakeExternalDamage(int dmg, Vector2 knockDir, string attackerName = "Đồng hành")
+    public void TakeExternalDamage(int dmg, Vector2 knockDir, string attackerName = "Đồng hành", bool grantReward = true)
     {
         if (_dead) return;
         _hp -= Mathf.Max(1, dmg);
@@ -77,13 +88,16 @@ public class WolfEnemy25D : MonoBehaviour
             _dead = true;
             _respawnTimer = respawnSeconds;
             if (spriteRenderer != null) spriteRenderer.enabled = false;
-            bool leveledUp = inventory != null && inventory.AddExpAndGold(expReward, goldReward);
-            if (hud != null)
+            if (grantReward)
             {
-                string msg = leveledUp
-                    ? $"{attackerName} hạ {enemyName}! +{expReward} EXP • LÊN CẤP!"
-                    : $"{attackerName} hạ {enemyName}! +{expReward} EXP • +{goldReward:N0} G";
-                hud.ShowToast(msg);
+                bool leveledUp = inventory != null && inventory.AddExpAndGold(expReward, goldReward);
+                if (hud != null)
+                {
+                    string msg = leveledUp
+                        ? $"{attackerName} hạ {enemyName}! +{expReward} EXP • LÊN CẤP!"
+                        : $"{attackerName} hạ {enemyName}! +{expReward} EXP • +{goldReward:N0} G";
+                    hud.ShowToast(msg);
+                }
             }
         }
     }
@@ -153,7 +167,11 @@ public class WolfEnemy25D : MonoBehaviour
 
             if (distPlayer <= aggroRadius && distHome <= leashRadius)
             {
-                if (distPlayer > biteRadius * 0.85f)
+                if (_attackAnimTimer > 0f)
+                {
+                    SetFacingFromVector(toPlayer);
+                }
+                else if (distPlayer > biteRadius * 0.85f)
                 {
                     moveDir = toPlayer.normalized;
                     pos += moveDir * (moveSpeed * Time.deltaTime);
@@ -164,10 +182,16 @@ public class WolfEnemy25D : MonoBehaviour
                     if (_biteTimer <= 0f)
                     {
                         _biteTimer = biteCooldown;
+                        Sprite[] atkSet = GetAttackFramesForFacing();
+                        if (atkSet != null && atkSet.Length > 0 && attackFps > 0f)
+                        {
+                            _attackAnimDuration = atkSet.Length / attackFps;
+                            _attackAnimTimer = _attackAnimDuration;
+                        }
                         if (inventory != null)
                         {
                             int dmg = inventory.TakeDamage(attackDamage);
-                            if (hud != null) hud.ShowToast($"{enemyName} cắn bạn (-{dmg} HP)!");
+                            if (hud != null) hud.ShowToast($"{enemyName} {attackVerb} bạn (-{dmg} HP)!");
                         }
                     }
                 }
@@ -279,9 +303,28 @@ public class WolfEnemy25D : MonoBehaviour
         else _facing = dir.x >= 0f ? 0 : 1;
     }
 
+    private Sprite[] GetAttackFramesForFacing()
+    {
+        return _facing == 0 ? attackSE : (_facing == 1 ? attackSW : (_facing == 2 ? attackNE : attackNW));
+    }
+
     private void UpdateAnimation(Vector2 moveDir)
     {
         if (spriteRenderer == null) return;
+
+        if (_attackAnimTimer > 0f)
+        {
+            _attackAnimTimer -= Time.deltaTime;
+            Sprite[] atkSet = GetAttackFramesForFacing();
+            if (atkSet != null && atkSet.Length > 0 && _attackAnimDuration > 0f)
+            {
+                float progress = Mathf.Clamp01(1f - (_attackAnimTimer / _attackAnimDuration));
+                int idx = Mathf.Min(atkSet.Length - 1, Mathf.FloorToInt(progress * atkSet.Length));
+                spriteRenderer.sprite = atkSet[idx];
+                return;
+            }
+        }
+
         bool moving = moveDir.sqrMagnitude > 0.0001f;
         if (moving) SetFacingFromVector(moveDir);
 

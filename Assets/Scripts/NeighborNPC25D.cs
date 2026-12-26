@@ -37,15 +37,15 @@ public class NeighborNPC25D : MonoBehaviour
     [SerializeField] private Sprite idleNE;
     [SerializeField] private Sprite idleNW;
 
-    [SerializeField] private string promptLabel = "[E] Chị hàng xóm";
+    [SerializeField] private string promptLabel = "[E] Hyori";
     [SerializeField] private ActionMode actionMode = ActionMode.CoffeeGift;
     [SerializeField] private ZoneTransitionManager25D zoneManager;
     [SerializeField] private bool returnToCityMode;
     [SerializeField] private string[] dialogueLines =
     {
-        "Chị hàng xóm: Chào em! Hôm nay lại thức khuya code à?",
-        "Chị hàng xóm: Nhớ đổ rác trước 8 giờ tối nhé!",
-        "Chị hàng xóm: Tối nay chị nấu bún bò, qua ăn thử không?"
+        "Hyori: Chào em! Hôm nay lại thức khuya code à?",
+        "Hyori: Nhớ đổ rác trước 8 giờ tối nhé!",
+        "Hyori: Tối nay chị nấu bún bò, qua ăn thử không?"
     };
 
     private bool _inRange;
