@@ -225,13 +225,13 @@ public class GameHUD25D : MonoBehaviour
 
     private void DrawTopLeftHUD(float vw)
     {
-        float cardW = Mathf.Clamp(vw * 0.24f, 250f, 320f);
-        float cardH = 98f;
+        float cardW = Mathf.Clamp(vw * 0.25f, 268f, 344f);
+        float cardH = 130f;
         Rect card = new Rect(14f, 14f, cardW, cardH);
         DrawBorderedPanel(card, _panelBg, _borderCol, 2f);
 
-        // Portrait matching active outfit
-        Rect pRect = new Rect(card.x + 8f, card.y + 8f, 80f, 80f);
+        // Portrait matching active outfit with prominent golden Level badge
+        Rect pRect = new Rect(card.x + 8f, card.y + 8f, 84f, 84f);
         DrawBorderedPanel(pRect, _slotBg, _goldBorder, 1.5f);
         Texture2D portrait = GetCurrentPortrait();
         if (portrait != null)
@@ -239,16 +239,41 @@ public class GameHUD25D : MonoBehaviour
             GUI.DrawTexture(new Rect(pRect.x + 3f, pRect.y + 3f, pRect.width - 6f, pRect.height - 6f), portrait, ScaleMode.ScaleToFit);
         }
 
-        float bx = card.x + 96f;
-        float bw = card.width - 108f;
-        DrawMiniBar(new Rect(bx, card.y + 10f, bw, 17f), stats.Hp, stats.MaxHp, _hpFill, $"HP {stats.Hp}/{stats.MaxHp}");
-        DrawMiniBar(new Rect(bx, card.y + 31f, bw, 17f), stats.Stamina, stats.MaxStamina, _stamFill, $"TL {stats.Stamina}/{stats.MaxStamina}");
-        DrawMiniBar(new Rect(bx, card.y + 52f, bw, 17f), stats.Hunger, stats.MaxHunger, _hungerFill, $"Đói {stats.Hunger}/{stats.MaxHunger}");
+        // Golden Lv. badge pill pinned below the portrait frame
+        Rect lvRect = new Rect(pRect.x, pRect.yMax + 4f, pRect.width, 22f);
+        DrawBorderedPanel(lvRect, _panelBg, _goldBorder, 1.5f);
+        GUIStyle lvStyle = new GUIStyle(_barLabelStyle)
+        {
+            fontSize = 12,
+            fontStyle = FontStyle.Bold,
+            alignment = TextAnchor.MiddleCenter,
+            normal = { textColor = new Color(1f, 0.88f, 0.44f, 1f) }
+        };
+        GUI.Label(lvRect, $"Lv. {stats.Level}", lvStyle);
 
-        string currencyText = (zoneManager != null && zoneManager.IsInFantasia)
-            ? $"{stats.FantasiaGold:N0} G"
-            : $"{stats.Money:N0}đ";
-        GUI.Label(new Rect(bx, card.y + 73f, bw, 20f), $"ATK {stats.TotalAttack}  •  {currencyText}", _mutedStyle);
+        float bx = card.x + 100f;
+        float bw = card.width - 110f;
+        DrawMiniBar(new Rect(bx, card.y + 9f, bw, 16f), stats.Hp, stats.MaxHp, _hpFill, $"HP {stats.Hp}/{stats.MaxHp}");
+        DrawMiniBar(new Rect(bx, card.y + 28f, bw, 16f), stats.Stamina, stats.MaxStamina, _stamFill, $"TL {stats.Stamina}/{stats.MaxStamina}");
+        DrawMiniBar(new Rect(bx, card.y + 47f, bw, 16f), stats.Hunger, stats.MaxHunger, _hungerFill, $"Đói {stats.Hunger}/{stats.MaxHunger}");
+        DrawMiniBar(new Rect(bx, card.y + 66f, bw, 16f), stats.Exp, stats.ExpToNext, _expFill, $"EXP {stats.Exp}/{stats.ExpToNext}");
+
+        GUIStyle vndStyle = new GUIStyle(_mutedStyle)
+        {
+            fontSize = 12,
+            fontStyle = FontStyle.Bold,
+            wordWrap = false,
+            normal = { textColor = new Color(0.78f, 0.94f, 0.82f, 1f) }
+        };
+        GUIStyle goldStyle = new GUIStyle(_mutedStyle)
+        {
+            fontSize = 12,
+            fontStyle = FontStyle.Bold,
+            wordWrap = false,
+            normal = { textColor = new Color(1f, 0.84f, 0.36f, 1f) }
+        };
+        GUI.Label(new Rect(bx, card.y + 86f, bw, 19f), $"ATK {stats.TotalAttack}  •  {stats.Money:N0}đ", vndStyle);
+        GUI.Label(new Rect(bx, card.y + 104f, bw, 19f), $"Fantasia: {stats.FantasiaGold:N0} G", goldStyle);
     }
 
     private void DrawHotkeyLegend(float vw, float vh)

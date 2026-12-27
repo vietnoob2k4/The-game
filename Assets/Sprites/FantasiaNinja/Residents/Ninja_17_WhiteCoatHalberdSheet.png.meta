@@ -1,0 +1,886 @@
+fileFormatVersion: 2
+guid: 6e8b42b31d9fe454c9111270157e0912
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2965337487745376704
+    second: Ninja_17_WhiteCoatHalberdSheet_0
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 120
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_SE_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a566224bae1fcce42acd011a22bdb275
+      internalID: 143662416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_SE_1
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd3265b9c9a55d84996f28c1207e7233
+      internalID: 1268452644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_SE_2
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41941344f29040643abf849ccc52b1d0
+      internalID: 757315408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_SE_3
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb0da7796c93bdb4a8d9e94c999839e6
+      internalID: 472949306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_SE_4
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e71d55d27449f9c46b7884673fdb645f
+      internalID: -1384055380
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_SE_5
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5ca905338ac65b4fbcf3861a3a2e635
+      internalID: 1635332764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_SE_6
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a9e77c4bd785ed43b66f353a84b44e0
+      internalID: -1293545840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_SE_7
+      rect:
+        serializedVersion: 2
+        x: 1176
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7cb71b8b0b434bb40b93b12300f793bd
+      internalID: 1090894611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_SW_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15c4b421a73385546ad42fd79e155149
+      internalID: -790731376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_SW_1
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0d8e60100424b54ebd4734006122e2e
+      internalID: -1778919729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_SW_2
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f0d8ce83dab6424994a7eae1e80488d
+      internalID: -1867433816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_SW_3
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 34f87b2c60f69284f927d00c15ce9b20
+      internalID: 462389147
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_SW_4
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9aa6c15849f0824daecb466bdd52dd9
+      internalID: 2068474005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_SW_5
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dee8142f7bf90a1439772ef475dbf004
+      internalID: -2106604314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_SW_6
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80714caeb478d9645877aa2e25291719
+      internalID: 1820515208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_SW_7
+      rect:
+        serializedVersion: 2
+        x: 1176
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 29132d52ab075a64e92817d8ffa893c2
+      internalID: -1170007479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_NE_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0965540c4ab100648910c222116f9011
+      internalID: -1414877731
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_NE_1
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32fcd1de550ece240bedc65ff9226b5c
+      internalID: -206843123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_NE_2
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 365fa5b8fe8dff040bad87c164f3f0f0
+      internalID: -2139036962
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_NE_3
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 90916da0ffbc61a4bbcd5ee95ed6f90d
+      internalID: -1587368576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_NE_4
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be4477f720531da4381e3f6b50984887
+      internalID: -952681465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_NE_5
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 009dd12cc097b6b4686fedde4af30a98
+      internalID: -1394339850
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_NE_6
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8de1eaf0963d9f2409c5e738a4b3bc8e
+      internalID: -2052028125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_NE_7
+      rect:
+        serializedVersion: 2
+        x: 1176
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca203da1d0f9d5b4c8a34d6d8f858a1a
+      internalID: -1070760891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_NW_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 57d2124aedcbbb744a011c1bd2f3cfe7
+      internalID: 201025206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_NW_1
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2221f38df733eb4a9ea494f26f5fc00
+      internalID: 1719081993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_NW_2
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e445ac3f045a4d94b9c0b7d3e419f0a9
+      internalID: -529815633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_NW_3
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87b3581ddbb8eb44cbf76f6942803b37
+      internalID: -672496099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_NW_4
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83aaf527362068942bc374bd55948d6a
+      internalID: 883315516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_NW_5
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc4a761e1cfcede40a84258457223e45
+      internalID: 1355474539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_NW_6
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1451978726a46a641b2ed9bbc5633938
+      internalID: -1789832202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_17_WhiteCoatHalberd_NW_7
+      rect:
+        serializedVersion: 2
+        x: 1176
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a32600bf9f401343b36dc799492dce2
+      internalID: -1777203713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 3683ac880f94a224b8e4e897421a5943
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Ninja_17_WhiteCoatHalberdSheet_0: -2965337487745376704
+      Ninja_17_WhiteCoatHalberd_NE_0: -1414877731
+      Ninja_17_WhiteCoatHalberd_NE_1: -206843123
+      Ninja_17_WhiteCoatHalberd_NE_2: -2139036962
+      Ninja_17_WhiteCoatHalberd_NE_3: -1587368576
+      Ninja_17_WhiteCoatHalberd_NE_4: -952681465
+      Ninja_17_WhiteCoatHalberd_NE_5: -1394339850
+      Ninja_17_WhiteCoatHalberd_NE_6: -2052028125
+      Ninja_17_WhiteCoatHalberd_NE_7: -1070760891
+      Ninja_17_WhiteCoatHalberd_NW_0: 201025206
+      Ninja_17_WhiteCoatHalberd_NW_1: 1719081993
+      Ninja_17_WhiteCoatHalberd_NW_2: -529815633
+      Ninja_17_WhiteCoatHalberd_NW_3: -672496099
+      Ninja_17_WhiteCoatHalberd_NW_4: 883315516
+      Ninja_17_WhiteCoatHalberd_NW_5: 1355474539
+      Ninja_17_WhiteCoatHalberd_NW_6: -1789832202
+      Ninja_17_WhiteCoatHalberd_NW_7: -1777203713
+      Ninja_17_WhiteCoatHalberd_SE_0: 143662416
+      Ninja_17_WhiteCoatHalberd_SE_1: 1268452644
+      Ninja_17_WhiteCoatHalberd_SE_2: 757315408
+      Ninja_17_WhiteCoatHalberd_SE_3: 472949306
+      Ninja_17_WhiteCoatHalberd_SE_4: -1384055380
+      Ninja_17_WhiteCoatHalberd_SE_5: 1635332764
+      Ninja_17_WhiteCoatHalberd_SE_6: -1293545840
+      Ninja_17_WhiteCoatHalberd_SE_7: 1090894611
+      Ninja_17_WhiteCoatHalberd_SW_0: -790731376
+      Ninja_17_WhiteCoatHalberd_SW_1: -1778919729
+      Ninja_17_WhiteCoatHalberd_SW_2: -1867433816
+      Ninja_17_WhiteCoatHalberd_SW_3: 462389147
+      Ninja_17_WhiteCoatHalberd_SW_4: 2068474005
+      Ninja_17_WhiteCoatHalberd_SW_5: -2106604314
+      Ninja_17_WhiteCoatHalberd_SW_6: 1820515208
+      Ninja_17_WhiteCoatHalberd_SW_7: -1170007479
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}

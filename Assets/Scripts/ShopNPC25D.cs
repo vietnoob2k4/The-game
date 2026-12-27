@@ -99,35 +99,25 @@ public class ShopNPC25D : MonoBehaviour
         );
         _inRange = dist <= interactRadius;
 
-        Keyboard kb = Keyboard.current;
-        if (kb == null) return;
-
         NPCDrawer25D drawer = NPCDrawer25D.EnsureInstance(hud);
         bool drawerOpen = drawer.IsOwner(this);
 
-        if (_shopOpen && kb.escapeKey.wasPressedThisFrame)
+        if (_shopOpen && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
             SetShopOpen(false);
+            return;
         }
-        else if (_inRange && kb.eKey.wasPressedThisFrame)
-        {
-            if (_shopOpen)
-            {
-                SetShopOpen(false);
-            }
-            else if (drawerOpen)
-            {
-                drawer.Close(this);
-            }
-            else if (hud == null || !hud.IsAnyPanelOpen)
-            {
-                OpenDialogueDrawer(drawer);
-            }
-        }
-        else if (!_inRange)
+
+        if (!_inRange)
         {
             if (_shopOpen) SetShopOpen(false);
             if (drawerOpen) drawer.Close(this);
+            return;
+        }
+
+        if (!_shopOpen && !drawerOpen && (hud == null || !hud.IsAnyPanelOpen))
+        {
+            InteractionMenu25D.EnsureInstance(hud).Register(this, npcDisplayName, () => OpenDialogueDrawer(drawer));
         }
     }
 
@@ -207,24 +197,11 @@ public class ShopNPC25D : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!_inRange && !_shopOpen) return;
+        if (!_shopOpen) return;
         InitStyles();
 
         Matrix4x4 prev = ResponsiveGUI25D.Begin(out float vw, out float vh);
-
-        if (_shopOpen)
-        {
-            DrawShopPanel(vw, vh);
-        }
-        else if (_inRange && (hud == null || !hud.IsAnyPanelOpen))
-        {
-            float w = Mathf.Min(290f, vw - 24f);
-            float h = 38f;
-            Rect r = new Rect((vw - w) * 0.5f, vh - 96f, w, h);
-            DrawBordered(r, _panelBg, _goldBorder, 1.5f);
-            GUI.Label(r, "[E] Chủ tiệm tạp hoá", _pillStyle);
-        }
-
+        DrawShopPanel(vw, vh);
         ResponsiveGUI25D.End(prev);
     }
 

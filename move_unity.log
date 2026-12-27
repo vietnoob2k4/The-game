@@ -1,0 +1,143 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261227111554
+Username: DESKTOP-MGB5L9K\vietn
+RunAs User: DESKTOP-MGB5L9K\vietn
+Configuration Name: 
+Machine: DESKTOP-MGB5L9K (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File D:\The-game\move_unity_to_d.ps1
+Process ID: 19852
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+==================================================================
+  CHUYEN TOAN BO UNITY + CACHE + SETTING SANG O D: & XOA O C:
+==================================================================
+Truoc khi chuyen -> C: trong 52.99 GB | D: trong 180.49 GB
+
+--- [Unity Editor 6000.7.1f1 + Android/WebGL (~26.3 GB)] ---
+  Nguon: C:\Program Files\Unity\Hub\Editor\6000.7.1f1
+  Dich : D:\Unity\Hub\Editor\6000.7.1f1
+  [1/4] Dang dong bo file sang o D:...
+  Robocopy exit code: 0
+  [2/4] Dang kiem tra so luong file...
+  So file -> Nguon: 192967 | Dich: 192967
+  [3/4] Dang doi ten tam va tao Junction sang o D:...
+  [4/4] Dang xoa ban goc tren o C: (C:\Program Files\Unity\Hub\Editor\6000.7.1f1.old_backup)...
+
+  [OK] Da xoa sach ban goc tren o C: va tao Junction thanh cong!
+
+--- [Unity Editor 6000.0.33f1 metadata] ---
+  Nguon: C:\Program Files\Unity\Hub\Editor\6000.0.33f1
+  Dich : D:\Unity\Hub\Editor\6000.0.33f1
+  [1/4] Dang dong bo file sang o D:...
+  Robocopy exit code: 1
+  [2/4] Dang kiem tra so luong file...
+  So file -> Nguon: 2 | Dich: 2
+  [3/4] Dang doi ten tam va tao Junction sang o D:...
+  [4/4] Dang xoa ban goc tren o C: (C:\Program Files\Unity\Hub\Editor\6000.0.33f1.old_backup)...
+
+  [OK] Da xoa sach ban goc tren o C: va tao Junction thanh cong!
+
+--- [Gradle Android Cache (~1.15 GB)] ---
+  Nguon: C:\Users\vietn\.gradle
+  Dich : D:\UnityCache\.gradle
+  [1/4] Dang dong bo file sang o D:...
+  Robocopy exit code: 1
+  [2/4] Dang kiem tra so luong file...
+  So file -> Nguon: 9714 | Dich: 9714
+  [3/4] Dang doi ten tam va tao Junction sang o D:...
+  [4/4] Dang xoa ban goc tren o C: (C:\Users\vietn\.gradle.old_backup)...
+
+  [OK] Da xoa sach ban goc tren o C: va tao Junction thanh cong!
+
+--- [Local Unity Data & UPM Cache (~0.90 GB)] ---
+  Nguon: C:\Users\vietn\AppData\Local\Unity
+  Dich : D:\UnitySettings\Local_Unity
+  [1/4] Dang dong bo file sang o D:...
+  Robocopy exit code: 1
+  [2/4] Dang kiem tra so luong file...
+  So file -> Nguon: 2964 | Dich: 2964
+  [3/4] Dang doi ten tam va tao Junction sang o D:...
+  [4/4] Dang xoa ban goc tren o C: (C:\Users\vietn\AppData\Local\Unity.old_backup)...
+
+  [OK] Da xoa sach ban goc tren o C: va tao Junction thanh cong!
+
+--- [LocalLow Unity Data & Editor Logs] ---
+  Nguon: C:\Users\vietn\AppData\LocalLow\Unity
+  Dich : D:\UnitySettings\LocalLow_Unity
+  [1/4] Dang dong bo file sang o D:...
+  Robocopy exit code: 1
+  [2/4] Dang kiem tra so luong file...
+  So file -> Nguon: 122 | Dich: 122
+  [3/4] Dang doi ten tam va tao Junction sang o D:...
+  [4/4] Dang xoa ban goc tren o C: (C:\Users\vietn\AppData\LocalLow\Unity.old_backup)...
+
+  [OK] Da xoa sach ban goc tren o C: va tao Junction thanh cong!
+
+--- [Roaming Unity Editor Settings] ---
+  Nguon: C:\Users\vietn\AppData\Roaming\Unity
+  Dich : D:\UnitySettings\Roaming_Unity
+  [1/4] Dang dong bo file sang o D:...
+  Robocopy exit code: 1
+  [2/4] Dang kiem tra so luong file...
+  So file -> Nguon: 9 | Dich: 9
+  [3/4] Dang doi ten tam va tao Junction sang o D:...
+  [4/4] Dang xoa ban goc tren o C: (C:\Users\vietn\AppData\Roaming\Unity.old_backup)...
+
+  [OK] Da xoa sach ban goc tren o C: va tao Junction thanh cong!
+
+--- [Roaming UnityHub Settings & Licenses (~0.32 GB)] ---
+  Nguon: C:\Users\vietn\AppData\Roaming\UnityHub
+  Dich : D:\UnitySettings\Roaming_UnityHub
+  [1/4] Dang dong bo file sang o D:...
+  Robocopy exit code: 1
+  [2/4] Dang kiem tra so luong file...
+  So file -> Nguon: 41 | Dich: 41
+  [3/4] Dang doi ten tam va tao Junction sang o D:...
+  [4/4] Dang xoa ban goc tren o C: (C:\Users\vietn\AppData\Roaming\UnityHub.old_backup)...
+
+  [OK] Da xoa sach ban goc tren o C: va tao Junction thanh cong!
+
+--- [Android Keystore & ADB Config (.android)] ---
+  Nguon: C:\Users\vietn\.android
+  Dich : D:\UnitySettings\.android
+  [1/4] Dang dong bo file sang o D:...
+  Robocopy exit code: 1
+  [2/4] Dang kiem tra so luong file...
+  So file -> Nguon: 47 | Dich: 47
+  [3/4] Dang doi ten tam va tao Junction sang o D:...
+  [4/4] Dang xoa ban goc tren o C: (C:\Users\vietn\.android.old_backup)...
+
+  [OK] Da xoa sach ban goc tren o C: va tao Junction thanh cong!
+
+--- [Unity CLI / MCP Config (.unity)] ---
+  Nguon: C:\Users\vietn\.unity
+  Dich : D:\UnitySettings\.unity
+  [1/4] Dang dong bo file sang o D:...
+  Robocopy exit code: 1
+  [2/4] Dang kiem tra so luong file...
+  So file -> Nguon: 2 | Dich: 2
+  [3/4] Dang doi ten tam va tao Junction sang o D:...
+  [4/4] Dang xoa ban goc tren o C: (C:\Users\vietn\.unity.old_backup)...
+
+  [OK] Da xoa sach ban goc tren o C: va tao Junction thanh cong!
+
+==================================================================
+HOAN TAT (9 muc)! O C: trong 82.21 GB (+29.22 GB) | O D: trong 177.96 GB
+Tat ca du lieu that hien nam tai:
+  - D:\Unity\Hub\Editor
+  - D:\UnitySettings  (Hub, Editor, Local, LocalLow, Roaming, .android, .unity)
+  - D:\UnityCache     (.gradle)
+Luu y: Rieng goi cai Unity Hub MSIX (trong C:\Program Files\WindowsApps) do Windows bao ve nen giu nguyen.
+==================================================================
+**********************
+Windows PowerShell transcript end
+End time: 20261227111710
+**********************

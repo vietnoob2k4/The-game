@@ -21,6 +21,8 @@ public class PlayerMover25D : MonoBehaviour
     [SerializeField] private ModularCityMap25D cityTileMap;
     [SerializeField] private FantasiaHouseMap25D fantasiaHouseTileMap;
     [SerializeField] private FantasiaCastleInteriorMap25D castleTileMap;
+    [SerializeField] private FantasiaJapanMap25D japanTileMap;
+    [SerializeField] private FantasiaNinjaVillageMap25D ninjaTileMap;
     [SerializeField] private FantasiaCaveMap25D caveTileMap;
     [SerializeField] private FantasiaDemonRealmMap25D demonRealmTileMap;
     [SerializeField] private SpriteRenderer spriteRenderer;
@@ -88,11 +90,15 @@ public class PlayerMover25D : MonoBehaviour
                                             ? fantasiaHouseTileMap.ClampMove(current, delta)
                                             : (castleTileMap != null
                                                 ? castleTileMap.ClampMove(current, delta)
-                                                : (caveTileMap != null
-                                                    ? caveTileMap.ClampMove(current, delta)
-                                                    : (demonRealmTileMap != null
-                                                        ? demonRealmTileMap.ClampMove(current, delta)
-                                                        : (walkBounds != null ? walkBounds.ClampMove(current, delta) : current + delta))))))))));
+                                                : (japanTileMap != null
+                                                    ? japanTileMap.ClampMove(current, delta)
+                                                    : (ninjaTileMap != null
+                                                        ? ninjaTileMap.ClampMove(current, delta)
+                                                        : (caveTileMap != null
+                                                            ? caveTileMap.ClampMove(current, delta)
+                                                            : (demonRealmTileMap != null
+                                                                ? demonRealmTileMap.ClampMove(current, delta)
+                                                                : (walkBounds != null ? walkBounds.ClampMove(current, delta) : current + delta))))))))))));
                 transform.localPosition = new Vector3(next.x, next.y, 0f);
             }
             else
@@ -170,6 +176,16 @@ public class PlayerMover25D : MonoBehaviour
     public void SetCastleTileMap(FantasiaCastleInteriorMap25D tileMap)
     {
         castleTileMap = tileMap;
+    }
+
+    public void SetJapanTileMap(FantasiaJapanMap25D tileMap)
+    {
+        japanTileMap = tileMap;
+    }
+
+    public void SetNinjaTileMap(FantasiaNinjaVillageMap25D tileMap)
+    {
+        ninjaTileMap = tileMap;
     }
 
     public void SetCaveTileMap(FantasiaCaveMap25D tileMap)

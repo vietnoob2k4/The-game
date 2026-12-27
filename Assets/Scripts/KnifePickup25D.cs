@@ -70,9 +70,9 @@ public class KnifePickup25D : MonoBehaviour
         );
         _inRange = dist <= Mathf.Max(interactRadius, 1.05f);
 
-        if (_inRange && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+        if (_inRange && (hud == null || !hud.IsAnyPanelOpen))
         {
-            Collect();
+            InteractionMenu25D.EnsureInstance(hud).Register(this, "Nhặt Dao bếp", Collect);
         }
     }
 
@@ -103,27 +103,6 @@ public class KnifePickup25D : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!_inRange || _collected || (hud != null && hud.IsAnyPanelOpen))
-        {
-            return;
-        }
-
-        if (_pillStyle == null)
-        {
-            _pillStyle = new GUIStyle(GUI.skin.box)
-            {
-                fontSize = 15,
-                fontStyle = FontStyle.Bold,
-                alignment = TextAnchor.MiddleCenter,
-                normal = { textColor = new Color(1f, 0.90f, 0.55f), background = _pillBg },
-                padding = new RectOffset(14, 14, 8, 8)
-            };
-        }
-
-        Matrix4x4 prevMatrix = ResponsiveGUI25D.Begin(out float vw, out float vh);
-        float w = Mathf.Min(240f, vw - 24f);
-        float h = 38f;
-        GUI.Box(new Rect((vw - w) * 0.5f, vh - 128f, w, h), "[E] Nhặt Dao bếp", _pillStyle);
-        ResponsiveGUI25D.End(prevMatrix);
+        // Interaction prompt is rendered by centralized Genshin-style InteractionMenu25D.
     }
 }

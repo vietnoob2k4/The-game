@@ -129,18 +129,24 @@ public class TeleportPillar25D : MonoBehaviour
         Vector2 self = new Vector2(transform.localPosition.x, transform.localPosition.y);
         _inRange = Vector2.Distance(p, self) <= interactRadius;
 
-        if (_inRange && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+        if (_inRange && (hud == null || !hud.IsAnyPanelOpen) &&
+            !(NPCDrawer25D.Instance != null && NPCDrawer25D.Instance.IsOpen))
         {
-            if (zoneManager != null && zoneManager.IsTransitioning) return;
-            if (hud != null && hud.IsAnyPanelOpen) return;
-            if (NPCDrawer25D.Instance != null && NPCDrawer25D.Instance.IsOpen) return;
-            if (zoneManager != null && zoneManager.IsMotorcycleRiding)
-            {
-                if (hud != null) hud.ShowToast("Hãy xuống xe trước khi dùng Trụ dịch chuyển!");
-                return;
-            }
-            OpenModal();
+            InteractionMenu25D.EnsureInstance(hud).Register(this, $"Trụ dịch chuyển • {displayName}", TryOpenModal);
         }
+    }
+
+    private void TryOpenModal()
+    {
+        if (zoneManager != null && zoneManager.IsTransitioning) return;
+        if (hud != null && hud.IsAnyPanelOpen) return;
+        if (NPCDrawer25D.Instance != null && NPCDrawer25D.Instance.IsOpen) return;
+        if (zoneManager != null && zoneManager.IsMotorcycleRiding)
+        {
+            if (hud != null) hud.ShowToast("Hãy xuống xe trước khi dùng Trụ dịch chuyển!");
+            return;
+        }
+        OpenModal();
     }
 
     public void UpdateDepthSort()
@@ -174,31 +180,8 @@ public class TeleportPillar25D : MonoBehaviour
         if (_modalOpen)
         {
             DrawTeleportModal();
-            return;
         }
-
-        if (!_inRange || Camera.main == null) return;
-        if (hud != null && hud.IsAnyPanelOpen) return;
-        if (NPCDrawer25D.Instance != null && NPCDrawer25D.Instance.IsOpen) return;
-
-        // Floating interaction prompt above the glowing crystal
-        Vector3 worldTop = transform.position + transform.up * 1.45f;
-        Vector3 sp = Camera.main.WorldToScreenPoint(worldTop);
-        if (sp.z < 0f) return;
-
-        string label = $"[E] Trụ dịch chuyển • {displayName}";
-        GUIStyle st = new GUIStyle(GUI.skin.label)
-        {
-            fontSize = 13,
-            fontStyle = FontStyle.Bold,
-            alignment = TextAnchor.MiddleCenter
-        };
-        st.normal.textColor = new Color(0.84f, 0.97f, 1f, 1f);
-        Vector2 sz = st.CalcSize(new GUIContent(label));
-        Rect pill = new Rect(sp.x - (sz.x + 22f) * 0.5f, (Screen.height - sp.y) - 18f, sz.x + 22f, 28f);
-        GUI.DrawTexture(new Rect(pill.x - 1f, pill.y - 1f, pill.width + 2f, pill.height + 2f), _borderTex);
-        GUI.DrawTexture(pill, _pillTex);
-        GUI.Label(pill, label, st);
+        // Proximity prompt is rendered by centralized Genshin-style InteractionMenu25D.
     }
 
     private void DrawTeleportModal()
@@ -282,19 +265,26 @@ public class TeleportPillar25D : MonoBehaviour
         {
             WaypointEntry wp = allWaypoints[i];
             bool isHere = wp.id == waypointId;
+            bool isLocked = ZoneTransitionManager25D.IsContentGatedZone(wp.zone) && !GameSaveSystem25D.IsAllowContentsEnabled;
             Rect r = new Rect(0f, i * (rowH + 8f), scrollInner.width, rowH);
             GUI.DrawTexture(r, isHere ? _rowCurrentTex : _rowTex);
 
-            GUI.Label(new Rect(r.x + 14f, r.y + 8f, r.width - 134f, 22f), wp.label, nameSt);
-            GUI.Label(new Rect(r.x + 14f, r.y + 30f, r.width - 134f, 18f), $"Khu vực: {wp.region}", regionSt);
+            GUI.Label(new Rect(r.x + 14f, r.y + 8f, r.width - 134f, 22f), isLocked ? $"🔒 {wp.label}" : wp.label, nameSt);
+            GUI.Label(new Rect(r.x + 14f, r.y + 30f, r.width - 134f, 18f), isLocked ? "Cần bật \"Allow Contents\" trong Cài đặt" : $"Khu vực: {wp.region}", regionSt);
 
             Rect btnR = new Rect(r.x + r.width - 116f, r.y + 13f, 102f, 32f);
             if (isHere)
             {
                 GUI.Label(btnR, "● Đang ở đây", curBadgeSt);
             }
-            else if (GUI.Button(btnR, "Dịch chuyển", btnSt))
+            else if (GUI.Button(btnR, isLocked ? "Đang khóa" : "Dịch chuyển", btnSt))
             {
+                if (isLocked)
+                {
+                    if (hud != null) hud.ShowToast($"[{wp.label}] đang khóa! Hãy bật \"Allow Contents\" trong Cài đặt.", 3.2f);
+                    GUI.EndScrollView();
+                    return;
+                }
                 CloseModal();
                 if (zoneManager != null)
                 {

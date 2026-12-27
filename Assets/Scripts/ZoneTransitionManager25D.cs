@@ -29,7 +29,9 @@ public class ZoneTransitionManager25D : MonoBehaviour
         FantasiaCity,
         FantasiaCastle,
         FantasiaArena,
-        FantasiaDemonRealm
+        FantasiaDemonRealm,
+        FantasiaJapan,
+        FantasiaNinjaVillage
     }
 
     [Header("Zones")]
@@ -62,6 +64,10 @@ public class ZoneTransitionManager25D : MonoBehaviour
     [SerializeField] private FantasiaArenaMap25D fantasiaArenaMap;
     [SerializeField] private GameObject fantasiaDemonRealmRoot;
     [SerializeField] private FantasiaDemonRealmMap25D fantasiaDemonRealmMap;
+    [SerializeField] private GameObject fantasiaJapanRoot;
+    [SerializeField] private FantasiaJapanMap25D fantasiaJapanMap;
+    [SerializeField] private GameObject fantasiaNinjaRoot;
+    [SerializeField] private FantasiaNinjaVillageMap25D fantasiaNinjaMap;
     [SerializeField] private FantasiaForestMap25D fantasiaForestMap;
     [SerializeField] private MainHouseMap25D mainHouseMap;
     [SerializeField] private float mainHouseCameraOrthoSize = 4.4f;
@@ -197,7 +203,7 @@ public class ZoneTransitionManager25D : MonoBehaviour
     [SerializeField, Min(0.1f)] private float cooldownAfterSpawn = 0.85f;
 
     private ActiveZone _currentZone = ActiveZone.MainHouse;
-    public bool IsInFantasia => _currentZone == ActiveZone.FantasiaForest || _currentZone == ActiveZone.FantasiaHouse || _currentZone == ActiveZone.FantasiaCave || _currentZone == ActiveZone.FantasiaCity || _currentZone == ActiveZone.FantasiaCastle || _currentZone == ActiveZone.FantasiaArena || _currentZone == ActiveZone.FantasiaDemonRealm;
+    public bool IsInFantasia => _currentZone == ActiveZone.FantasiaForest || _currentZone == ActiveZone.FantasiaHouse || _currentZone == ActiveZone.FantasiaCave || _currentZone == ActiveZone.FantasiaCity || _currentZone == ActiveZone.FantasiaCastle || _currentZone == ActiveZone.FantasiaArena || _currentZone == ActiveZone.FantasiaDemonRealm || _currentZone == ActiveZone.FantasiaJapan || _currentZone == ActiveZone.FantasiaNinjaVillage;
     public bool IsOutdoorZone =>
         _currentZone == ActiveZone.Rooftop ||
         _currentZone == ActiveZone.Street ||
@@ -205,7 +211,9 @@ public class ZoneTransitionManager25D : MonoBehaviour
         _currentZone == ActiveZone.GymStreet ||
         _currentZone == ActiveZone.Park ||
         _currentZone == ActiveZone.EastStreet ||
-        _currentZone == ActiveZone.FantasiaForest;
+        _currentZone == ActiveZone.FantasiaForest ||
+        _currentZone == ActiveZone.FantasiaJapan ||
+        _currentZone == ActiveZone.FantasiaNinjaVillage;
     public string CurrentZoneLabel => GetZoneDisplayName(_currentZone);
 
     public static string GetZoneDisplayName(ActiveZone zone)
@@ -230,6 +238,8 @@ public class ZoneTransitionManager25D : MonoBehaviour
             case ActiveZone.FantasiaCastle: return "Fantasia - Bên trong Lâu đài";
             case ActiveZone.FantasiaArena: return "Fantasia - Đấu trường Hoàng gia";
             case ActiveZone.FantasiaDemonRealm: return "Quỷ Giới";
+            case ActiveZone.FantasiaJapan: return "Nhật Bản - Xứ Hoa Anh Đào";
+            case ActiveZone.FantasiaNinjaVillage: return "Làng Ninja - Mật Ẩn Thôn";
             default: return "Trong nhà";
         }
     }
@@ -239,6 +249,36 @@ public class ZoneTransitionManager25D : MonoBehaviour
     public Vector2 GetMainHouseSpawnLocal()
     {
         return mainHouseMap != null ? mainHouseMap.FrontDoorSpawnLocalPosition : houseSpawnPx;
+    }
+
+    public Vector2 GetSafeFallbackSpawnLocal(ActiveZone zone)
+    {
+        if (zone == ActiveZone.FantasiaJapan && fantasiaJapanMap != null)
+            return fantasiaJapanMap.SpawnLocalPosition;
+        if (zone == ActiveZone.FantasiaForest && fantasiaForestMap != null)
+            return fantasiaForestMap.SpawnLocalPosition;
+        return GetMainHouseSpawnLocal();
+    }
+
+    public static bool IsContentGatedZone(ActiveZone zone)
+    {
+        return zone == ActiveZone.FantasiaCave ||
+               zone == ActiveZone.FantasiaDemonRealm ||
+               zone == ActiveZone.FantasiaNinjaVillage;
+    }
+
+    private bool CanEnterZoneOrNotify(ActiveZone zone)
+    {
+        if (!IsContentGatedZone(zone) || GameSaveSystem25D.IsAllowContentsEnabled)
+            return true;
+
+        GameHUD25D activeHud = FindAnyObjectByType<GameHUD25D>();
+        if (activeHud != null)
+        {
+            activeHud.ShowToast($"[{GetZoneDisplayName(zone)}] đang khóa! Hãy bật \"Allow Contents\" trong Cài đặt.", 3.2f);
+        }
+        _cooldownTimer = 1.15f;
+        return false;
     }
     private bool _isTransitioning;
     private bool _isRespawning;
@@ -280,7 +320,11 @@ public class ZoneTransitionManager25D : MonoBehaviour
             _defaultCameraSmoothTime = startedFollowingPlayer ? 0f : cameraFollow.SmoothTime;
         }
 
-        if (fantasiaDemonRealmRoot != null && fantasiaDemonRealmRoot.activeSelf)
+        if (fantasiaNinjaRoot != null && fantasiaNinjaRoot.activeSelf)
+            _currentZone = ActiveZone.FantasiaNinjaVillage;
+        else if (fantasiaJapanRoot != null && fantasiaJapanRoot.activeSelf)
+            _currentZone = ActiveZone.FantasiaJapan;
+        else if (fantasiaDemonRealmRoot != null && fantasiaDemonRealmRoot.activeSelf)
             _currentZone = ActiveZone.FantasiaDemonRealm;
         else if (fantasiaArenaRoot != null && fantasiaArenaRoot.activeSelf)
             _currentZone = ActiveZone.FantasiaArena;
@@ -430,413 +474,320 @@ public class ZoneTransitionManager25D : MonoBehaviour
             return;
         }
 
-        bool pressInteract = (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame) ||
-                             MobileControls25D.InteractPressedThisFrame;
-        if (NPCDrawer25D.Instance != null && NPCDrawer25D.Instance.IsOpen)
-        {
-            pressInteract = false;
-        }
+        bool canPrompt = !(NPCDrawer25D.Instance != null && NPCDrawer25D.Instance.IsOpen);
         Vector2 playerLocal = new Vector2(playerMover.transform.localPosition.x, playerMover.transform.localPosition.y);
-        if (pressInteract && IsNearAnyInteractable(playerLocal))
-        {
-            pressInteract = false;
-        }
 
         if (_currentZone == ActiveZone.FantasiaForest)
         {
             if (fantasiaHouseRoot != null && fantasiaForestMap != null)
             {
-                float doorDist = Vector2.Distance(playerLocal, fantasiaForestMap.CottageDoorLocalPosition);
-                if (doorDist <= 0.72f || (pressInteract && doorDist <= 1.25f))
-                {
-                    Vector2 fhSpawn = fantasiaHouseMap != null ? fantasiaHouseMap.ExitSpawnLocal : fantasiaHouseSpawnPx;
-                    StartCoroutine(DoTransition(ActiveZone.FantasiaHouse, fhSpawn, PlayerSpriteAnimator25D.FacingDirection.NE));
-                }
+                Vector2 fhSpawn = fantasiaHouseMap != null ? fantasiaHouseMap.ExitSpawnLocal : fantasiaHouseSpawnPx;
+                HandleDoor("door_fh", "Vào Nhà gỗ Fantasia", fantasiaForestMap.CottageDoorLocalPosition, playerLocal, 0.72f, 1.45f, canPrompt,
+                    () => StartCoroutine(DoTransition(ActiveZone.FantasiaHouse, fhSpawn, PlayerSpriteAnimator25D.FacingDirection.NE)));
             }
             if (fantasiaCaveRoot != null && fantasiaForestMap != null)
             {
-                float caveDist = Vector2.Distance(playerLocal, fantasiaForestMap.CaveEntranceDoorLocalPosition);
-                if (caveDist <= 0.92f || (pressInteract && caveDist <= 1.65f))
-                {
-                    Vector2 caveSpawn = fantasiaCaveMap != null ? fantasiaCaveMap.SpawnLocalPosition : Vector2.zero;
-                    StartCoroutine(DoTransition(ActiveZone.FantasiaCave, caveSpawn, PlayerSpriteAnimator25D.FacingDirection.SE));
-                }
+                bool caveLocked = !GameSaveSystem25D.IsAllowContentsEnabled;
+                string caveLabel = caveLocked ? "🔒 Hang động Elf (Bật Allow Contents)" : "Vào Hang động Elf";
+                Vector2 caveSpawn = fantasiaCaveMap != null ? fantasiaCaveMap.SpawnLocalPosition : Vector2.zero;
+                HandleDoor("door_cave", caveLabel, fantasiaForestMap.CaveEntranceDoorLocalPosition, playerLocal, 0.92f, 1.85f, canPrompt,
+                    () =>
+                    {
+                        if (!CanEnterZoneOrNotify(ActiveZone.FantasiaCave)) return;
+                        StartCoroutine(DoTransition(ActiveZone.FantasiaCave, caveSpawn, PlayerSpriteAnimator25D.FacingDirection.SE));
+                    }, allowAutoWalk: !caveLocked);
             }
             if (fantasiaCityRoot != null && fantasiaForestMap != null)
             {
-                float gateDist = Vector2.Distance(playerLocal, fantasiaForestMap.CityGateLocalPosition);
-                if (gateDist <= 1.15f || (pressInteract && gateDist <= 1.95f))
-                {
-                    Vector2 citySpawn = fantasiaCityMap != null ? fantasiaCityMap.SpawnLocalPosition : Vector2.zero;
-                    StartCoroutine(DoTransition(ActiveZone.FantasiaCity, citySpawn, PlayerSpriteAnimator25D.FacingDirection.SE));
-                }
+                Vector2 citySpawn = fantasiaCityMap != null ? fantasiaCityMap.SpawnLocalPosition : Vector2.zero;
+                HandleDoor("door_city", "Vào Kinh thành Fantasia", fantasiaForestMap.CityGateLocalPosition, playerLocal, 1.15f, 2.25f, canPrompt,
+                    () => StartCoroutine(DoTransition(ActiveZone.FantasiaCity, citySpawn, PlayerSpriteAnimator25D.FacingDirection.SE)));
+            }
+            if (fantasiaJapanRoot != null && fantasiaForestMap != null)
+            {
+                Vector2 jpSpawn = fantasiaJapanMap != null ? fantasiaJapanMap.SpawnLocalPosition : Vector2.zero;
+                HandleDoor("door_japan", "Qua Cổng Torii (Nhật Bản)", fantasiaForestMap.JapanToriiLocalPosition, playerLocal, 1.05f, 2.25f, canPrompt,
+                    () => StartCoroutine(DoTransition(ActiveZone.FantasiaJapan, jpSpawn, PlayerSpriteAnimator25D.FacingDirection.NE)));
+            }
+        }
+        else if (_currentZone == ActiveZone.FantasiaJapan)
+        {
+            if (fantasiaForestRoot != null && fantasiaJapanMap != null)
+            {
+                Vector2 retPos = fantasiaForestMap != null ? fantasiaForestMap.JapanToriiExitSpawnLocalPosition : Vector2.zero;
+                HandleDoor("door_japan_out", "Về Rừng Fantasia", fantasiaJapanMap.ExitToriiLocalPosition, playerLocal, 1.05f, 2.25f, canPrompt,
+                    () => StartCoroutine(DoTransition(ActiveZone.FantasiaForest, retPos, PlayerSpriteAnimator25D.FacingDirection.SW)));
+            }
+            if (fantasiaNinjaRoot != null && fantasiaJapanMap != null)
+            {
+                bool ninjaLocked = !GameSaveSystem25D.IsAllowContentsEnabled;
+                string ninjaLabel = ninjaLocked ? "🔒 Làng Ninja (Bật Allow Contents)" : "Vào Làng Ninja";
+                Vector2 nSpawn = fantasiaNinjaMap != null ? fantasiaNinjaMap.SpawnLocalPosition : Vector2.zero;
+                HandleDoor("door_ninja_in", ninjaLabel, fantasiaJapanMap.NinjaGateLocalPosition, playerLocal, 1.15f, 2.40f, canPrompt,
+                    () =>
+                    {
+                        if (!CanEnterZoneOrNotify(ActiveZone.FantasiaNinjaVillage)) return;
+                        StartCoroutine(DoTransition(ActiveZone.FantasiaNinjaVillage, nSpawn, PlayerSpriteAnimator25D.FacingDirection.NE));
+                    }, allowAutoWalk: !ninjaLocked);
+            }
+        }
+        else if (_currentZone == ActiveZone.FantasiaNinjaVillage)
+        {
+            if (fantasiaJapanRoot != null && fantasiaNinjaMap != null)
+            {
+                Vector2 retJapan = fantasiaJapanMap != null ? fantasiaJapanMap.NinjaExitSpawnLocalPosition : Vector2.zero;
+                HandleDoor("door_ninja_out", "Về Xứ Hoa Anh Đào", fantasiaNinjaMap.ExitGateLocalPosition, playerLocal, 1.15f, 2.40f, canPrompt,
+                    () => StartCoroutine(DoTransition(ActiveZone.FantasiaJapan, retJapan, PlayerSpriteAnimator25D.FacingDirection.SW)));
             }
         }
         else if (_currentZone == ActiveZone.FantasiaCity)
         {
             if (fantasiaForestRoot != null && fantasiaCityMap != null)
             {
-                float exitDist = Vector2.Distance(playerLocal, fantasiaCityMap.ExitGateLocalPosition);
-                if (exitDist <= 1.15f || (pressInteract && exitDist <= 1.95f))
-                {
-                    Vector2 outPos = fantasiaForestMap != null ? fantasiaForestMap.CityGateExitSpawnLocalPosition : Vector2.zero;
-                    StartCoroutine(DoTransition(ActiveZone.FantasiaForest, outPos, PlayerSpriteAnimator25D.FacingDirection.SW));
-                }
+                Vector2 outPos = fantasiaForestMap != null ? fantasiaForestMap.CityGateExitSpawnLocalPosition : Vector2.zero;
+                HandleDoor("door_city_out", "Ra Cánh đồng & Rừng", fantasiaCityMap.ExitGateLocalPosition, playerLocal, 1.15f, 2.25f, canPrompt,
+                    () => StartCoroutine(DoTransition(ActiveZone.FantasiaForest, outPos, PlayerSpriteAnimator25D.FacingDirection.SW)));
             }
             if (fantasiaArenaRoot != null && fantasiaCityMap != null)
             {
-                float arenaDist = Vector2.Distance(playerLocal, fantasiaCityMap.ArenaGateLocalPosition);
-                if (arenaDist <= 1.25f || (pressInteract && arenaDist <= 2.15f))
-                {
-                    Vector2 aSpawn = fantasiaArenaMap != null ? fantasiaArenaMap.SpawnLocalPosition : Vector2.zero;
-                    StartCoroutine(DoTransition(ActiveZone.FantasiaArena, aSpawn, PlayerSpriteAnimator25D.FacingDirection.SE));
-                }
+                Vector2 aSpawn = fantasiaArenaMap != null ? fantasiaArenaMap.SpawnLocalPosition : Vector2.zero;
+                HandleDoor("door_arena", "Vào Đấu trường Hoàng gia", fantasiaCityMap.ArenaGateLocalPosition, playerLocal, 1.25f, 2.35f, canPrompt,
+                    () => StartCoroutine(DoTransition(ActiveZone.FantasiaArena, aSpawn, PlayerSpriteAnimator25D.FacingDirection.SE)));
             }
             if (fantasiaCastleRoot != null && fantasiaCityMap != null)
             {
-                float castleDist = Vector2.Distance(playerLocal, fantasiaCityMap.CastleDoorLocalPosition);
-                if (castleDist <= 1.25f || (pressInteract && castleDist <= 2.15f))
-                {
-                    Vector2 cSpawn = fantasiaCastleMap != null ? fantasiaCastleMap.ExitSpawnLocal : Vector2.zero;
-                    StartCoroutine(DoTransition(ActiveZone.FantasiaCastle, cSpawn, PlayerSpriteAnimator25D.FacingDirection.SE));
-                }
+                Vector2 cSpawn = fantasiaCastleMap != null ? fantasiaCastleMap.ExitSpawnLocal : Vector2.zero;
+                HandleDoor("door_castle", "Vào Lâu đài Hoàng gia", fantasiaCityMap.CastleDoorLocalPosition, playerLocal, 1.25f, 2.40f, canPrompt,
+                    () => StartCoroutine(DoTransition(ActiveZone.FantasiaCastle, cSpawn, PlayerSpriteAnimator25D.FacingDirection.SE)));
             }
         }
         else if (_currentZone == ActiveZone.FantasiaCastle)
         {
-            if (fantasiaCityRoot != null && fantasiaCastleMap != null && CheckLocal(fantasiaCastleMap.ExitTriggerLocal, playerLocal, pressInteract))
+            if (fantasiaCityRoot != null && fantasiaCastleMap != null)
             {
                 Vector2 outPos = fantasiaCityMap != null ? fantasiaCityMap.CastleExitSpawnLocalPosition : Vector2.zero;
-                StartCoroutine(DoTransition(ActiveZone.FantasiaCity, outPos, PlayerSpriteAnimator25D.FacingDirection.SE));
+                HandleDoor("door_castle_out", "Ra Kinh thành Fantasia", fantasiaCastleMap.ExitTriggerLocal, playerLocal, 0.60f, 1.40f, canPrompt,
+                    () => StartCoroutine(DoTransition(ActiveZone.FantasiaCity, outPos, PlayerSpriteAnimator25D.FacingDirection.SE)));
             }
         }
         else if (_currentZone == ActiveZone.FantasiaArena)
         {
             if (fantasiaCityRoot != null && fantasiaArenaMap != null)
             {
-                float exitDist = Vector2.Distance(playerLocal, fantasiaArenaMap.ExitGateLocalPosition);
-                if (exitDist <= 1.25f || (pressInteract && exitDist <= 2.15f))
-                {
-                    Vector2 outPos = fantasiaCityMap != null ? fantasiaCityMap.ArenaExitSpawnLocalPosition : Vector2.zero;
-                    StartCoroutine(DoTransition(ActiveZone.FantasiaCity, outPos, PlayerSpriteAnimator25D.FacingDirection.SW));
-                }
+                Vector2 outPos = fantasiaCityMap != null ? fantasiaCityMap.ArenaExitSpawnLocalPosition : Vector2.zero;
+                HandleDoor("door_arena_out", "Ra Kinh thành Fantasia", fantasiaArenaMap.ExitGateLocalPosition, playerLocal, 1.25f, 2.35f, canPrompt,
+                    () => StartCoroutine(DoTransition(ActiveZone.FantasiaCity, outPos, PlayerSpriteAnimator25D.FacingDirection.SW)));
             }
         }
         else if (_currentZone == ActiveZone.FantasiaCave)
         {
             if (fantasiaForestRoot != null && fantasiaCaveMap != null)
             {
-                float exitDist = Vector2.Distance(playerLocal, fantasiaCaveMap.ExitLocalPosition);
-                if (exitDist <= 0.92f || (pressInteract && exitDist <= 1.65f))
-                {
-                    Vector2 outPos = fantasiaForestMap != null ? fantasiaForestMap.CaveExitSpawnLocalPosition : Vector2.zero;
-                    StartCoroutine(DoTransition(ActiveZone.FantasiaForest, outPos, PlayerSpriteAnimator25D.FacingDirection.SW));
-                }
+                Vector2 outPos = fantasiaForestMap != null ? fantasiaForestMap.CaveExitSpawnLocalPosition : Vector2.zero;
+                HandleDoor("door_cave_out", "Ra Rừng Fantasia", fantasiaCaveMap.ExitLocalPosition, playerLocal, 0.92f, 1.85f, canPrompt,
+                    () => StartCoroutine(DoTransition(ActiveZone.FantasiaForest, outPos, PlayerSpriteAnimator25D.FacingDirection.SW)));
             }
         }
         else if (_currentZone == ActiveZone.FantasiaHouse)
         {
-            bool fhExit = fantasiaHouseMap != null
-                ? CheckLocal(fantasiaHouseMap.ExitTriggerLocal, playerLocal, pressInteract)
-                : CheckDoor(fantasiaHouseBounds, fantasiaHouseExitPx, playerLocal, pressInteract);
-            if (fantasiaForestRoot != null && fhExit)
+            if (fantasiaForestRoot != null)
             {
                 Vector2 outPos = fantasiaForestMap != null ? fantasiaForestMap.CottageExitSpawnLocalPosition : Vector2.zero;
-                StartCoroutine(DoTransition(ActiveZone.FantasiaForest, outPos, PlayerSpriteAnimator25D.FacingDirection.SW));
+                Vector2 trig = fantasiaHouseMap != null ? fantasiaHouseMap.ExitTriggerLocal : BoundsTrigger(fantasiaHouseBounds, fantasiaHouseExitPx);
+                HandleDoor("door_fh_out", "Ra Rừng Fantasia", trig, playerLocal, 0.60f, 1.35f, canPrompt,
+                    () => StartCoroutine(DoTransition(ActiveZone.FantasiaForest, outPos, PlayerSpriteAnimator25D.FacingDirection.SW)));
             }
         }
         else if (_currentZone == ActiveZone.MainHouse)
         {
-            if (mainHouseMap != null)
-            {
-                float doorDist = Vector2.Distance(playerLocal, mainHouseMap.FrontDoorLocalPosition);
-                if (doorDist <= 0.62f || (pressInteract && doorDist <= 1.25f))
-                {
-                    Vector2 hallEntry = hallwayMap != null ? hallwayMap.AptDoorSpawnLocal : hallwaySpawnPx;
-                    StartCoroutine(DoTransition(ActiveZone.Hallway, hallEntry, PlayerSpriteAnimator25D.FacingDirection.SW));
-                }
-            }
-            else if (CheckDoor(houseBounds, houseDoorTriggerPx, playerLocal, pressInteract))
-            {
-                Vector2 hallEntry = hallwayMap != null ? hallwayMap.AptDoorSpawnLocal : hallwaySpawnPx;
-                StartCoroutine(DoTransition(ActiveZone.Hallway, hallEntry, PlayerSpriteAnimator25D.FacingDirection.SW));
-            }
+            Vector2 hallEntry = hallwayMap != null ? hallwayMap.AptDoorSpawnLocal : hallwaySpawnPx;
+            Vector2 trig = mainHouseMap != null ? mainHouseMap.FrontDoorLocalPosition : BoundsTrigger(houseBounds, houseDoorTriggerPx);
+            HandleDoor("door_apt_out", "Ra Hành lang", trig, playerLocal, 0.62f, 1.35f, canPrompt,
+                () => StartCoroutine(DoTransition(ActiveZone.Hallway, hallEntry, PlayerSpriteAnimator25D.FacingDirection.SW)));
         }
         else if (_currentZone == ActiveZone.Hallway)
         {
-            if (hallwayMap != null)
-            {
-                float aptDist = Vector2.Distance(playerLocal, hallwayMap.AptDoorTriggerLocal);
-                float elevDist = Vector2.Distance(playerLocal, hallwayMap.ElevatorTriggerLocal);
-                float exitDist = Vector2.Distance(playerLocal, hallwayMap.ExitDoorTriggerLocal);
-                if (aptDist <= 0.68f || (pressInteract && aptDist <= 1.35f))
-                {
-                    Vector2 entryPos = mainHouseMap != null ? mainHouseMap.FrontDoorSpawnLocalPosition : houseSpawnPx;
-                    StartCoroutine(DoTransition(ActiveZone.MainHouse, entryPos, PlayerSpriteAnimator25D.FacingDirection.SE));
-                }
-                else if (rooftopRoot != null && (exitDist <= 0.68f || (pressInteract && exitDist <= 1.35f)))
-                {
-                    Vector2 rSpawn = rooftopMap != null ? rooftopMap.RooftopExitSpawnLocal : rooftopSpawnPx;
-                    StartCoroutine(DoTransition(ActiveZone.Rooftop, rSpawn, PlayerSpriteAnimator25D.FacingDirection.SW));
-                }
-                else if (streetRoot != null && (elevDist <= 0.68f || (pressInteract && elevDist <= 1.35f)))
-                {
-                    Vector2 sSpawn = streetMap != null ? streetMap.StreetLobbySpawnLocal : streetLobbySpawnPx;
-                    StartCoroutine(DoTransition(ActiveZone.Street, sSpawn, PlayerSpriteAnimator25D.FacingDirection.SE));
-                }
-            }
-            else if (CheckDoor(hallwayBounds, hallwayDoorTriggerPx, playerLocal, pressInteract))
-            {
-                Vector2 entryPos = mainHouseMap != null ? mainHouseMap.FrontDoorSpawnLocalPosition : houseSpawnPx;
-                StartCoroutine(DoTransition(ActiveZone.MainHouse, entryPos, PlayerSpriteAnimator25D.FacingDirection.SE));
-            }
-            else if (rooftopRoot != null && CheckDoor(hallwayBounds, hallwayExitTriggerPx, playerLocal, pressInteract))
+            Vector2 entryPos = mainHouseMap != null ? mainHouseMap.FrontDoorSpawnLocalPosition : houseSpawnPx;
+            Vector2 aptTrig = hallwayMap != null ? hallwayMap.AptDoorTriggerLocal : BoundsTrigger(hallwayBounds, hallwayDoorTriggerPx);
+            HandleDoor("door_apt_in", "Vào Căn hộ", aptTrig, playerLocal, 0.68f, 1.45f, canPrompt,
+                () => StartCoroutine(DoTransition(ActiveZone.MainHouse, entryPos, PlayerSpriteAnimator25D.FacingDirection.SE)));
+
+            if (rooftopRoot != null)
             {
                 Vector2 rSpawn = rooftopMap != null ? rooftopMap.RooftopExitSpawnLocal : rooftopSpawnPx;
-                StartCoroutine(DoTransition(ActiveZone.Rooftop, rSpawn, PlayerSpriteAnimator25D.FacingDirection.SW));
+                Vector2 rTrig = hallwayMap != null ? hallwayMap.ExitDoorTriggerLocal : BoundsTrigger(hallwayBounds, hallwayExitTriggerPx);
+                HandleDoor("door_roof_in", "Lên Tầng thượng", rTrig, playerLocal, 0.68f, 1.45f, canPrompt,
+                    () => StartCoroutine(DoTransition(ActiveZone.Rooftop, rSpawn, PlayerSpriteAnimator25D.FacingDirection.SW)));
             }
-            else if (streetRoot != null && CheckDoor(hallwayBounds, hallwayElevatorTriggerPx, playerLocal, pressInteract))
+            if (streetRoot != null)
             {
                 Vector2 sSpawn = streetMap != null ? streetMap.StreetLobbySpawnLocal : streetLobbySpawnPx;
-                StartCoroutine(DoTransition(ActiveZone.Street, sSpawn, PlayerSpriteAnimator25D.FacingDirection.SE));
+                Vector2 eTrig = hallwayMap != null ? hallwayMap.ElevatorTriggerLocal : BoundsTrigger(hallwayBounds, hallwayElevatorTriggerPx);
+                HandleDoor("door_elev_down", "Xuống Sảnh & Phố", eTrig, playerLocal, 0.68f, 1.45f, canPrompt,
+                    () => StartCoroutine(DoTransition(ActiveZone.Street, sSpawn, PlayerSpriteAnimator25D.FacingDirection.SE)));
             }
         }
         else if (_currentZone == ActiveZone.Rooftop)
         {
-            bool trig = rooftopMap != null
-                ? CheckLocal(rooftopMap.RooftopExitTriggerLocal, playerLocal, pressInteract)
-                : CheckDoor(rooftopBounds, rooftopDoorTriggerPx, playerLocal, pressInteract);
-            if (trig)
-            {
-                Vector2 hallExit = hallwayMap != null ? hallwayMap.ExitDoorSpawnLocal : hallwayExitSpawnPx;
-                StartCoroutine(DoTransition(ActiveZone.Hallway, hallExit, PlayerSpriteAnimator25D.FacingDirection.SW));
-            }
+            Vector2 hallExit = hallwayMap != null ? hallwayMap.ExitDoorSpawnLocal : hallwayExitSpawnPx;
+            Vector2 trig = rooftopMap != null ? rooftopMap.RooftopExitTriggerLocal : BoundsTrigger(rooftopBounds, rooftopDoorTriggerPx);
+            HandleDoor("door_roof_out", "Xuống Hành lang", trig, playerLocal, 0.60f, 1.35f, canPrompt,
+                () => StartCoroutine(DoTransition(ActiveZone.Hallway, hallExit, PlayerSpriteAnimator25D.FacingDirection.SW)));
         }
         else if (_currentZone == ActiveZone.Street)
         {
             bool isRiding = motorcycle != null && motorcycle.IsRiding;
-            if (streetMap != null)
-            {
-                if (!isRiding && CheckLocal(streetMap.StreetLobbyTriggerLocal, playerLocal, pressInteract))
-                {
-                    Vector2 hallElev = hallwayMap != null ? hallwayMap.ElevatorSpawnLocal : hallwayElevatorSpawnPx;
-                    StartCoroutine(DoTransition(ActiveZone.Hallway, hallElev, PlayerSpriteAnimator25D.FacingDirection.SW));
-                }
-                else if (neighborhoodRoot != null && CheckRoadExit(streetMap.StreetLeftExitLocal, playerLocal))
-                {
-                    Vector2 nbSpawn = neighborhoodMap != null ? neighborhoodMap.NbRightSpawnLocal : neighborhoodSpawnPx;
-                    StartCoroutine(DoTransition(ActiveZone.Neighborhood, nbSpawn, PlayerSpriteAnimator25D.FacingDirection.SW));
-                }
-                else if (gymStreetRoot != null && CheckRoadExit(streetMap.StreetRightExitLocal, playerLocal))
-                {
-                    Vector2 gsSpawn = gymStreetMap != null ? gymStreetMap.GymStLeftSpawnLocal : gymLeftSpawnPx;
-                    StartCoroutine(DoTransition(ActiveZone.GymStreet, gsSpawn, PlayerSpriteAnimator25D.FacingDirection.NE));
-                }
-            }
-            else if (!isRiding && CheckDoor(streetBounds, streetLobbyTriggerPx, playerLocal, pressInteract))
+            if (!isRiding)
             {
                 Vector2 hallElev = hallwayMap != null ? hallwayMap.ElevatorSpawnLocal : hallwayElevatorSpawnPx;
-                StartCoroutine(DoTransition(ActiveZone.Hallway, hallElev, PlayerSpriteAnimator25D.FacingDirection.SW));
+                Vector2 trig = streetMap != null ? streetMap.StreetLobbyTriggerLocal : BoundsTrigger(streetBounds, streetLobbyTriggerPx);
+                HandleDoor("door_lobby_in", "Vào Chung cư (Hành lang)", trig, playerLocal, 0.60f, 1.35f, canPrompt,
+                    () => StartCoroutine(DoTransition(ActiveZone.Hallway, hallElev, PlayerSpriteAnimator25D.FacingDirection.SW)));
             }
-            else if (neighborhoodRoot != null && CheckDoor(streetBounds, streetLeftExitPx, playerLocal, pressInteract))
+            if (neighborhoodRoot != null)
             {
                 Vector2 nbSpawn = neighborhoodMap != null ? neighborhoodMap.NbRightSpawnLocal : neighborhoodSpawnPx;
-                StartCoroutine(DoTransition(ActiveZone.Neighborhood, nbSpawn, PlayerSpriteAnimator25D.FacingDirection.SW));
+                Vector2 trig = streetMap != null ? streetMap.StreetLeftExitLocal : BoundsTrigger(streetBounds, streetLeftExitPx);
+                if (CheckRoadExit(trig, playerLocal))
+                    StartCoroutine(DoTransition(ActiveZone.Neighborhood, nbSpawn, PlayerSpriteAnimator25D.FacingDirection.SW));
             }
-            else if (gymStreetRoot != null && CheckDoor(streetBounds, streetRightExitPx, playerLocal, pressInteract))
+            if (gymStreetRoot != null)
             {
                 Vector2 gsSpawn = gymStreetMap != null ? gymStreetMap.GymStLeftSpawnLocal : gymLeftSpawnPx;
-                StartCoroutine(DoTransition(ActiveZone.GymStreet, gsSpawn, PlayerSpriteAnimator25D.FacingDirection.NE));
+                Vector2 trig = streetMap != null ? streetMap.StreetRightExitLocal : BoundsTrigger(streetBounds, streetRightExitPx);
+                if (CheckRoadExit(trig, playerLocal))
+                    StartCoroutine(DoTransition(ActiveZone.GymStreet, gsSpawn, PlayerSpriteAnimator25D.FacingDirection.NE));
             }
         }
         else if (_currentZone == ActiveZone.GymStreet)
         {
             bool isRiding = motorcycle != null && motorcycle.IsRiding;
-            if (gymStreetMap != null)
-            {
-                if (CheckRoadExit(gymStreetMap.GymStLeftExitLocal, playerLocal))
-                {
-                    Vector2 sSpawn = streetMap != null ? streetMap.StreetRightSpawnLocal : streetRightSpawnPx;
-                    StartCoroutine(DoTransition(ActiveZone.Street, sSpawn, PlayerSpriteAnimator25D.FacingDirection.SW));
-                }
-                else if (parkRoot != null && CheckRoadExit(gymStreetMap.GymStRightExitLocal, playerLocal))
-                {
-                    Vector2 pSpawn = parkMap != null ? parkMap.ParkLeftSpawnLocal : parkLeftSpawnPx;
-                    StartCoroutine(DoTransition(ActiveZone.Park, pSpawn, PlayerSpriteAnimator25D.FacingDirection.NE));
-                }
-                else if (!isRiding && gymInteriorRoot != null && CheckLocal(gymStreetMap.GymStDoorTriggerLocal, playerLocal, pressInteract))
-                {
-                    Vector2 gymSpawn = gymInteriorMap != null ? gymInteriorMap.ExitDoorSpawnLocal : gymInteriorSpawnPx;
-                    StartCoroutine(DoTransition(ActiveZone.GymInterior, gymSpawn, PlayerSpriteAnimator25D.FacingDirection.SE));
-                }
-            }
-            else if (CheckDoor(gymStreetBounds, gymLeftExitPx, playerLocal, pressInteract))
-            {
-                Vector2 sSpawn = streetMap != null ? streetMap.StreetRightSpawnLocal : streetRightSpawnPx;
+            Vector2 sSpawn = streetMap != null ? streetMap.StreetRightSpawnLocal : streetRightSpawnPx;
+            Vector2 lTrig = gymStreetMap != null ? gymStreetMap.GymStLeftExitLocal : BoundsTrigger(gymStreetBounds, gymLeftExitPx);
+            if (CheckRoadExit(lTrig, playerLocal))
                 StartCoroutine(DoTransition(ActiveZone.Street, sSpawn, PlayerSpriteAnimator25D.FacingDirection.SW));
-            }
-            else if (parkRoot != null && CheckDoor(gymStreetBounds, gymRightExitPx, playerLocal, pressInteract))
+
+            if (parkRoot != null)
             {
                 Vector2 pSpawn = parkMap != null ? parkMap.ParkLeftSpawnLocal : parkLeftSpawnPx;
-                StartCoroutine(DoTransition(ActiveZone.Park, pSpawn, PlayerSpriteAnimator25D.FacingDirection.NE));
+                Vector2 rTrig = gymStreetMap != null ? gymStreetMap.GymStRightExitLocal : BoundsTrigger(gymStreetBounds, gymRightExitPx);
+                if (CheckRoadExit(rTrig, playerLocal))
+                    StartCoroutine(DoTransition(ActiveZone.Park, pSpawn, PlayerSpriteAnimator25D.FacingDirection.NE));
             }
-            else if (!isRiding && gymInteriorRoot != null && CheckDoor(gymStreetBounds, gymStreetDoorTriggerPx, playerLocal, pressInteract))
+            if (!isRiding && gymInteriorRoot != null)
             {
                 Vector2 gymSpawn = gymInteriorMap != null ? gymInteriorMap.ExitDoorSpawnLocal : gymInteriorSpawnPx;
-                StartCoroutine(DoTransition(ActiveZone.GymInterior, gymSpawn, PlayerSpriteAnimator25D.FacingDirection.SE));
+                Vector2 dTrig = gymStreetMap != null ? gymStreetMap.GymStDoorTriggerLocal : BoundsTrigger(gymStreetBounds, gymStreetDoorTriggerPx);
+                HandleDoor("door_gym_in", "Vào Phòng Gym", dTrig, playerLocal, 0.60f, 1.35f, canPrompt,
+                    () => StartCoroutine(DoTransition(ActiveZone.GymInterior, gymSpawn, PlayerSpriteAnimator25D.FacingDirection.SE)));
             }
         }
         else if (_currentZone == ActiveZone.Park)
         {
-            if (parkMap != null)
-            {
-                if (CheckRoadExit(parkMap.ParkLeftExitLocal, playerLocal))
-                {
-                    Vector2 gsSpawn = gymStreetMap != null ? gymStreetMap.GymStRightSpawnLocal : gymRightSpawnPx;
-                    StartCoroutine(DoTransition(ActiveZone.GymStreet, gsSpawn, PlayerSpriteAnimator25D.FacingDirection.SW));
-                }
-                else if (eastStreetRoot != null && CheckRoadExit(parkMap.ParkRightExitLocal, playerLocal))
-                {
-                    Vector2 eSpawn = eastStreetMap != null ? eastStreetMap.EastLeftSpawnLocal : eastLeftSpawnPx;
-                    StartCoroutine(DoTransition(ActiveZone.EastStreet, eSpawn, PlayerSpriteAnimator25D.FacingDirection.NE));
-                }
-            }
-            else if (CheckDoor(parkBounds, parkLeftExitPx, playerLocal, pressInteract))
-            {
-                Vector2 gsSpawn = gymStreetMap != null ? gymStreetMap.GymStRightSpawnLocal : gymRightSpawnPx;
+            Vector2 gsSpawn = gymStreetMap != null ? gymStreetMap.GymStRightSpawnLocal : gymRightSpawnPx;
+            Vector2 lTrig = parkMap != null ? parkMap.ParkLeftExitLocal : BoundsTrigger(parkBounds, parkLeftExitPx);
+            if (CheckRoadExit(lTrig, playerLocal))
                 StartCoroutine(DoTransition(ActiveZone.GymStreet, gsSpawn, PlayerSpriteAnimator25D.FacingDirection.SW));
-            }
-            else if (eastStreetRoot != null && CheckDoor(parkBounds, parkRightExitPx, playerLocal, pressInteract))
+
+            if (eastStreetRoot != null)
             {
                 Vector2 eSpawn = eastStreetMap != null ? eastStreetMap.EastLeftSpawnLocal : eastLeftSpawnPx;
-                StartCoroutine(DoTransition(ActiveZone.EastStreet, eSpawn, PlayerSpriteAnimator25D.FacingDirection.NE));
+                Vector2 rTrig = parkMap != null ? parkMap.ParkRightExitLocal : BoundsTrigger(parkBounds, parkRightExitPx);
+                if (CheckRoadExit(rTrig, playerLocal))
+                    StartCoroutine(DoTransition(ActiveZone.EastStreet, eSpawn, PlayerSpriteAnimator25D.FacingDirection.NE));
             }
         }
         else if (_currentZone == ActiveZone.EastStreet)
         {
             bool isRiding = motorcycle != null && motorcycle.IsRiding;
-            if (eastStreetMap != null)
-            {
-                if (CheckRoadExit(eastStreetMap.EastLeftExitLocal, playerLocal))
-                {
-                    Vector2 pSpawn = parkMap != null ? parkMap.ParkRightSpawnLocal : parkRightSpawnPx;
-                    StartCoroutine(DoTransition(ActiveZone.Park, pSpawn, PlayerSpriteAnimator25D.FacingDirection.SW));
-                }
-                else if (!isRiding && companyOfficeRoot != null && CheckLocal(eastStreetMap.EastOfficeTriggerLocal, playerLocal, pressInteract))
-                {
-                    Vector2 offSpawn = companyOfficeMap != null ? companyOfficeMap.ExitDoorSpawnLocal : officeSpawnPx;
-                    StartCoroutine(DoTransition(ActiveZone.CompanyOffice, offSpawn, PlayerSpriteAnimator25D.FacingDirection.SE));
-                }
-            }
-            else if (CheckDoor(eastStreetBounds, eastLeftExitPx, playerLocal, pressInteract))
-            {
-                Vector2 pSpawn = parkMap != null ? parkMap.ParkRightSpawnLocal : parkRightSpawnPx;
+            Vector2 pSpawn = parkMap != null ? parkMap.ParkRightSpawnLocal : parkRightSpawnPx;
+            Vector2 lTrig = eastStreetMap != null ? eastStreetMap.EastLeftExitLocal : BoundsTrigger(eastStreetBounds, eastLeftExitPx);
+            if (CheckRoadExit(lTrig, playerLocal))
                 StartCoroutine(DoTransition(ActiveZone.Park, pSpawn, PlayerSpriteAnimator25D.FacingDirection.SW));
-            }
-            else if (!isRiding && companyOfficeRoot != null && CheckDoor(eastStreetBounds, eastOfficeTriggerPx, playerLocal, pressInteract))
+
+            if (!isRiding && companyOfficeRoot != null)
             {
                 Vector2 offSpawn = companyOfficeMap != null ? companyOfficeMap.ExitDoorSpawnLocal : officeSpawnPx;
-                StartCoroutine(DoTransition(ActiveZone.CompanyOffice, offSpawn, PlayerSpriteAnimator25D.FacingDirection.SE));
+                Vector2 dTrig = eastStreetMap != null ? eastStreetMap.EastOfficeTriggerLocal : BoundsTrigger(eastStreetBounds, eastOfficeTriggerPx);
+                HandleDoor("door_office_in", "Vào Công ty", dTrig, playerLocal, 0.60f, 1.35f, canPrompt,
+                    () => StartCoroutine(DoTransition(ActiveZone.CompanyOffice, offSpawn, PlayerSpriteAnimator25D.FacingDirection.SE)));
             }
         }
         else if (_currentZone == ActiveZone.CompanyOffice)
         {
-            if (companyOfficeMap != null)
-            {
-                float d = Vector2.Distance(playerLocal, companyOfficeMap.ExitDoorTriggerLocal);
-                if (d <= 0.72f || (pressInteract && d <= 1.45f))
-                {
-                    Vector2 eSpawn = eastStreetMap != null ? eastStreetMap.EastOfficeSpawnLocal : eastOfficeSpawnPx;
-                    StartCoroutine(DoTransition(ActiveZone.EastStreet, eSpawn, PlayerSpriteAnimator25D.FacingDirection.SW));
-                }
-            }
-            else if (CheckDoor(companyOfficeBounds, officeExitTriggerPx, playerLocal, pressInteract))
-            {
-                Vector2 eSpawn = eastStreetMap != null ? eastStreetMap.EastOfficeSpawnLocal : eastOfficeSpawnPx;
-                StartCoroutine(DoTransition(ActiveZone.EastStreet, eSpawn, PlayerSpriteAnimator25D.FacingDirection.SW));
-            }
+            Vector2 eSpawn = eastStreetMap != null ? eastStreetMap.EastOfficeSpawnLocal : eastOfficeSpawnPx;
+            Vector2 trig = companyOfficeMap != null ? companyOfficeMap.ExitDoorTriggerLocal : BoundsTrigger(companyOfficeBounds, officeExitTriggerPx);
+            HandleDoor("door_office_out", "Ra Khu phố Đông", trig, playerLocal, 0.72f, 1.45f, canPrompt,
+                () => StartCoroutine(DoTransition(ActiveZone.EastStreet, eSpawn, PlayerSpriteAnimator25D.FacingDirection.SW)));
         }
         else if (_currentZone == ActiveZone.GymInterior)
         {
-            if (gymInteriorMap != null)
-            {
-                float d = Vector2.Distance(playerLocal, gymInteriorMap.ExitDoorTriggerLocal);
-                if (d <= 0.72f || (pressInteract && d <= 1.45f))
-                {
-                    Vector2 gsSpawn = gymStreetMap != null ? gymStreetMap.GymStDoorSpawnLocal : gymStreetDoorSpawnPx;
-                    StartCoroutine(DoTransition(ActiveZone.GymStreet, gsSpawn, PlayerSpriteAnimator25D.FacingDirection.SE));
-                }
-            }
-            else if (CheckDoor(gymInteriorBounds, gymInteriorExitPx, playerLocal, pressInteract))
-            {
-                Vector2 gsSpawn = gymStreetMap != null ? gymStreetMap.GymStDoorSpawnLocal : gymStreetDoorSpawnPx;
-                StartCoroutine(DoTransition(ActiveZone.GymStreet, gsSpawn, PlayerSpriteAnimator25D.FacingDirection.SE));
-            }
+            Vector2 gsSpawn = gymStreetMap != null ? gymStreetMap.GymStDoorSpawnLocal : gymStreetDoorSpawnPx;
+            Vector2 trig = gymInteriorMap != null ? gymInteriorMap.ExitDoorTriggerLocal : BoundsTrigger(gymInteriorBounds, gymInteriorExitPx);
+            HandleDoor("door_gym_out", "Ra Phố Phòng Gym", trig, playerLocal, 0.72f, 1.45f, canPrompt,
+                () => StartCoroutine(DoTransition(ActiveZone.GymStreet, gsSpawn, PlayerSpriteAnimator25D.FacingDirection.SE)));
         }
         else if (_currentZone == ActiveZone.Neighborhood)
         {
             bool isRiding = motorcycle != null && motorcycle.IsRiding;
-            if (neighborhoodMap != null)
-            {
-                if (CheckRoadExit(neighborhoodMap.NbRightExitLocal, playerLocal))
-                {
-                    Vector2 sSpawn = streetMap != null ? streetMap.StreetLeftSpawnLocal : streetLeftSpawnPx;
-                    StartCoroutine(DoTransition(ActiveZone.Street, sSpawn, PlayerSpriteAnimator25D.FacingDirection.NE));
-                }
-                else if (!isRiding && goldShopRoot != null && CheckLocal(neighborhoodMap.NbGoldTriggerLocal, playerLocal, pressInteract))
-                {
-                    Vector2 gsSpawn = goldShopMap != null ? goldShopMap.GoldExitSpawnLocal : goldShopSpawnPx;
-                    StartCoroutine(DoTransition(ActiveZone.GoldShop, gsSpawn, PlayerSpriteAnimator25D.FacingDirection.SE));
-                }
-                else if (!isRiding && groceryRoot != null && CheckLocal(neighborhoodMap.NbStoreTriggerLocal, playerLocal, pressInteract))
-                {
-                    Vector2 gSpawn = groceryMap != null ? groceryMap.ExitDoorSpawnLocal : grocerySpawnPx;
-                    StartCoroutine(DoTransition(ActiveZone.GroceryStore, gSpawn, PlayerSpriteAnimator25D.FacingDirection.SE));
-                }
-            }
-            else if (CheckDoor(neighborhoodBounds, neighborhoodExitPx, playerLocal, pressInteract))
-            {
-                Vector2 sSpawn = streetMap != null ? streetMap.StreetLeftSpawnLocal : streetLeftSpawnPx;
+            Vector2 sSpawn = streetMap != null ? streetMap.StreetLeftSpawnLocal : streetLeftSpawnPx;
+            Vector2 rTrig = neighborhoodMap != null ? neighborhoodMap.NbRightExitLocal : BoundsTrigger(neighborhoodBounds, neighborhoodExitPx);
+            if (CheckRoadExit(rTrig, playerLocal))
                 StartCoroutine(DoTransition(ActiveZone.Street, sSpawn, PlayerSpriteAnimator25D.FacingDirection.NE));
-            }
-            else if (!isRiding && goldShopRoot != null && CheckDoor(neighborhoodBounds, neighborhoodGoldTriggerPx, playerLocal, pressInteract))
+
+            if (!isRiding && goldShopRoot != null)
             {
                 Vector2 gsSpawn = goldShopMap != null ? goldShopMap.GoldExitSpawnLocal : goldShopSpawnPx;
-                StartCoroutine(DoTransition(ActiveZone.GoldShop, gsSpawn, PlayerSpriteAnimator25D.FacingDirection.SE));
+                Vector2 gTrig = neighborhoodMap != null ? neighborhoodMap.NbGoldTriggerLocal : BoundsTrigger(neighborhoodBounds, neighborhoodGoldTriggerPx);
+                HandleDoor("door_gold_in", "Vào Tiệm Vàng", gTrig, playerLocal, 0.60f, 1.35f, canPrompt,
+                    () => StartCoroutine(DoTransition(ActiveZone.GoldShop, gsSpawn, PlayerSpriteAnimator25D.FacingDirection.SE)));
             }
-            else if (!isRiding && groceryRoot != null && CheckDoor(neighborhoodBounds, neighborhoodStoreTriggerPx, playerLocal, pressInteract))
+            if (!isRiding && groceryRoot != null)
             {
                 Vector2 gSpawn = groceryMap != null ? groceryMap.ExitDoorSpawnLocal : grocerySpawnPx;
-                StartCoroutine(DoTransition(ActiveZone.GroceryStore, gSpawn, PlayerSpriteAnimator25D.FacingDirection.SE));
+                Vector2 sTrig = neighborhoodMap != null ? neighborhoodMap.NbStoreTriggerLocal : BoundsTrigger(neighborhoodBounds, neighborhoodStoreTriggerPx);
+                HandleDoor("door_store_in", "Vào Tiệm tạp hoá", sTrig, playerLocal, 0.60f, 1.35f, canPrompt,
+                    () => StartCoroutine(DoTransition(ActiveZone.GroceryStore, gSpawn, PlayerSpriteAnimator25D.FacingDirection.SE)));
             }
         }
         else if (_currentZone == ActiveZone.GoldShop)
         {
-            bool trig = goldShopMap != null
-                ? CheckLocal(goldShopMap.GoldExitTriggerLocal, playerLocal, pressInteract)
-                : CheckDoor(goldShopBounds, goldShopExitTriggerPx, playerLocal, pressInteract);
-            if (neighborhoodRoot != null && trig)
+            if (neighborhoodRoot != null)
             {
                 Vector2 nbSpawn = neighborhoodMap != null ? neighborhoodMap.NbGoldSpawnLocal : neighborhoodGoldSpawnPx;
-                StartCoroutine(DoTransition(ActiveZone.Neighborhood, nbSpawn, PlayerSpriteAnimator25D.FacingDirection.SW));
+                Vector2 trig = goldShopMap != null ? goldShopMap.GoldExitTriggerLocal : BoundsTrigger(goldShopBounds, goldShopExitTriggerPx);
+                HandleDoor("door_gold_out", "Ra Khu phố", trig, playerLocal, 0.60f, 1.35f, canPrompt,
+                    () => StartCoroutine(DoTransition(ActiveZone.Neighborhood, nbSpawn, PlayerSpriteAnimator25D.FacingDirection.SW)));
             }
         }
         else if (_currentZone == ActiveZone.GroceryStore)
         {
-            if (groceryMap != null)
-            {
-                float d = Vector2.Distance(playerLocal, groceryMap.ExitDoorTriggerLocal);
-                if (d <= 0.72f || (pressInteract && d <= 1.45f))
-                {
-                    Vector2 nbSpawn = neighborhoodMap != null ? neighborhoodMap.NbStoreSpawnLocal : neighborhoodStoreSpawnPx;
-                    StartCoroutine(DoTransition(ActiveZone.Neighborhood, nbSpawn, PlayerSpriteAnimator25D.FacingDirection.SW));
-                }
-            }
-            else if (CheckDoor(groceryBounds, groceryExitTriggerPx, playerLocal, pressInteract))
-            {
-                Vector2 nbSpawn = neighborhoodMap != null ? neighborhoodMap.NbStoreSpawnLocal : neighborhoodStoreSpawnPx;
-                StartCoroutine(DoTransition(ActiveZone.Neighborhood, nbSpawn, PlayerSpriteAnimator25D.FacingDirection.SW));
-            }
+            Vector2 nbSpawn = neighborhoodMap != null ? neighborhoodMap.NbStoreSpawnLocal : neighborhoodStoreSpawnPx;
+            Vector2 trig = groceryMap != null ? groceryMap.ExitDoorTriggerLocal : BoundsTrigger(groceryBounds, groceryExitTriggerPx);
+            HandleDoor("door_store_out", "Ra Khu phố", trig, playerLocal, 0.72f, 1.45f, canPrompt,
+                () => StartCoroutine(DoTransition(ActiveZone.Neighborhood, nbSpawn, PlayerSpriteAnimator25D.FacingDirection.SW)));
+        }
+    }
+
+    private Vector2 BoundsTrigger(ApartmentWalkBounds25D bounds, Vector2 px)
+    {
+        if (bounds == null) return new Vector2(-9999f, -9999f);
+        Vector3 l = bounds.PixelToLocal(px.x, px.y);
+        return new Vector2(l.x, l.y);
+    }
+
+    private void HandleDoor(string key, string label, Vector2 triggerLocal, Vector2 playerLocal, float autoWalkDist, float promptDist, bool canPrompt, System.Action onEnter, bool allowAutoWalk = true)
+    {
+        if (_isTransitioning || onEnter == null) return;
+        float dist = Vector2.Distance(playerLocal, triggerLocal);
+        if (allowAutoWalk && dist <= autoWalkDist)
+        {
+            onEnter();
+            return;
+        }
+        if (canPrompt && dist <= promptDist)
+        {
+            InteractionMenu25D.EnsureInstance().Register(key, label, onEnter);
         }
     }
 
@@ -893,6 +844,7 @@ public class ZoneTransitionManager25D : MonoBehaviour
     public void GoToDemonRealm()
     {
         if (_isTransitioning || fantasiaDemonRealmRoot == null) return;
+        if (!CanEnterZoneOrNotify(ActiveZone.FantasiaDemonRealm)) return;
         Vector2 spawn = fantasiaDemonRealmMap != null ? fantasiaDemonRealmMap.SpawnLocalPosition : Vector2.zero;
         _fadeColor = new Color(0.18f, 0.02f, 0.08f, 1f);
         StartCoroutine(DoDemonTransitionRoutine(ActiveZone.FantasiaDemonRealm, spawn, PlayerSpriteAnimator25D.FacingDirection.SE));
@@ -930,6 +882,7 @@ public class ZoneTransitionManager25D : MonoBehaviour
         string destinationLabel = null)
     {
         if (_isTransitioning || playerMover == null) return;
+        if (!CanEnterZoneOrNotify(targetZone)) return;
         if (IsMotorcycleRiding)
         {
             GameHUD25D activeHud = FindAnyObjectByType<GameHUD25D>();
@@ -991,6 +944,8 @@ public class ZoneTransitionManager25D : MonoBehaviour
         if (fantasiaCastleRoot != null) fantasiaCastleRoot.SetActive(targetZone == ActiveZone.FantasiaCastle);
         if (fantasiaArenaRoot != null) fantasiaArenaRoot.SetActive(targetZone == ActiveZone.FantasiaArena);
         if (fantasiaDemonRealmRoot != null) fantasiaDemonRealmRoot.SetActive(targetZone == ActiveZone.FantasiaDemonRealm);
+        if (fantasiaJapanRoot != null) fantasiaJapanRoot.SetActive(targetZone == ActiveZone.FantasiaJapan);
+        if (fantasiaNinjaRoot != null) fantasiaNinjaRoot.SetActive(targetZone == ActiveZone.FantasiaNinjaVillage);
 
         Transform targetParent;
         ApartmentWalkBounds25D targetBounds;
@@ -1087,6 +1042,16 @@ public class ZoneTransitionManager25D : MonoBehaviour
                 targetBounds = null;
                 targetScale = fantasiaPlayerScale;
                 break;
+            case ActiveZone.FantasiaJapan:
+                targetParent = fantasiaJapanRoot != null ? fantasiaJapanRoot.transform : null;
+                targetBounds = null;
+                targetScale = fantasiaPlayerScale;
+                break;
+            case ActiveZone.FantasiaNinjaVillage:
+                targetParent = fantasiaNinjaRoot != null ? fantasiaNinjaRoot.transform : null;
+                targetBounds = null;
+                targetScale = fantasiaPlayerScale;
+                break;
             default:
                 targetParent = houseRoot != null ? houseRoot.transform : null;
                 targetBounds = mainHouseMap != null ? null : houseBounds;
@@ -1112,7 +1077,7 @@ public class ZoneTransitionManager25D : MonoBehaviour
                         : (targetZone == ActiveZone.GymStreet ? gymStreetMap
                             : (targetZone == ActiveZone.Park ? parkMap
                                 : (targetZone == ActiveZone.EastStreet ? eastStreetMap : null))))));
-        bool useLocalFollowMap = targetZone == ActiveZone.FantasiaForest || targetZone == ActiveZone.FantasiaCave || targetZone == ActiveZone.FantasiaCity || targetZone == ActiveZone.FantasiaArena || targetZone == ActiveZone.FantasiaDemonRealm
+        bool useLocalFollowMap = targetZone == ActiveZone.FantasiaForest || targetZone == ActiveZone.FantasiaCave || targetZone == ActiveZone.FantasiaCity || targetZone == ActiveZone.FantasiaArena || targetZone == ActiveZone.FantasiaDemonRealm || targetZone == ActiveZone.FantasiaJapan || targetZone == ActiveZone.FantasiaNinjaVillage
             || useMainHouseTileMap || useHallwayTileMap || useGymTileMap || useOfficeTileMap || useGroceryTileMap
             || useFantasiaHouseTileMap || useCastleTileMap || targetCityMap != null;
         if (useLocalFollowMap)
@@ -1163,6 +1128,8 @@ public class ZoneTransitionManager25D : MonoBehaviour
         playerMover.SetCityTileMap(targetCityMap);
         playerMover.SetFantasiaHouseTileMap(useFantasiaHouseTileMap ? fantasiaHouseMap : null);
         playerMover.SetCastleTileMap(useCastleTileMap ? fantasiaCastleMap : null);
+        playerMover.SetJapanTileMap(targetZone == ActiveZone.FantasiaJapan ? fantasiaJapanMap : null);
+        playerMover.SetNinjaTileMap(targetZone == ActiveZone.FantasiaNinjaVillage ? fantasiaNinjaMap : null);
         playerMover.SetCaveTileMap(targetZone == ActiveZone.FantasiaCave ? fantasiaCaveMap : null);
         playerMover.SetDemonRealmTileMap(targetZone == ActiveZone.FantasiaDemonRealm ? fantasiaDemonRealmMap : null);
         playerMover.UpdatePlaneDepthSort();
@@ -1179,7 +1146,9 @@ public class ZoneTransitionManager25D : MonoBehaviour
                                     targetZone == ActiveZone.FantasiaCastle ||
                                     targetZone == ActiveZone.FantasiaArena ||
                                     targetZone == ActiveZone.FantasiaCave ||
-                                    targetZone == ActiveZone.FantasiaDemonRealm;
+                                    targetZone == ActiveZone.FantasiaDemonRealm ||
+                                    targetZone == ActiveZone.FantasiaJapan ||
+                                    targetZone == ActiveZone.FantasiaNinjaVillage;
         if (relocateCompanions && isFantasiaCombatZone && targetParent != null)
         {
             CompanionNPC25D[] allCompanions = FindObjectsByType<CompanionNPC25D>(FindObjectsInactive.Include);

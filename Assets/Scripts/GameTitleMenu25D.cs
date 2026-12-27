@@ -857,8 +857,8 @@ public class GameTitleMenu25D : MonoBehaviour
         if (saveSystem == null) return;
         GameSaveSystem25D.GameSettingsData s = saveSystem.Settings;
 
-        float pw = Mathf.Min(580f, vw - 36f);
-        float ph = Mathf.Min(524f, vh - 36f);
+        float pw = Mathf.Min(590f, vw - 36f);
+        float ph = Mathf.Min(552f, vh - 36f);
         Rect panel = new Rect((vw - pw) * 0.5f, (vh - ph) * 0.5f, pw, ph);
         DrawFrame(panel, _texPanel, _texGold, 2f);
 
@@ -868,8 +868,8 @@ public class GameTitleMenu25D : MonoBehaviour
         float lx = panel.x + 28f;
         float sx = panel.x + 250f;
         float sw = pw - 332f;
-        float y = panel.y + 82f;
-        float rowH = 52f;
+        float y = panel.y + 76f;
+        float rowH = 48f;
 
         // Volume
         GUI.Label(new Rect(lx, y, 210f, 26f), "Âm lượng tổng", _settingLabelStyle);
@@ -924,6 +924,17 @@ public class GameTitleMenu25D : MonoBehaviour
             s.touchControlMode = (s.touchControlMode + 1) % 3;
             MobileControls25D.CurrentMode = (MobileControls25D.TouchMode)s.touchControlMode;
         }
+        y += rowH;
+
+        // Allow Contents gate (Elf Cave, Demon Realm, Ninja Village)
+        GUI.Label(new Rect(lx, y, 210f, 26f), "Allow Contents", _settingLabelStyle);
+        string acLabel = s.allowContents ? "Đã bật (Mở khóa)" : "Đang tắt (Khóa)";
+        if (GUI.Button(new Rect(sx, y - 2f, 210f, 30f), acLabel, s.allowContents ? _primaryBtnStyle : _actionBtnStyle))
+        {
+            s.allowContents = !s.allowContents;
+            saveSystem.SaveSettings();
+        }
+        GUI.Label(new Rect(lx, y + 29f, pw - 56f, 20f), "Mở khóa: Hang Làng Elf, Quỷ Giới và Làng Ninja", _cardMutedStyle);
 
         // Action row
         if (GUI.Button(new Rect(panel.x + 28f, panel.yMax - 54f, 176f, 34f), "Khôi phục mặc định", _actionBtnStyle))

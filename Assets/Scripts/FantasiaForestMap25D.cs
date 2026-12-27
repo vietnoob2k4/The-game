@@ -61,6 +61,20 @@ public class FantasiaForestMap25D : MonoBehaviour
     public Vector2 FieldEastEdgeLocalPosition => GridToLocal(87f, 54f);
     public Vector2 GoblinCampLocalPosition => GridToLocal(goblinCampGrid.x, goblinCampGrid.y);
 
+    private Transform _cachedJapanTorii;
+    public Vector2 JapanToriiLocalPosition
+    {
+        get
+        {
+            if (_cachedJapanTorii == null)
+                _cachedJapanTorii = transform.Find(GeneratedContainerName + "/PropsAndTrees/Forest_To_Japan_Torii");
+            if (_cachedJapanTorii != null)
+                return new Vector2(_cachedJapanTorii.localPosition.x, _cachedJapanTorii.localPosition.y);
+            return GridToLocal(36f, 2.5f);
+        }
+    }
+    public Vector2 JapanToriiExitSpawnLocalPosition => JapanToriiLocalPosition + new Vector2(-0.9f, -1.25f);
+
     public Vector2 GridToLocal(float gx, float gy)
     {
         float cx = gx - mapWidth * 0.5f;

@@ -56,22 +56,28 @@ public class WardrobeInteract25D : MonoBehaviour
         float effectiveRadius = houseTileMap != null ? Mathf.Max(interactRadius, 1.15f) : interactRadius;
         _inRange = Vector2.Distance(playerLocal, new Vector2(targetLocal.x, targetLocal.y)) <= effectiveRadius;
 
-        if (_inRange && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+        if (_inRange)
         {
-            PlayerSpriteAnimator25D.OutfitType outfit = playerAnimator.ToggleOutfit();
-            _toastText = outfit == PlayerSpriteAnimator25D.OutfitType.BrownJacket
-                ? "Đã đổi trang phục: Áo khoác nâu"
-                : (outfit == PlayerSpriteAnimator25D.OutfitType.CodeHoodie
-                    ? "Đã đổi trang phục: Hoodie I ♥ CODE"
-                    : "Đã đổi trang phục: Đồ chiến thuật đen");
-            _toastTimer = 2.0f;
+            InteractionMenu25D.EnsureInstance().Register(this, "Đổi trang phục", CycleOutfit);
         }
+    }
+
+    private void CycleOutfit()
+    {
+        if (playerAnimator == null) return;
+        PlayerSpriteAnimator25D.OutfitType outfit = playerAnimator.ToggleOutfit();
+        _toastText = outfit == PlayerSpriteAnimator25D.OutfitType.BrownJacket
+            ? "Đã đổi trang phục: Áo khoác nâu"
+            : (outfit == PlayerSpriteAnimator25D.OutfitType.CodeHoodie
+                ? "Đã đổi trang phục: Hoodie I ♥ CODE"
+                : "Đã đổi trang phục: Đồ chiến thuật đen");
+        _toastTimer = 2.0f;
     }
 
     private void OnGUI()
     {
-        string text = _toastTimer > 0f ? _toastText : (_inRange ? "[E] Đổi trang phục" : null);
-        if (string.IsNullOrEmpty(text))
+        // Prompt is rendered by InteractionMenu25D; only show brief outfit toast here.
+        if (_toastTimer <= 0f || string.IsNullOrEmpty(_toastText))
         {
             return;
         }
@@ -91,7 +97,7 @@ public class WardrobeInteract25D : MonoBehaviour
         Matrix4x4 prevMatrix = ResponsiveGUI25D.Begin(out float vw, out float vh);
         float w = Mathf.Min(320f, vw - 24f);
         float h = 38f;
-        GUI.Box(new Rect((vw - w) * 0.5f, vh - 86f, w, h), text, _pillStyle);
+        GUI.Box(new Rect((vw - w) * 0.5f, vh - 86f, w, h), _toastText, _pillStyle);
         ResponsiveGUI25D.End(prevMatrix);
     }
 }

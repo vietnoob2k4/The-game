@@ -60,6 +60,7 @@ public class GameSaveSystem25D : MonoBehaviour
         public bool fullscreen = false;
         public bool showHotkeys = true;
         public int touchControlMode = 0; // 0=Auto, 1=AlwaysOn, 2=Off
+        public bool allowContents = false;
     }
 
     private struct CompanionInitialState
@@ -84,6 +85,28 @@ public class GameSaveSystem25D : MonoBehaviour
     private const string PrefFullscreen = "Fantasia_Fullscreen";
     private const string PrefShowHotkeys = "Fantasia_ShowHotkeys";
     private const string PrefTouchMode = "Fantasia_TouchMode";
+    private const string PrefAllowContents = "Fantasia_AllowContents";
+
+    private static bool _allowContentsLoaded;
+    private static bool _allowContentsCached;
+
+    public static bool IsAllowContentsEnabled
+    {
+        get
+        {
+            if (!_allowContentsLoaded)
+            {
+                _allowContentsCached = PlayerPrefs.GetInt(PrefAllowContents, 0) == 1;
+                _allowContentsLoaded = true;
+            }
+            return _allowContentsCached;
+        }
+        private set
+        {
+            _allowContentsCached = value;
+            _allowContentsLoaded = true;
+        }
+    }
 
     private readonly HashSet<string> _visitedZones = new HashSet<string>();
     private readonly List<CompanionInitialState> _initialCompanions = new List<CompanionInitialState>();
@@ -413,13 +436,24 @@ public class GameSaveSystem25D : MonoBehaviour
         {
             zone = ZoneTransitionManager25D.ActiveZone.MainHouse;
         }
+
+        Vector2 loadPos = new Vector2(data.playerX, data.playerY);
+        bool fellBackFromLocked = false;
+        if (ZoneTransitionManager25D.IsContentGatedZone(zone) && !IsAllowContentsEnabled)
+        {
+            fellBackFromLocked = true;
+            zone = zone == ZoneTransitionManager25D.ActiveZone.FantasiaNinjaVillage
+                ? ZoneTransitionManager25D.ActiveZone.FantasiaJapan
+                : ZoneTransitionManager25D.ActiveZone.FantasiaForest;
+            loadPos = zoneManager != null ? zoneManager.GetSafeFallbackSpawnLocal(zone) : Vector2.zero;
+        }
         _visitedZones.Add(zone.ToString());
 
         if (zoneManager != null)
         {
             zoneManager.ApplyLoadedZone(
                 zone,
-                new Vector2(data.playerX, data.playerY),
+                loadPos,
                 (PlayerSpriteAnimator25D.FacingDirection)Mathf.Clamp(data.facingDir, 0, 3),
                 relocateCompanions: false);
         }
@@ -430,8 +464,15 @@ public class GameSaveSystem25D : MonoBehaviour
 
         if (hud != null)
         {
-            string label = slotIndex == AutoSaveSlotIndex ? "Tự động lưu" : $"Ô lưu {slotIndex}";
-            hud.ShowToast($"Đã tải [{label}] — {data.zoneLabel} ({data.progressPercent}%)", 2.8f);
+            if (fellBackFromLocked)
+            {
+                hud.ShowToast($"Đã đưa về {ZoneTransitionManager25D.GetZoneDisplayName(zone)} (bật Allow Contents trong Cài đặt để vào lại vùng khóa).", 3.8f);
+            }
+            else
+            {
+                string label = slotIndex == AutoSaveSlotIndex ? "Tự động lưu" : $"Ô lưu {slotIndex}";
+                hud.ShowToast($"Đã tải [{label}] — {data.zoneLabel} ({data.progressPercent}%)", 2.8f);
+            }
         }
         return true;
     }
@@ -485,8 +526,10 @@ public class GameSaveSystem25D : MonoBehaviour
             cameraSmooth = Mathf.Clamp(PlayerPrefs.GetFloat(PrefCamSmooth, 0.14f), 0f, 0.35f),
             fullscreen = PlayerPrefs.GetInt(PrefFullscreen, Screen.fullScreen ? 1 : 0) == 1,
             showHotkeys = PlayerPrefs.GetInt(PrefShowHotkeys, 1) == 1,
-            touchControlMode = Mathf.Clamp(PlayerPrefs.GetInt(PrefTouchMode, 0), 0, 2)
+            touchControlMode = Mathf.Clamp(PlayerPrefs.GetInt(PrefTouchMode, 0), 0, 2),
+            allowContents = PlayerPrefs.GetInt(PrefAllowContents, 0) == 1
         };
+        IsAllowContentsEnabled = Settings.allowContents;
     }
 
     public void SaveSettings()
@@ -498,6 +541,7 @@ public class GameSaveSystem25D : MonoBehaviour
         PlayerPrefs.SetInt(PrefFullscreen, Settings.fullscreen ? 1 : 0);
         PlayerPrefs.SetInt(PrefShowHotkeys, Settings.showHotkeys ? 1 : 0);
         PlayerPrefs.SetInt(PrefTouchMode, Mathf.Clamp(Settings.touchControlMode, 0, 2));
+        PlayerPrefs.SetInt(PrefAllowContents, Settings.allowContents ? 1 : 0);
         PlayerPrefs.Save();
         ApplySettings();
     }
@@ -510,6 +554,7 @@ public class GameSaveSystem25D : MonoBehaviour
 
     public void ApplySettings()
     {
+        IsAllowContentsEnabled = Settings.allowContents;
         AudioListener.volume = Mathf.Clamp01(Settings.masterVolume);
         ResponsiveGUI25D.UserScaleMultiplier = Mathf.Clamp(Settings.uiScale, 0.85f, 1.20f);
         if (cameraFollow != null)

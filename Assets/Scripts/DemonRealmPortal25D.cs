@@ -69,8 +69,9 @@ public class DemonRealmPortal25D : MonoBehaviour
         bool drawerOpen = drawer.IsOwner(this);
         if (drawerOpen) return;
 
+        bool lockedDemon = direction == PortalDirection.EnterDemonRealm && !GameSaveSystem25D.IsAllowContentsEnabled;
         bool canOpen = hud == null || !hud.IsAnyPanelOpen;
-        if (canOpen && dist <= autoPromptRadius && !_autoPromptedWhileInside)
+        if (!lockedDemon && canOpen && dist <= autoPromptRadius && !_autoPromptedWhileInside)
         {
             _autoPromptedWhileInside = true;
             OpenPrompt(drawer);
@@ -79,7 +80,8 @@ public class DemonRealmPortal25D : MonoBehaviour
 
         if (canOpen && dist <= interactRadius)
         {
-            InteractionMenu25D.EnsureInstance(hud).Register(this, promptLabel, () => OpenPrompt(drawer));
+            string activeLabel = lockedDemon ? "🔒 Cổng Quỷ Giới (Bật Allow Contents)" : promptLabel;
+            InteractionMenu25D.EnsureInstance(hud).Register(this, activeLabel, () => OpenPrompt(drawer));
         }
     }
 
@@ -87,6 +89,21 @@ public class DemonRealmPortal25D : MonoBehaviour
     {
         if (direction == PortalDirection.EnterDemonRealm)
         {
+            if (!GameSaveSystem25D.IsAllowContentsEnabled)
+            {
+                var lockedActions = new List<NPCDrawer25D.DrawerAction>
+                {
+                    new NPCDrawer25D.DrawerAction("Đóng", () => drawer.Close(this), primary: true)
+                };
+                drawer.Open(
+                    this,
+                    "Cổng Quỷ Giới (Đang khóa)",
+                    "Nội dung này đang bị khóa. Hãy mở Cài đặt (Settings) và bật \"Allow Contents\" để mở khóa Hang Làng Elf, Quỷ Giới và Làng Ninja.",
+                    null,
+                    lockedActions
+                );
+                return;
+            }
             var actions = new List<NPCDrawer25D.DrawerAction>
             {
                 new NPCDrawer25D.DrawerAction("Tiến vào Quỷ Giới", () =>
@@ -100,7 +117,7 @@ public class DemonRealmPortal25D : MonoBehaviour
                 this,
                 "Cổng Quỷ Giới",
                 "Khí tức hắc ám tỏa ra từ vết nứt phía bắc khu rừng... Bạn có muốn bước qua cổng để đến Quỷ Giới không?",
-                portraitSprite,
+                null,
                 actions
             );
         }
@@ -119,7 +136,7 @@ public class DemonRealmPortal25D : MonoBehaviour
                 this,
                 "Cổng về Rừng Fantasia",
                 "Bạn có muốn rời khỏi Quỷ Giới và quay trở về góc bắc Khu rừng Fantasia không?",
-                portraitSprite,
+                null,
                 actions
             );
         }

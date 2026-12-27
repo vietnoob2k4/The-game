@@ -94,9 +94,9 @@ public class MotorcycleRide25D : MonoBehaviour
             ApplyBikeSprite();
             UpdateDepthSort();
 
-            if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+            if (hud == null || !hud.IsAnyPanelOpen)
             {
-                Dismount();
+                InteractionMenu25D.EnsureInstance(hud).Register(this, "Xuống xe máy", Dismount);
             }
             return;
         }
@@ -107,10 +107,9 @@ public class MotorcycleRide25D : MonoBehaviour
         );
         _inRange = dist <= interactRadius;
 
-        if (_inRange && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame &&
-            (hud == null || !hud.IsAnyPanelOpen))
+        if (_inRange && (hud == null || !hud.IsAnyPanelOpen))
         {
-            Mount();
+            InteractionMenu25D.EnsureInstance(hud).Register(this, "Lên xe máy", Mount);
         }
     }
 
@@ -175,13 +174,22 @@ public class MotorcycleRide25D : MonoBehaviour
 
     private void UpdateRidingFacing()
     {
-        Keyboard kb = Keyboard.current;
-        if (kb == null) return;
         float x = 0f, y = 0f;
-        if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) x -= 1f;
-        if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) x += 1f;
-        if (kb.sKey.isPressed || kb.downArrowKey.isPressed) y -= 1f;
-        if (kb.wKey.isPressed || kb.upArrowKey.isPressed) y += 1f;
+        Vector2 touchMove = MobileControls25D.MoveInput;
+        if (touchMove.sqrMagnitude > 0.01f)
+        {
+            x = touchMove.x;
+            y = touchMove.y;
+        }
+        else
+        {
+            Keyboard kb = Keyboard.current;
+            if (kb == null) return;
+            if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) x -= 1f;
+            if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) x += 1f;
+            if (kb.sKey.isPressed || kb.downArrowKey.isPressed) y -= 1f;
+            if (kb.wKey.isPressed || kb.upArrowKey.isPressed) y += 1f;
+        }
 
         if (Mathf.Abs(x) < 0.01f && Mathf.Abs(y) < 0.01f) return;
 
@@ -238,23 +246,6 @@ public class MotorcycleRide25D : MonoBehaviour
 
     private void OnGUI()
     {
-        if (_isRiding || !_inRange || (hud != null && hud.IsAnyPanelOpen)) return;
-        if (_pillStyle == null)
-        {
-            _pillStyle = new GUIStyle(GUI.skin.box)
-            {
-                fontSize = 15,
-                fontStyle = FontStyle.Bold,
-                alignment = TextAnchor.MiddleCenter,
-                normal = { textColor = new Color(1f, 0.90f, 0.55f), background = _pillBg },
-                padding = new RectOffset(14, 14, 8, 8)
-            };
-        }
-
-        Matrix4x4 prev = ResponsiveGUI25D.Begin(out float vw, out float vh);
-        float w = Mathf.Min(230f, vw - 24f);
-        float h = 38f;
-        GUI.Box(new Rect((vw - w) * 0.5f, vh - 128f, w, h), "[E] Lên xe máy", _pillStyle);
-        ResponsiveGUI25D.End(prev);
+        // Mount/Dismount prompts are rendered by centralized Genshin-style InteractionMenu25D.
     }
 }
