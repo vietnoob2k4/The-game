@@ -19,7 +19,7 @@ using UnityEngine.SceneManagement;
 [InitializeOnLoad]
 public static class SetupTeleportPillars
 {
-    private const string MarkerPath = "Library/SetupTeleportPillars_v3.done";
+    private const string MarkerPath = "Library/SetupTeleportPillars_v4.done";
     private const string TargetScenePath = "Assets/Scenes/SampleScene.unity";
     private const string PillarDir = "Assets/Sprites/TeleportPillar";
 
@@ -85,10 +85,34 @@ public static class SetupTeleportPillars
         }
 
         GameObject forestRoot = FindByNameInScene("FantasiaForestRoot");
+        GameObject cityRoot = FindByNameInScene("FantasiaCityRoot");
+        GameObject arenaRoot = FindByNameInScene("FantasiaArenaRoot");
+        GameObject demonRoot = FindByNameInScene("FantasiaDemonRealmRoot");
+        GameObject japanRoot = FindByNameInScene("FantasiaJapanRoot");
+        GameObject mikoRoot = FindByNameInScene("FantasiaMikoShrineRoot");
+        GameObject ninjaRoot = FindByNameInScene("FantasiaNinjaRoot");
+        GameObject skeletonRoot = FindByNameInScene("FantasiaSkeletonRealmRoot");
+        GameObject iceForestRoot = FindByNameInScene("FantasiaIceForestRoot");
+        GameObject iceCityRoot = FindByNameInScene("FantasiaIceCityRoot");
+        GameObject beachRoot = FindByNameInScene("FantasiaBeachRoot");
+        GameObject chinaRoot = FindByNameInScene("FantasiaChinaRoot");
+        GameObject desertRoot = FindByNameInScene("FantasiaDesertRoot");
         GameObject streetRoot = FindByNameInScene("StreetRoot");
         GameObject houseRoot = FindByNameInScene("HouseRoot");
         GameObject vaultRoot = FindByNameInScene("FantasiaReserveVaultRoot");
         FantasiaForestMap25D forestMap = forestRoot != null ? forestRoot.GetComponent<FantasiaForestMap25D>() : null;
+        FantasiaCityMap25D cityMap = cityRoot != null ? cityRoot.GetComponent<FantasiaCityMap25D>() : null;
+        FantasiaArenaMap25D arenaMap = arenaRoot != null ? arenaRoot.GetComponent<FantasiaArenaMap25D>() : null;
+        FantasiaDemonRealmMap25D demonMap = demonRoot != null ? demonRoot.GetComponent<FantasiaDemonRealmMap25D>() : null;
+        FantasiaJapanMap25D japanMap = japanRoot != null ? japanRoot.GetComponent<FantasiaJapanMap25D>() : null;
+        FantasiaMikoShrineMap25D mikoMap = mikoRoot != null ? mikoRoot.GetComponent<FantasiaMikoShrineMap25D>() : null;
+        FantasiaNinjaVillageMap25D ninjaMap = ninjaRoot != null ? ninjaRoot.GetComponent<FantasiaNinjaVillageMap25D>() : null;
+        FantasiaSkeletonRealmMap25D skeletonMap = skeletonRoot != null ? skeletonRoot.GetComponent<FantasiaSkeletonRealmMap25D>() : null;
+        FantasiaIceForestMap25D iceForestMap = iceForestRoot != null ? iceForestRoot.GetComponent<FantasiaIceForestMap25D>() : null;
+        FantasiaIceCityMap25D iceCityMap = iceCityRoot != null ? iceCityRoot.GetComponent<FantasiaIceCityMap25D>() : null;
+        FantasiaBeachMap25D beachMap = beachRoot != null ? beachRoot.GetComponent<FantasiaBeachMap25D>() : null;
+        FantasiaChinaMap25D chinaMap = chinaRoot != null ? chinaRoot.GetComponent<FantasiaChinaMap25D>() : null;
+        FantasiaDesertMap25D desertMap = desertRoot != null ? desertRoot.GetComponent<FantasiaDesertMap25D>() : null;
         ModularCityMap25D streetMap = streetRoot != null ? streetRoot.GetComponent<ModularCityMap25D>() : null;
         MainHouseMap25D houseMap = houseRoot != null ? houseRoot.GetComponent<MainHouseMap25D>() : null;
         FantasiaReserveVaultMap25D vaultMap = vaultRoot != null ? vaultRoot.GetComponent<FantasiaReserveVaultMap25D>() : null;
@@ -127,9 +151,34 @@ public static class SetupTeleportPillars
             new PillarDef { id = "TP_Fantasia_Field",   label = "Cánh Đồng Lúa Vàng",          region = "Fantasia",                 root = forestRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaForest, pos = pField,   arr = aField,   sc = 0.72f, ir = 1.2f },
             new PillarDef { id = "TP_Fantasia_Cave",    label = "Cửa Hang Cổ Đại",             region = "Fantasia",                 root = forestRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaForest, pos = pCave,    arr = aCave,    sc = 0.72f, ir = 1.2f },
             new PillarDef { id = "TP_Fantasia_Goblin",  label = "Trại Goblin Tây Nam",         region = "Fantasia",                 root = forestRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaForest, pos = pGoblin,  arr = aGoblin,  sc = 0.72f, ir = 1.2f },
-            new PillarDef { id = "TP_City_Street",      label = "Phố Chung Cư",                region = "Thành phố",                root = streetRoot, zone = ZoneTransitionManager25D.ActiveZone.Street,         pos = pCity,    arr = aCity,    sc = 0.76f, ir = 1.0f },
-            new PillarDef { id = "TP_MainHouse",        label = "Phòng Của Tôi",               region = "Thế giới thực",            root = houseRoot,  zone = ZoneTransitionManager25D.ActiveZone.MainHouse,      pos = pHouse,   arr = aHouse,   sc = 0.72f, ir = 1.05f },
         };
+        if (cityRoot != null && cityMap != null)
+            defList.Add(new PillarDef { id = "TP_Fantasia_City", label = "Kinh thành Fantasia", region = "Fantasia", root = cityRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaCity, pos = cityMap.GridToLocal(12.2f, 24.4f), arr = cityMap.GridToLocal(12.2f, 26.0f), sc = 0.72f, ir = 1.2f });
+        if (arenaRoot != null && arenaMap != null)
+            defList.Add(new PillarDef { id = "TP_Fantasia_Arena", label = "Đấu Trường", region = "Fantasia", root = arenaRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaArena, pos = arenaMap.GridToLocal(13.2f, 25.4f), arr = arenaMap.GridToLocal(13.2f, 27.0f), sc = 0.72f, ir = 1.2f });
+        if (demonRoot != null && demonMap != null)
+            defList.Add(new PillarDef { id = "TP_Fantasia_DemonRealm", label = "Quỷ Giới", region = "Fantasia", root = demonRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaDemonRealm, pos = demonMap.GridToLocal(11.8f, 30.2f), arr = demonMap.GridToLocal(11.8f, 32.0f), sc = 0.72f, ir = 1.25f });
+        if (japanRoot != null && japanMap != null)
+            defList.Add(new PillarDef { id = "TP_Fantasia_Japan", label = "Vùng Đất Nhật Bản", region = "Fantasia", root = japanRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaJapan, pos = japanMap.GridToLocal(25.6f, 43.4f), arr = japanMap.GridToLocal(25.6f, 45.2f), sc = 0.72f, ir = 1.2f });
+        if (mikoRoot != null && mikoMap != null)
+            defList.Add(new PillarDef { id = "TP_Fantasia_MikoShrine", label = "Đền Thờ Miko", region = "Fantasia", root = mikoRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaMikoShrine, pos = mikoMap.GridToLocal(23.6f, 39.2f), arr = mikoMap.GridToLocal(23.6f, 41.0f), sc = 0.72f, ir = 1.2f });
+        if (ninjaRoot != null && ninjaMap != null)
+            defList.Add(new PillarDef { id = "TP_Fantasia_NinjaVillage", label = "Làng Ninja", region = "Fantasia", root = ninjaRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaNinjaVillage, pos = ninjaMap.GridToLocal(39.4f, 69.5f), arr = ninjaMap.GridToLocal(39.4f, 71.5f), sc = 0.72f, ir = 1.25f });
+        if (skeletonRoot != null && skeletonMap != null)
+            defList.Add(new PillarDef { id = "TP_Fantasia_SkeletonRealm", label = "Lãnh Địa Người Xương", region = "Fantasia", root = skeletonRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaSkeletonRealm, pos = skeletonMap.GridToLocal(41.4f, 73.0f), arr = skeletonMap.GridToLocal(41.4f, 75.0f), sc = 0.72f, ir = 1.25f });
+        if (iceForestRoot != null && iceForestMap != null)
+            defList.Add(new PillarDef { id = "TP_Fantasia_IceForest", label = "Rừng Băng Giá", region = "Fantasia", root = iceForestRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaIceForest, pos = iceForestMap.GridToLocal(35.6f, 62.6f), arr = iceForestMap.GridToLocal(35.6f, 64.5f), sc = 0.72f, ir = 1.2f });
+        if (iceCityRoot != null && iceCityMap != null)
+            defList.Add(new PillarDef { id = "TP_Fantasia_IceCity", label = "Thành Phố Băng Giá", region = "Fantasia", root = iceCityRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaIceCity, pos = iceCityMap.GridToLocal(33.6f, 58.6f), arr = iceCityMap.GridToLocal(33.6f, 60.5f), sc = 0.72f, ir = 1.2f });
+        if (beachRoot != null && beachMap != null)
+            defList.Add(new PillarDef { id = "TP_Fantasia_Beach", label = "Bãi Biển Thiên Đường", region = "Fantasia", root = beachRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaBeach, pos = beachMap.GridToLocal(35.6f, 60.6f), arr = beachMap.GridToLocal(35.6f, 62.5f), sc = 0.72f, ir = 1.2f });
+        if (chinaRoot != null && chinaMap != null)
+            defList.Add(new PillarDef { id = "TP_Fantasia_China", label = "Trung Nguyên Cổ Đại", region = "Fantasia", root = chinaRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaChina, pos = chinaMap.GridToLocal(37.6f, 65.5f), arr = chinaMap.GridToLocal(37.6f, 67.5f), sc = 0.72f, ir = 1.2f });
+        if (desertRoot != null && desertMap != null)
+            defList.Add(new PillarDef { id = "TP_Fantasia_Desert", label = "Sa Mạc Hoàng Kim", region = "Fantasia", root = desertRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaDesert, pos = desertMap.GridToLocal(16.8f, 40.2f), arr = desertMap.GridToLocal(16.8f, 42.0f), sc = 0.72f, ir = 1.2f });
+
+        defList.Add(new PillarDef { id = "TP_City_Street", label = "Phố Chung Cư", region = "Thành phố", root = streetRoot, zone = ZoneTransitionManager25D.ActiveZone.Street, pos = pCity, arr = aCity, sc = 0.76f, ir = 1.0f });
+        defList.Add(new PillarDef { id = "TP_MainHouse", label = "Phòng Của Tôi", region = "Thế giới thực", root = houseRoot, zone = ZoneTransitionManager25D.ActiveZone.MainHouse, pos = pHouse, arr = aHouse, sc = 0.72f, ir = 1.05f });
         if (vaultRoot != null && vaultMap != null)
         {
             defList.Add(new PillarDef { id = "TP_Reserve_Vault", label = "Điện Lưu Trữ (Kho Nhân Vật)", region = "Chỉ đến bằng dịch chuyển", root = vaultRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaReserveVault, pos = pVault, arr = aVault, sc = 0.78f, ir = 1.35f });
