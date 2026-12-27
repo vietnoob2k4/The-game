@@ -1,12 +1,15 @@
 fileFormatVersion: 2
 guid: 7ab95887f8f0e1045bc9f9fe40cda59c
 TextureImporter:
-  internalIDToNameTable: []
+  internalIDToNameTable:
+  - first:
+      213: 4830577279330166972
+    second: Vault_33_BlackKunaiNinjaSheet_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
     mipMapMode: 0
-    enableMipMap: 1
+    enableMipMap: 0
     sRGBTexture: 1
     linearTexture: 0
     fadeOut: 0
@@ -37,26 +40,26 @@ TextureImporter:
     filterMode: 1
     aniso: 1
     mipBias: 0
-    wrapU: 0
-    wrapV: 0
-    wrapW: 0
-  nPOTScale: 1
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 0
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 120
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
-  alphaIsTransparency: 0
+  alphaIsTransparency: 1
   spriteTessellationMethod: 0
   spriteTessellationDetail: -1
   spriteGeometrySubdivision: -1
-  textureType: 0
+  textureType: 8
   textureShape: 1
   singleChannelComponent: 0
   flipbookRows: 1
@@ -74,7 +77,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -123,12 +126,716 @@ TextureImporter:
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
-    sprites: []
+    sprites:
+    - serializedVersion: 2
+      name: Vault33_SE_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.005291005}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83072fd4a09dd6040976afa59067a146
+      internalID: 1591012485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_SE_1
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.005291005}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3180d09bbb23854b8b06eb0213dfa10
+      internalID: 533792475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_SE_2
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.005291005}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67184bd4952c6a44aadd765fc6007260
+      internalID: 645915415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_SE_3
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.005291005}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f088d52b95965274eb003dfd0c526e2f
+      internalID: -1126009175
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_SE_4
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.005291005}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28f22abd6675ff344a47b38ff5788d56
+      internalID: -1439902994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_SE_5
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.005291005}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c54e7ebf94ba284ea0fe6c7be4bed74
+      internalID: 103077471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_SE_6
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.005291005}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 931237782f9caa6438ce6ea2f8742806
+      internalID: 804243620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_SE_7
+      rect:
+        serializedVersion: 2
+        x: 1176
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.005291005}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69626c3dd61b14b4d8f6c89a995a6662
+      internalID: -1269207792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_SW_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.005291005}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b5f600945e6e36340a51eb9f10d2e3d8
+      internalID: 253247217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_SW_1
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.005291005}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fa17efb9b2e355c4fb96b235fc9e9ea3
+      internalID: -363052879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_SW_2
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.005291005}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4844676e3aade314eaa31e64d5864e11
+      internalID: 536278692
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_SW_3
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.005291005}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4400308dfdaa92d419bf84abd5294f7d
+      internalID: 175241596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_SW_4
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.005291005}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0465309d4a5fd0a4998053c93c0bf487
+      internalID: -1528808645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_SW_5
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.005291005}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b9d4ed097c677440a1808c318b7886a
+      internalID: -1206646322
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_SW_6
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.005291005}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 332f041eefb85b74587598238626b832
+      internalID: 1061343255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_SW_7
+      rect:
+        serializedVersion: 2
+        x: 1176
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.005291005}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e70c3244e5ebf54eb892821a3cb0d20
+      internalID: 1547654927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_NE_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.013227513}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 21a54812120444048877a794f9aaf6d1
+      internalID: -1898488914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_NE_1
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.013227513}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32bbcb8268133d642aea114131bd24ee
+      internalID: -1902427914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_NE_2
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.013227513}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71910b70bd889af42a6afa70629e848a
+      internalID: 67601630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_NE_3
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.013227513}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: faeecad306f9b8e43869ff358f1b92bd
+      internalID: -1057195392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_NE_4
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.013227513}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0b6832579f0ea34ebffbcba8330ad03
+      internalID: 1230202430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_NE_5
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.013227513}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3795beae3b3b16144b4ee671a92e40f2
+      internalID: 1100705717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_NE_6
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.013227513}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca271daa92515784f970bd2510d196da
+      internalID: 392777221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_NE_7
+      rect:
+        serializedVersion: 2
+        x: 1176
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.013227513}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6b3481d6ae88d02419b51f052e2ee7f2
+      internalID: 583658693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_NW_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.013227513}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e251a41dbb585dc45857889ec46cca11
+      internalID: 405053255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_NW_1
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.013227513}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d49e09af0515d474eb3cff886567dd11
+      internalID: -459179702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_NW_2
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.013227513}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7277e2795ed1f784d90c5ef7967df458
+      internalID: 303297266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_NW_3
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.013227513}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91b92277fcfaa2a4fa1c55ad2f7d4ee9
+      internalID: 73380462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_NW_4
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.013227513}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 43522e1275eaf79499ec4634d7bb90f7
+      internalID: -65396339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_NW_5
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.013227513}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a79c71fbf9d9d4c4c92c1e82c9104ede
+      internalID: -695190317
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_NW_6
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.013227513}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b8d275481f097624faa37d0d4518d7cb
+      internalID: -1643711899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault33_NW_7
+      rect:
+        serializedVersion: 2
+        x: 1176
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.013227513}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a64c153fcf4dc54d87a3084583e1052
+      internalID: 1565886604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 0fb1e0974b3224646b10776c8eb798ce
     internalID: 0
     vertices: []
     indices: 
@@ -137,7 +844,40 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Vault33_NE_0: -1898488914
+      Vault33_NE_1: -1902427914
+      Vault33_NE_2: 67601630
+      Vault33_NE_3: -1057195392
+      Vault33_NE_4: 1230202430
+      Vault33_NE_5: 1100705717
+      Vault33_NE_6: 392777221
+      Vault33_NE_7: 583658693
+      Vault33_NW_0: 405053255
+      Vault33_NW_1: -459179702
+      Vault33_NW_2: 303297266
+      Vault33_NW_3: 73380462
+      Vault33_NW_4: -65396339
+      Vault33_NW_5: -695190317
+      Vault33_NW_6: -1643711899
+      Vault33_NW_7: 1565886604
+      Vault33_SE_0: 1591012485
+      Vault33_SE_1: 533792475
+      Vault33_SE_2: 645915415
+      Vault33_SE_3: -1126009175
+      Vault33_SE_4: -1439902994
+      Vault33_SE_5: 103077471
+      Vault33_SE_6: 804243620
+      Vault33_SE_7: -1269207792
+      Vault33_SW_0: 253247217
+      Vault33_SW_1: -363052879
+      Vault33_SW_2: 536278692
+      Vault33_SW_3: 175241596
+      Vault33_SW_4: -1528808645
+      Vault33_SW_5: -1206646322
+      Vault33_SW_6: 1061343255
+      Vault33_SW_7: 1547654927
+      Vault_33_BlackKunaiNinjaSheet_0: 4830577279330166972
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

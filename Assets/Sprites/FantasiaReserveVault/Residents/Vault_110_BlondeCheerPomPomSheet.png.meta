@@ -1,12 +1,15 @@
 fileFormatVersion: 2
 guid: 652cc4bb63caf164490b0f2f3eb43e1a
 TextureImporter:
-  internalIDToNameTable: []
+  internalIDToNameTable:
+  - first:
+      213: -6488943173274251652
+    second: Vault_110_BlondeCheerPomPomSheet_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
     mipMapMode: 0
-    enableMipMap: 1
+    enableMipMap: 0
     sRGBTexture: 1
     linearTexture: 0
     fadeOut: 0
@@ -37,26 +40,26 @@ TextureImporter:
     filterMode: 1
     aniso: 1
     mipBias: 0
-    wrapU: 0
-    wrapV: 0
-    wrapW: 0
-  nPOTScale: 1
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 0
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 120
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
-  alphaIsTransparency: 0
+  alphaIsTransparency: 1
   spriteTessellationMethod: 0
   spriteTessellationDetail: -1
   spriteGeometrySubdivision: -1
-  textureType: 0
+  textureType: 8
   textureShape: 1
   singleChannelComponent: 0
   flipbookRows: 1
@@ -74,7 +77,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -123,12 +126,716 @@ TextureImporter:
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
-    sprites: []
+    sprites:
+    - serializedVersion: 2
+      name: Vault110_SE_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.02116402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc00c8b1bf4a3db4bba9f0cd318203f7
+      internalID: 229061364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_SE_1
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.02116402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8aab4d52123a7ac49a196b31d21f102d
+      internalID: -1263657044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_SE_2
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.02116402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 05bbe15de55ca4e45a801756dd7c5751
+      internalID: -466297055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_SE_3
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.02116402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11424bf2651559b408fe1e18d4f681e7
+      internalID: -2078446044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_SE_4
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.02116402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7344bb848b79e0c4b92470216a3e7894
+      internalID: -1182774819
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_SE_5
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.02116402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d45e31481538824cbbbff364e02a063
+      internalID: -1306262313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_SE_6
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.02116402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44e38a6ad587dc54fa63e36f165717af
+      internalID: -884235559
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_SE_7
+      rect:
+        serializedVersion: 2
+        x: 1176
+        y: 567
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.02116402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b7444eb1a80cad4488aec05717831e32
+      internalID: -1023595294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_SW_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.02116402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 56f6e84c31e4afa4daa640a7e250052f
+      internalID: 93392577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_SW_1
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.02116402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a108cef064abefa4ea22a13360f5af0a
+      internalID: -1152342945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_SW_2
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.02116402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71550400f7a7eeb4b95b43987b37dd7e
+      internalID: -47846993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_SW_3
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.02116402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 797bfdc015fc44642b6c3c59699c1011
+      internalID: 1875394165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_SW_4
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.02116402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41bcefa2af93a1e40934c9934798ca5e
+      internalID: -998691331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_SW_5
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.02116402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd8d4c687e45c2f469d3959ac63d518b
+      internalID: 1574433008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_SW_6
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.02116402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 725cd0ed1304a504c90a7ffe35cc8931
+      internalID: 792765708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_SW_7
+      rect:
+        serializedVersion: 2
+        x: 1176
+        y: 378
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.02116402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd3310ea26cc22140a2ccbf81929f29a
+      internalID: -1622339159
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_NE_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.023809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aff538639d243d945b3ef35d0e95da45
+      internalID: -624121501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_NE_1
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.023809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f0eab12fb71fbf94bac5a7de245a5083
+      internalID: -1445098330
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_NE_2
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.023809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 95013345f67a8594bb6c2c8a02d770dc
+      internalID: -1520472799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_NE_3
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.023809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2eac023644f52314ca933afdc4df09a8
+      internalID: -407566093
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_NE_4
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.023809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0ce7623e8dc2c6140a2711359b4e37ea
+      internalID: 324779167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_NE_5
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.023809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 22044f5197010e4418d80e703d7efd2f
+      internalID: 1744947366
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_NE_6
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.023809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5c8dfe956c6076246b1b39d9c72e4ed1
+      internalID: -75493541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_NE_7
+      rect:
+        serializedVersion: 2
+        x: 1176
+        y: 189
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.023809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3537ceb836385774f838157ef1ae7525
+      internalID: 1783365831
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_NW_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.023809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd73d3185b3ede94ebe840d2b53598c8
+      internalID: -1219315572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_NW_1
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.023809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0be108276bec00f42a74b42b68ef30e6
+      internalID: 911689519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_NW_2
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.023809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 142b9355c5a889d4ba9ec023f95d9329
+      internalID: -946651669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_NW_3
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.023809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27e265a6b371bc848937bddc936205a5
+      internalID: 1565638128
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_NW_4
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.023809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e16a80ecf9508c540819cb6d12d01aa5
+      internalID: 829098281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_NW_5
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.023809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5e3dd0a74c888649987835082c0d0b9
+      internalID: -570127696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_NW_6
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.023809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5be8d0c75e466444b266428736d043c
+      internalID: 74312263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Vault110_NW_7
+      rect:
+        serializedVersion: 2
+        x: 1176
+        y: 0
+        width: 168
+        height: 189
+      alignment: 9
+      pivot: {x: 0.5, y: 0.023809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 536ead5695affd54885455fe63ce3d67
+      internalID: 835219234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 30862018877638d4fb3f979a4e400fc9
     internalID: 0
     vertices: []
     indices: 
@@ -137,7 +844,40 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Vault110_NE_0: -624121501
+      Vault110_NE_1: -1445098330
+      Vault110_NE_2: -1520472799
+      Vault110_NE_3: -407566093
+      Vault110_NE_4: 324779167
+      Vault110_NE_5: 1744947366
+      Vault110_NE_6: -75493541
+      Vault110_NE_7: 1783365831
+      Vault110_NW_0: -1219315572
+      Vault110_NW_1: 911689519
+      Vault110_NW_2: -946651669
+      Vault110_NW_3: 1565638128
+      Vault110_NW_4: 829098281
+      Vault110_NW_5: -570127696
+      Vault110_NW_6: 74312263
+      Vault110_NW_7: 835219234
+      Vault110_SE_0: 229061364
+      Vault110_SE_1: -1263657044
+      Vault110_SE_2: -466297055
+      Vault110_SE_3: -2078446044
+      Vault110_SE_4: -1182774819
+      Vault110_SE_5: -1306262313
+      Vault110_SE_6: -884235559
+      Vault110_SE_7: -1023595294
+      Vault110_SW_0: 93392577
+      Vault110_SW_1: -1152342945
+      Vault110_SW_2: -47846993
+      Vault110_SW_3: 1875394165
+      Vault110_SW_4: -998691331
+      Vault110_SW_5: 1574433008
+      Vault110_SW_6: 792765708
+      Vault110_SW_7: -1622339159
+      Vault_110_BlondeCheerPomPomSheet_0: -6488943173274251652
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

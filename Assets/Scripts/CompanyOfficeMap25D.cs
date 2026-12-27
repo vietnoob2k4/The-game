@@ -128,6 +128,19 @@ public class CompanyOfficeMap25D : MonoBehaviour
         GridToLocal(18.6f, 9.4f),
     };
 
+    public Vector2[] OfficeThaoPatrolLocal => new[]
+    {
+        GridToLocal(6.8f, 9.2f),
+        GridToLocal(6.8f, 6.4f),
+        GridToLocal(11.6f, 6.4f),
+        GridToLocal(16.8f, 6.4f),
+        GridToLocal(19.6f, 4.2f),
+        GridToLocal(21.2f, 4.2f),
+        GridToLocal(19.6f, 6.4f),
+        GridToLocal(16.8f, 9.6f),
+        GridToLocal(11.6f, 9.6f),
+    };
+
     private void Awake() => RefreshCollisionFromScene(true);
 
     public Vector2 GridToLocal(float gx, float gy)

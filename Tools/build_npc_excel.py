@@ -20,14 +20,17 @@ MAP_INFO = {
     'HallwayRoot':                ('Hành lang chung cư',           'Thế giới thực', 'Mở sẵn',             None),
     'RooftopRoot':                ('Tầng thượng',                  'Thế giới thực', 'Mở sẵn',             None),
     'StreetRoot':                 ('Sảnh & Đường phố',             'Thế giới thực', 'Mở sẵn',             None),
+    'BikeShopInteriorRoot':       ('Tiệm sửa xe',                  'Thế giới thực', 'Mở sẵn',             None),
     'NeighborhoodRoot':           ('Khu phố',                      'Thế giới thực', 'Mở sẵn',             None),
     'GroceryStoreRoot':           ('Tiệm tạp hoá',                 'Thế giới thực', 'Mở sẵn',             None),
     'GoldShopRoot':               ('Tiệm Vàng',                    'Thế giới thực', 'Mở sẵn',             None),
     'GymStreetRoot':              ('Phố Phòng Gym',                'Thế giới thực', 'Mở sẵn',             None),
     'GymInteriorRoot':            ('Phòng Gym',                    'Thế giới thực', 'Mở sẵn',             None),
+    'HospitalInteriorRoot':       ('Bệnh viện',                    'Thế giới thực', 'Mở sẵn',             None),
     'ParkRoot':                   ('Công viên',                    'Thế giới thực', 'Mở sẵn',             None),
     'EastStreetRoot':             ('Khu phố Đông',                 'Thế giới thực', 'Mở sẵn',             None),
     'CompanyOfficeRoot':          ('Công ty',                      'Thế giới thực', 'Mở sẵn',             None),
+    'NightclubInteriorRoot':      ('Quán Bar Vũ Trường',           'Thế giới thực', 'Mở sẵn',             None),
     'FantasiaForestRoot':         ('Fantasia - Khu rừng & Làng',   'Fantasia',      'Mở sẵn',             'FantasiaForestMap25D'),
     'FantasiaHouseRoot':          ('Fantasia - Trong nhà gỗ',      'Fantasia',      'Mở sẵn',             None),
     'FantasiaCityRoot':           ('Fantasia - Kinh thành',        'Fantasia',      'Mở sẵn',             'FantasiaCityMap25D'),
@@ -43,6 +46,7 @@ MAP_INFO = {
     'FantasiaIceCityRoot':        ('Thành phố Băng Giá',           'Fantasia',      'Mở sẵn',             'FantasiaIceCityMap25D'),
     'FantasiaBeachRoot':          ('Bãi Biển Thiên Đường',         'Fantasia',      'Mở sẵn',             'FantasiaBeachMap25D'),
     'FantasiaChinaRoot':          ('Trung Nguyên Cổ Đại',          'Fantasia',      'Mở sẵn',             'FantasiaChinaMap25D'),
+    'FantasiaDesertRoot':         ('Sa Mạc Hoàng Kim',             'Fantasia',      'Mở sẵn',             'FantasiaDesertMap25D'),
     'FantasiaReserveVaultRoot':   ('Điện Lưu Trữ (Kho Nhân Vật)',  'Fantasia',      'Mở sẵn',             'FantasiaReserveVaultMap25D'),
 }
 
@@ -187,6 +191,7 @@ def build_workbook():
             n for n in guid_to_script.values()
             if any(k in n for k in ['NPC', 'Duelist', 'Enemy', 'Villager', 'Companion', 'Follower', 'Merchant', 'Guard', 'Shop'])
             and n != 'NPCDrawer25D'
+            and not n.endswith('Map25D')
         }
 
         guid_to_meta = {}
@@ -532,6 +537,83 @@ def build_workbook():
                 ('Vault_133_DarkSheerAgent', 'Mỹ nữ Bóng Đêm', 12.5, 50.0, 'Vault_133_DarkSheerAgentSheet.png', 'Nhiệm vụ mật nào cần thực hiện cứ giao cho tôi.'),
                 ('Vault_134_OrangeYellowPuffer', 'Đấu sĩ Áo Vàng', 12.5, 57.0, 'Vault_134_OrangeYellowPufferSheet.png', 'Áo khoác vàng này ấm áp lắm, đi Rừng Băng Giá cũng chẳng ngại!'),
                 ('Vault_135_SilverBobRifle', 'Lính đặc nhiệm Bạch Y', 12.5, 64.0, 'Vault_135_SilverBobRifleSheet.png', 'Súng trường tiêu chuẩn sẵn sàng yểm trợ mọi đội hình.'),
+                ('Vault_136_SilverBunTattoo', 'Tiên nữ Búi Bạc', 75.5, 22.0, 'Vault_136_SilverBunTattooSheet.png', 'Đang tạm dừng chân ở hành lang đông Điện Lưu Trữ nhé.'),
+                ('Vault_137_MintTwinSword', 'Song kiếm Tóc Ngọc', 75.5, 29.0, 'Vault_137_MintTwinSwordSheet.png', 'Cặp song kiếm sau lưng luôn sẵn sàng theo cậu ra trận.'),
+                ('Vault_138_HeteroDaggerGirl', 'Sát thủ Dị Sắc', 75.5, 36.0, 'Vault_138_HeteroDaggerGirlSheet.png', 'Ánh mắt hai màu nhìn xuyên cả màn sương đêm đấy.'),
+                ('Vault_139_RedScarfBrawler', 'Nữ hiệp Khăn Đỏ', 75.5, 43.0, 'Vault_139_RedScarfBrawlerSheet.png', 'Chiếc khăn đỏ này luôn tung bay mỗi khi tớ xung phong!'),
+                ('Vault_140_DarkBraidChakram', 'Vũ nữ Song Luân Lam', 75.5, 50.0, 'Vault_140_DarkBraidChakramSheet.png', 'Khi nào mở cửa sang Sa Mạc Hoàng Kim nhớ gọi tớ nha~'),
+                ('Vault_141_RaceFlagQueen', 'Nữ hoàng Cờ Đua', 75.5, 57.0, 'Vault_141_RaceFlagQueenSheet.png', 'Sẵn sàng phất cờ xuất phát cho cả đội hình!'),
+                ('Vault_142_OrangeVampireLady', 'Nữ quý tộc Huyết Y', 75.5, 64.0, 'Vault_142_OrangeVampireLadySheet.png', 'Không khí ở khu dự trữ này rất hợp với ta đấy.'),
+                ('Vault_143_BlondeBoStaff', 'Võ sư Trường Côn', 70.5, 26.0, 'Vault_143_BlondeBoStaffSheet.png', 'Đường côn của tớ lúc nào cũng dứt khoát và gọn gàng!'),
+                ('Vault_144_StarMoonIdol', 'Thần tượng Ánh Sao', 70.5, 36.0, 'Vault_144_StarMoonIdolSheet.png', 'Cần một ca sĩ khuấy động Quán Bar Vũ Trường thì cứ gọi em nhé~'),
+                ('Vault_145_AngelBunnyGuitar', 'Thiên thần Tai Thỏ', 70.5, 46.0, 'Vault_145_AngelBunnyGuitarSheet.png', 'Để tôi đệm một khúc guitar thánh ca thật êm cho cả sảnh nhé!'),
+                ('Vault_146_SpikyCapeBaton', 'Hiệp khách Áo Choàng', 70.5, 56.0, 'Vault_146_SpikyCapeBatonSheet.png', 'Chiếc gậy gỗ này tuy đơn giản nhưng đánh rất chắc tay!'),
+                ('Vault_147_BlueDressWaitress', 'Phục vụ Tóc Vàng', 3.5, 18.0, 'Vault_147_BlueDressWaitressSheet.png', 'Quý khách có muốn dùng một ly cocktail xanh mát lạnh không ạ?'),
+                ('Vault_148_FoxCyberLauncher', 'Xạ thủ Cáo Cơ Giới', 3.5, 26.0, 'Vault_148_FoxCyberLauncherSheet.png', 'Pháo phóng tên lửa đã khóa mục tiêu, sẵn sàng yểm trợ cả đội!'),
+                ('Vault_149_RaceSignGirl', 'Người mẫu Đường Đua', 3.5, 34.0, 'Vault_149_RaceSignGirlSheet.png', 'Biển số 69 đã sẵn sàng — khi nào khai mạc đường đua nhớ gọi em nha!'),
+                ('Vault_150_PinkCardiganDagger', 'Kiếm khách Áo Hồng', 3.5, 42.0, 'Vault_150_PinkCardiganDaggerSheet.png', 'Con dao găm bạc này trông nhẹ vậy thôi chứ sắc lắm đấy.'),
+                ('Vault_151_WhiteSamuraiKunoichi', 'Kunoichi Bạch Phát', 3.5, 50.0, 'Vault_151_WhiteSamuraiKunoichiSheet.png', 'Cặp song đao huyết anh luôn sẵn sàng xuất kích khi có lệnh.'),
+                ('Vault_152_BlueDemonSpear', 'Ma nữ Lam Sừng', 3.5, 58.0, 'Vault_152_BlueDemonSpearSheet.png', 'Ngọn lửa xanh trên mắt ta soi thấu cả bóng tối của Quỷ Giới.'),
+                ('Vault_153_DualPistolAgent', 'Đặc vụ Song Súng', 3.5, 66.0, 'Vault_153_DualPistolAgentSheet.png', 'Hai khẩu súng bạc đã lên đạn, chờ lệnh điều động tiếp theo!'),
+                ('Vault_154_GreenKimonoRifle', 'Nữ hiệp Kimono Lục', 84.5, 18.0, 'Vault_154_GreenKimonoRifleSheet.png', 'Vừa cầm súng trường vừa đeo đoản đao thì chẳng ngán đối thủ nào.'),
+                ('Vault_155_BlueHornBlonde', 'Long nữ Sừng Lam', 84.5, 26.0, 'Vault_155_BlueHornBlondeSheet.png', 'Cặp sừng lam này là dấu ấn của gia tộc rồng cổ đại đấy.'),
+                ('Vault_156_HoodedCloakSpear', 'Thương thủ Áo Choàng', 84.5, 34.0, 'Vault_156_HoodedCloakSpearSheet.png', 'Chiếc áo choàng tím này giúp tôi ẩn mình lặng lẽ giữa hành lang đá.'),
+                ('Vault_157_GreenSniperRadar', 'Xạ thủ Bắn Tỉa', 84.5, 42.0, 'Vault_157_GreenSniperRadarSheet.png', 'Khẩu súng bắn tỉa gắn radar đã quét sạch toàn bộ vùng trời quanh đây.'),
+                ('Vault_158_PinkMechaGauntlet', 'Cơ giáp Cự Quyền', 84.5, 50.0, 'Vault_158_PinkMechaGauntletSheet.png', 'Đôi găng cơ giáp lam quang này đủ sức nghiền nát cả tường thành!'),
+                ('Vault_159_FireOrbKatana', 'Kiếm sĩ Hỏa Cầu', 84.5, 58.0, 'Vault_159_FireOrbKatanaSheet.png', 'Ngọn lửa trên tay trái và thanh katana tay phải luôn hòa làm một.'),
+                ('Vault_160_PinkStaffCrossMage', 'Pháp sư Thánh Thập', 84.5, 66.0, 'Vault_160_PinkStaffCrossMageSheet.png', 'Những thập tự bay quanh sẽ bảo vệ đồng đội khi chúng ta xuất kích.'),
+                ('Vault_161_IceWhipCoatGirl', 'Nữ hiệp Roi Băng', 14.0, 70.5, 'Vault_161_IceWhipCoatGirlSheet.png', 'Cây roi sương giá này linh hoạt lắm, đối thủ không kịp trở tay đâu!'),
+                ('Vault_162_VioletArmorKatana', 'Kiếm sĩ Giáp Lam', 19.0, 70.5, 'Vault_162_VioletArmorKatanaSheet.png', 'Đang rèn lại kiếm thuật tại khu sảnh nam Điện Lưu Trữ.'),
+                ('Vault_163_SuitPistolDagger', 'Đặc vụ Hắc Y', 24.0, 70.5, 'Vault_163_SuitPistolDaggerSheet.png', 'Súng ngắn và dao găm — đủ cho mọi nhiệm vụ mật!'),
+                ('Vault_164_MintHairMaid', 'Nữ hầu Tóc Ngọc', 64.0, 70.5, 'Vault_164_MintHairMaidSheet.png', 'Chủ nhân cần dọn dẹp hay pha trà ở sảnh lưu trữ cứ gọi em nhé~'),
+                ('Vault_165_PurpleHoodRedDagger', 'Sát thủ Song Đao Đỏ', 69.0, 70.5, 'Vault_165_PurpleHoodRedDaggerSheet.png', 'Hai lưỡi dao huyết ngọc luôn lặng lẽ chờ hiệu lệnh.'),
+                ('Vault_166_OrangeRapierCaptain', 'Nữ đội trưởng Kiếm Tây', 74.0, 70.5, 'Vault_166_OrangeRapierCaptainSheet.png', 'Thanh kiếm lễ phục này luôn hướng về phía công lý và danh dự!'),
+                ('Vault_167_RedPonytailTwinKatana', 'Song kiếm Xích Phát', 3.5, 10.0, 'Vault_167_RedPonytailTwinKatanaSheet.png', 'Trực canh góc tây bắc để chào đón bất cứ ai ghé thăm Điện Lưu Trữ!'),
+                ('Vault_168_TealBunLabCoat', 'Nữ bác sĩ Bạch Y', 3.5, 74.0, 'Vault_168_TealBunLabCoatSheet.png', 'Nếu bệnh viện thiếu nhân sự trực ca thì cứ chuyển tôi sang nhé!'),
+                ('Vault_169_PurpleEyepatchButler', 'Quản gia Bịt Mắt', 18.0, 18.0, 'Vault_169_PurpleEyepatchButlerSheet.png', 'Quản gia luôn sẵn sàng phụng sự và bảo vệ toàn bộ Điện Lưu Trữ.'),
+                ('Vault_170_BlondeBlueBride', 'Cô dâu Hoa Lam', 23.0, 18.0, 'Vault_170_BlondeBlueBrideSheet.png', 'Bó hoa lam này giữ sắc tươi lâu thật đấy, cả trong đại sảnh đá cẩm thạch!'),
+                ('Vault_171_OrangeGlowBatGirl', 'Nữ quái Gậy Lam', 62.5, 18.0, 'Vault_171_OrangeGlowBatGirlSheet.png', 'Chiếc gậy phát sáng này gõ một phát là tỉnh ngủ ngay đấy nhé~'),
+                ('Vault_172_OrangeStrawHatRonin', 'Lãng khách Nón Đen', 67.5, 18.0, 'Vault_172_OrangeStrawHatRoninSheet.png', 'Đang tạm nghỉ chân dưới vành nón lá chờ ngày về xứ hoa anh đào.'),
+                ('Vault_173_WhiteRedSamurai', 'Samurai Bạch Vũ', 84.5, 10.0, 'Vault_173_WhiteRedSamuraiSheet.png', 'Bộ giáp trắng viền đỏ này luôn giữ danh dự của gia tộc nơi góc đông bắc.'),
+                ('Vault_174_PurpleRedClawKatana', 'Hắc kiếm Vuốt Đỏ', 84.5, 74.0, 'Vault_174_PurpleRedClawKatanaSheet.png', 'Bàn tay vuốt huyết và thanh katana luôn sẵn sàng canh gác khu đông nam.'),
+                ('Vault_175_PinkBunnySantaSword', 'Thỏ Giáng Sinh Kiếm Sĩ', 10.0, 74.0, 'Vault_175_PinkBunnySantaSwordSheet.png', 'Đôi tai thỏ đỏ luôn trực chiến chào đón mùa tuyết ở Rừng Băng Giá!'),
+                ('Vault_176_DarkElfSwordSuit', 'Hắc tiên Kiếm Sĩ', 10.0, 8.0, 'Vault_176_DarkElfSwordSuitSheet.png', 'Đứng canh khu tây bắc Điện Lưu Trữ — khi nào cần hộ vệ cứ gọi.'),
+                ('Vault_177_RedCloakHoodDagger', 'Thích khách Mũ Trùm', 74.0, 8.0, 'Vault_177_RedCloakHoodDaggerSheet.png', 'Chiếc áo choàng lót đỏ này luôn ẩn hiện giữa góc đông bắc đại sảnh.'),
+                ('Vault_178_CowboyMaskRevolver', 'Xạ thủ Cao Bồi', 78.0, 10.0, 'Vault_178_CowboyMaskRevolverSheet.png', 'Khẩu súng lục bạc đã nạp đầy đạn, chờ lệnh xuất phát sang miền sa mạc!'),
+                ('Vault_179_BlondeWhiteArmorKatana', 'Kỵ sĩ Bạch Giáp', 8.0, 12.0, 'Vault_179_BlondeWhiteArmorKatanaSheet.png', 'Bộ giáp trắng viền lam này luôn giữ vững lời thề hiệp sĩ.'),
+                ('Vault_180_CyclopsMechaCrescentAxe', 'Cơ giáp Nguyệt Phủ', 72.0, 12.0, 'Vault_180_CyclopsMechaCrescentAxeSheet.png', 'Cảm biến quang học hoạt động 100%, đại phủ nguyệt luân đã sẵn sàng.'),
+                ('Vault_181_PinkFestivalUmbrella', 'Thiếu nữ Lễ Hội', 12.0, 14.0, 'Vault_181_PinkFestivalUmbrellaSheet.png', 'Chiếc ô lễ hội khổng lồ này luôn sẵn sàng đi trẩy hội ở xứ Nhật!'),
+                ('Vault_182_TanCyberGreenSuit', 'Chiến binh Thanh Lục', 76.0, 14.0, 'Vault_182_TanCyberGreenSuitSheet.png', 'Trang phục cơ động nhẹ nhàng giúp tôi chạy quanh sảnh cực nhanh.'),
+                ('Vault_183_WhitePonytailCrimsonKatana', 'Kiếm nữ Huyết Anh', 82.0, 14.0, 'Vault_183_WhitePonytailCrimsonKatanaSheet.png', 'Thanh kiếm đỏ này luôn lặng lẽ chờ một đối thủ xứng tầm.'),
+                ('Vault_184_WhiteBobRedJacketBunny', 'Cô thỏ Áo Đỏ', 10.0, 18.0, 'Vault_184_WhiteBobRedJacketBunnySheet.png', 'Đang tạm nghỉ chân ở khu tây bắc — tối ghé quán bar vũ trường chơi nhé!'),
+                ('Vault_185_BlondeGlassesRoseBunny', 'Thỏ hồng Đeo Kính', 72.0, 18.0, 'Vault_185_BlondeGlassesRoseBunnySheet.png', 'Bông hồng đỏ trên tóc và đôi kính này hợp với không khí quý phái ở đây quá!'),
+                ('Vault_186_PurpleFurFanDemon', 'Nữ yêu Quạt Tím', 78.0, 18.0, 'Vault_186_PurpleFurFanDemonSheet.png', 'Chiếc quạt gấm này phẩy nhẹ là tan hết mệt mỏi rồi.'),
+                ('Vault_187_OrangeDualBlaster', 'Xạ thủ Trọng Pháo Cam', 28.0, 28.0, 'Vault_187_OrangeDualBlasterSheet.png', 'Cặp trọng pháo cầm tay vẫn còn bốc khói từ trận tập luyện vừa rồi!'),
+                ('Vault_188_RedHornDualGunner', 'Nữ quỷ Sừng Đen', 60.0, 28.0, 'Vault_188_RedHornDualGunnerSheet.png', 'Đạn đã lên nòng — cần hỏa lực chi viện cứ gọi tôi!'),
+                ('Vault_189_BlondeUniformGirl', 'Nữ sinh Tóc Vàng', 22.0, 30.0, 'Vault_189_BlondeUniformGirlSheet.png', 'Xin chào! Tớ đang đứng chờ ở khu sảnh tây Điện Lưu Trữ.'),
+                ('Vault_190_MagentaClawSuit', 'Sát thủ Vuốt Tím', 64.0, 30.0, 'Vault_190_MagentaClawSuitSheet.png', 'Bộ vuốt thép sáng bóng này chưa từng biết trượt mục tiêu.'),
+                ('Vault_191_BlondeTeacherWand', 'Cô giáo Tóc Vàng', 26.0, 32.0, 'Vault_191_BlondeTeacherWandSheet.png', 'Mọi người trong Điện Lưu Trữ giữ trật tự và ngay ngắn nhé!'),
+                ('Vault_192_OrangeRedBunny', 'Cô thỏ Tóc Cam', 60.0, 34.0, 'Vault_192_OrangeRedBunnySheet.png', 'Cần một gương mặt tươi tắn đón khách thì nhớ gọi em nha~'),
+                ('Vault_193_SnowDualSwordKnight', 'Kỵ sĩ Băng Tuyết', 66.0, 34.0, 'Vault_193_SnowDualSwordKnightSheet.png', 'Song kiếm và giáp trắng băng lam đã sẵn sàng trở về Rừng Băng Giá.'),
+                ('Vault_194_OrangeFireOrbBlade', 'Hỏa kiếm Tóc Cam', 62.0, 56.0, 'Vault_194_OrangeFireOrbBladeSheet.png', 'Quả cầu ánh sáng này luôn dẫn lối qua những hang động tối.'),
+                ('Vault_195_TealCoatCrimsonSword', 'Kiếm sĩ Huyết Nhận', 66.0, 58.0, 'Vault_195_TealCoatCrimsonSwordSheet.png', 'Cặp trọng kiếm đỏ rực này luôn sẵn sàng chờ nhiệm vụ mới.'),
+                ('Vault_196_CrimsonCapWhipOfficer', 'Nữ sĩ quan Roi Da', 22.0, 60.0, 'Vault_196_CrimsonCapWhipOfficerSheet.png', 'Khu sảnh nam này do tôi phụ trách giữ kỷ luật!'),
+                ('Vault_197_NavyBraidPistolMaid', 'Nữ hầu Xạ Thủ', 64.0, 62.0, 'Vault_197_NavyBraidPistolMaidSheet.png', 'Dọn dẹp và bảo vệ chủ nhân đều nằm trong phạm vi phục vụ của em.'),
+                ('Vault_198_BrunetteGreenSuit', 'Đặc vụ Áo Lục', 66.0, 66.0, 'Vault_198_BrunetteGreenSuitSheet.png', 'Trang bị gọn nhẹ, sẵn sàng nhận lệnh bất cứ lúc nào.'),
+                ('Vault_199_OrangeElfRapier', 'Nữ elf Kiếm Tây', 10.0, 4.0, 'Vault_199_OrangeElfRapierSheet.png', 'Thanh kiếm mảnh và bộ giáp tím hoàng gia đã sẵn sàng hộ tống!'),
+                ('Vault_200_NavyBobDualKunai', 'Kunoichi Song Kunai', 74.0, 4.0, 'Vault_200_NavyBobDualKunaiSheet.png', 'Song kunai thép luôn lặng lẽ trực chiến phía đông bắc đại sảnh.'),
+                ('Vault_201_WhiteElfOrbStaff', 'Tiên nữ Trượng Cầu', 14.0, 6.0, 'Vault_201_WhiteElfOrbStaffSheet.png', 'Quả cầu thủy tinh lam này cảm ứng được mọi dòng ma lực quanh đây.'),
+                ('Vault_202_BrownMaskHoodie', 'Hacker Áo Khoác Đen', 78.0, 6.0, 'Vault_202_BrownMaskHoodieSheet.png', 'Thiết bị liên lạc đỏ trong tay luôn kết nối thẳng đến trụ dịch chuyển.'),
+                ('Vault_203_BlueCapCheckeredFlag', 'Cổ động Cờ Tím', 4.0, 14.0, 'Vault_203_BlueCapCheckeredFlagSheet.png', 'Cờ ca-rô tím sẵn sàng phất hiệu lệnh xuất phát!'),
+                ('Vault_204_OrangeCapYellowJacket', 'Cô gái Áo Vàng', 14.0, 18.0, 'Vault_204_OrangeCapYellowJacketSheet.png', 'Hôm nay nắng đẹp quá, dạo quanh Điện Lưu Trữ thư giãn thôi~'),
+                ('Vault_205_BlueBunGalaDress', 'Quý cô Dạ Hội Lam', 28.0, 18.0, 'Vault_205_BlueBunGalaDressSheet.png', 'Bộ đầm dạ hội xanh này hợp với buổi tiệc ở Quán Bar Vũ Trường lắm đấy.'),
+                ('Vault_206_OrangeFireArmorOrb', 'Hỏa vệ Song Cầu', 4.0, 22.0, 'Vault_206_OrangeFireArmorOrbSheet.png', 'Đôi cầu lửa luôn quay quanh hộ vệ người giữ cổng!'),
+                ('Vault_207_SilverPurpleNobleWand', 'Nữ tước Quyền Trượng', 18.0, 22.0, 'Vault_207_SilverPurpleNobleWandSheet.png', 'Đại sảnh đá cẩm thạch này thật xứng tầm làm nơi tụ họp.'),
+                ('Vault_208_SilverGreenBunnyMecha', 'Cơ giáp Thỏ Lục', 68.0, 22.0, 'Vault_208_SilverGreenBunnyMechaSheet.png', 'Cánh năng lượng xanh ngọc giúp tôi di chuyển nhẹ như lông hồng!'),
+                ('Vault_209_PinkSunsetRuffleSkirt', 'Ca sĩ Hoàng Hôn', 84.0, 22.0, 'Vault_209_PinkSunsetRuffleSkirtSheet.png', 'Mái tóc ánh hoàng hôn này rất hợp với ánh đèn sân khấu!'),
+                ('Vault_210_PinkVisorCheckeredFlag', 'Người dẫn Cờ Đỏ', 8.0, 26.0, 'Vault_210_PinkVisorCheckeredFlagSheet.png', 'Sẵn sàng vẫy cờ mở màn mọi giải đấu tại Đấu Trường!'),
+                ('Vault_211_BlondeFlowerSwordCoat', 'Kiếm hoa Bạch Y', 80.0, 26.0, 'Vault_211_BlondeFlowerSwordCoatSheet.png', 'Nhành hoa vàng luôn tỏa hương nhẹ quanh hành lang phía đông.'),
+                ('Vault_212_BlondeGreenArmorKatana', 'Kỵ sĩ Giáp Lục', 4.0, 30.0, 'Vault_212_BlondeGreenArmorKatanaSheet.png', 'Bộ giáp lục bảo và thanh kiếm bạc luôn sẵn sàng xuất trận!'),
             ]
             # Core #1..#71 shifted (+12, +12) inside expanded 88x88 Điện Lưu Trữ; #72..#86 use direct 88x88 coords
             all_vault = [(g, d, gx + 12.0, gy + 12.0, fn, dl) for g, d, gx, gy, fn, dl in vault_defs] + vault_defs_88
@@ -557,6 +639,112 @@ def build_workbook():
                     'thumb': thumb_p,
                 })
             pending_vault_count = len(all_vault)
+        else:
+            # Append any newer Vault NPCs (e.g. Vault_136..146) that aren't saved into SampleScene.unity yet
+            existing_vault_names = {r['go_name'] for r in npcs if r['map_key'] == 'FantasiaReserveVaultRoot'}
+            batch12_defs = [
+                ('Vault_136_SilverBunTattoo', 'Tiên nữ Búi Bạc', 75.5, 22.0, 'Vault_136_SilverBunTattooSheet.png', 'Đang tạm dừng chân ở hành lang đông Điện Lưu Trữ nhé.'),
+                ('Vault_137_MintTwinSword', 'Song kiếm Tóc Ngọc', 75.5, 29.0, 'Vault_137_MintTwinSwordSheet.png', 'Cặp song kiếm sau lưng luôn sẵn sàng theo cậu ra trận.'),
+                ('Vault_138_HeteroDaggerGirl', 'Sát thủ Dị Sắc', 75.5, 36.0, 'Vault_138_HeteroDaggerGirlSheet.png', 'Ánh mắt hai màu nhìn xuyên cả màn sương đêm đấy.'),
+                ('Vault_139_RedScarfBrawler', 'Nữ hiệp Khăn Đỏ', 75.5, 43.0, 'Vault_139_RedScarfBrawlerSheet.png', 'Chiếc khăn đỏ này luôn tung bay mỗi khi tớ xung phong!'),
+                ('Vault_140_DarkBraidChakram', 'Vũ nữ Song Luân Lam', 75.5, 50.0, 'Vault_140_DarkBraidChakramSheet.png', 'Khi nào mở cửa sang Sa Mạc Hoàng Kim nhớ gọi tớ nha~'),
+                ('Vault_141_RaceFlagQueen', 'Nữ hoàng Cờ Đua', 75.5, 57.0, 'Vault_141_RaceFlagQueenSheet.png', 'Sẵn sàng phất cờ xuất phát cho cả đội hình!'),
+                ('Vault_142_OrangeVampireLady', 'Nữ quý tộc Huyết Y', 75.5, 64.0, 'Vault_142_OrangeVampireLadySheet.png', 'Không khí ở khu dự trữ này rất hợp với ta đấy.'),
+                ('Vault_143_BlondeBoStaff', 'Võ sư Trường Côn', 70.5, 26.0, 'Vault_143_BlondeBoStaffSheet.png', 'Đường côn của tớ lúc nào cũng dứt khoát và gọn gàng!'),
+                ('Vault_144_StarMoonIdol', 'Thần tượng Ánh Sao', 70.5, 36.0, 'Vault_144_StarMoonIdolSheet.png', 'Cần một ca sĩ khuấy động Quán Bar Vũ Trường thì cứ gọi em nhé~'),
+                ('Vault_145_AngelBunnyGuitar', 'Thiên thần Tai Thỏ', 70.5, 46.0, 'Vault_145_AngelBunnyGuitarSheet.png', 'Để tôi đệm một khúc guitar thánh ca thật êm cho cả sảnh nhé!'),
+                ('Vault_146_SpikyCapeBaton', 'Hiệp khách Áo Choàng', 70.5, 56.0, 'Vault_146_SpikyCapeBatonSheet.png', 'Chiếc gậy gỗ này tuy đơn giản nhưng đánh rất chắc tay!'),
+                ('Vault_147_BlueDressWaitress', 'Phục vụ Tóc Vàng', 3.5, 18.0, 'Vault_147_BlueDressWaitressSheet.png', 'Quý khách có muốn dùng một ly cocktail xanh mát lạnh không ạ?'),
+                ('Vault_148_FoxCyberLauncher', 'Xạ thủ Cáo Cơ Giới', 3.5, 26.0, 'Vault_148_FoxCyberLauncherSheet.png', 'Pháo phóng tên lửa đã khóa mục tiêu, sẵn sàng yểm trợ cả đội!'),
+                ('Vault_149_RaceSignGirl', 'Người mẫu Đường Đua', 3.5, 34.0, 'Vault_149_RaceSignGirlSheet.png', 'Biển số 69 đã sẵn sàng — khi nào khai mạc đường đua nhớ gọi em nha!'),
+                ('Vault_150_PinkCardiganDagger', 'Kiếm khách Áo Hồng', 3.5, 42.0, 'Vault_150_PinkCardiganDaggerSheet.png', 'Con dao găm bạc này trông nhẹ vậy thôi chứ sắc lắm đấy.'),
+                ('Vault_151_WhiteSamuraiKunoichi', 'Kunoichi Bạch Phát', 3.5, 50.0, 'Vault_151_WhiteSamuraiKunoichiSheet.png', 'Cặp song đao huyết anh luôn sẵn sàng xuất kích khi có lệnh.'),
+                ('Vault_152_BlueDemonSpear', 'Ma nữ Lam Sừng', 3.5, 58.0, 'Vault_152_BlueDemonSpearSheet.png', 'Ngọn lửa xanh trên mắt ta soi thấu cả bóng tối của Quỷ Giới.'),
+                ('Vault_153_DualPistolAgent', 'Đặc vụ Song Súng', 3.5, 66.0, 'Vault_153_DualPistolAgentSheet.png', 'Hai khẩu súng bạc đã lên đạn, chờ lệnh điều động tiếp theo!'),
+                ('Vault_154_GreenKimonoRifle', 'Nữ hiệp Kimono Lục', 84.5, 18.0, 'Vault_154_GreenKimonoRifleSheet.png', 'Vừa cầm súng trường vừa đeo đoản đao thì chẳng ngán đối thủ nào.'),
+                ('Vault_155_BlueHornBlonde', 'Long nữ Sừng Lam', 84.5, 26.0, 'Vault_155_BlueHornBlondeSheet.png', 'Cặp sừng lam này là dấu ấn của gia tộc rồng cổ đại đấy.'),
+                ('Vault_156_HoodedCloakSpear', 'Thương thủ Áo Choàng', 84.5, 34.0, 'Vault_156_HoodedCloakSpearSheet.png', 'Chiếc áo choàng tím này giúp tôi ẩn mình lặng lẽ giữa hành lang đá.'),
+                ('Vault_157_GreenSniperRadar', 'Xạ thủ Bắn Tỉa', 84.5, 42.0, 'Vault_157_GreenSniperRadarSheet.png', 'Khẩu súng bắn tỉa gắn radar đã quét sạch toàn bộ vùng trời quanh đây.'),
+                ('Vault_158_PinkMechaGauntlet', 'Cơ giáp Cự Quyền', 84.5, 50.0, 'Vault_158_PinkMechaGauntletSheet.png', 'Đôi găng cơ giáp lam quang này đủ sức nghiền nát cả tường thành!'),
+                ('Vault_159_FireOrbKatana', 'Kiếm sĩ Hỏa Cầu', 84.5, 58.0, 'Vault_159_FireOrbKatanaSheet.png', 'Ngọn lửa trên tay trái và thanh katana tay phải luôn hòa làm một.'),
+                ('Vault_160_PinkStaffCrossMage', 'Pháp sư Thánh Thập', 84.5, 66.0, 'Vault_160_PinkStaffCrossMageSheet.png', 'Những thập tự bay quanh sẽ bảo vệ đồng đội khi chúng ta xuất kích.'),
+                ('Vault_161_IceWhipCoatGirl', 'Nữ hiệp Roi Băng', 14.0, 70.5, 'Vault_161_IceWhipCoatGirlSheet.png', 'Cây roi sương giá này linh hoạt lắm, đối thủ không kịp trở tay đâu!'),
+                ('Vault_162_VioletArmorKatana', 'Kiếm sĩ Giáp Lam', 19.0, 70.5, 'Vault_162_VioletArmorKatanaSheet.png', 'Đang rèn lại kiếm thuật tại khu sảnh nam Điện Lưu Trữ.'),
+                ('Vault_163_SuitPistolDagger', 'Đặc vụ Hắc Y', 24.0, 70.5, 'Vault_163_SuitPistolDaggerSheet.png', 'Súng ngắn và dao găm — đủ cho mọi nhiệm vụ mật!'),
+                ('Vault_164_MintHairMaid', 'Nữ hầu Tóc Ngọc', 64.0, 70.5, 'Vault_164_MintHairMaidSheet.png', 'Chủ nhân cần dọn dẹp hay pha trà ở sảnh lưu trữ cứ gọi em nhé~'),
+                ('Vault_165_PurpleHoodRedDagger', 'Sát thủ Song Đao Đỏ', 69.0, 70.5, 'Vault_165_PurpleHoodRedDaggerSheet.png', 'Hai lưỡi dao huyết ngọc luôn lặng lẽ chờ hiệu lệnh.'),
+                ('Vault_166_OrangeRapierCaptain', 'Nữ đội trưởng Kiếm Tây', 74.0, 70.5, 'Vault_166_OrangeRapierCaptainSheet.png', 'Thanh kiếm lễ phục này luôn hướng về phía công lý và danh dự!'),
+                ('Vault_167_RedPonytailTwinKatana', 'Song kiếm Xích Phát', 3.5, 10.0, 'Vault_167_RedPonytailTwinKatanaSheet.png', 'Trực canh góc tây bắc để chào đón bất cứ ai ghé thăm Điện Lưu Trữ!'),
+                ('Vault_168_TealBunLabCoat', 'Nữ bác sĩ Bạch Y', 3.5, 74.0, 'Vault_168_TealBunLabCoatSheet.png', 'Nếu bệnh viện thiếu nhân sự trực ca thì cứ chuyển tôi sang nhé!'),
+                ('Vault_169_PurpleEyepatchButler', 'Quản gia Bịt Mắt', 18.0, 18.0, 'Vault_169_PurpleEyepatchButlerSheet.png', 'Quản gia luôn sẵn sàng phụng sự và bảo vệ toàn bộ Điện Lưu Trữ.'),
+                ('Vault_170_BlondeBlueBride', 'Cô dâu Hoa Lam', 23.0, 18.0, 'Vault_170_BlondeBlueBrideSheet.png', 'Bó hoa lam này giữ sắc tươi lâu thật đấy, cả trong đại sảnh đá cẩm thạch!'),
+                ('Vault_171_OrangeGlowBatGirl', 'Nữ quái Gậy Lam', 62.5, 18.0, 'Vault_171_OrangeGlowBatGirlSheet.png', 'Chiếc gậy phát sáng này gõ một phát là tỉnh ngủ ngay đấy nhé~'),
+                ('Vault_172_OrangeStrawHatRonin', 'Lãng khách Nón Đen', 67.5, 18.0, 'Vault_172_OrangeStrawHatRoninSheet.png', 'Đang tạm nghỉ chân dưới vành nón lá chờ ngày về xứ hoa anh đào.'),
+                ('Vault_173_WhiteRedSamurai', 'Samurai Bạch Vũ', 84.5, 10.0, 'Vault_173_WhiteRedSamuraiSheet.png', 'Bộ giáp trắng viền đỏ này luôn giữ danh dự của gia tộc nơi góc đông bắc.'),
+                ('Vault_174_PurpleRedClawKatana', 'Hắc kiếm Vuốt Đỏ', 84.5, 74.0, 'Vault_174_PurpleRedClawKatanaSheet.png', 'Bàn tay vuốt huyết và thanh katana luôn sẵn sàng canh gác khu đông nam.'),
+                ('Vault_175_PinkBunnySantaSword', 'Thỏ Giáng Sinh Kiếm Sĩ', 10.0, 74.0, 'Vault_175_PinkBunnySantaSwordSheet.png', 'Đôi tai thỏ đỏ luôn trực chiến chào đón mùa tuyết ở Rừng Băng Giá!'),
+                ('Vault_176_DarkElfSwordSuit', 'Hắc tiên Kiếm Sĩ', 10.0, 8.0, 'Vault_176_DarkElfSwordSuitSheet.png', 'Đứng canh khu tây bắc Điện Lưu Trữ — khi nào cần hộ vệ cứ gọi.'),
+                ('Vault_177_RedCloakHoodDagger', 'Thích khách Mũ Trùm', 74.0, 8.0, 'Vault_177_RedCloakHoodDaggerSheet.png', 'Chiếc áo choàng lót đỏ này luôn ẩn hiện giữa góc đông bắc đại sảnh.'),
+                ('Vault_178_CowboyMaskRevolver', 'Xạ thủ Cao Bồi', 78.0, 10.0, 'Vault_178_CowboyMaskRevolverSheet.png', 'Khẩu súng lục bạc đã nạp đầy đạn, chờ lệnh xuất phát sang miền sa mạc!'),
+                ('Vault_179_BlondeWhiteArmorKatana', 'Kỵ sĩ Bạch Giáp', 8.0, 12.0, 'Vault_179_BlondeWhiteArmorKatanaSheet.png', 'Bộ giáp trắng viền lam này luôn giữ vững lời thề hiệp sĩ.'),
+                ('Vault_180_CyclopsMechaCrescentAxe', 'Cơ giáp Nguyệt Phủ', 72.0, 12.0, 'Vault_180_CyclopsMechaCrescentAxeSheet.png', 'Cảm biến quang học hoạt động 100%, đại phủ nguyệt luân đã sẵn sàng.'),
+                ('Vault_181_PinkFestivalUmbrella', 'Thiếu nữ Lễ Hội', 12.0, 14.0, 'Vault_181_PinkFestivalUmbrellaSheet.png', 'Chiếc ô lễ hội khổng lồ này luôn sẵn sàng đi trẩy hội ở xứ Nhật!'),
+                ('Vault_182_TanCyberGreenSuit', 'Chiến binh Thanh Lục', 76.0, 14.0, 'Vault_182_TanCyberGreenSuitSheet.png', 'Trang phục cơ động nhẹ nhàng giúp tôi chạy quanh sảnh cực nhanh.'),
+                ('Vault_183_WhitePonytailCrimsonKatana', 'Kiếm nữ Huyết Anh', 82.0, 14.0, 'Vault_183_WhitePonytailCrimsonKatanaSheet.png', 'Thanh kiếm đỏ này luôn lặng lẽ chờ một đối thủ xứng tầm.'),
+                ('Vault_184_WhiteBobRedJacketBunny', 'Cô thỏ Áo Đỏ', 10.0, 18.0, 'Vault_184_WhiteBobRedJacketBunnySheet.png', 'Đang tạm nghỉ chân ở khu tây bắc — tối ghé quán bar vũ trường chơi nhé!'),
+                ('Vault_185_BlondeGlassesRoseBunny', 'Thỏ hồng Đeo Kính', 72.0, 18.0, 'Vault_185_BlondeGlassesRoseBunnySheet.png', 'Bông hồng đỏ trên tóc và đôi kính này hợp với không khí quý phái ở đây quá!'),
+                ('Vault_186_PurpleFurFanDemon', 'Nữ yêu Quạt Tím', 78.0, 18.0, 'Vault_186_PurpleFurFanDemonSheet.png', 'Chiếc quạt gấm này phẩy nhẹ là tan hết mệt mỏi rồi.'),
+                ('Vault_187_OrangeDualBlaster', 'Xạ thủ Trọng Pháo Cam', 28.0, 28.0, 'Vault_187_OrangeDualBlasterSheet.png', 'Cặp trọng pháo cầm tay vẫn còn bốc khói từ trận tập luyện vừa rồi!'),
+                ('Vault_188_RedHornDualGunner', 'Nữ quỷ Sừng Đen', 60.0, 28.0, 'Vault_188_RedHornDualGunnerSheet.png', 'Đạn đã lên nòng — cần hỏa lực chi viện cứ gọi tôi!'),
+                ('Vault_189_BlondeUniformGirl', 'Nữ sinh Tóc Vàng', 22.0, 30.0, 'Vault_189_BlondeUniformGirlSheet.png', 'Xin chào! Tớ đang đứng chờ ở khu sảnh tây Điện Lưu Trữ.'),
+                ('Vault_190_MagentaClawSuit', 'Sát thủ Vuốt Tím', 64.0, 30.0, 'Vault_190_MagentaClawSuitSheet.png', 'Bộ vuốt thép sáng bóng này chưa từng biết trượt mục tiêu.'),
+                ('Vault_191_BlondeTeacherWand', 'Cô giáo Tóc Vàng', 26.0, 32.0, 'Vault_191_BlondeTeacherWandSheet.png', 'Mọi người trong Điện Lưu Trữ giữ trật tự và ngay ngắn nhé!'),
+                ('Vault_192_OrangeRedBunny', 'Cô thỏ Tóc Cam', 60.0, 34.0, 'Vault_192_OrangeRedBunnySheet.png', 'Cần một gương mặt tươi tắn đón khách thì nhớ gọi em nha~'),
+                ('Vault_193_SnowDualSwordKnight', 'Kỵ sĩ Băng Tuyết', 66.0, 34.0, 'Vault_193_SnowDualSwordKnightSheet.png', 'Song kiếm và giáp trắng băng lam đã sẵn sàng trở về Rừng Băng Giá.'),
+                ('Vault_194_OrangeFireOrbBlade', 'Hỏa kiếm Tóc Cam', 62.0, 56.0, 'Vault_194_OrangeFireOrbBladeSheet.png', 'Quả cầu ánh sáng này luôn dẫn lối qua những hang động tối.'),
+                ('Vault_195_TealCoatCrimsonSword', 'Kiếm sĩ Huyết Nhận', 66.0, 58.0, 'Vault_195_TealCoatCrimsonSwordSheet.png', 'Cặp trọng kiếm đỏ rực này luôn sẵn sàng chờ nhiệm vụ mới.'),
+                ('Vault_196_CrimsonCapWhipOfficer', 'Nữ sĩ quan Roi Da', 22.0, 60.0, 'Vault_196_CrimsonCapWhipOfficerSheet.png', 'Khu sảnh nam này do tôi phụ trách giữ kỷ luật!'),
+                ('Vault_197_NavyBraidPistolMaid', 'Nữ hầu Xạ Thủ', 64.0, 62.0, 'Vault_197_NavyBraidPistolMaidSheet.png', 'Dọn dẹp và bảo vệ chủ nhân đều nằm trong phạm vi phục vụ của em.'),
+                ('Vault_198_BrunetteGreenSuit', 'Đặc vụ Áo Lục', 66.0, 66.0, 'Vault_198_BrunetteGreenSuitSheet.png', 'Trang bị gọn nhẹ, sẵn sàng nhận lệnh bất cứ lúc nào.'),
+                ('Vault_199_OrangeElfRapier', 'Nữ elf Kiếm Tây', 10.0, 4.0, 'Vault_199_OrangeElfRapierSheet.png', 'Thanh kiếm mảnh và bộ giáp tím hoàng gia đã sẵn sàng hộ tống!'),
+                ('Vault_200_NavyBobDualKunai', 'Kunoichi Song Kunai', 74.0, 4.0, 'Vault_200_NavyBobDualKunaiSheet.png', 'Song kunai thép luôn lặng lẽ trực chiến phía đông bắc đại sảnh.'),
+                ('Vault_201_WhiteElfOrbStaff', 'Tiên nữ Trượng Cầu', 14.0, 6.0, 'Vault_201_WhiteElfOrbStaffSheet.png', 'Quả cầu thủy tinh lam này cảm ứng được mọi dòng ma lực quanh đây.'),
+                ('Vault_202_BrownMaskHoodie', 'Hacker Áo Khoác Đen', 78.0, 6.0, 'Vault_202_BrownMaskHoodieSheet.png', 'Thiết bị liên lạc đỏ trong tay luôn kết nối thẳng đến trụ dịch chuyển.'),
+                ('Vault_203_BlueCapCheckeredFlag', 'Cổ động Cờ Tím', 4.0, 14.0, 'Vault_203_BlueCapCheckeredFlagSheet.png', 'Cờ ca-rô tím sẵn sàng phất hiệu lệnh xuất phát!'),
+                ('Vault_204_OrangeCapYellowJacket', 'Cô gái Áo Vàng', 14.0, 18.0, 'Vault_204_OrangeCapYellowJacketSheet.png', 'Hôm nay nắng đẹp quá, dạo quanh Điện Lưu Trữ thư giãn thôi~'),
+                ('Vault_205_BlueBunGalaDress', 'Quý cô Dạ Hội Lam', 28.0, 18.0, 'Vault_205_BlueBunGalaDressSheet.png', 'Bộ đầm dạ hội xanh này hợp với buổi tiệc ở Quán Bar Vũ Trường lắm đấy.'),
+                ('Vault_206_OrangeFireArmorOrb', 'Hỏa vệ Song Cầu', 4.0, 22.0, 'Vault_206_OrangeFireArmorOrbSheet.png', 'Đôi cầu lửa luôn quay quanh hộ vệ người giữ cổng!'),
+                ('Vault_207_SilverPurpleNobleWand', 'Nữ tước Quyền Trượng', 18.0, 22.0, 'Vault_207_SilverPurpleNobleWandSheet.png', 'Đại sảnh đá cẩm thạch này thật xứng tầm làm nơi tụ họp.'),
+                ('Vault_208_SilverGreenBunnyMecha', 'Cơ giáp Thỏ Lục', 68.0, 22.0, 'Vault_208_SilverGreenBunnyMechaSheet.png', 'Cánh năng lượng xanh ngọc giúp tôi di chuyển nhẹ như lông hồng!'),
+                ('Vault_209_PinkSunsetRuffleSkirt', 'Ca sĩ Hoàng Hôn', 84.0, 22.0, 'Vault_209_PinkSunsetRuffleSkirtSheet.png', 'Mái tóc ánh hoàng hôn này rất hợp với ánh đèn sân khấu!'),
+                ('Vault_210_PinkVisorCheckeredFlag', 'Người dẫn Cờ Đỏ', 8.0, 26.0, 'Vault_210_PinkVisorCheckeredFlagSheet.png', 'Sẵn sàng vẫy cờ mở màn mọi giải đấu tại Đấu Trường!'),
+                ('Vault_211_BlondeFlowerSwordCoat', 'Kiếm hoa Bạch Y', 80.0, 26.0, 'Vault_211_BlondeFlowerSwordCoatSheet.png', 'Nhành hoa vàng luôn tỏa hương nhẹ quanh hành lang phía đông.'),
+                ('Vault_212_BlondeGreenArmorKatana', 'Kỵ sĩ Giáp Lục', 4.0, 30.0, 'Vault_212_BlondeGreenArmorKatanaSheet.png', 'Bộ giáp lục bảo và thanh kiếm bạc luôn sẵn sàng xuất trận!'),
+            ]
+            for go_name, dname, gx, gy, fn, dlg in batch12_defs:
+                if go_name in existing_vault_names:
+                    continue
+                rel_sp = f'Assets/Sprites/FantasiaReserveVault/Residents/{fn}'
+                abs_sp = os.path.join(PROJECT_ROOT, rel_sp.replace('/', os.sep))
+                cx, cy = gx - 88 * 0.5, gy - 88 * 0.5
+                lx, ly = (cx - cy) * (0.94 * 0.5), -(cx + cy) * (0.47 * 0.5)
+                thumb_p = make_thumbnail(abs_sp, 'spriteMode: 2', '0', f'pending_{go_name}') if os.path.exists(abs_sp) else None
+                npcs.append({
+                    'go_name': f'{go_name} (chờ Unity lưu)',
+                    'name': dname,
+                    'role': 'Người dân / Cư dân',
+                    'map_key': 'FantasiaReserveVaultRoot',
+                    'map': 'Điện Lưu Trữ (Kho Nhân Vật)',
+                    'world': 'Fantasia',
+                    'unlock': 'Mở sẵn',
+                    'pos': f'Grid ({gx:.1f}, {gy:.1f})\nLocal ({lx:.2f}, {ly:.2f})',
+                    'note': f'{dname}: {dlg}',
+                    'sprite': rel_sp,
+                    'walk_sprite': rel_sp,
+                    'attack_sprite': '—',
+                    'thumb': thumb_p,
+                })
+                pending_vault_count += 1
 
         # Pending Forest Village Elf Archer NPC (skipped automatically once Unity saves ForestElfArcher_NPC into SampleScene.unity)
         pending_forest_elf = 0
@@ -607,6 +795,152 @@ def build_workbook():
                 'thumb': thumb_p,
             })
             pending_miko_count = 1
+
+        # Pending Hospital staff NPCs (skipped automatically once Unity saves HospitalInteriorRoot into SampleScene.unity)
+        pending_hospital_count = 0
+        if not any(r['map_key'] == 'HospitalInteriorRoot' for r in npcs):
+            def hosp_g2l(gx, gy):
+                cx, cy = gx - 22 * 0.5, gy - 14 * 0.5
+                return ((cx - cy) * (1.26 * 0.5), -(cx + cy) * (0.63 * 0.5))
+
+            hosp_defs = [
+                ('HospitalDoctor_NPC (chờ Unity lưu)', 'Bác sĩ Minh', 'Dịch vụ y tế / Hồi HP', 3.3, 2.75,
+                 'Khám & hồi đầy HP (-50,000đ), phục hồi HP+TL (-80,000đ), bán Túi sơ cứu (+60 HP).',
+                 'Assets/Sprites/HospitalInteriorTiles/HospitalDoctor_Sheet.png', 'pending_HospitalDoctor'),
+                ('HospitalNurse_NPC (chờ Unity lưu)', 'Y tá Linh', 'Dịch vụ y tế / Tiếp đón', 3.2, 10.75,
+                 'Sơ cứu nhanh (+45 HP, -20,000đ), bán Thuốc bổ phòng khám (+35 HP/+25 TL), nhận cà phê.',
+                 'Assets/Sprites/HospitalInteriorTiles/HospitalNurse_Sheet.png', 'pending_HospitalNurse'),
+            ]
+            for go_n, nm, rl, gx, gy, nt, rel_sp, ck in hosp_defs:
+                abs_sp = os.path.join(PROJECT_ROOT, rel_sp.replace('/', os.sep))
+                lx, ly = hosp_g2l(gx, gy)
+                # Crop first 160x224 frame (SE facing) for thumbnail
+                tp = None
+                if os.path.exists(abs_sp):
+                    fake_meta = 'spriteMode: 2\n  rect:\n    x: 0\n    y: 0\n    width: 160\n    height: 224\n'
+                    tp = make_thumbnail(abs_sp, fake_meta, '0', ck)
+                npcs.append({
+                    'go_name': go_n,
+                    'name': nm,
+                    'role': rl,
+                    'map_key': 'HospitalInteriorRoot',
+                    'map': 'Bệnh viện',
+                    'world': 'Thế giới thực',
+                    'unlock': 'Mở sẵn',
+                    'pos': f'Grid ({gx:.1f}, {gy:.2f})\nLocal ({lx:.2f}, {ly:.2f})',
+                    'note': nt,
+                    'sprite': rel_sp,
+                    'walk_sprite': rel_sp,
+                    'attack_sprite': '—',
+                    'thumb': tp,
+                })
+            pending_hospital_count = len(hosp_defs)
+
+        # Pending Bike Shop staff NPCs (skipped automatically once Unity saves BikeShopInteriorRoot into SampleScene.unity)
+        pending_bikeshop_count = 0
+        if not any(r['map_key'] == 'BikeShopInteriorRoot' for r in npcs):
+            def bs_g2l(gx, gy):
+                cx, cy = gx - 20 * 0.5, gy - 13 * 0.5
+                return ((cx - cy) * (1.26 * 0.5), -(cx + cy) * (0.63 * 0.5))
+
+            bs_defs = [
+                ('MechanicHung_NPC (chờ Unity lưu)', 'Thợ máy Hùng', 'Dịch vụ sửa xe / Độ xe', 6.0, 3.8,
+                 'Độ động cơ xe máy (Cấp 1–3, tăng tốc độ), bảo dưỡng & rửa xe (-25,000đ), bán Cờ-lê hạng nặng (+12 ATK).',
+                 'Assets/Sprites/BikeShopTiles/MechanicHung_Sheet.png', 'pending_MechanicHung'),
+                ('PartsClerkVy_NPC (chờ Unity lưu)', 'Vy phụ tùng', 'Thương nhân / Dịch vụ', 3.2, 9.8,
+                 'Bán Nước bổ gara (+20 HP/+40 TL, 30,000đ), nước tăng lực (+100 TL, 20,000đ), nhận cà phê.',
+                 'Assets/Sprites/BikeShopTiles/PartsClerkVy_Sheet.png', 'pending_PartsClerkVy'),
+            ]
+            for go_n, nm, rl, gx, gy, nt, rel_sp, ck in bs_defs:
+                abs_sp = os.path.join(PROJECT_ROOT, rel_sp.replace('/', os.sep))
+                lx, ly = bs_g2l(gx, gy)
+                tp = None
+                if os.path.exists(abs_sp):
+                    fake_meta = 'spriteMode: 2\n  rect:\n    x: 0\n    y: 0\n    width: 160\n    height: 224\n'
+                    tp = make_thumbnail(abs_sp, fake_meta, '0', ck)
+                npcs.append({
+                    'go_name': go_n,
+                    'name': nm,
+                    'role': rl,
+                    'map_key': 'BikeShopInteriorRoot',
+                    'map': 'Tiệm sửa xe',
+                    'world': 'Thế giới thực',
+                    'unlock': 'Mở sẵn',
+                    'pos': f'Grid ({gx:.1f}, {gy:.1f})\nLocal ({lx:.2f}, {ly:.2f})',
+                    'note': nt,
+                    'sprite': rel_sp,
+                    'walk_sprite': rel_sp,
+                    'attack_sprite': '—',
+                    'thumb': tp,
+                })
+            pending_bikeshop_count = len(bs_defs)
+
+        # Pending Office Thảo NPC (skipped automatically once Unity saves OfficeThao_NPC into SampleScene.unity)
+        pending_office_thao = 0
+        if not any(r['map_key'] == 'CompanyOfficeRoot' and 'Thảo' in r['name'] for r in npcs):
+            rel_sp = 'Assets/Sprites/OfficeThaoSheet.png'
+            abs_sp = os.path.join(PROJECT_ROOT, rel_sp.replace('/', os.sep))
+            cx, cy = 6.8 - 24 * 0.5, 9.2 - 15 * 0.5
+            lx, ly = (cx - cy) * (1.26 * 0.5), -(cx + cy) * (0.63 * 0.5)
+            tp = None
+            if os.path.exists(abs_sp):
+                fake_meta = 'spriteMode: 2\n  rect:\n    x: 0\n    y: 567\n    width: 168\n    height: 189\n'
+                tp = make_thumbnail(abs_sp, fake_meta, '0', 'pending_OfficeThao')
+            npcs.append({
+                'go_name': 'OfficeThao_NPC (chờ Unity lưu)',
+                'name': 'Thảo',
+                'role': 'Nhân viên văn phòng',
+                'map_key': 'CompanyOfficeRoot',
+                'map': 'Công ty',
+                'world': 'Thế giới thực',
+                'unlock': 'Mở sẵn',
+                'pos': f'Grid (6.8, 9.2)\nLocal ({lx:.2f}, {ly:.2f})',
+                'note': 'Tuần tra 4 hướng trong văn phòng — Hôm nay sprint có kịp deadline không đó?',
+                'sprite': rel_sp,
+                'walk_sprite': rel_sp,
+                'attack_sprite': '—',
+                'thumb': tp,
+            })
+            pending_office_thao = 1
+
+        # Pending Nightclub Bar NPCs (skipped automatically once Unity saves NightclubInteriorRoot into SampleScene.unity)
+        pending_club_count = 0
+        if not any(r['map_key'] == 'NightclubInteriorRoot' for r in npcs):
+            def nc_g2l(gx, gy):
+                cx, cy = gx - 22 * 0.5, gy - 14 * 0.5
+                return ((cx - cy) * (1.26 * 0.5), -(cx + cy) * (0.63 * 0.5))
+
+            nc_defs = [
+                ('NightclubBartender_NPC (chờ Unity lưu)', 'Bartender Luna', 'Thương nhân / Pha chế', 3.0, 3.8,
+                 'Bán Cocktail Neon (-60,000đ, +35 HP/+80 TL), Champagne VIP (-200,000đ, +70 HP/+100 TL/+20 Đói), nhận cà phê.',
+                 'Assets/Sprites/NightclubTiles/BartenderLuna_Sheet.png', 'pending_ClubLuna'),
+                ('NightclubDJ_NPC (chờ Unity lưu)', 'DJ Kai', 'Điều khiển đèn & Nhạc', 11.0, 2.3,
+                 'Đổi chế độ đèn sân khấu disco (Tím Neon / Cyan Disco / Cầu Vồng Party / Tắt đèn quét).',
+                 'Assets/Sprites/NightclubTiles/DJKai_Sheet.png', 'pending_ClubDJ'),
+            ]
+            for go_n, nm, rl, gx, gy, nt, rel_sp, ck in nc_defs:
+                abs_sp = os.path.join(PROJECT_ROOT, rel_sp.replace('/', os.sep))
+                lx, ly = nc_g2l(gx, gy)
+                tp = None
+                if os.path.exists(abs_sp):
+                    fake_meta = 'spriteMode: 2\n  rect:\n    x: 0\n    y: 0\n    width: 160\n    height: 224\n'
+                    tp = make_thumbnail(abs_sp, fake_meta, '0', ck)
+                npcs.append({
+                    'go_name': go_n,
+                    'name': nm,
+                    'role': rl,
+                    'map_key': 'NightclubInteriorRoot',
+                    'map': 'Quán Bar Vũ Trường',
+                    'world': 'Thế giới thực',
+                    'unlock': 'Mở sẵn',
+                    'pos': f'Grid ({gx:.1f}, {gy:.1f})\nLocal ({lx:.2f}, {ly:.2f})',
+                    'note': nt,
+                    'sprite': rel_sp,
+                    'walk_sprite': rel_sp,
+                    'attack_sprite': '—',
+                    'thumb': tp,
+                })
+            pending_club_count = len(nc_defs)
 
         # If SetupSkeletonRealm.cs has not been executed/saved into SampleScene.unity yet,
         # append the 21 pending Skeleton Realm enemies so the catalog stays up-to-date.
@@ -710,6 +1044,14 @@ def build_workbook():
             pending_parts.append(f'{pending_forest_elf} NPC Làng rừng từ SetupForestElfArcher.cs')
         if pending_miko_count > 0:
             pending_parts.append(f'{pending_miko_count} NPC Đền Thờ Miko từ SetupMikoShrine.cs')
+        if pending_hospital_count > 0:
+            pending_parts.append(f'{pending_hospital_count} NPC Bệnh viện từ SetupHospital.cs')
+        if pending_bikeshop_count > 0:
+            pending_parts.append(f'{pending_bikeshop_count} NPC Tiệm sửa xe từ SetupBikeShop.cs')
+        if pending_office_thao > 0:
+            pending_parts.append(f'{pending_office_thao} NPC Công ty từ SetupOfficeThao.cs')
+        if pending_club_count > 0:
+            pending_parts.append(f'{pending_club_count} NPC Quán Bar Vũ Trường từ SetupNightclub.cs')
         if pending_skeleton_count > 0:
             pending_parts.append(f'{pending_skeleton_count} quái Lãnh địa Người Xương từ SetupSkeletonRealm.cs')
         if pending_parts:

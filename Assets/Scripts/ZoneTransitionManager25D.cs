@@ -19,9 +19,12 @@ public class ZoneTransitionManager25D : MonoBehaviour
         GroceryStore,
         GymStreet,
         GymInterior,
+        HospitalInterior,
+        BikeShopInterior,
         Park,
         EastStreet,
         CompanyOffice,
+        NightclubInterior,
         FantasiaForest,
         FantasiaHouse,
         GoldShop,
@@ -38,6 +41,7 @@ public class ZoneTransitionManager25D : MonoBehaviour
         FantasiaIceCity,
         FantasiaBeach,
         FantasiaChina,
+        FantasiaDesert,
         FantasiaReserveVault
     }
 
@@ -50,9 +54,12 @@ public class ZoneTransitionManager25D : MonoBehaviour
     [SerializeField] private GameObject groceryRoot;
     [SerializeField] private GameObject gymStreetRoot;
     [SerializeField] private GameObject gymInteriorRoot;
+    [SerializeField] private GameObject hospitalInteriorRoot;
+    [SerializeField] private GameObject bikeShopInteriorRoot;
     [SerializeField] private GameObject parkRoot;
     [SerializeField] private GameObject eastStreetRoot;
     [SerializeField] private GameObject companyOfficeRoot;
+    [SerializeField] private GameObject nightclubInteriorRoot;
     [SerializeField] private GameObject fantasiaForestRoot;
     [SerializeField] private GameObject fantasiaHouseRoot;
     [SerializeField] private ApartmentWalkBounds25D fantasiaHouseBounds;
@@ -87,6 +94,8 @@ public class ZoneTransitionManager25D : MonoBehaviour
     [SerializeField] private FantasiaBeachMap25D fantasiaBeachMap;
     [SerializeField] private GameObject fantasiaChinaRoot;
     [SerializeField] private FantasiaChinaMap25D fantasiaChinaMap;
+    [SerializeField] private GameObject fantasiaDesertRoot;
+    [SerializeField] private FantasiaDesertMap25D fantasiaDesertMap;
     [SerializeField] private GameObject fantasiaReserveVaultRoot;
     [SerializeField] private FantasiaReserveVaultMap25D fantasiaReserveVaultMap;
     [SerializeField] private FantasiaForestMap25D fantasiaForestMap;
@@ -97,8 +106,14 @@ public class ZoneTransitionManager25D : MonoBehaviour
     [SerializeField] private float hallwayCameraOrthoSize = 4.6f;
     [SerializeField] private GymInteriorMap25D gymInteriorMap;
     [SerializeField] private float gymCameraOrthoSize = 4.8f;
+    [SerializeField] private HospitalInteriorMap25D hospitalInteriorMap;
+    [SerializeField] private float hospitalCameraOrthoSize = 4.8f;
+    [SerializeField] private BikeShopInteriorMap25D bikeShopInteriorMap;
+    [SerializeField] private float bikeShopCameraOrthoSize = 4.8f;
     [SerializeField] private CompanyOfficeMap25D companyOfficeMap;
     [SerializeField] private float officeCameraOrthoSize = 4.8f;
+    [SerializeField] private NightclubInteriorMap25D nightclubInteriorMap;
+    [SerializeField] private float nightclubCameraOrthoSize = 4.8f;
     [SerializeField] private GroceryStoreMap25D groceryMap;
     [SerializeField] private float groceryCameraOrthoSize = 4.6f;
     [SerializeField] private ModularCityMap25D goldShopMap;
@@ -137,9 +152,12 @@ public class ZoneTransitionManager25D : MonoBehaviour
     [SerializeField] private float groceryPlayerScale = 0.68f;
     [SerializeField] private float gymStreetPlayerScale = 0.44f;
     [SerializeField] private float gymInteriorPlayerScale = 0.56f;
+    [SerializeField] private float hospitalPlayerScale = 0.60f;
+    [SerializeField] private float bikeShopPlayerScale = 0.60f;
     [SerializeField] private float parkPlayerScale = 0.31f;
     [SerializeField] private float eastStreetPlayerScale = 0.31f;
     [SerializeField] private float companyOfficePlayerScale = 0.50f;
+    [SerializeField] private float nightclubPlayerScale = 0.60f;
     [SerializeField] private float fantasiaPlayerScale = 0.38f;
     [SerializeField] private float fantasiaHousePlayerScale = 0.86f;
     [SerializeField] private float goldShopPlayerScale = 0.66f;
@@ -224,7 +242,12 @@ public class ZoneTransitionManager25D : MonoBehaviour
     [SerializeField, Min(0.1f)] private float cooldownAfterSpawn = 0.85f;
 
     private ActiveZone _currentZone = ActiveZone.MainHouse;
-    public bool IsInFantasia => _currentZone == ActiveZone.FantasiaForest || _currentZone == ActiveZone.FantasiaHouse || _currentZone == ActiveZone.FantasiaCave || _currentZone == ActiveZone.FantasiaCity || _currentZone == ActiveZone.FantasiaCastle || _currentZone == ActiveZone.FantasiaArena || _currentZone == ActiveZone.FantasiaDemonRealm || _currentZone == ActiveZone.FantasiaJapan || _currentZone == ActiveZone.FantasiaMikoShrine || _currentZone == ActiveZone.FantasiaNinjaVillage || _currentZone == ActiveZone.FantasiaSkeletonRealm || _currentZone == ActiveZone.FantasiaIceForest || _currentZone == ActiveZone.FantasiaIceCity || _currentZone == ActiveZone.FantasiaBeach || _currentZone == ActiveZone.FantasiaChina || _currentZone == ActiveZone.FantasiaReserveVault;
+    public bool IsInFantasia => _currentZone == ActiveZone.FantasiaForest || _currentZone == ActiveZone.FantasiaHouse || _currentZone == ActiveZone.FantasiaCave || _currentZone == ActiveZone.FantasiaCity || _currentZone == ActiveZone.FantasiaCastle || _currentZone == ActiveZone.FantasiaArena || _currentZone == ActiveZone.FantasiaDemonRealm || _currentZone == ActiveZone.FantasiaJapan || _currentZone == ActiveZone.FantasiaMikoShrine || _currentZone == ActiveZone.FantasiaNinjaVillage || _currentZone == ActiveZone.FantasiaSkeletonRealm || _currentZone == ActiveZone.FantasiaIceForest || _currentZone == ActiveZone.FantasiaIceCity || _currentZone == ActiveZone.FantasiaBeach || _currentZone == ActiveZone.FantasiaChina || _currentZone == ActiveZone.FantasiaDesert || _currentZone == ActiveZone.FantasiaReserveVault;
+    public bool IsSnowZone =>
+        _currentZone == ActiveZone.FantasiaIceForest ||
+        _currentZone == ActiveZone.FantasiaIceCity;
+    public bool IsDesertZone =>
+        _currentZone == ActiveZone.FantasiaDesert;
     public bool IsOutdoorZone =>
         _currentZone == ActiveZone.Rooftop ||
         _currentZone == ActiveZone.Street ||
@@ -240,7 +263,8 @@ public class ZoneTransitionManager25D : MonoBehaviour
         _currentZone == ActiveZone.FantasiaIceForest ||
         _currentZone == ActiveZone.FantasiaIceCity ||
         _currentZone == ActiveZone.FantasiaBeach ||
-        _currentZone == ActiveZone.FantasiaChina;
+        _currentZone == ActiveZone.FantasiaChina ||
+        _currentZone == ActiveZone.FantasiaDesert;
     public string CurrentZoneLabel => GetZoneDisplayName(_currentZone);
 
     public static string GetZoneDisplayName(ActiveZone zone)
@@ -254,9 +278,12 @@ public class ZoneTransitionManager25D : MonoBehaviour
             case ActiveZone.GroceryStore: return "Tiệm tạp hoá";
             case ActiveZone.GymStreet: return "Phố Phòng Gym";
             case ActiveZone.GymInterior: return "Phòng Gym";
+            case ActiveZone.HospitalInterior: return "Bệnh viện";
+            case ActiveZone.BikeShopInterior: return "Tiệm sửa xe";
             case ActiveZone.Park: return "Công viên";
             case ActiveZone.EastStreet: return "Khu phố Đông";
             case ActiveZone.CompanyOffice: return "Công ty";
+            case ActiveZone.NightclubInterior: return "Quán Bar Vũ Trường";
             case ActiveZone.FantasiaForest: return "Fantasia - Khu rừng khởi đầu";
             case ActiveZone.FantasiaHouse: return "Fantasia - Trong nhà gỗ";
             case ActiveZone.GoldShop: return "Tiệm Vàng";
@@ -273,6 +300,7 @@ public class ZoneTransitionManager25D : MonoBehaviour
             case ActiveZone.FantasiaIceCity: return "Thành phố Băng Giá";
             case ActiveZone.FantasiaBeach: return "Bãi Biển Thiên Đường";
             case ActiveZone.FantasiaChina: return "Trung Nguyên Cổ Đại";
+            case ActiveZone.FantasiaDesert: return "Sa Mạc Hoàng Kim";
             case ActiveZone.FantasiaReserveVault: return "Điện Lưu Trữ (Kho Nhân Vật)";
             default: return "Trong nhà";
         }
@@ -356,6 +384,8 @@ public class ZoneTransitionManager25D : MonoBehaviour
 
         if (fantasiaReserveVaultRoot != null && fantasiaReserveVaultRoot.activeSelf)
             _currentZone = ActiveZone.FantasiaReserveVault;
+        else if (fantasiaDesertRoot != null && fantasiaDesertRoot.activeSelf)
+            _currentZone = ActiveZone.FantasiaDesert;
         else if (fantasiaChinaRoot != null && fantasiaChinaRoot.activeSelf)
             _currentZone = ActiveZone.FantasiaChina;
         else if (fantasiaBeachRoot != null && fantasiaBeachRoot.activeSelf)
@@ -388,12 +418,18 @@ public class ZoneTransitionManager25D : MonoBehaviour
             _currentZone = ActiveZone.FantasiaHouse;
         else if (fantasiaForestRoot != null && fantasiaForestRoot.activeSelf)
             _currentZone = ActiveZone.FantasiaForest;
+        else if (nightclubInteriorRoot != null && nightclubInteriorRoot.activeSelf)
+            _currentZone = ActiveZone.NightclubInterior;
         else if (companyOfficeRoot != null && companyOfficeRoot.activeSelf)
             _currentZone = ActiveZone.CompanyOffice;
         else if (eastStreetRoot != null && eastStreetRoot.activeSelf)
             _currentZone = ActiveZone.EastStreet;
         else if (parkRoot != null && parkRoot.activeSelf)
             _currentZone = ActiveZone.Park;
+        else if (bikeShopInteriorRoot != null && bikeShopInteriorRoot.activeSelf)
+            _currentZone = ActiveZone.BikeShopInterior;
+        else if (hospitalInteriorRoot != null && hospitalInteriorRoot.activeSelf)
+            _currentZone = ActiveZone.HospitalInterior;
         else if (gymInteriorRoot != null && gymInteriorRoot.activeSelf)
             _currentZone = ActiveZone.GymInterior;
         else if (gymStreetRoot != null && gymStreetRoot.activeSelf)
@@ -716,6 +752,21 @@ public class ZoneTransitionManager25D : MonoBehaviour
                 HandleDoor("door_arena_out", "Ra Kinh thành Fantasia", fantasiaArenaMap.ExitGateLocalPosition, playerLocal, 1.25f, 2.35f, canPrompt,
                     () => StartCoroutine(DoTransition(ActiveZone.FantasiaCity, outPos, PlayerSpriteAnimator25D.FacingDirection.SW)));
             }
+            if (fantasiaDesertRoot != null && fantasiaArenaMap != null)
+            {
+                Vector2 dSpawn = fantasiaDesertMap != null ? fantasiaDesertMap.SpawnLocalPosition : Vector2.zero;
+                HandleDoor("door_desert_in", "Vào Sa Mạc Hoàng Kim", fantasiaArenaMap.DesertGateLocalPosition, playerLocal, 1.25f, 2.50f, canPrompt,
+                    () => StartCoroutine(DoTransition(ActiveZone.FantasiaDesert, dSpawn, PlayerSpriteAnimator25D.FacingDirection.SE)));
+            }
+        }
+        else if (_currentZone == ActiveZone.FantasiaDesert)
+        {
+            if (fantasiaArenaRoot != null && fantasiaDesertMap != null)
+            {
+                Vector2 retArena = fantasiaArenaMap != null ? fantasiaArenaMap.DesertExitSpawnLocalPosition : Vector2.zero;
+                HandleDoor("door_desert_out", "Về Đấu trường Hoàng gia", fantasiaDesertMap.ExitGateLocalPosition, playerLocal, 1.25f, 2.50f, canPrompt,
+                    () => StartCoroutine(DoTransition(ActiveZone.FantasiaArena, retArena, PlayerSpriteAnimator25D.FacingDirection.NW)));
+            }
         }
         else if (_currentZone == ActiveZone.FantasiaCave)
         {
@@ -781,6 +832,14 @@ public class ZoneTransitionManager25D : MonoBehaviour
                 Vector2 trig = streetMap != null ? streetMap.StreetLobbyTriggerLocal : BoundsTrigger(streetBounds, streetLobbyTriggerPx);
                 HandleDoor("door_lobby_in", "Vào Chung cư (Hành lang)", trig, playerLocal, 0.60f, 1.35f, canPrompt,
                     () => StartCoroutine(DoTransition(ActiveZone.Hallway, hallElev, PlayerSpriteAnimator25D.FacingDirection.SW)));
+
+                if (bikeShopInteriorRoot != null && streetMap != null)
+                {
+                    Vector2 bsSpawn = bikeShopInteriorMap != null ? bikeShopInteriorMap.ExitDoorSpawnLocal : Vector2.zero;
+                    Vector2 bsTrig = streetMap.BikeShopDoorTriggerLocal;
+                    HandleDoor("door_bikeshop_in", "Vào Tiệm sửa xe", bsTrig, playerLocal, 0.60f, 1.45f, canPrompt,
+                        () => StartCoroutine(DoTransition(ActiveZone.BikeShopInterior, bsSpawn, PlayerSpriteAnimator25D.FacingDirection.SE)));
+                }
             }
             if (neighborhoodRoot != null)
             {
@@ -819,6 +878,13 @@ public class ZoneTransitionManager25D : MonoBehaviour
                 HandleDoor("door_gym_in", "Vào Phòng Gym", dTrig, playerLocal, 0.60f, 1.35f, canPrompt,
                     () => StartCoroutine(DoTransition(ActiveZone.GymInterior, gymSpawn, PlayerSpriteAnimator25D.FacingDirection.SE)));
             }
+            if (!isRiding && hospitalInteriorRoot != null && gymStreetMap != null)
+            {
+                Vector2 hospSpawn = hospitalInteriorMap != null ? hospitalInteriorMap.ExitDoorSpawnLocal : Vector2.zero;
+                Vector2 hTrig = gymStreetMap.HospitalDoorTriggerLocal;
+                HandleDoor("door_hospital_in", "Vào Bệnh viện", hTrig, playerLocal, 0.60f, 1.45f, canPrompt,
+                    () => StartCoroutine(DoTransition(ActiveZone.HospitalInterior, hospSpawn, PlayerSpriteAnimator25D.FacingDirection.SE)));
+            }
         }
         else if (_currentZone == ActiveZone.Park)
         {
@@ -850,6 +916,13 @@ public class ZoneTransitionManager25D : MonoBehaviour
                 HandleDoor("door_office_in", "Vào Công ty", dTrig, playerLocal, 0.60f, 1.35f, canPrompt,
                     () => StartCoroutine(DoTransition(ActiveZone.CompanyOffice, offSpawn, PlayerSpriteAnimator25D.FacingDirection.SE)));
             }
+            if (!isRiding && nightclubInteriorRoot != null && eastStreetMap != null)
+            {
+                Vector2 ncSpawn = nightclubInteriorMap != null ? nightclubInteriorMap.ExitDoorSpawnLocal : Vector2.zero;
+                Vector2 nTrig = eastStreetMap.NightclubDoorTriggerLocal;
+                HandleDoor("door_nightclub_in", "Vào Quán Bar Vũ Trường", nTrig, playerLocal, 0.60f, 1.45f, canPrompt,
+                    () => StartCoroutine(DoTransition(ActiveZone.NightclubInterior, ncSpawn, PlayerSpriteAnimator25D.FacingDirection.SE)));
+            }
         }
         else if (_currentZone == ActiveZone.CompanyOffice)
         {
@@ -858,12 +931,33 @@ public class ZoneTransitionManager25D : MonoBehaviour
             HandleDoor("door_office_out", "Ra Khu phố Đông", trig, playerLocal, 0.72f, 1.45f, canPrompt,
                 () => StartCoroutine(DoTransition(ActiveZone.EastStreet, eSpawn, PlayerSpriteAnimator25D.FacingDirection.SW)));
         }
+        else if (_currentZone == ActiveZone.NightclubInterior)
+        {
+            Vector2 eSpawn = eastStreetMap != null ? eastStreetMap.NightclubDoorSpawnLocal : eastOfficeSpawnPx;
+            Vector2 trig = nightclubInteriorMap != null ? nightclubInteriorMap.ExitDoorTriggerLocal : Vector2.zero;
+            HandleDoor("door_nightclub_out", "Ra Khu phố Đông", trig, playerLocal, 0.72f, 1.45f, canPrompt,
+                () => StartCoroutine(DoTransition(ActiveZone.EastStreet, eSpawn, PlayerSpriteAnimator25D.FacingDirection.SE)));
+        }
         else if (_currentZone == ActiveZone.GymInterior)
         {
             Vector2 gsSpawn = gymStreetMap != null ? gymStreetMap.GymStDoorSpawnLocal : gymStreetDoorSpawnPx;
             Vector2 trig = gymInteriorMap != null ? gymInteriorMap.ExitDoorTriggerLocal : BoundsTrigger(gymInteriorBounds, gymInteriorExitPx);
             HandleDoor("door_gym_out", "Ra Phố Phòng Gym", trig, playerLocal, 0.72f, 1.45f, canPrompt,
                 () => StartCoroutine(DoTransition(ActiveZone.GymStreet, gsSpawn, PlayerSpriteAnimator25D.FacingDirection.SE)));
+        }
+        else if (_currentZone == ActiveZone.HospitalInterior)
+        {
+            Vector2 gsSpawn = gymStreetMap != null ? gymStreetMap.HospitalDoorSpawnLocal : gymStreetDoorSpawnPx;
+            Vector2 trig = hospitalInteriorMap != null ? hospitalInteriorMap.ExitDoorTriggerLocal : Vector2.zero;
+            HandleDoor("door_hospital_out", "Ra Phố Phòng Gym", trig, playerLocal, 0.72f, 1.45f, canPrompt,
+                () => StartCoroutine(DoTransition(ActiveZone.GymStreet, gsSpawn, PlayerSpriteAnimator25D.FacingDirection.SE)));
+        }
+        else if (_currentZone == ActiveZone.BikeShopInterior)
+        {
+            Vector2 stSpawn = streetMap != null ? streetMap.BikeShopDoorSpawnLocal : streetLobbySpawnPx;
+            Vector2 trig = bikeShopInteriorMap != null ? bikeShopInteriorMap.ExitDoorTriggerLocal : Vector2.zero;
+            HandleDoor("door_bikeshop_out", "Ra Sảnh & Đường phố", trig, playerLocal, 0.72f, 1.45f, canPrompt,
+                () => StartCoroutine(DoTransition(ActiveZone.Street, stSpawn, PlayerSpriteAnimator25D.FacingDirection.SE)));
         }
         else if (_currentZone == ActiveZone.Neighborhood)
         {
@@ -1071,9 +1165,12 @@ public class ZoneTransitionManager25D : MonoBehaviour
         if (groceryRoot != null) groceryRoot.SetActive(targetZone == ActiveZone.GroceryStore);
         if (gymStreetRoot != null) gymStreetRoot.SetActive(targetZone == ActiveZone.GymStreet);
         if (gymInteriorRoot != null) gymInteriorRoot.SetActive(targetZone == ActiveZone.GymInterior);
+        if (hospitalInteriorRoot != null) hospitalInteriorRoot.SetActive(targetZone == ActiveZone.HospitalInterior);
+        if (bikeShopInteriorRoot != null) bikeShopInteriorRoot.SetActive(targetZone == ActiveZone.BikeShopInterior);
         if (parkRoot != null) parkRoot.SetActive(targetZone == ActiveZone.Park);
         if (eastStreetRoot != null) eastStreetRoot.SetActive(targetZone == ActiveZone.EastStreet);
         if (companyOfficeRoot != null) companyOfficeRoot.SetActive(targetZone == ActiveZone.CompanyOffice);
+        if (nightclubInteriorRoot != null) nightclubInteriorRoot.SetActive(targetZone == ActiveZone.NightclubInterior);
         if (fantasiaForestRoot != null) fantasiaForestRoot.SetActive(targetZone == ActiveZone.FantasiaForest);
         if (fantasiaHouseRoot != null) fantasiaHouseRoot.SetActive(targetZone == ActiveZone.FantasiaHouse);
         if (goldShopRoot != null) goldShopRoot.SetActive(targetZone == ActiveZone.GoldShop);
@@ -1090,6 +1187,7 @@ public class ZoneTransitionManager25D : MonoBehaviour
         if (fantasiaIceCityRoot != null) fantasiaIceCityRoot.SetActive(targetZone == ActiveZone.FantasiaIceCity);
         if (fantasiaBeachRoot != null) fantasiaBeachRoot.SetActive(targetZone == ActiveZone.FantasiaBeach);
         if (fantasiaChinaRoot != null) fantasiaChinaRoot.SetActive(targetZone == ActiveZone.FantasiaChina);
+        if (fantasiaDesertRoot != null) fantasiaDesertRoot.SetActive(targetZone == ActiveZone.FantasiaDesert);
         if (fantasiaReserveVaultRoot != null) fantasiaReserveVaultRoot.SetActive(targetZone == ActiveZone.FantasiaReserveVault);
 
         Transform targetParent;
@@ -1132,6 +1230,16 @@ public class ZoneTransitionManager25D : MonoBehaviour
                 targetBounds = gymInteriorMap != null ? null : gymInteriorBounds;
                 targetScale = gymInteriorMap != null ? 0.60f : gymInteriorPlayerScale;
                 break;
+            case ActiveZone.HospitalInterior:
+                targetParent = hospitalInteriorRoot != null ? hospitalInteriorRoot.transform : null;
+                targetBounds = null;
+                targetScale = hospitalPlayerScale;
+                break;
+            case ActiveZone.BikeShopInterior:
+                targetParent = bikeShopInteriorRoot != null ? bikeShopInteriorRoot.transform : null;
+                targetBounds = null;
+                targetScale = bikeShopPlayerScale;
+                break;
             case ActiveZone.Park:
                 targetParent = parkRoot != null ? parkRoot.transform : null;
                 targetBounds = parkMap != null ? null : parkBounds;
@@ -1146,6 +1254,11 @@ public class ZoneTransitionManager25D : MonoBehaviour
                 targetParent = companyOfficeRoot != null ? companyOfficeRoot.transform : null;
                 targetBounds = companyOfficeMap != null ? null : companyOfficeBounds;
                 targetScale = companyOfficeMap != null ? 0.58f : companyOfficePlayerScale;
+                break;
+            case ActiveZone.NightclubInterior:
+                targetParent = nightclubInteriorRoot != null ? nightclubInteriorRoot.transform : null;
+                targetBounds = null;
+                targetScale = nightclubPlayerScale;
                 break;
             case ActiveZone.FantasiaForest:
                 targetParent = fantasiaForestRoot != null ? fantasiaForestRoot.transform : null;
@@ -1227,6 +1340,11 @@ public class ZoneTransitionManager25D : MonoBehaviour
                 targetBounds = null;
                 targetScale = fantasiaPlayerScale;
                 break;
+            case ActiveZone.FantasiaDesert:
+                targetParent = fantasiaDesertRoot != null ? fantasiaDesertRoot.transform : null;
+                targetBounds = null;
+                targetScale = fantasiaPlayerScale;
+                break;
             case ActiveZone.FantasiaReserveVault:
                 targetParent = fantasiaReserveVaultRoot != null ? fantasiaReserveVaultRoot.transform : null;
                 targetBounds = null;
@@ -1246,6 +1364,9 @@ public class ZoneTransitionManager25D : MonoBehaviour
         bool useMainHouseTileMap = targetZone == ActiveZone.MainHouse && mainHouseMap != null;
         bool useHallwayTileMap = targetZone == ActiveZone.Hallway && hallwayMap != null;
         bool useGymTileMap = targetZone == ActiveZone.GymInterior && gymInteriorMap != null;
+        bool useHospitalTileMap = targetZone == ActiveZone.HospitalInterior && hospitalInteriorMap != null;
+        bool useBikeShopTileMap = targetZone == ActiveZone.BikeShopInterior && bikeShopInteriorMap != null;
+        bool useNightclubTileMap = targetZone == ActiveZone.NightclubInterior && nightclubInteriorMap != null;
         bool useOfficeTileMap = targetZone == ActiveZone.CompanyOffice && companyOfficeMap != null;
         bool useGroceryTileMap = targetZone == ActiveZone.GroceryStore && groceryMap != null;
         bool useFantasiaHouseTileMap = targetZone == ActiveZone.FantasiaHouse && fantasiaHouseMap != null;
@@ -1257,8 +1378,8 @@ public class ZoneTransitionManager25D : MonoBehaviour
                         : (targetZone == ActiveZone.GymStreet ? gymStreetMap
                             : (targetZone == ActiveZone.Park ? parkMap
                                 : (targetZone == ActiveZone.EastStreet ? eastStreetMap : null))))));
-        bool useLocalFollowMap = targetZone == ActiveZone.FantasiaForest || targetZone == ActiveZone.FantasiaCave || targetZone == ActiveZone.FantasiaCity || targetZone == ActiveZone.FantasiaArena || targetZone == ActiveZone.FantasiaDemonRealm || targetZone == ActiveZone.FantasiaJapan || targetZone == ActiveZone.FantasiaMikoShrine || targetZone == ActiveZone.FantasiaNinjaVillage || targetZone == ActiveZone.FantasiaSkeletonRealm || targetZone == ActiveZone.FantasiaIceForest || targetZone == ActiveZone.FantasiaIceCity || targetZone == ActiveZone.FantasiaBeach || targetZone == ActiveZone.FantasiaChina || targetZone == ActiveZone.FantasiaReserveVault
-            || useMainHouseTileMap || useHallwayTileMap || useGymTileMap || useOfficeTileMap || useGroceryTileMap
+        bool useLocalFollowMap = targetZone == ActiveZone.FantasiaForest || targetZone == ActiveZone.FantasiaCave || targetZone == ActiveZone.FantasiaCity || targetZone == ActiveZone.FantasiaArena || targetZone == ActiveZone.FantasiaDemonRealm || targetZone == ActiveZone.FantasiaJapan || targetZone == ActiveZone.FantasiaMikoShrine || targetZone == ActiveZone.FantasiaNinjaVillage || targetZone == ActiveZone.FantasiaSkeletonRealm || targetZone == ActiveZone.FantasiaIceForest || targetZone == ActiveZone.FantasiaIceCity || targetZone == ActiveZone.FantasiaBeach || targetZone == ActiveZone.FantasiaChina || targetZone == ActiveZone.FantasiaDesert || targetZone == ActiveZone.FantasiaReserveVault
+            || useMainHouseTileMap || useHallwayTileMap || useGymTileMap || useHospitalTileMap || useBikeShopTileMap || useNightclubTileMap || useOfficeTileMap || useGroceryTileMap
             || useFantasiaHouseTileMap || useCastleTileMap || targetCityMap != null;
         if (useLocalFollowMap)
         {
@@ -1269,15 +1390,18 @@ public class ZoneTransitionManager25D : MonoBehaviour
                 cameraFollow.OrthographicSize = useMainHouseTileMap ? mainHouseCameraOrthoSize
                     : (useHallwayTileMap ? hallwayCameraOrthoSize
                         : (useGymTileMap ? gymCameraOrthoSize
-                            : (useOfficeTileMap ? officeCameraOrthoSize
-                                : (useGroceryTileMap ? groceryCameraOrthoSize
-                                    : (useFantasiaHouseTileMap ? goldShopCameraOrthoSize
-                                        : (useCastleTileMap ? castleCameraOrthoSize
-                                            : (targetZone == ActiveZone.GoldShop ? goldShopCameraOrthoSize
-                                                : (targetZone == ActiveZone.Rooftop ? rooftopCameraOrthoSize
-                                                    : (targetZone == ActiveZone.Park ? parkCameraOrthoSize
-                                                        : (targetCityMap != null ? cityCameraOrthoSize : fantasiaCameraOrthoSize))))))))));
-                cameraFollow.SmoothTime = (useMainHouseTileMap || useHallwayTileMap || useGymTileMap || useOfficeTileMap || useGroceryTileMap || useFantasiaHouseTileMap || useCastleTileMap || targetCityMap != null)
+                            : (useHospitalTileMap ? hospitalCameraOrthoSize
+                                : (useBikeShopTileMap ? bikeShopCameraOrthoSize
+                                    : (useNightclubTileMap ? nightclubCameraOrthoSize
+                                        : (useOfficeTileMap ? officeCameraOrthoSize
+                                            : (useGroceryTileMap ? groceryCameraOrthoSize
+                                                : (useFantasiaHouseTileMap ? goldShopCameraOrthoSize
+                                                    : (useCastleTileMap ? castleCameraOrthoSize
+                                                        : (targetZone == ActiveZone.GoldShop ? goldShopCameraOrthoSize
+                                                            : (targetZone == ActiveZone.Rooftop ? rooftopCameraOrthoSize
+                                                                : (targetZone == ActiveZone.Park ? parkCameraOrthoSize
+                                                                    : (targetCityMap != null ? cityCameraOrthoSize : fantasiaCameraOrthoSize)))))))))))));
+                cameraFollow.SmoothTime = (useMainHouseTileMap || useHallwayTileMap || useGymTileMap || useHospitalTileMap || useBikeShopTileMap || useNightclubTileMap || useOfficeTileMap || useGroceryTileMap || useFantasiaHouseTileMap || useCastleTileMap || targetCityMap != null)
                     ? mainHouseCameraSmoothTime
                     : fantasiaCameraSmoothTime;
                 cameraFollow.ApplyViewNow();
@@ -1303,6 +1427,9 @@ public class ZoneTransitionManager25D : MonoBehaviour
         playerMover.SetHouseTileMap(useMainHouseTileMap ? mainHouseMap : null);
         playerMover.SetHallwayTileMap(useHallwayTileMap ? hallwayMap : null);
         playerMover.SetGymTileMap(useGymTileMap ? gymInteriorMap : null);
+        playerMover.SetHospitalTileMap(useHospitalTileMap ? hospitalInteriorMap : null);
+        playerMover.SetBikeShopTileMap(useBikeShopTileMap ? bikeShopInteriorMap : null);
+        playerMover.SetNightclubTileMap(useNightclubTileMap ? nightclubInteriorMap : null);
         playerMover.SetOfficeTileMap(useOfficeTileMap ? companyOfficeMap : null);
         playerMover.SetGroceryTileMap(useGroceryTileMap ? groceryMap : null);
         playerMover.SetCityTileMap(targetCityMap);
@@ -1316,6 +1443,7 @@ public class ZoneTransitionManager25D : MonoBehaviour
         playerMover.SetIceCityTileMap(targetZone == ActiveZone.FantasiaIceCity ? fantasiaIceCityMap : null);
         playerMover.SetBeachTileMap(targetZone == ActiveZone.FantasiaBeach ? fantasiaBeachMap : null);
         playerMover.SetChinaTileMap(targetZone == ActiveZone.FantasiaChina ? fantasiaChinaMap : null);
+        playerMover.SetDesertTileMap(targetZone == ActiveZone.FantasiaDesert ? fantasiaDesertMap : null);
         playerMover.SetReserveVaultTileMap(targetZone == ActiveZone.FantasiaReserveVault ? fantasiaReserveVaultMap : null);
         playerMover.SetCaveTileMap(targetZone == ActiveZone.FantasiaCave ? fantasiaCaveMap : null);
         playerMover.SetDemonRealmTileMap(targetZone == ActiveZone.FantasiaDemonRealm ? fantasiaDemonRealmMap : null);
@@ -1342,6 +1470,7 @@ public class ZoneTransitionManager25D : MonoBehaviour
                                     targetZone == ActiveZone.FantasiaIceCity ||
                                     targetZone == ActiveZone.FantasiaBeach ||
                                     targetZone == ActiveZone.FantasiaChina ||
+                                    targetZone == ActiveZone.FantasiaDesert ||
                                     targetZone == ActiveZone.FantasiaReserveVault;
         if (relocateCompanions && isFantasiaCombatZone && targetParent != null)
         {

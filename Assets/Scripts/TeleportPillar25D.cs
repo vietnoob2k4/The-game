@@ -163,6 +163,7 @@ public class TeleportPillar25D : MonoBehaviour
         {
             _activeModalOwner.CloseModal();
         }
+        _scroll = Vector2.zero;
         _modalOpen = true;
         _activeModalOwner = this;
         if (hud != null) hud.SetExternalPanelOpen(true);
@@ -189,7 +190,7 @@ public class TeleportPillar25D : MonoBehaviour
         float sw = Screen.width;
         float sh = Screen.height;
 
-        // Dimmed backdrop
+        // Dimmed backdrop (click outside panel AFTER controls are drawn to close)
         GUI.DrawTexture(new Rect(0f, 0f, sw, sh), _backdropTex);
 
         float pw = Mathf.Min(500f, sw - 40f);
@@ -307,37 +308,104 @@ public class TeleportPillar25D : MonoBehaviour
         if (GUI.Button(closeRect, "Đóng (ESC)", closeSt))
         {
             CloseModal();
+            return;
+        }
+
+        // Click outside the modal card to close
+        if (Event.current != null && Event.current.type == EventType.MouseDown && !panel.Contains(Event.current.mousePosition))
+        {
+            CloseModal();
+            Event.current.Use();
         }
     }
 
     private WaypointEntry[] GetEffectiveWaypoints()
     {
-        int baseLen = allWaypoints != null ? allWaypoints.Length : 0;
-        bool hasVault = false;
-        for (int i = 0; i < baseLen; i++)
+        // Always resolve built-in waypoints dynamically by ID + live ActiveZone enum symbols
+        // and live map GridToLocal() positions. This completely eliminates enum-index-shift bugs
+        // when new zones are inserted into ZoneTransitionManager25D.ActiveZone!
+        FantasiaForestMap25D forestMap = FindAnyObjectByType<FantasiaForestMap25D>(FindObjectsInactive.Include);
+        ModularCityMap25D streetMap = FindAnyObjectByType<ModularCityMap25D>(FindObjectsInactive.Include);
+        if (streetMap != null && streetMap.gameObject.name != "StreetRoot")
         {
-            if (allWaypoints[i].zone == ZoneTransitionManager25D.ActiveZone.FantasiaReserveVault)
+            ModularCityMap25D[] allCityMaps = FindObjectsByType<ModularCityMap25D>(FindObjectsInactive.Include);
+            for (int i = 0; i < allCityMaps.Length; i++)
             {
-                hasVault = true;
-                break;
+                if (allCityMaps[i].gameObject.name == "StreetRoot")
+                {
+                    streetMap = allCityMaps[i];
+                    break;
+                }
             }
         }
-        if (hasVault) return allWaypoints;
-
+        MainHouseMap25D houseMap = FindAnyObjectByType<MainHouseMap25D>(FindObjectsInactive.Include);
         FantasiaReserveVaultMap25D vaultMap = FindAnyObjectByType<FantasiaReserveVaultMap25D>(FindObjectsInactive.Include);
-        if (vaultMap == null) return allWaypoints ?? Array.Empty<WaypointEntry>();
 
-        WaypointEntry[] extended = new WaypointEntry[baseLen + 1];
-        for (int i = 0; i < baseLen; i++) extended[i] = allWaypoints[i];
-        extended[baseLen] = new WaypointEntry
+        var result = new System.Collections.Generic.List<WaypointEntry>(10);
+        var seen = new System.Collections.Generic.HashSet<string>();
+
+        void AddBuiltIn(string id, string label, string region, ZoneTransitionManager25D.ActiveZone zone, Vector2 pos)
         {
-            id = "TP_Reserve_Vault",
-            label = "Điện Lưu Trữ (Kho Nhân Vật)",
-            region = "Chỉ đến bằng dịch chuyển",
-            zone = ZoneTransitionManager25D.ActiveZone.FantasiaReserveVault,
-            arrivalLocalPos = vaultMap.SpawnLocalPosition
-        };
-        return extended;
+            if (seen.Add(id))
+            {
+                result.Add(new WaypointEntry
+                {
+                    id = id,
+                    label = label,
+                    region = region,
+                    zone = zone,
+                    arrivalLocalPos = pos
+                });
+            }
+        }
+
+        // 1. Canonical Fantasia & Real World hub waypoints (exact live enum + coordinates)
+        if (forestMap != null)
+        {
+            AddBuiltIn("TP_Fantasia_Spawn",   "Rừng Khởi Đầu",       "Fantasia",      ZoneTransitionManager25D.ActiveZone.FantasiaForest, forestMap.GridToLocal(22f, 21.9f));
+            AddBuiltIn("TP_Fantasia_Village", "Làng Khởi Đầu",       "Fantasia",      ZoneTransitionManager25D.ActiveZone.FantasiaForest, forestMap.GridToLocal(45.8f, 38.6f));
+            AddBuiltIn("TP_Fantasia_Field",   "Cánh Đồng Lúa Vàng",  "Fantasia",      ZoneTransitionManager25D.ActiveZone.FantasiaForest, forestMap.GridToLocal(74f, 52.4f));
+            AddBuiltIn("TP_Fantasia_Cave",    "Cửa Hang Cổ Đại",     "Fantasia",      ZoneTransitionManager25D.ActiveZone.FantasiaForest, forestMap.GridToLocal(67.5f, 12.9f));
+            AddBuiltIn("TP_Fantasia_Goblin",  "Trại Goblin Tây Nam", "Fantasia",      ZoneTransitionManager25D.ActiveZone.FantasiaForest, forestMap.GridToLocal(13.5f, 57.2f));
+        }
+
+        if (streetMap != null)
+        {
+            AddBuiltIn("TP_City_Street", "Phố Chung Cư", "Thành phố", ZoneTransitionManager25D.ActiveZone.Street, streetMap.GridToLocal(9.6f, 3.5f));
+        }
+        else
+        {
+            AddBuiltIn("TP_City_Street", "Phố Chung Cư", "Thành phố", ZoneTransitionManager25D.ActiveZone.Street, new Vector2(0.693f, 0.5985f));
+        }
+
+        if (houseMap != null)
+        {
+            AddBuiltIn("TP_MainHouse", "Phòng Của Tôi", "Thế giới thực", ZoneTransitionManager25D.ActiveZone.MainHouse, houseMap.GridToLocal(8.0f, 4.6f));
+        }
+        else
+        {
+            AddBuiltIn("TP_MainHouse", "Phòng Của Tôi", "Thế giới thực", ZoneTransitionManager25D.ActiveZone.MainHouse, new Vector2(0.252f, 0.126f));
+        }
+
+        if (vaultMap != null)
+        {
+            AddBuiltIn("TP_Reserve_Vault", "Điện Lưu Trữ (Kho Nhân Vật)", "Chỉ đến bằng dịch chuyển", ZoneTransitionManager25D.ActiveZone.FantasiaReserveVault, vaultMap.SpawnLocalPosition);
+        }
+
+        // 2. Append any extra custom waypoints added via Inspector (never overwrite canonical ones)
+        if (allWaypoints != null)
+        {
+            for (int i = 0; i < allWaypoints.Length; i++)
+            {
+                WaypointEntry wp = allWaypoints[i];
+                if (!string.IsNullOrEmpty(wp.id) && seen.Add(wp.id))
+                {
+                    result.Add(wp);
+                }
+            }
+        }
+
+        return result.ToArray();
     }
 
     private void InitTextures()

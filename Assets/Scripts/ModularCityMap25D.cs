@@ -116,6 +116,9 @@ public class ModularCityMap25D : MonoBehaviour
     [SerializeField] private Sprite bldgGoldSW;
     [SerializeField] private Sprite bldgStoreSW;
     [SerializeField] private Sprite bldgGymSW;
+    [SerializeField] private Sprite bldgHospitalSW;
+    [SerializeField] private Sprite bldgBikeShopSW;
+    [SerializeField] private Sprite bldgNightclubSW;
     [SerializeField] private Sprite bldgOfficeSW;
 
     [Header("Upgraded Street & Rooftop Garden Props")]
@@ -156,6 +159,8 @@ public class ModularCityMap25D : MonoBehaviour
     // Street (20x10)
     public Vector2 StreetLobbyTriggerLocal => GridToLocal(8.5f, 0.35f);
     public Vector2 StreetLobbySpawnLocal => GridToLocal(8.5f, 1.65f);
+    public Vector2 BikeShopDoorTriggerLocal => GridToLocal(12.5f, 0.35f);
+    public Vector2 BikeShopDoorSpawnLocal => GridToLocal(12.5f, 1.75f);
     public Vector2 StreetLeftExitLocal => GridToLocal(0.3f, 7.2f);
     public Vector2 StreetLeftSpawnLocal => GridToLocal(1.8f, 7.2f);
     public Vector2 StreetRightExitLocal => GridToLocal(19.0f, 7.2f);
@@ -187,6 +192,8 @@ public class ModularCityMap25D : MonoBehaviour
     public Vector2 GymStRightSpawnLocal => GridToLocal(17.4f, 7.2f);
     public Vector2 GymStDoorTriggerLocal => GridToLocal(8.5f, 0.35f);
     public Vector2 GymStDoorSpawnLocal => GridToLocal(8.5f, 1.7f);
+    public Vector2 HospitalDoorTriggerLocal => GridToLocal(10.5f, 0.35f);
+    public Vector2 HospitalDoorSpawnLocal => GridToLocal(10.5f, 1.7f);
     public Vector2 CatGirlNpcLocal => GridToLocal(11.6f, 2.6f);
 
     // Park (22x13)
@@ -200,6 +207,8 @@ public class ModularCityMap25D : MonoBehaviour
     public Vector2 EastLeftSpawnLocal => GridToLocal(1.8f, 7.2f);
     public Vector2 EastOfficeTriggerLocal => GridToLocal(8.5f, 0.35f);
     public Vector2 EastOfficeSpawnLocal => GridToLocal(8.5f, 1.7f);
+    public Vector2 NightclubDoorTriggerLocal => GridToLocal(10.5f, 0.35f);
+    public Vector2 NightclubDoorSpawnLocal => GridToLocal(10.5f, 1.75f);
 
     private void Awake() => RefreshCollisionFromScene(true);
 
@@ -434,14 +443,14 @@ public class ModularCityMap25D : MonoBehaviour
         PlaceFacadeRow(walls, new[]
         {
             bldgCafeSW, bldgAptSW, bldgAptSW, bldgCafeSW, bldgLobbySW,
-            bldgAptSW, bldgCafeSW, bldgAptSW, bldgAptSW, bldgCafeSW
+            bldgAptSW, bldgBikeShopSW != null ? bldgBikeShopSW : bldgCafeSW, bldgAptSW, bldgAptSW, bldgCafeSW
         });
 
         PlaceProp("GuardBooth", props, propGuardBooth, 5.0f, 1.3f, 0.96f, false);
         PlaceProp("Vending_1", props, propVending, 6.5f, 1.2f, 0.94f, false);
         PlaceProp("Scooter_1", props, propScooter, 1.5f, 1.4f, 0.98f, false);
         PlaceProp("Scooter_2", props, propScooter, 2.8f, 1.4f, 0.98f, false);
-        PlaceProp("Scooter_3", props, propScooter, 12.7f, 1.4f, 0.98f, false);
+        PlaceProp("Scooter_3", props, propScooter, 10.9f, 1.4f, 0.98f, false);
         PlaceProp("Scooter_4", props, propScooter, 14.1f, 1.4f, 0.98f, false);
         // Street's TeaStall uses authentic AI iced-coffee table set!
         PlaceProp("TeaStall", props, propCafeSet != null ? propCafeSet : propTeaStall, 3.6f, 3.2f, 0.96f, false);
@@ -515,7 +524,7 @@ public class ModularCityMap25D : MonoBehaviour
         PlaceFacadeRow(walls, new[]
         {
             bldgAptSW, bldgCafeSW, bldgAptSW, bldgCafeSW, bldgGymSW,
-            bldgAptSW, bldgCafeSW, bldgAptSW, bldgAptSW, bldgCafeSW
+            bldgHospitalSW != null ? bldgHospitalSW : bldgAptSW, bldgCafeSW, bldgAptSW, bldgAptSW, bldgCafeSW
         });
 
         PlaceProp("Vending_1", props, propVending, 6.7f, 1.2f, 0.94f, false);
@@ -609,7 +618,7 @@ public class ModularCityMap25D : MonoBehaviour
         PlaceFacadeRow(walls, new[]
         {
             bldgCafeSW, bldgAptSW, bldgOfficeSW, bldgOfficeSW, bldgLobbySW,
-            bldgOfficeSW, bldgOfficeSW, bldgCafeSW, bldgAptSW, bldgCafeSW
+            bldgNightclubSW != null ? bldgNightclubSW : bldgOfficeSW, bldgOfficeSW, bldgCafeSW, bldgAptSW, bldgCafeSW
         });
 
         PlaceProp("BusStop", props, propBusStop, 2.8f, 2.5f, 0.96f, false);

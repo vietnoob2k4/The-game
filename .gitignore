@@ -64,7 +64,8 @@ crashlytics-build.properties
 InitTestScene*.unity*
 TestResults*.xml
 
-# OS files
+# OS & Office lock files
 .DS_Store
 Thumbs.db
 *~
+.~lock.*#

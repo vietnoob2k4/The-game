@@ -93,6 +93,8 @@ public class FantasiaIceCityMap25D : MonoBehaviour
     private void Awake()
     {
         _cachedExitGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/IceCity_Exit_Gate");
+        if (GetComponent<FrostSnowFall25D>() == null)
+            gameObject.AddComponent<FrostSnowFall25D>();
         EnsureBounds();
     }
 

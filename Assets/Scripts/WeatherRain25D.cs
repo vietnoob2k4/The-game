@@ -43,11 +43,14 @@ public class WeatherRain25D : MonoBehaviour
     private Texture2D _pixelTex;
     private Texture2D _streakTex;
     private Texture2D _ringTex;
+    private Texture2D _snowTex;
     private bool _isRaining;
     private float _phaseTimer;
     private float _intensity;
 
-    public bool IsRaining => _isRaining && _intensity > 0.05f;
+    public bool IsRaining => _isRaining && _intensity > 0.05f && (zoneManager == null || (!zoneManager.IsSnowZone && !zoneManager.IsDesertZone));
+    public bool IsSnowingHeavy => _isRaining && _intensity > 0.05f && zoneManager != null && zoneManager.IsSnowZone;
+    public bool IsDesertWind => _isRaining && _intensity > 0.05f && zoneManager != null && zoneManager.IsDesertZone;
 
     private void Awake()
     {
@@ -60,6 +63,7 @@ public class WeatherRain25D : MonoBehaviour
 
         _streakTex = CreateStreakTexture();
         _ringTex = CreateRingTexture(48);
+        _snowTex = CreateSnowTexture(20);
 
         InitParticles();
         _isRaining = false;
@@ -71,6 +75,7 @@ public class WeatherRain25D : MonoBehaviour
         if (_pixelTex != null) Destroy(_pixelTex);
         if (_streakTex != null) Destroy(_streakTex);
         if (_ringTex != null) Destroy(_ringTex);
+        if (_snowTex != null) Destroy(_snowTex);
     }
 
     private void InitParticles()
@@ -115,6 +120,8 @@ public class WeatherRain25D : MonoBehaviour
         }
 
         bool outdoors = zoneManager == null || zoneManager.IsOutdoorZone;
+        bool snowZone = zoneManager != null && zoneManager.IsSnowZone;
+        bool desertZone = zoneManager != null && zoneManager.IsDesertZone;
         float target = (_isRaining && outdoors) ? 1f : 0f;
         if (!outdoors)
         {
@@ -128,10 +135,12 @@ public class WeatherRain25D : MonoBehaviour
 
         float sw = Mathf.Max(1f, Screen.width);
         float sh = Mathf.Max(1f, Screen.height);
+        float fallY = snowZone ? 95f : (desertZone ? 32f : rainSpeedY);
+        float windX = snowZone ? -58f : (desertZone ? -220f : rainWindX);
         for (int i = 0; i < _drops.Length; i++)
         {
-            _drops[i].x += (rainWindX * _drops[i].speedMul * dt) / sw;
-            _drops[i].y += (rainSpeedY * _drops[i].speedMul * dt) / sh;
+            _drops[i].x += (windX * _drops[i].speedMul * dt) / sw;
+            _drops[i].y += (fallY * _drops[i].speedMul * dt) / sh;
             if (_drops[i].y > 1.06f)
             {
                 _drops[i].y = -0.06f;
@@ -140,6 +149,7 @@ public class WeatherRain25D : MonoBehaviour
             if (_drops[i].x < -0.10f) _drops[i].x += 1.24f;
         }
 
+        if (snowZone || desertZone) return;
         for (int i = 0; i < _ripples.Length; i++)
         {
             _ripples[i].age += dt;
@@ -168,6 +178,57 @@ public class WeatherRain25D : MonoBehaviour
 
         float sw = Screen.width;
         float sh = Screen.height;
+        bool snowZone = zoneManager != null && zoneManager.IsSnowZone;
+        bool desertZone = zoneManager != null && zoneManager.IsDesertZone;
+
+        if (desertZone)
+        {
+            // Warm golden drifting sand motes instead of rainstorms in the desert!
+            GUI.color = new Color(0.95f, 0.78f, 0.44f, 0.07f * _intensity);
+            GUI.DrawTexture(new Rect(0f, 0f, sw, sh), _pixelTex);
+            if (_snowTex != null)
+            {
+                for (int i = 0; i < _drops.Length; i += 2)
+                {
+                    float px = _drops[i].x * sw;
+                    float py = _drops[i].y * sh;
+                    float sz = 4f + (_drops[i].lenMul * 4.5f);
+                    GUI.color = new Color(0.98f, 0.84f, 0.52f, _drops[i].alpha * 0.65f * _intensity);
+                    GUI.DrawTexture(new Rect(px, py, sz, sz * 0.65f), _snowTex);
+                }
+            }
+            GUI.color = prevColor;
+            GUI.depth = prevDepth;
+            return;
+        }
+
+        if (snowZone)
+        {
+            // In Frozen Forest & Frozen City: heavy snow storm instead of rain or water puddles!
+            GUI.color = new Color(0.84f, 0.93f, 1.0f, 0.09f * _intensity);
+            GUI.DrawTexture(new Rect(0f, 0f, sw, sh), _pixelTex);
+
+            if (_snowTex != null)
+            {
+                float tNow = Time.time;
+                for (int i = 0; i < _drops.Length; i++)
+                {
+                    float sway = Mathf.Sin(tNow * 1.4f + i * 0.73f) * 14f;
+                    float px = _drops[i].x * sw + sway;
+                    float py = _drops[i].y * sh;
+                    float sz = 4.5f + _drops[i].lenMul * 6.5f;
+                    float a = (0.48f + _drops[i].alpha * 0.65f) * _intensity;
+                    GUI.color = (i % 3 == 0)
+                        ? new Color(0.76f, 0.93f, 1.0f, a)
+                        : new Color(0.98f, 0.99f, 1.0f, a);
+                    GUI.DrawTexture(new Rect(px - sz * 0.5f, py - sz * 0.5f, sz, sz), _snowTex);
+                }
+            }
+
+            GUI.color = prevColor;
+            GUI.depth = prevDepth;
+            return;
+        }
 
         // 1. Subtle cool overcast tint
         GUI.color = new Color(0.14f, 0.20f, 0.30f, overcastAlpha * _intensity);
@@ -229,6 +290,24 @@ public class WeatherRain25D : MonoBehaviour
                 float d = Vector2.Distance(new Vector2(x, y), new Vector2(c, c)) / c;
                 float ring = Mathf.Clamp01(1f - Mathf.Abs(d - 0.80f) / 0.14f);
                 tex.SetPixel(x, y, new Color(1f, 1f, 1f, ring));
+            }
+        }
+        tex.Apply();
+        return tex;
+    }
+
+    private static Texture2D CreateSnowTexture(int size)
+    {
+        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        float c = (size - 1) * 0.5f;
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float d = Vector2.Distance(new Vector2(x, y), new Vector2(c, c)) / c;
+                float a = Mathf.Clamp01(1f - d);
+                a *= a;
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
             }
         }
         tex.Apply();

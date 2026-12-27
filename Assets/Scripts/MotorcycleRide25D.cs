@@ -33,9 +33,13 @@ public class MotorcycleRide25D : MonoBehaviour
     [Header("Tuning")]
     [SerializeField, Min(0.2f)] private float interactRadius = 0.85f;
     [SerializeField] private float rideSpeed = 5.4f;
+    [SerializeField] private int upgradeLevel;
     [SerializeField] private float sortScale = 100f;
     [SerializeField] private float tireCenterOffsetY = 0.24f;
     [SerializeField] private PlayerSpriteAnimator25D.FacingDirection facing = PlayerSpriteAnimator25D.FacingDirection.NE;
+
+    public const int MaxUpgradeLevel = 3;
+    private static readonly int[] UpgradeCosts = { 120000, 250000, 450000 };
 
     private bool _isRiding;
     private bool _inRange;
@@ -43,6 +47,32 @@ public class MotorcycleRide25D : MonoBehaviour
     private Texture2D _pillBg;
 
     public bool IsRiding => _isRiding;
+    public int UpgradeLevel => upgradeLevel;
+    public float RideSpeed => rideSpeed;
+    public int NextUpgradeCost => upgradeLevel < MaxUpgradeLevel ? UpgradeCosts[upgradeLevel] : 0;
+
+    public bool TryUpgradeEngine(PlayerInventoryStatus25D inv, out string message)
+    {
+        if (upgradeLevel >= MaxUpgradeLevel)
+        {
+            message = "Động cơ xe máy của bạn đã độ tối đa (Cấp 3)!";
+            return false;
+        }
+        int cost = UpgradeCosts[upgradeLevel];
+        if (inv == null || !inv.SpendMoney(cost))
+        {
+            message = $"Bạn cần {cost:N0}đ để độ động cơ lên Cấp {upgradeLevel + 1}.";
+            return false;
+        }
+        upgradeLevel++;
+        rideSpeed = 5.4f + upgradeLevel * 0.8f;
+        if (_isRiding && playerMover != null)
+        {
+            playerMover.SetRidingMode(true, rideSpeed);
+        }
+        message = $"Đã độ động cơ lên Cấp {upgradeLevel}! Tốc độ xe máy tăng lên {rideSpeed:0.0}.";
+        return true;
+    }
 
     public void MoveWithPlayerToZone(Transform newRoot, ApartmentWalkBounds25D newBounds, float newScale, PlayerSpriteAnimator25D.FacingDirection newFacing, ModularCityMap25D newCityMap = null)
     {

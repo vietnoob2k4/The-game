@@ -36,12 +36,29 @@ public class FantasiaArenaMap25D : MonoBehaviour
     [Header("Spawn & Exit Gate (Grid Coords)")]
     [SerializeField] private Vector2Int gateGrid = new Vector2Int(7, 27);
     [SerializeField] private Vector2Int spawnGrid = new Vector2Int(11, 27);
+    [SerializeField] private Vector2Int desertGateGrid = new Vector2Int(47, 27);
+    [SerializeField] private Sprite desertGateSprite;
 
     private const string GeneratedContainerName = "GeneratedArena";
+    private Transform _cachedDesertGate;
 
     public Vector2 SpawnLocalPosition => GridToLocal(spawnGrid.x, spawnGrid.y);
     public Vector2 ExitGateLocalPosition => GridToLocal(gateGrid.x + 0.8f, gateGrid.y);
     public Vector2 CenterLocalPosition => GridToLocal(mapWidth * 0.5f, mapHeight * 0.5f);
+
+    public Vector2 DesertGateLocalPosition
+    {
+        get
+        {
+            if (_cachedDesertGate == null)
+                _cachedDesertGate = transform.Find(GeneratedContainerName + "/StructuresAndProps/Arena_To_Desert_Gate");
+            if (_cachedDesertGate != null)
+                return new Vector2(_cachedDesertGate.localPosition.x, _cachedDesertGate.localPosition.y);
+            return GridToLocal(desertGateGrid.x - 0.6f, desertGateGrid.y);
+        }
+    }
+
+    public Vector2 DesertExitSpawnLocalPosition => DesertGateLocalPosition + new Vector2(-1.45f, 0.72f);
 
     public Vector2 GridToLocal(float gx, float gy)
     {
@@ -151,6 +168,12 @@ public class FantasiaArenaMap25D : MonoBehaviour
             CreateDepthSortedObject("Arena_Entrance_Gate", propsGroup.transform, gateSprite, GridToLocal(gateGrid.x, gateGrid.y), 1.12f, true);
         }
 
+        // 3b. Desert Sandstone Gate Arch on the SE side (leads to Sa Mạc Hoàng Kim!)
+        if (desertGateSprite != null)
+        {
+            CreateDepthSortedObject("Arena_To_Desert_Gate", propsGroup.transform, desertGateSprite, GridToLocal(desertGateGrid.x, desertGateGrid.y), 1.12f, false);
+        }
+
         // 4. Sandstone Colosseum Perimeter Battlement Walls (framing outer oval cleanly)
         if (wallSegmentSprite != null)
         {
@@ -161,11 +184,12 @@ public class FantasiaArenaMap25D : MonoBehaviour
                 CreateDepthSortedObject($"Wall_N_{gx}", propsGroup.transform, wallSegmentSprite, GridToLocal(gx, 4.2f), 1.0f, false);
                 CreateDepthSortedObject($"Wall_S_{gx}", propsGroup.transform, wallSegmentSprite, GridToLocal(gx, mapHeight - 4.2f), 1.0f, false);
             }
-            // West & East edges (skip gate opening!)
+            // West & East edges (skip entrance gate & SE desert gate openings!)
             for (int gy = 9; gy <= mapHeight - 9; gy += 4)
             {
                 if (Mathf.Abs(gy - gateGrid.y) <= 4) continue; // Keep entrance gate open
                 CreateDepthSortedObject($"Wall_W_{gy}", propsGroup.transform, wallSegmentSprite, GridToLocal(4.8f, gy), 1.0f, true);
+                if (Mathf.Abs(gy - desertGateGrid.y) <= 4) continue; // Keep SE desert gate open
                 CreateDepthSortedObject($"Wall_E_{gy}", propsGroup.transform, wallSegmentSprite, GridToLocal(mapWidth - 4.8f, gy), 1.0f, true);
             }
         }

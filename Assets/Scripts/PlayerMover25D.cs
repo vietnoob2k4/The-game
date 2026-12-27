@@ -16,6 +16,9 @@ public class PlayerMover25D : MonoBehaviour
     [SerializeField] private MainHouseMap25D houseTileMap;
     [SerializeField] private HallwayMap25D hallwayTileMap;
     [SerializeField] private GymInteriorMap25D gymTileMap;
+    [SerializeField] private HospitalInteriorMap25D hospitalTileMap;
+    [SerializeField] private BikeShopInteriorMap25D bikeShopTileMap;
+    [SerializeField] private NightclubInteriorMap25D nightclubTileMap;
     [SerializeField] private CompanyOfficeMap25D officeTileMap;
     [SerializeField] private GroceryStoreMap25D groceryTileMap;
     [SerializeField] private ModularCityMap25D cityTileMap;
@@ -29,6 +32,7 @@ public class PlayerMover25D : MonoBehaviour
     [SerializeField] private FantasiaIceCityMap25D iceCityTileMap;
     [SerializeField] private FantasiaBeachMap25D beachTileMap;
     [SerializeField] private FantasiaChinaMap25D chinaTileMap;
+    [SerializeField] private FantasiaDesertMap25D desertTileMap;
     [SerializeField] private FantasiaReserveVaultMap25D reserveVaultTileMap;
     [SerializeField] private FantasiaCaveMap25D caveTileMap;
     [SerializeField] private FantasiaDemonRealmMap25D demonRealmTileMap;
@@ -87,7 +91,13 @@ public class PlayerMover25D : MonoBehaviour
                         ? hallwayTileMap.ClampMove(current, delta)
                         : (gymTileMap != null
                             ? gymTileMap.ClampMove(current, delta)
-                            : (officeTileMap != null
+                            : (hospitalTileMap != null
+                                ? hospitalTileMap.ClampMove(current, delta)
+                                : (bikeShopTileMap != null
+                                    ? bikeShopTileMap.ClampMove(current, delta)
+                                    : (nightclubTileMap != null
+                                        ? nightclubTileMap.ClampMove(current, delta)
+                                        : (officeTileMap != null
                                 ? officeTileMap.ClampMove(current, delta)
                                 : (groceryTileMap != null
                                     ? groceryTileMap.ClampMove(current, delta)
@@ -113,13 +123,15 @@ public class PlayerMover25D : MonoBehaviour
                                                                             ? beachTileMap.ClampMove(current, delta)
                                                                             : (chinaTileMap != null
                                                                                 ? chinaTileMap.ClampMove(current, delta)
-                                                                                : (reserveVaultTileMap != null
+                                                                                : (desertTileMap != null
+                                                                                    ? desertTileMap.ClampMove(current, delta)
+                                                                                    : (reserveVaultTileMap != null
                                                                                     ? reserveVaultTileMap.ClampMove(current, delta)
                                                                                     : (caveTileMap != null
                                                                                         ? caveTileMap.ClampMove(current, delta)
                                                                                         : (demonRealmTileMap != null
                                                                                             ? demonRealmTileMap.ClampMove(current, delta)
-                                                                                            : (walkBounds != null ? walkBounds.ClampMove(current, delta) : current + delta)))))))))))))))))));
+                                                                                            : (walkBounds != null ? walkBounds.ClampMove(current, delta) : current + delta)))))))))))))))))))))));
                 transform.localPosition = new Vector3(next.x, next.y, 0f);
             }
             else
@@ -172,6 +184,21 @@ public class PlayerMover25D : MonoBehaviour
     public void SetGymTileMap(GymInteriorMap25D tileMap)
     {
         gymTileMap = tileMap;
+    }
+
+    public void SetHospitalTileMap(HospitalInteriorMap25D tileMap)
+    {
+        hospitalTileMap = tileMap;
+    }
+
+    public void SetBikeShopTileMap(BikeShopInteriorMap25D tileMap)
+    {
+        bikeShopTileMap = tileMap;
+    }
+
+    public void SetNightclubTileMap(NightclubInteriorMap25D tileMap)
+    {
+        nightclubTileMap = tileMap;
     }
 
     public void SetOfficeTileMap(CompanyOfficeMap25D tileMap)
@@ -237,6 +264,11 @@ public class PlayerMover25D : MonoBehaviour
     public void SetChinaTileMap(FantasiaChinaMap25D tileMap)
     {
         chinaTileMap = tileMap;
+    }
+
+    public void SetDesertTileMap(FantasiaDesertMap25D tileMap)
+    {
+        desertTileMap = tileMap;
     }
 
     public void SetReserveVaultTileMap(FantasiaReserveVaultMap25D tileMap)

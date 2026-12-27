@@ -98,21 +98,24 @@ public class GameMiniMap25D : MonoBehaviour
 
     private static readonly AtlasNode[] WorldNodes =
     {
-        // === THẾ GIỚI THỰC (12 maps, left side x: 0.06 .. 0.44) ===
+        // === THẾ GIỚI THỰC (15 maps, left side x: 0.06 .. 0.44) ===
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.Rooftop, shortName = "Tầng thượng", isFantasia = false, normPos = new Vector2(0.14f, 0.14f), desc = "Sân thượng chung cư, có Yuna và cô gái cáo tóc trắng đi dạo.", linksText = "Nối với: Hành lang" },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.Hallway, shortName = "Hành lang", isFantasia = false, normPos = new Vector2(0.14f, 0.34f), desc = "Hành lang căn hộ cùng hàng xóm và thang máy xuống phố.", linksText = "Nối với: Trong nhà, Tầng thượng, Sảnh & Đường phố" },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.MainHouse, shortName = "Trong nhà", isFantasia = false, normPos = new Vector2(0.06f, 0.56f), desc = "Căn hộ của nhân vật chính (tủ đồ, trang phục, giường ngủ).", linksText = "Nối với: Hành lang" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.Street, shortName = "Đường phố", isFantasia = false, normPos = new Vector2(0.19f, 0.56f), desc = "Sảnh chung cư, đường phố chính & cổng dịch chuyển tới Fantasia.", linksText = "Nối với: Hành lang, Khu phố, Phố Gym, Rừng Fantasia" },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.Street, shortName = "Đường phố", isFantasia = false, normPos = new Vector2(0.19f, 0.56f), desc = "Sảnh chung cư, đường phố chính, Tiệm sửa xe & cổng dịch chuyển tới Fantasia.", linksText = "Nối với: Hành lang, Khu phố, Tiệm sửa xe, Phố Gym, Rừng Fantasia" },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.BikeShopInterior, shortName = "Tiệm sửa xe", isFantasia = false, normPos = new Vector2(0.21f, 0.36f), desc = "Tiệm sửa xe & độ động cơ xe máy cùng Thợ máy Hùng và Vy phụ tùng.", linksText = "Nối với: Đường phố" },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.Neighborhood, shortName = "Khu phố", isFantasia = false, normPos = new Vector2(0.13f, 0.78f), desc = "Khu phố thương mại phía tây với cửa hàng tiện lợi và tiệm vàng.", linksText = "Nối với: Đường phố, Tiệm tạp hoá, Tiệm Vàng" },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.GroceryStore, shortName = "Tiệm tạp hoá", isFantasia = false, normPos = new Vector2(0.06f, 0.92f), desc = "Mua đồ ăn và vật phẩm hồi phục bằng tiền Việt (đ).", linksText = "Nối với: Khu phố" },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.GoldShop, shortName = "Tiệm Vàng", isFantasia = false, normPos = new Vector2(0.20f, 0.92f), desc = "Mua/bán vàng và quy đổi giữa tiền Việt (đ) với tiền Fantasia (G).", linksText = "Nối với: Khu phố" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.GymStreet, shortName = "Phố Gym", isFantasia = false, normPos = new Vector2(0.31f, 0.44f), desc = "Con phố dẫn tới phòng tập Gym và hướng sang công viên.", linksText = "Nối với: Đường phố, Phòng Gym, Công viên" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.GymInterior, shortName = "Phòng Gym", isFantasia = false, normPos = new Vector2(0.31f, 0.22f), desc = "Phòng tập thể hình cùng quản lý Yaya, Cammy và Chunli.", linksText = "Nối với: Phố Gym" },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.GymStreet, shortName = "Phố Gym", isFantasia = false, normPos = new Vector2(0.31f, 0.44f), desc = "Con phố dẫn tới phòng tập Gym, Bệnh viện và hướng sang công viên.", linksText = "Nối với: Đường phố, Phòng Gym, Bệnh viện, Công viên" },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.GymInterior, shortName = "Phòng Gym", isFantasia = false, normPos = new Vector2(0.28f, 0.22f), desc = "Phòng tập thể hình cùng quản lý Yaya, Cammy và Chunli.", linksText = "Nối với: Phố Gym" },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.HospitalInterior, shortName = "Bệnh viện", isFantasia = false, normPos = new Vector2(0.40f, 0.28f), desc = "Bệnh viện hiện đại trên Phố Gym: khám chữa hồi đầy HP/Thể lực cùng Bác sĩ Minh và Y tá Linh.", linksText = "Nối với: Phố Gym" },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.Park, shortName = "Công viên", isFantasia = false, normPos = new Vector2(0.38f, 0.64f), desc = "Công viên trung tâm có đài phun nước và lối đi bộ rợp cây.", linksText = "Nối với: Phố Gym, Khu phố Đông" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.EastStreet, shortName = "Phố Đông", isFantasia = false, normPos = new Vector2(0.42f, 0.84f), desc = "Khu phố Đông dẫn tới tòa nhà văn phòng công ty.", linksText = "Nối với: Công viên, Công ty" },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.EastStreet, shortName = "Phố Đông", isFantasia = false, normPos = new Vector2(0.42f, 0.84f), desc = "Khu phố Đông dẫn tới tòa nhà văn phòng công ty và Quán Bar Vũ Trường.", linksText = "Nối với: Công viên, Công ty, Bar Vũ Trường" },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.CompanyOffice, shortName = "Công ty", isFantasia = false, normPos = new Vector2(0.31f, 0.88f), desc = "Văn phòng làm việc nơi nhận lương.", linksText = "Nối với: Phố Đông" },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.NightclubInterior, shortName = "Bar Vũ Trường", isFantasia = false, normPos = new Vector2(0.44f, 0.72f), desc = "Quán Bar Vũ Trường rực rỡ ánh đèn neon với Bartender Luna, DJ Kai và sàn nhảy disco.", linksText = "Nối với: Phố Đông" },
 
-        // === THẾ GIỚI FANTASIA (16 maps, right side x: 0.54 .. 0.94) ===
+        // === THẾ GIỚI FANTASIA (17 maps, right side x: 0.54 .. 0.94) ===
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaReserveVault, shortName = "✦ Kho NPC", isFantasia = true, normPos = new Vector2(0.84f, 0.08f), desc = "Điện Lưu Trữ 88×88: chỉ đến bằng Trụ dịch chuyển — 4 khu đá cẩm thạch rộng và hành lang lớn để cất & xem nhân vật chưa dùng.", linksText = "Chỉ đến bằng: Trụ dịch chuyển (TP)" },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaChina, shortName = "Trung Nguyên", isFantasia = true, normPos = new Vector2(0.84f, 0.94f), desc = "Trung Nguyên Cổ Đại 80×80 với Hoàng cung mái vàng, cổng Paifang đỏ vàng, cây ngân hạnh và hoa mẫu đơn.", linksText = "Nối với: Bãi Biển Thiên Đường (rìa đông)" },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaBeach, shortName = "Bãi Biển", isFantasia = true, normPos = new Vector2(0.64f, 0.94f), desc = "Bãi biển thiên đường 76×76 ngập nắng vàng, nước biển ngọc lam, cầu tàu gỗ, ô dù và biệt thự biển.", linksText = "Nối với: Thành phố Băng Giá (đông bắc), Trung Nguyên Cổ Đại (rìa đông)" },
@@ -128,7 +131,8 @@ public class GameMiniMap25D : MonoBehaviour
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaNinjaVillage, shortName = "Làng Ninja", isFantasia = true, normPos = new Vector2(0.92f, 0.56f), desc = "Mật Ẩn Thôn 84×84 với lâu đài Kage, bãi tập và 35 cư dân shinobi.", linksText = "Nối với: Xứ Anh Đào (đông bắc) • Cần Allow Contents" },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaCity, shortName = "Kinh thành", isFantasia = true, normPos = new Vector2(0.76f, 0.72f), desc = "Thành phố lớn cuối cánh đồng lúa mì, có đội trưởng lính gác luyện tập.", linksText = "Nối với: Rừng khởi đầu, Lâu đài, Đấu trường" },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaCastle, shortName = "Lâu đài", isFantasia = true, normPos = new Vector2(0.70f, 0.90f), desc = "Đại sảnh hoàng gia tráng lệ bên trong Kinh thành Fantasia.", linksText = "Nối với: Kinh thành" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaArena, shortName = "Đấu trường", isFantasia = true, normPos = new Vector2(0.88f, 0.86f), desc = "Đấu trường Hoàng gia do Rebecca điều hành cùng Darkness và các đấu sĩ.", linksText = "Nối với: Kinh thành (đông nam)" },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaArena, shortName = "Đấu trường", isFantasia = true, normPos = new Vector2(0.84f, 0.80f), desc = "Đấu trường Hoàng gia do Rebecca điều hành cùng Darkness và các đấu sĩ.", linksText = "Nối với: Kinh thành (tây bắc), Sa Mạc Hoàng Kim (đông nam)" },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaDesert, shortName = "Sa Mạc", isFantasia = true, normPos = new Vector2(0.93f, 0.88f), desc = "Sa Mạc Hoàng Kim 84×84 với Đại Kim Tự Tháp, Ốc đảo ngọc bích, lều du mục và cột Obelisk vàng.", linksText = "Nối với: Đấu trường Hoàng gia (tây bắc)" },
     };
 
     private static readonly AtlasEdge[] WorldEdges =
@@ -138,13 +142,16 @@ public class GameMiniMap25D : MonoBehaviour
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.Hallway, b = ZoneTransitionManager25D.ActiveZone.MainHouse },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.Hallway, b = ZoneTransitionManager25D.ActiveZone.Street },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.Street, b = ZoneTransitionManager25D.ActiveZone.Neighborhood },
+        new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.Street, b = ZoneTransitionManager25D.ActiveZone.BikeShopInterior },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.Neighborhood, b = ZoneTransitionManager25D.ActiveZone.GroceryStore },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.Neighborhood, b = ZoneTransitionManager25D.ActiveZone.GoldShop },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.Street, b = ZoneTransitionManager25D.ActiveZone.GymStreet },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.GymStreet, b = ZoneTransitionManager25D.ActiveZone.GymInterior },
+        new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.GymStreet, b = ZoneTransitionManager25D.ActiveZone.HospitalInterior },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.GymStreet, b = ZoneTransitionManager25D.ActiveZone.Park },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.Park, b = ZoneTransitionManager25D.ActiveZone.EastStreet },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.EastStreet, b = ZoneTransitionManager25D.ActiveZone.CompanyOffice },
+        new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.EastStreet, b = ZoneTransitionManager25D.ActiveZone.NightclubInterior },
 
         // Cross-world portal
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.Street, b = ZoneTransitionManager25D.ActiveZone.FantasiaForest, isPortal = true },
@@ -154,6 +161,7 @@ public class GameMiniMap25D : MonoBehaviour
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaForest, b = ZoneTransitionManager25D.ActiveZone.FantasiaCity },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaCity, b = ZoneTransitionManager25D.ActiveZone.FantasiaCastle },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaCity, b = ZoneTransitionManager25D.ActiveZone.FantasiaArena },
+        new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaArena, b = ZoneTransitionManager25D.ActiveZone.FantasiaDesert, isPortal = true },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaForest, b = ZoneTransitionManager25D.ActiveZone.FantasiaSkeletonRealm, isPortal = true },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaForest, b = ZoneTransitionManager25D.ActiveZone.FantasiaIceForest, isPortal = true },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaIceForest, b = ZoneTransitionManager25D.ActiveZone.FantasiaIceCity, isPortal = true },
@@ -578,7 +586,9 @@ public class GameMiniMap25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.FantasiaIceCity: return new Color(0.14f, 0.20f, 0.28f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaBeach: return new Color(0.10f, 0.36f, 0.58f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaChina: return new Color(0.18f, 0.14f, 0.10f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaDesert: return new Color(0.28f, 0.20f, 0.10f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaReserveVault: return new Color(0.10f, 0.12f, 0.22f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.NightclubInterior: return new Color(0.10f, 0.06f, 0.18f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaCave: return new Color(0.08f, 0.12f, 0.19f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaJapan:
             case ZoneTransitionManager25D.ActiveZone.FantasiaMikoShrine: return new Color(0.24f, 0.18f, 0.22f, 1f);
@@ -598,6 +608,7 @@ public class GameMiniMap25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.FantasiaIceForest:
             case ZoneTransitionManager25D.ActiveZone.FantasiaIceCity: return new Color(0.84f, 0.91f, 0.96f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaBeach: return new Color(0.92f, 0.84f, 0.56f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaDesert: return new Color(0.92f, 0.76f, 0.42f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaChina: return new Color(0.32f, 0.54f, 0.30f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaReserveVault: return new Color(0.76f, 0.80f, 0.88f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaNinjaVillage: return new Color(0.22f, 0.36f, 0.29f, 1f);
@@ -607,6 +618,7 @@ public class GameMiniMap25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.FantasiaCastle:
             case ZoneTransitionManager25D.ActiveZone.FantasiaHouse: return new Color(0.46f, 0.39f, 0.34f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaForest: return new Color(0.30f, 0.54f, 0.30f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.NightclubInterior: return new Color(0.24f, 0.14f, 0.36f, 1f);
             default: return new Color(0.32f, 0.35f, 0.40f, 1f);
         }
     }
@@ -621,6 +633,7 @@ public class GameMiniMap25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.FantasiaIceCity: return new Color(0.68f, 0.78f, 0.88f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaBeach: return new Color(0.76f, 0.62f, 0.42f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaChina: return new Color(0.84f, 0.78f, 0.62f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaDesert: return new Color(0.82f, 0.68f, 0.44f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaJapan:
             case ZoneTransitionManager25D.ActiveZone.FantasiaMikoShrine: return new Color(0.76f, 0.72f, 0.70f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaNinjaVillage: return new Color(0.46f, 0.48f, 0.52f, 1f);
@@ -638,6 +651,7 @@ public class GameMiniMap25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.FantasiaIceCity: return new Color(0.42f, 0.78f, 0.92f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaBeach: return new Color(0.18f, 0.76f, 0.86f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaChina: return new Color(0.20f, 0.62f, 0.54f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaDesert: return new Color(0.16f, 0.72f, 0.68f, 1f);
             default: return new Color(0.24f, 0.56f, 0.80f, 1f);
         }
     }
@@ -654,6 +668,7 @@ public class GameMiniMap25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.FantasiaIceCity: return new Color(0.95f, 0.98f, 1.0f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaBeach: return new Color(0.24f, 0.72f, 0.30f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaChina: return new Color(0.92f, 0.72f, 0.18f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaDesert: return new Color(0.24f, 0.64f, 0.28f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaNinjaVillage: return new Color(0.14f, 0.26f, 0.20f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaCave: return new Color(0.32f, 0.76f, 0.84f, 1f);
             default: return new Color(0.18f, 0.38f, 0.18f, 1f);
@@ -672,6 +687,7 @@ public class GameMiniMap25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.FantasiaIceCity: return new Color(0.44f, 0.68f, 0.88f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaBeach: return new Color(0.28f, 0.78f, 0.88f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaChina: return new Color(0.84f, 0.24f, 0.18f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaDesert: return new Color(0.90f, 0.72f, 0.28f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaNinjaVillage: return new Color(0.30f, 0.32f, 0.38f, 1f);
             default: return new Color(0.86f, 0.68f, 0.42f, 1f);
         }

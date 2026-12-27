@@ -280,6 +280,21 @@ public class PlayerInventoryStatus25D : MonoBehaviour
         return true;
     }
 
+    public bool RestoreHpPaid(int cost, int amount)
+    {
+        if (!SpendMoney(cost)) return false;
+        hp = Mathf.Clamp(hp + Mathf.Max(0, amount), 0, MaxHp);
+        return true;
+    }
+
+    public bool HealFullPaid(int cost, bool alsoRestoreStamina)
+    {
+        if (!SpendMoney(cost)) return false;
+        hp = MaxHp;
+        if (alsoRestoreStamina) stamina = maxStamina;
+        return true;
+    }
+
     public bool ConsumeItemById(string id)
     {
         for (int i = 0; i < items.Count; i++)

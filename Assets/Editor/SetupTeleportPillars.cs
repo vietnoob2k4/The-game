@@ -19,9 +19,22 @@ using UnityEngine.SceneManagement;
 [InitializeOnLoad]
 public static class SetupTeleportPillars
 {
-    private const string MarkerPath = "Library/SetupTeleportPillars_v2.done";
+    private const string MarkerPath = "Library/SetupTeleportPillars_v3.done";
     private const string TargetScenePath = "Assets/Scenes/SampleScene.unity";
     private const string PillarDir = "Assets/Sprites/TeleportPillar";
+
+    private struct PillarDef
+    {
+        public string id;
+        public string label;
+        public string region;
+        public GameObject root;
+        public ZoneTransitionManager25D.ActiveZone zone;
+        public Vector2 pos;
+        public Vector2 arr;
+        public float sc;
+        public float ir;
+    }
 
     static SetupTeleportPillars()
     {
@@ -74,9 +87,11 @@ public static class SetupTeleportPillars
         GameObject forestRoot = FindByNameInScene("FantasiaForestRoot");
         GameObject streetRoot = FindByNameInScene("StreetRoot");
         GameObject houseRoot = FindByNameInScene("HouseRoot");
+        GameObject vaultRoot = FindByNameInScene("FantasiaReserveVaultRoot");
         FantasiaForestMap25D forestMap = forestRoot != null ? forestRoot.GetComponent<FantasiaForestMap25D>() : null;
         ModularCityMap25D streetMap = streetRoot != null ? streetRoot.GetComponent<ModularCityMap25D>() : null;
         MainHouseMap25D houseMap = houseRoot != null ? houseRoot.GetComponent<MainHouseMap25D>() : null;
+        FantasiaReserveVaultMap25D vaultMap = vaultRoot != null ? vaultRoot.GetComponent<FantasiaReserveVaultMap25D>() : null;
         ZoneTransitionManager25D zm = Object.FindAnyObjectByType<ZoneTransitionManager25D>(FindObjectsInactive.Include);
         PlayerMover25D player = Object.FindAnyObjectByType<PlayerMover25D>(FindObjectsInactive.Include);
         GameHUD25D hud = Object.FindAnyObjectByType<GameHUD25D>(FindObjectsInactive.Include);
@@ -102,20 +117,26 @@ public static class SetupTeleportPillars
         Vector2 aCity = streetMap != null ? streetMap.GridToLocal(9.6f, 3.5f) : new Vector2(0.4f, -0.8f);
         Vector2 pHouse = houseMap != null ? houseMap.GridToLocal(8.0f, 3.6f) : new Vector2(0.9f, -0.2f);
         Vector2 aHouse = houseMap != null ? houseMap.GridToLocal(8.0f, 4.6f) : new Vector2(0.27f, -0.515f);
+        Vector2 pVault = vaultMap != null ? vaultMap.PillarLocalPosition : new Vector2(-8.46f, -4.23f);
+        Vector2 aVault = vaultMap != null ? vaultMap.SpawnLocalPosition : new Vector2(-9.40f, -4.70f);
 
-        var defs = new[]
+        var defList = new System.Collections.Generic.List<PillarDef>
         {
-            new { id = "TP_Fantasia_Spawn",   label = "Rừng Khởi Đầu",        region = "Fantasia",       root = forestRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaForest, pos = pSpawn,   arr = aSpawn,   sc = 0.72f, ir = 1.2f },
-            new { id = "TP_Fantasia_Village", label = "Làng Khởi Đầu",        region = "Fantasia",       root = forestRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaForest, pos = pVillage, arr = aVillage, sc = 0.72f, ir = 1.2f },
-            new { id = "TP_Fantasia_Field",   label = "Cánh Đồng Lúa Vàng",   region = "Fantasia",       root = forestRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaForest, pos = pField,   arr = aField,   sc = 0.72f, ir = 1.2f },
-            new { id = "TP_Fantasia_Cave",    label = "Cửa Hang Cổ Đại",      region = "Fantasia",       root = forestRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaForest, pos = pCave,    arr = aCave,    sc = 0.72f, ir = 1.2f },
-            new { id = "TP_Fantasia_Goblin",  label = "Trại Goblin Tây Nam",  region = "Fantasia",       root = forestRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaForest, pos = pGoblin,  arr = aGoblin,  sc = 0.72f, ir = 1.2f },
-            new { id = "TP_City_Street",      label = "Phố Chung Cư",         region = "Thành phố",      root = streetRoot, zone = ZoneTransitionManager25D.ActiveZone.Street,         pos = pCity,    arr = aCity,    sc = 0.76f, ir = 1.0f },
-            new { id = "TP_MainHouse",        label = "Phòng Của Tôi",        region = "Thế giới thực",  root = houseRoot,  zone = ZoneTransitionManager25D.ActiveZone.MainHouse,      pos = pHouse,   arr = aHouse,   sc = 0.72f, ir = 1.05f },
+            new PillarDef { id = "TP_Fantasia_Spawn",   label = "Rừng Khởi Đầu",               region = "Fantasia",                 root = forestRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaForest, pos = pSpawn,   arr = aSpawn,   sc = 0.72f, ir = 1.2f },
+            new PillarDef { id = "TP_Fantasia_Village", label = "Làng Khởi Đầu",               region = "Fantasia",                 root = forestRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaForest, pos = pVillage, arr = aVillage, sc = 0.72f, ir = 1.2f },
+            new PillarDef { id = "TP_Fantasia_Field",   label = "Cánh Đồng Lúa Vàng",          region = "Fantasia",                 root = forestRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaForest, pos = pField,   arr = aField,   sc = 0.72f, ir = 1.2f },
+            new PillarDef { id = "TP_Fantasia_Cave",    label = "Cửa Hang Cổ Đại",             region = "Fantasia",                 root = forestRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaForest, pos = pCave,    arr = aCave,    sc = 0.72f, ir = 1.2f },
+            new PillarDef { id = "TP_Fantasia_Goblin",  label = "Trại Goblin Tây Nam",         region = "Fantasia",                 root = forestRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaForest, pos = pGoblin,  arr = aGoblin,  sc = 0.72f, ir = 1.2f },
+            new PillarDef { id = "TP_City_Street",      label = "Phố Chung Cư",                region = "Thành phố",                root = streetRoot, zone = ZoneTransitionManager25D.ActiveZone.Street,         pos = pCity,    arr = aCity,    sc = 0.76f, ir = 1.0f },
+            new PillarDef { id = "TP_MainHouse",        label = "Phòng Của Tôi",               region = "Thế giới thực",            root = houseRoot,  zone = ZoneTransitionManager25D.ActiveZone.MainHouse,      pos = pHouse,   arr = aHouse,   sc = 0.72f, ir = 1.05f },
         };
+        if (vaultRoot != null && vaultMap != null)
+        {
+            defList.Add(new PillarDef { id = "TP_Reserve_Vault", label = "Điện Lưu Trữ (Kho Nhân Vật)", region = "Chỉ đến bằng dịch chuyển", root = vaultRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaReserveVault, pos = pVault, arr = aVault, sc = 0.78f, ir = 1.35f });
+        }
 
-        // Create/update all 7 pillars cleanly with the complete destination table
-        foreach (var d in defs)
+        // Create/update all pillars cleanly with the complete destination table
+        foreach (var d in defList)
         {
             if (d.root == null) continue;
             Transform old = d.root.transform.Find(d.id);
@@ -146,15 +167,15 @@ public static class SetupTeleportPillars
             for (int i = 0; i < frames.Length; i++) fArr.GetArrayElementAtIndex(i).objectReferenceValue = frames[i];
 
             SerializedProperty wArr = so.FindProperty("allWaypoints");
-            wArr.arraySize = defs.Length;
-            for (int i = 0; i < defs.Length; i++)
+            wArr.arraySize = defList.Count;
+            for (int i = 0; i < defList.Count; i++)
             {
                 SerializedProperty el = wArr.GetArrayElementAtIndex(i);
-                el.FindPropertyRelative("id").stringValue = defs[i].id;
-                el.FindPropertyRelative("label").stringValue = defs[i].label;
-                el.FindPropertyRelative("region").stringValue = defs[i].region;
-                el.FindPropertyRelative("zone").enumValueIndex = (int)defs[i].zone;
-                el.FindPropertyRelative("arrivalLocalPos").vector2Value = defs[i].arr;
+                el.FindPropertyRelative("id").stringValue = defList[i].id;
+                el.FindPropertyRelative("label").stringValue = defList[i].label;
+                el.FindPropertyRelative("region").stringValue = defList[i].region;
+                el.FindPropertyRelative("zone").enumValueIndex = (int)defList[i].zone;
+                el.FindPropertyRelative("arrivalLocalPos").vector2Value = defList[i].arr;
             }
 
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -166,7 +187,7 @@ public static class SetupTeleportPillars
         Directory.CreateDirectory(Path.GetDirectoryName(MarkerPath));
         File.WriteAllText(MarkerPath, "ok");
 
-        Debug.Log("[SetupTeleportPillars] Installed 7 animated Teleport Pillars across Fantasia, City Street & MainHouse.");
+        Debug.Log($"[SetupTeleportPillars] Installed {defList.Count} animated Teleport Pillars with synced canonical waypoints.");
     }
 
     private static Sprite Cfg(string assetPath, Vector2 pivot)
