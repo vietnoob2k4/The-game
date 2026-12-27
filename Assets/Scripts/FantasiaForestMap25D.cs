@@ -75,6 +75,34 @@ public class FantasiaForestMap25D : MonoBehaviour
     }
     public Vector2 JapanToriiExitSpawnLocalPosition => JapanToriiLocalPosition + new Vector2(-0.9f, -1.25f);
 
+    private Transform _cachedSkeletonGate;
+    public Vector2 SkeletonGateLocalPosition
+    {
+        get
+        {
+            if (_cachedSkeletonGate == null)
+                _cachedSkeletonGate = transform.Find(GeneratedContainerName + "/PropsAndTrees/Forest_To_Skeleton_Gate");
+            if (_cachedSkeletonGate != null)
+                return new Vector2(_cachedSkeletonGate.localPosition.x, _cachedSkeletonGate.localPosition.y);
+            return GridToLocal(3.0f, 56.5f);
+        }
+    }
+    public Vector2 SkeletonExitSpawnLocalPosition => SkeletonGateLocalPosition + new Vector2(1.15f, -0.85f);
+
+    private Transform _cachedIceGate;
+    public Vector2 IceGateLocalPosition
+    {
+        get
+        {
+            if (_cachedIceGate == null)
+                _cachedIceGate = transform.Find(GeneratedContainerName + "/PropsAndTrees/Forest_To_Ice_Gate");
+            if (_cachedIceGate != null)
+                return new Vector2(_cachedIceGate.localPosition.x, _cachedIceGate.localPosition.y);
+            return GridToLocal(3.0f, 21.0f);
+        }
+    }
+    public Vector2 IceExitSpawnLocalPosition => IceGateLocalPosition + new Vector2(1.25f, -0.78f);
+
     public Vector2 GridToLocal(float gx, float gy)
     {
         float cx = gx - mapWidth * 0.5f;

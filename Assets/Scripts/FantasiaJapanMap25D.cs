@@ -50,6 +50,7 @@ public class FantasiaJapanMap25D : MonoBehaviour
     private const string GeneratedContainerName = "GeneratedJapan";
     private Transform _cachedExitTorii;
     private Transform _cachedNinjaGate;
+    private Transform _cachedMikoGate;
     private readonly List<Rect> _blockedRects = new List<Rect>();
     private bool _boundsBuilt;
 
@@ -68,6 +69,20 @@ public class FantasiaJapanMap25D : MonoBehaviour
     }
 
     public Vector2 NinjaExitSpawnLocalPosition => NinjaGateLocalPosition + new Vector2(-1.15f, -0.95f);
+
+    public Vector2 MikoGateLocalPosition
+    {
+        get
+        {
+            if (_cachedMikoGate == null)
+                _cachedMikoGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Japan_To_Miko_Gate");
+            if (_cachedMikoGate != null)
+                return new Vector2(_cachedMikoGate.localPosition.x, _cachedMikoGate.localPosition.y);
+            return GridToLocal(4.5f, 20.5f);
+        }
+    }
+
+    public Vector2 MikoExitSpawnLocalPosition => MikoGateLocalPosition + new Vector2(1.20f, -0.82f);
 
     public Vector2 ExitToriiLocalPosition
     {
@@ -154,6 +169,8 @@ public class FantasiaJapanMap25D : MonoBehaviour
                 bool isTeaVillageX = Mathf.Abs(gy - 24) <= 1 && gx >= 14 && gx <= 42;
                 bool isNinjaTrail = (gx >= 41 && gx <= 50 && gy >= 11 && gy <= 14) ||
                                     (gx >= 42 && gx <= 44 && gy >= 12 && gy <= 24);
+                bool isMikoTrail = (gx >= 4 && gx <= 11 && gy >= 19 && gy <= 22) ||
+                                   (gx >= 9 && gx <= 16 && gy >= 21 && gy <= 26);
                 bool isVillagePlazaW = Vector2.Distance(new Vector2(gx, gy), new Vector2(16f, 26f)) <= 3.6f;
                 bool isVillagePlazaE = Vector2.Distance(new Vector2(gx, gy), new Vector2(40f, 26f)) <= 3.6f;
 
@@ -162,7 +179,7 @@ public class FantasiaJapanMap25D : MonoBehaviour
                 {
                     tile = waterSprite;
                 }
-                else if ((isGrandAvenue || isShrinePlaza || isTeaVillageX || isNinjaTrail || isVillagePlazaW || isVillagePlazaE) && pathSprite != null)
+                else if ((isGrandAvenue || isShrinePlaza || isTeaVillageX || isNinjaTrail || isMikoTrail || isVillagePlazaW || isVillagePlazaE) && pathSprite != null)
                 {
                     tile = pathSprite;
                 }
@@ -257,13 +274,15 @@ public class FantasiaJapanMap25D : MonoBehaviour
                 bool onAvenue = Mathf.Abs(gx - cx) <= 4.5f && gy >= 10 && gy <= 52;
                 bool onNinjaPath = (gx >= 41 && gx <= 53 && gy >= 9 && gy <= 16) ||
                                    (gx >= 41 && gx <= 46 && gy >= 12 && gy <= 25);
+                bool onMikoPath = (gx >= 2 && gx <= 11 && gy >= 17 && gy <= 24) ||
+                                  (gx >= 8 && gx <= 16 && gy >= 21 && gy <= 26);
                 bool nearShrine = Mathf.Abs(gx - cx) <= 7.5f && gy >= 7 && gy <= 19;
                 bool nearVillage = Vector2.Distance(new Vector2(gx, gy), new Vector2(16.5f, 27.5f)) <= 5.2f ||
                                    Vector2.Distance(new Vector2(gx, gy), new Vector2(39.5f, 27.5f)) <= 5.2f ||
                                    Vector2.Distance(new Vector2(gx, gy), new Vector2(16f, 41f)) <= 3.6f ||
                                    Vector2.Distance(new Vector2(gx, gy), new Vector2(40f, 41f)) <= 3.6f;
 
-                if (isMainRiver || isPools || onAvenue || onNinjaPath || nearShrine || nearVillage) continue;
+                if (isMainRiver || isPools || onAvenue || onNinjaPath || onMikoPath || nearShrine || nearVillage) continue;
 
                 int roll = rng.Next(100);
                 Vector2 pos = GridToLocal(gx + (float)(rng.NextDouble() - 0.5f) * 0.35f, gy + (float)(rng.NextDouble() - 0.5f) * 0.25f);

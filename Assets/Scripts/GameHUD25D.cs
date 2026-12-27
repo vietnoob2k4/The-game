@@ -279,13 +279,13 @@ public class GameHUD25D : MonoBehaviour
     private void DrawHotkeyLegend(float vw, float vh)
     {
         bool compact = vw < 620f;
-        float w = Mathf.Min(540f, vw - 28f);
+        float w = Mathf.Min(620f, vw - 28f);
         float h = compact ? 44f : 28f;
         Rect r = new Rect(14f, vh - h - 12f, w, h);
         DrawBorderedPanel(r, _panelBg, _borderCol, 1f);
         string text = compact
-            ? "[WASD] Đi  [E] Tương tác  [I] Túi đồ\n[C] Trạng thái  [J] Đấm  [K] Chém"
-            : "[WASD] Đi   [E] Tương tác   [I] Túi đồ   [C] Trạng thái   [J] Đấm   [K] Chém";
+            ? "[WASD] Đi  [E] Tương tác  [M] Bản đồ  [I] Túi đồ\n[C] Trạng thái  [J] Đấm  [K] Chém"
+            : "[WASD] Đi   [E] Tương tác   [M] Bản đồ   [I] Túi đồ   [C] Trạng thái   [J] Đấm   [K] Chém";
         GUI.Label(new Rect(r.x + 10f, r.y + 4f, r.width - 20f, h - 8f), text, _mutedStyle);
     }
 
@@ -335,7 +335,8 @@ public class GameHUD25D : MonoBehaviour
                     GUI.Label(new Rect(sr.x + 6f, sr.y + slotSize * 0.34f, sr.width - 12f, 22f), item.id == "room_key" ? "KEY" : item.displayName, _mutedStyle);
                 }
 
-                if (item.id == stats.EquippedWeaponId && !string.IsNullOrEmpty(stats.EquippedWeaponId))
+                if ((item.id == stats.EquippedWeaponId && !string.IsNullOrEmpty(stats.EquippedWeaponId)) ||
+                    (item.id == stats.EquippedArmorId && !string.IsNullOrEmpty(stats.EquippedArmorId)))
                 {
                     GUI.Label(new Rect(sr.x + 4f, sr.y + 2f, 20f, 18f), "E", _titleStyle);
                 }
@@ -370,7 +371,9 @@ public class GameHUD25D : MonoBehaviour
             GUI.Label(new Rect(detail.x + 12f, detail.y + 84f, detail.width - 24f, 24f), item.displayName, _titleStyle);
             string catLabel = item.category == PlayerInventoryStatus25D.ItemCategory.Weapon
                 ? $"Vũ khí • +{item.attackBonus} ATK"
-                : (item.category == PlayerInventoryStatus25D.ItemCategory.Consumable ? "Vật phẩm tiêu hao" : "Vật phẩm quan trọng");
+                : (item.category == PlayerInventoryStatus25D.ItemCategory.Armor
+                    ? (item.maxHpBonus > 0 ? $"Giáp • +{item.defenseBonus} DEF • +{item.maxHpBonus} HP" : $"Giáp • +{item.defenseBonus} DEF")
+                    : (item.category == PlayerInventoryStatus25D.ItemCategory.Consumable ? "Vật phẩm tiêu hao" : "Vật phẩm quan trọng"));
             GUI.Label(new Rect(detail.x + 12f, detail.y + 108f, detail.width - 24f, 20f), catLabel, _mutedStyle);
             GUI.Label(new Rect(detail.x + 12f, detail.y + 132f, detail.width - 24f, Mathf.Max(48f, detail.height - 190f)), item.description, _textStyle);
 
@@ -378,7 +381,9 @@ public class GameHUD25D : MonoBehaviour
             {
                 string btnLabel = item.category == PlayerInventoryStatus25D.ItemCategory.Weapon
                     ? (stats.EquippedWeaponId == item.id ? "Tháo vũ khí" : "Trang bị")
-                    : "Sử dụng";
+                    : (item.category == PlayerInventoryStatus25D.ItemCategory.Armor
+                        ? (stats.EquippedArmorId == item.id ? "Tháo giáp" : "Mặc giáp")
+                        : "Sử dụng");
                 if (GUI.Button(new Rect(detail.x + 14f, detail.yMax - 44f, detail.width - 28f, 32f), btnLabel, _btnStyle))
                 {
                     string msg = stats.UseOrEquipItem(_selectedSlot);
@@ -417,18 +422,12 @@ public class GameHUD25D : MonoBehaviour
         float infoX = panel.x + 132f;
         float infoW = panel.xMax - infoX - 18f;
         GUI.Label(new Rect(infoX, panel.y + 56f, infoW, 24f), $"{stats.CharacterName}  •  Lv.{stats.Level}", _titleStyle);
-        string outfitName = animator == null
-            ? "Đồ chiến thuật đen"
-            : (animator.CurrentOutfit == PlayerSpriteAnimator25D.OutfitType.BrownJacket
-                ? "Áo khoác nâu"
-                : (animator.CurrentOutfit == PlayerSpriteAnimator25D.OutfitType.CodeHoodie
-                    ? "Áo hoodie I ♥ CODE"
-                    : "Đồ chiến thuật đen"));
+        string outfitName = animator == null ? "Đồ chiến thuật đen" : animator.ActiveOutfitDisplayName;
         string zoneLabel = zoneManager != null ? zoneManager.CurrentZoneLabel : "Trong nhà";
         GUI.Label(new Rect(infoX, panel.y + 84f, infoW, 20f), $"Trang phục: {outfitName}", _textStyle);
         GUI.Label(new Rect(infoX, panel.y + 106f, infoW, 20f), $"Vũ khí: {stats.EquippedWeaponName}", _textStyle);
-        GUI.Label(new Rect(infoX, panel.y + 128f, infoW, 20f), $"VNĐ: {stats.Money:N0}đ  •  Fantasia: {stats.FantasiaGold:N0} G", _mutedStyle);
-        GUI.Label(new Rect(infoX, panel.y + 146f, infoW, 18f), $"Khu vực: {zoneLabel}", _mutedStyle);
+        GUI.Label(new Rect(infoX, panel.y + 128f, infoW, 20f), $"Giáp: {stats.EquippedArmorName}", _mutedStyle);
+        GUI.Label(new Rect(infoX, panel.y + 148f, infoW, 18f), $"Khu vực: {zoneLabel}", _mutedStyle);
 
         float bx = panel.x + 20f;
         float bw = panel.width - 40f;
@@ -446,9 +445,12 @@ public class GameHUD25D : MonoBehaviour
 
     private Texture2D GetCurrentPortrait()
     {
-        if (animator != null && animator.CurrentOutfit == PlayerSpriteAnimator25D.OutfitType.BrownJacket && portraitBrown != null)
+        if (animator != null)
         {
-            return portraitBrown;
+            OutfitDefinition25D def = animator.ActiveOutfitDef;
+            if (def != null && def.portrait != null) return def.portrait;
+            if (animator.CurrentOutfit == PlayerSpriteAnimator25D.OutfitType.BrownJacket && portraitBrown != null)
+                return portraitBrown;
         }
         return portraitBlack;
     }

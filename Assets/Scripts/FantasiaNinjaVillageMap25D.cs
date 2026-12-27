@@ -165,10 +165,13 @@ public class FantasiaNinjaVillageMap25D : MonoBehaviour
             }
         }
 
-        // 2. Fortified Village Entry Gate (returns to Sakura Japan map!)
+        // 2. Fortified Village Entry Gate (faces SW across the SW-NE stone avenue, returning to Sakura Japan!)
         if (gateSprite != null)
         {
-            CreateDepthSorted("Ninja_Entry_Gate", props, gateSprite, GridToLocal(entryGateGrid.x, entryGateGrid.y), 1.18f);
+            GameObject gateGo = CreateSprite("Ninja_Entry_Gate", props, gateSprite, GridToLocal(entryGateGrid.x, entryGateGrid.y), 1.18f,
+                -Mathf.RoundToInt(GridToLocal(entryGateGrid.x, entryGateGrid.y).y * sortScale));
+            if (gateGo != null && gateGo.TryGetComponent(out SpriteRenderer gateSr))
+                gateSr.flipX = true;
         }
 
         // 3. Towering Kage / Hokage Shinobi Mansion & Dojo Citadel

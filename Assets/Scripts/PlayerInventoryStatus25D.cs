@@ -11,9 +11,10 @@ public class PlayerInventoryStatus25D : MonoBehaviour
 {
     public enum ItemCategory
     {
-        Weapon,
-        Consumable,
-        KeyItem
+        Weapon = 0,
+        Consumable = 1,
+        KeyItem = 2,
+        Armor = 3
     }
 
     [Serializable]
@@ -25,6 +26,9 @@ public class PlayerInventoryStatus25D : MonoBehaviour
         public ItemCategory category;
         public int quantity = 1;
         public int attackBonus;
+        public int defenseBonus;
+        public int maxHpBonus;
+        public string outfitId;
         public int healHp;
         public int restoreStamina;
         public int restoreHunger;
@@ -50,6 +54,7 @@ public class PlayerInventoryStatus25D : MonoBehaviour
     [Header("Inventory")]
     [SerializeField] private int maxSlots = 12;
     [SerializeField] private string equippedWeaponId = "";
+    [SerializeField] private string equippedArmorId = "";
     [SerializeField] private List<InventoryItem> items = new List<InventoryItem>();
 
     [Header("Default Item Icons")]
@@ -60,7 +65,14 @@ public class PlayerInventoryStatus25D : MonoBehaviour
     public int Exp => exp;
     public int ExpToNext => expToNext;
     public int Hp => hp;
-    public int MaxHp => maxHp;
+    public int MaxHp
+    {
+        get
+        {
+            InventoryItem a = FindItem(equippedArmorId);
+            return maxHp + (a != null ? a.maxHpBonus : 0);
+        }
+    }
     public int Stamina => stamina;
     public int MaxStamina => maxStamina;
     public int Hunger => hunger;
@@ -69,13 +81,19 @@ public class PlayerInventoryStatus25D : MonoBehaviour
     public int Money => money;
     public int FantasiaGold => fantasiaGold;
     public string EquippedWeaponId => equippedWeaponId;
+    public string EquippedArmorId => equippedArmorId;
     public IReadOnlyList<InventoryItem> Items => items;
 
     public bool HasEquippedWeapon => !string.IsNullOrEmpty(equippedWeaponId);
+    public bool HasEquippedArmor => !string.IsNullOrEmpty(equippedArmorId);
     public bool IsDead => hp <= 0;
 
     /// <summary>Raised once when HP transitions from > 0 to 0.</summary>
     public event Action OnPlayerDied;
+    /// <summary>Raised whenever equipped weapon id changes (empty string = unarmed).</summary>
+    public event Action<string> OnWeaponChanged;
+    /// <summary>Raised whenever equipped armor outfit id changes (empty string = no armor override).</summary>
+    public event Action<string> OnArmorOutfitChanged;
 
     public int TotalAttack
     {
@@ -86,7 +104,14 @@ public class PlayerInventoryStatus25D : MonoBehaviour
         }
     }
 
-    public int TotalDefense => baseDefense;
+    public int TotalDefense
+    {
+        get
+        {
+            InventoryItem a = FindItem(equippedArmorId);
+            return baseDefense + (a != null ? a.defenseBonus : 0);
+        }
+    }
 
     public string EquippedWeaponName
     {
@@ -94,6 +119,15 @@ public class PlayerInventoryStatus25D : MonoBehaviour
         {
             InventoryItem w = FindItem(equippedWeaponId);
             return w != null ? w.displayName : "Tay không";
+        }
+    }
+
+    public string EquippedArmorName
+    {
+        get
+        {
+            InventoryItem a = FindItem(equippedArmorId);
+            return a != null ? a.displayName : "Không có";
         }
     }
 
@@ -157,8 +191,8 @@ public class PlayerInventoryStatus25D : MonoBehaviour
     public int TakeDamage(int rawDamage)
     {
         if (hp <= 0) return 0;
-        int dmg = Mathf.Max(1, rawDamage - baseDefense);
-        hp = Mathf.Clamp(hp - dmg, 0, maxHp);
+        int dmg = Mathf.Max(1, rawDamage - TotalDefense);
+        hp = Mathf.Clamp(hp - dmg, 0, MaxHp);
         if (hp <= 0)
         {
             OnPlayerDied?.Invoke();
@@ -168,7 +202,7 @@ public class PlayerInventoryStatus25D : MonoBehaviour
 
     public void ReviveFull()
     {
-        hp = maxHp;
+        hp = MaxHp;
         stamina = maxStamina;
         hunger = Mathf.Max(hunger, Mathf.RoundToInt(maxHunger * 0.5f));
     }
@@ -294,10 +328,28 @@ public class PlayerInventoryStatus25D : MonoBehaviour
             if (equippedWeaponId == item.id)
             {
                 equippedWeaponId = "";
+                OnWeaponChanged?.Invoke("");
                 return $"Đã tháo: {item.displayName}";
             }
             equippedWeaponId = item.id;
+            OnWeaponChanged?.Invoke(equippedWeaponId);
             return $"Đã trang bị: {item.displayName} (+{item.attackBonus} ATK)";
+        }
+
+        if (item.category == ItemCategory.Armor)
+        {
+            if (equippedArmorId == item.id)
+            {
+                equippedArmorId = "";
+                hp = Mathf.Clamp(hp, 1, MaxHp);
+                OnArmorOutfitChanged?.Invoke("");
+                return $"Đã tháo giáp: {item.displayName}";
+            }
+            equippedArmorId = item.id;
+            hp = Mathf.Clamp(hp + Mathf.Max(0, item.maxHpBonus), 1, MaxHp);
+            OnArmorOutfitChanged?.Invoke(item.outfitId ?? "");
+            string bonus = item.maxHpBonus > 0 ? $" (+{item.defenseBonus} DEF, +{item.maxHpBonus} HP)" : $" (+{item.defenseBonus} DEF)";
+            return $"Đã mặc giáp: {item.displayName}{bonus}";
         }
 
         if (item.category == ItemCategory.Consumable)
@@ -326,6 +378,9 @@ public class PlayerInventoryStatus25D : MonoBehaviour
         public int category;
         public int quantity;
         public int attackBonus;
+        public int defenseBonus;
+        public int maxHpBonus;
+        public string outfitId;
         public int healHp;
         public int restoreStamina;
         public int restoreHunger;
@@ -349,6 +404,7 @@ public class PlayerInventoryStatus25D : MonoBehaviour
         public int money;
         public int fantasiaGold;
         public string equippedWeaponId;
+        public string equippedArmorId;
         public List<SavedItemRecord> items = new List<SavedItemRecord>();
     }
 
@@ -370,7 +426,8 @@ public class PlayerInventoryStatus25D : MonoBehaviour
             baseDefense = baseDefense,
             money = money,
             fantasiaGold = fantasiaGold,
-            equippedWeaponId = equippedWeaponId
+            equippedWeaponId = equippedWeaponId,
+            equippedArmorId = equippedArmorId
         };
         for (int i = 0; i < items.Count; i++)
         {
@@ -383,6 +440,9 @@ public class PlayerInventoryStatus25D : MonoBehaviour
                 category = (int)it.category,
                 quantity = it.quantity,
                 attackBonus = it.attackBonus,
+                defenseBonus = it.defenseBonus,
+                maxHpBonus = it.maxHpBonus,
+                outfitId = it.outfitId,
                 healHp = it.healHp,
                 restoreStamina = it.restoreStamina,
                 restoreHunger = it.restoreHunger
@@ -420,6 +480,7 @@ public class PlayerInventoryStatus25D : MonoBehaviour
         money = Mathf.Max(0, data.money);
         fantasiaGold = Mathf.Max(0, data.fantasiaGold);
         equippedWeaponId = data.equippedWeaponId ?? "";
+        equippedArmorId = data.equippedArmorId ?? "";
 
         items.Clear();
         if (data.items != null)
@@ -437,6 +498,9 @@ public class PlayerInventoryStatus25D : MonoBehaviour
                     category = (ItemCategory)rec.category,
                     quantity = Mathf.Max(1, rec.quantity),
                     attackBonus = rec.attackBonus,
+                    defenseBonus = rec.defenseBonus,
+                    maxHpBonus = rec.maxHpBonus,
+                    outfitId = rec.outfitId,
                     healHp = rec.healHp,
                     restoreStamina = rec.restoreStamina,
                     restoreHunger = rec.restoreHunger,
@@ -444,6 +508,10 @@ public class PlayerInventoryStatus25D : MonoBehaviour
                 });
             }
         }
+        hp = Mathf.Clamp(hp, 1, MaxHp);
+        InventoryItem eqArmor = FindItem(equippedArmorId);
+        OnWeaponChanged?.Invoke(equippedWeaponId);
+        OnArmorOutfitChanged?.Invoke(eqArmor != null ? (eqArmor.outfitId ?? "") : "");
     }
 
     public void ResetForNewGame()
@@ -462,6 +530,9 @@ public class PlayerInventoryStatus25D : MonoBehaviour
         money = 5000000;
         fantasiaGold = 0;
         equippedWeaponId = "";
+        equippedArmorId = "";
+        OnWeaponChanged?.Invoke("");
+        OnArmorOutfitChanged?.Invoke("");
         items.Clear();
         items.Add(new InventoryItem
         {

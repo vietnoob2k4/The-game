@@ -65,12 +65,8 @@ public class WardrobeInteract25D : MonoBehaviour
     private void CycleOutfit()
     {
         if (playerAnimator == null) return;
-        PlayerSpriteAnimator25D.OutfitType outfit = playerAnimator.ToggleOutfit();
-        _toastText = outfit == PlayerSpriteAnimator25D.OutfitType.BrownJacket
-            ? "Đã đổi trang phục: Áo khoác nâu"
-            : (outfit == PlayerSpriteAnimator25D.OutfitType.CodeHoodie
-                ? "Đã đổi trang phục: Hoodie I ♥ CODE"
-                : "Đã đổi trang phục: Đồ chiến thuật đen");
+        playerAnimator.ToggleOutfit();
+        _toastText = $"Đã đổi trang phục: {playerAnimator.ActiveOutfitDisplayName}";
         _toastTimer = 2.0f;
     }
 

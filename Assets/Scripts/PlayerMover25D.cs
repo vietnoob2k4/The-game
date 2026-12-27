@@ -22,7 +22,14 @@ public class PlayerMover25D : MonoBehaviour
     [SerializeField] private FantasiaHouseMap25D fantasiaHouseTileMap;
     [SerializeField] private FantasiaCastleInteriorMap25D castleTileMap;
     [SerializeField] private FantasiaJapanMap25D japanTileMap;
+    [SerializeField] private FantasiaMikoShrineMap25D mikoShrineTileMap;
     [SerializeField] private FantasiaNinjaVillageMap25D ninjaTileMap;
+    [SerializeField] private FantasiaSkeletonRealmMap25D skeletonTileMap;
+    [SerializeField] private FantasiaIceForestMap25D iceForestTileMap;
+    [SerializeField] private FantasiaIceCityMap25D iceCityTileMap;
+    [SerializeField] private FantasiaBeachMap25D beachTileMap;
+    [SerializeField] private FantasiaChinaMap25D chinaTileMap;
+    [SerializeField] private FantasiaReserveVaultMap25D reserveVaultTileMap;
     [SerializeField] private FantasiaCaveMap25D caveTileMap;
     [SerializeField] private FantasiaDemonRealmMap25D demonRealmTileMap;
     [SerializeField] private SpriteRenderer spriteRenderer;
@@ -92,13 +99,27 @@ public class PlayerMover25D : MonoBehaviour
                                                 ? castleTileMap.ClampMove(current, delta)
                                                 : (japanTileMap != null
                                                     ? japanTileMap.ClampMove(current, delta)
-                                                    : (ninjaTileMap != null
-                                                        ? ninjaTileMap.ClampMove(current, delta)
-                                                        : (caveTileMap != null
-                                                            ? caveTileMap.ClampMove(current, delta)
-                                                            : (demonRealmTileMap != null
-                                                                ? demonRealmTileMap.ClampMove(current, delta)
-                                                                : (walkBounds != null ? walkBounds.ClampMove(current, delta) : current + delta))))))))))));
+                                                    : (mikoShrineTileMap != null
+                                                        ? mikoShrineTileMap.ClampMove(current, delta)
+                                                        : (ninjaTileMap != null
+                                                            ? ninjaTileMap.ClampMove(current, delta)
+                                                            : (skeletonTileMap != null
+                                                                ? skeletonTileMap.ClampMove(current, delta)
+                                                                : (iceForestTileMap != null
+                                                                    ? iceForestTileMap.ClampMove(current, delta)
+                                                                    : (iceCityTileMap != null
+                                                                        ? iceCityTileMap.ClampMove(current, delta)
+                                                                        : (beachTileMap != null
+                                                                            ? beachTileMap.ClampMove(current, delta)
+                                                                            : (chinaTileMap != null
+                                                                                ? chinaTileMap.ClampMove(current, delta)
+                                                                                : (reserveVaultTileMap != null
+                                                                                    ? reserveVaultTileMap.ClampMove(current, delta)
+                                                                                    : (caveTileMap != null
+                                                                                        ? caveTileMap.ClampMove(current, delta)
+                                                                                        : (demonRealmTileMap != null
+                                                                                            ? demonRealmTileMap.ClampMove(current, delta)
+                                                                                            : (walkBounds != null ? walkBounds.ClampMove(current, delta) : current + delta)))))))))))))))))));
                 transform.localPosition = new Vector3(next.x, next.y, 0f);
             }
             else
@@ -183,9 +204,44 @@ public class PlayerMover25D : MonoBehaviour
         japanTileMap = tileMap;
     }
 
+    public void SetMikoShrineTileMap(FantasiaMikoShrineMap25D tileMap)
+    {
+        mikoShrineTileMap = tileMap;
+    }
+
     public void SetNinjaTileMap(FantasiaNinjaVillageMap25D tileMap)
     {
         ninjaTileMap = tileMap;
+    }
+
+    public void SetSkeletonTileMap(FantasiaSkeletonRealmMap25D tileMap)
+    {
+        skeletonTileMap = tileMap;
+    }
+
+    public void SetIceForestTileMap(FantasiaIceForestMap25D tileMap)
+    {
+        iceForestTileMap = tileMap;
+    }
+
+    public void SetIceCityTileMap(FantasiaIceCityMap25D tileMap)
+    {
+        iceCityTileMap = tileMap;
+    }
+
+    public void SetBeachTileMap(FantasiaBeachMap25D tileMap)
+    {
+        beachTileMap = tileMap;
+    }
+
+    public void SetChinaTileMap(FantasiaChinaMap25D tileMap)
+    {
+        chinaTileMap = tileMap;
+    }
+
+    public void SetReserveVaultTileMap(FantasiaReserveVaultMap25D tileMap)
+    {
+        reserveVaultTileMap = tileMap;
     }
 
     public void SetCaveTileMap(FantasiaCaveMap25D tileMap)

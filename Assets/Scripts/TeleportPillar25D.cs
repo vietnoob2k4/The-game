@@ -193,7 +193,8 @@ public class TeleportPillar25D : MonoBehaviour
         GUI.DrawTexture(new Rect(0f, 0f, sw, sh), _backdropTex);
 
         float pw = Mathf.Min(500f, sw - 40f);
-        int count = allWaypoints != null ? allWaypoints.Length : 0;
+        WaypointEntry[] list = GetEffectiveWaypoints();
+        int count = list.Length;
         float rowH = 58f;
         float contentH = count * (rowH + 8f);
         float maxListH = Mathf.Min(360f, sh - 210f);
@@ -263,7 +264,7 @@ public class TeleportPillar25D : MonoBehaviour
 
         for (int i = 0; i < count; i++)
         {
-            WaypointEntry wp = allWaypoints[i];
+            WaypointEntry wp = list[i];
             bool isHere = wp.id == waypointId;
             bool isLocked = ZoneTransitionManager25D.IsContentGatedZone(wp.zone) && !GameSaveSystem25D.IsAllowContentsEnabled;
             Rect r = new Rect(0f, i * (rowH + 8f), scrollInner.width, rowH);
@@ -307,6 +308,36 @@ public class TeleportPillar25D : MonoBehaviour
         {
             CloseModal();
         }
+    }
+
+    private WaypointEntry[] GetEffectiveWaypoints()
+    {
+        int baseLen = allWaypoints != null ? allWaypoints.Length : 0;
+        bool hasVault = false;
+        for (int i = 0; i < baseLen; i++)
+        {
+            if (allWaypoints[i].zone == ZoneTransitionManager25D.ActiveZone.FantasiaReserveVault)
+            {
+                hasVault = true;
+                break;
+            }
+        }
+        if (hasVault) return allWaypoints;
+
+        FantasiaReserveVaultMap25D vaultMap = FindAnyObjectByType<FantasiaReserveVaultMap25D>(FindObjectsInactive.Include);
+        if (vaultMap == null) return allWaypoints ?? Array.Empty<WaypointEntry>();
+
+        WaypointEntry[] extended = new WaypointEntry[baseLen + 1];
+        for (int i = 0; i < baseLen; i++) extended[i] = allWaypoints[i];
+        extended[baseLen] = new WaypointEntry
+        {
+            id = "TP_Reserve_Vault",
+            label = "Điện Lưu Trữ (Kho Nhân Vật)",
+            region = "Chỉ đến bằng dịch chuyển",
+            zone = ZoneTransitionManager25D.ActiveZone.FantasiaReserveVault,
+            arrivalLocalPos = vaultMap.SpawnLocalPosition
+        };
+        return extended;
     }
 
     private void InitTextures()

@@ -42,6 +42,7 @@ public class GameSaveSystem25D : MonoBehaviour
         public float playerY;
         public int facingDir;
         public int outfitType;
+        public string equippedOutfitId;
 
         public PlayerInventoryStatus25D.PlayerStatsSaveData stats;
         public List<string> visitedZones = new List<string>();
@@ -326,6 +327,7 @@ public class GameSaveSystem25D : MonoBehaviour
                 playerY = playerMover != null ? playerMover.transform.localPosition.y : 0f,
                 facingDir = playerAnimator != null ? (int)playerAnimator.CurrentFacing : 0,
                 outfitType = playerAnimator != null ? (int)playerAnimator.CurrentOutfit : 0,
+                equippedOutfitId = playerAnimator != null ? playerAnimator.WardrobeOutfitId : "",
                 stats = inventory != null ? inventory.ExportSaveData() : new PlayerInventoryStatus25D.PlayerStatsSaveData(),
                 visitedZones = new List<string>(_visitedZones)
             };
@@ -397,7 +399,10 @@ public class GameSaveSystem25D : MonoBehaviour
         }
         if (playerAnimator != null)
         {
-            playerAnimator.SetOutfit((PlayerSpriteAnimator25D.OutfitType)Mathf.Clamp(data.outfitType, 0, 2));
+            if (!string.IsNullOrEmpty(data.equippedOutfitId))
+                playerAnimator.SetOutfitById(data.equippedOutfitId);
+            else
+                playerAnimator.SetOutfit((PlayerSpriteAnimator25D.OutfitType)Mathf.Clamp(data.outfitType, 0, 2));
         }
 
         // Restore companions before/after swapping zone

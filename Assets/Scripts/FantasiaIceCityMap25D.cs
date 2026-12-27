@@ -1,0 +1,410 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// Grand 72x72 isometric Frozen City ("Thành phố Băng Giá") accessed from the eastern
+/// corner road of Rừng Băng Giá (grid 70.5, 40.0).
+/// Features:
+/// - Frost-white marble avenues, central crystal fountain square, royal citadel terrace
+/// - Twin frozen crystal canals spanned by 4 arched snow-dusted bridges
+/// - Towering Glacier Ice Palace (ice_castle) crowning the northern terrace
+/// - 14 snow-roofed frost townhouses + 4 cozy outer winter cabins with warm amber windows
+/// - Glowing ice lanterns, crystal spires, marble benches, urns & outer white-snow forest park
+/// - Gentle continuous snowfall overlay (FrostSnowFall25D).
+/// </summary>
+[DisallowMultipleComponent]
+public class FantasiaIceCityMap25D : MonoBehaviour
+{
+    [Header("Map Size")]
+    [SerializeField, Min(40)] private int mapWidth = 72;
+    [SerializeField, Min(40)] private int mapHeight = 72;
+    [SerializeField] private int seed = 20261228;
+
+    [Header("Tile Spacing (2:1 Isometric)")]
+    [SerializeField] private float tileStepX = 0.94f;
+    [SerializeField] private float tileStepY = 0.47f;
+    [SerializeField] private float sortScale = 100f;
+
+    [Header("Terrain & White Flora")]
+    [SerializeField] private Material spriteMaterial;
+    [SerializeField] private Sprite[] groundSprites;
+    [SerializeField] private Sprite plazaSprite;
+    [SerializeField] private Sprite pathSprite;
+    [SerializeField] private Sprite waterSprite;
+    [SerializeField] private Sprite[] treeSprites;
+    [SerializeField] private Sprite[] decorSprites;
+
+    [Header("Ice City Architecture & Props")]
+    [SerializeField] private Sprite gateSprite;
+    [SerializeField] private Sprite castleSprite;
+    [SerializeField] private Sprite townhouseSprite;
+    [SerializeField] private Sprite cabinSprite;
+    [SerializeField] private Sprite fountainSprite;
+    [SerializeField] private Sprite bridgeSprite;
+    [SerializeField] private Sprite crystalSprite;
+    [SerializeField] private Sprite lanternSprite;
+    [SerializeField] private Sprite benchSprite;
+    [SerializeField] private Sprite urnSprite;
+
+    [Header("Key Coordinates")]
+    [SerializeField] private Vector2 entryGateGrid = new Vector2(36f, 64.5f);
+    [SerializeField] private Vector2 spawnGrid = new Vector2(36f, 60.5f);
+    [SerializeField] private Vector2 fountainGrid = new Vector2(36f, 36.0f);
+    [SerializeField] private Vector2 castleGrid = new Vector2(36f, 13.0f);
+
+    private const string GeneratedContainerName = "GeneratedIceCity";
+    private Transform _cachedExitGate;
+    private Transform _cachedBeachGate;
+    private readonly List<Rect> _blockedRects = new List<Rect>();
+    private bool _boundsBuilt;
+
+    public int MapWidth => mapWidth;
+    public int MapHeight => mapHeight;
+    public Vector2 SpawnLocalPosition => GridToLocal(spawnGrid.x, spawnGrid.y);
+    public Vector2 CastleLocalPosition => GridToLocal(castleGrid.x, castleGrid.y);
+    public Vector2 FountainLocalPosition => GridToLocal(fountainGrid.x, fountainGrid.y);
+
+    public Vector2 BeachGateLocalPosition
+    {
+        get
+        {
+            if (_cachedBeachGate == null)
+                _cachedBeachGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/IceCity_To_Beach_Gate");
+            if (_cachedBeachGate != null)
+                return new Vector2(_cachedBeachGate.localPosition.x, _cachedBeachGate.localPosition.y);
+            return GridToLocal(62.5f, 10.5f);
+        }
+    }
+
+    public Vector2 BeachExitSpawnLocalPosition => BeachGateLocalPosition + new Vector2(-1.10f, -0.88f);
+
+    public Vector2 ExitGateLocalPosition
+    {
+        get
+        {
+            if (_cachedExitGate == null)
+                _cachedExitGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/IceCity_Exit_Gate");
+            if (_cachedExitGate != null)
+                return new Vector2(_cachedExitGate.localPosition.x, _cachedExitGate.localPosition.y);
+            return GridToLocal(entryGateGrid.x, entryGateGrid.y);
+        }
+    }
+
+    private void Awake()
+    {
+        _cachedExitGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/IceCity_Exit_Gate");
+        EnsureBounds();
+    }
+
+    public Vector2 GridToLocal(float gx, float gy)
+    {
+        float cx = gx - mapWidth * 0.5f;
+        float cy = gy - mapHeight * 0.5f;
+        return new Vector2((cx - cy) * (tileStepX * 0.5f), -(cx + cy) * (tileStepY * 0.5f));
+    }
+
+    public Vector2 LocalToGrid(Vector2 localPos)
+    {
+        float cx = (localPos.x / (tileStepX * 0.5f) - localPos.y / (tileStepY * 0.5f)) * 0.5f;
+        float cy = (-localPos.x / (tileStepX * 0.5f) - localPos.y / (tileStepY * 0.5f)) * 0.5f;
+        return new Vector2(cx + mapWidth * 0.5f, cy + mapHeight * 0.5f);
+    }
+
+    public void BuildIceCity()
+    {
+        Transform existing = transform.Find(GeneratedContainerName);
+        if (existing != null)
+        {
+            if (Application.isPlaying) Destroy(existing.gameObject);
+            else DestroyImmediate(existing.gameObject);
+        }
+
+        if (groundSprites == null || groundSprites.Length == 0)
+        {
+            Debug.LogWarning("[FantasiaIceCityMap25D] Missing snow groundSprites.");
+            return;
+        }
+
+        GameObject root = new GameObject(GeneratedContainerName);
+        root.transform.SetParent(transform, false);
+        Transform terrain = new GameObject("Terrain").transform;
+        terrain.SetParent(root.transform, false);
+        Transform props = new GameObject("StructuresAndFlora").transform;
+        props.SetParent(root.transform, false);
+
+        System.Random rng = new System.Random(seed);
+        int cx = mapWidth / 2;
+
+        // 1. Lay glistening 72x72 frost-marble avenues, plazas, canals & snowy park perimeter
+        for (int sum = 0; sum <= (mapWidth - 1) + (mapHeight - 1); sum++)
+        {
+            int sx = Mathf.Max(0, sum - (mapHeight - 1));
+            int ex = Mathf.Min(mapWidth - 1, sum);
+            for (int gx = sx; gx <= ex; gx++)
+            {
+                int gy = sum - gx;
+                Vector2 pos = GridToLocal(gx, gy);
+                int order = -20000 + sum * 2;
+
+                bool isSouthCanal = gy >= 49 && gy <= 51;
+                bool isNorthCanal = gy >= 22 && gy <= 24;
+                bool onBridgeS = Mathf.Abs(gx - cx) <= 3 && isSouthCanal;
+                bool onBridgeNW = Mathf.Abs(gx - 18) <= 2 && isNorthCanal;
+                bool onBridgeNC = Mathf.Abs(gx - cx) <= 3 && isNorthCanal;
+                bool onBridgeNE = Mathf.Abs(gx - 54) <= 2 && isNorthCanal;
+                bool isWater = ((isSouthCanal && !onBridgeS) ||
+                                (isNorthCanal && !onBridgeNW && !onBridgeNC && !onBridgeNE)) && waterSprite != null;
+
+                bool isGrandAvenue = Mathf.Abs(gx - cx) <= 3 && gy >= 14 && gy <= 66;
+                bool isCrossMid = Mathf.Abs(gy - 36) <= 2 && gx >= 10 && gx <= 62;
+                bool isWestSt = Mathf.Abs(gx - 18) <= 1 && gy >= 16 && gy <= 46;
+                bool isEastSt = Mathf.Abs(gx - 54) <= 1 && gy >= 16 && gy <= 46;
+
+                bool isCastlePlaza = Mathf.Abs(gx - cx) <= 11 && gy >= 7 && gy <= 21;
+                bool isCenterSquare = Mathf.Abs(gx - cx) <= 9 && gy >= 29 && gy <= 43;
+                bool isWestDistrict = gx >= 10 && gx <= 25 && gy >= 29 && gy <= 44;
+                bool isEastDistrict = gx >= 47 && gx <= 62 && gy >= 29 && gy <= 44;
+                bool isGateYard = Mathf.Abs(gx - cx) <= 7 && gy >= 56 && gy <= 66;
+                bool isBeachRoad = gx >= 53 && gx <= 64 && gy >= 9 && gy <= 16;
+
+                Sprite tile;
+                if (isWater)
+                {
+                    tile = waterSprite;
+                }
+                else if ((isCastlePlaza || isCenterSquare || isGateYard) && plazaSprite != null)
+                {
+                    tile = plazaSprite;
+                }
+                else if ((isGrandAvenue || isCrossMid || isWestSt || isEastSt || isBeachRoad ||
+                          isWestDistrict || isEastDistrict ||
+                          onBridgeS || onBridgeNW || onBridgeNC || onBridgeNE) && (pathSprite != null || plazaSprite != null))
+                {
+                    tile = pathSprite != null ? pathSprite : plazaSprite;
+                }
+                else
+                {
+                    tile = groundSprites[rng.Next(groundSprites.Length)];
+                }
+
+                CreateSprite($"IC_{gx}_{gy}", terrain, tile, pos, 1f, order);
+            }
+        }
+
+        // 2. Frost-Marble Entry Gate (native SW orientation facing out of the city avenue)
+        if (gateSprite != null)
+        {
+            CreateDepthSorted("IceCity_Exit_Gate", props, gateSprite, GridToLocal(entryGateGrid.x, entryGateGrid.y), 1.18f);
+        }
+
+        // 3. Towering Glacier Ice Palace crowning the north terrace
+        if (castleSprite != null)
+        {
+            CreateDepthSorted("IceCity_Royal_Palace", props, castleSprite, GridToLocal(castleGrid.x, castleGrid.y), 1.24f);
+        }
+
+        // 4. Grand Frozen Crystal Fountain centerpiece
+        if (fountainSprite != null)
+        {
+            CreateDepthSorted("IceCity_Central_Fountain", props, fountainSprite, GridToLocal(fountainGrid.x, fountainGrid.y), 1.06f);
+        }
+
+        // 5. Four Snow-Dusted Arched Bridges spanning both frozen canals
+        if (bridgeSprite != null)
+        {
+            CreateDepthSorted("IceCity_Bridge_S", props, bridgeSprite, GridToLocal(cx, 50.0f), 1.24f);
+            CreateDepthSorted("IceCity_Bridge_NW", props, bridgeSprite, GridToLocal(18f, 23.0f), 1.18f);
+            CreateDepthSorted("IceCity_Bridge_NC", props, bridgeSprite, GridToLocal(cx, 23.0f), 1.24f);
+            CreateDepthSorted("IceCity_Bridge_NE", props, bridgeSprite, GridToLocal(54f, 23.0f), 1.18f);
+        }
+
+        // 6. 14 Frost Townhouses lining West, East & South avenues
+        if (townhouseSprite != null)
+        {
+            Vector2[] houses =
+            {
+                // West Quarter
+                new Vector2(13f, 32f), new Vector2(22f, 32f),
+                new Vector2(13f, 41f), new Vector2(22f, 41f),
+                // East Quarter
+                new Vector2(50f, 32f), new Vector2(59f, 32f),
+                new Vector2(50f, 41f), new Vector2(59f, 41f),
+                // North Citadel Flank Manors
+                new Vector2(16f, 15f), new Vector2(23f, 15f),
+                new Vector2(49f, 15f), new Vector2(56f, 15f),
+                // South Market Gatehouses
+                new Vector2(26f, 57f), new Vector2(46f, 57f),
+            };
+            for (int i = 0; i < houses.Length; i++)
+            {
+                CreateDepthSorted($"IceCity_Townhouse_{i + 1}", props, townhouseSprite, GridToLocal(houses[i].x, houses[i].y), 0.96f);
+            }
+        }
+
+        // 7. 4 Cozy Outer Winter Cabins nestled in snow-tree parks
+        if (cabinSprite != null)
+        {
+            Vector2[] cabins =
+            {
+                new Vector2(13f, 56f), new Vector2(59f, 56f),
+                new Vector2(10f, 18f), new Vector2(62f, 18f),
+            };
+            for (int i = 0; i < cabins.Length; i++)
+            {
+                CreateDepthSorted($"IceCity_Cabin_{i + 1}", props, cabinSprite, GridToLocal(cabins[i].x, cabins[i].y), 0.90f);
+            }
+        }
+
+        // 8. Radiant Ice Crystal Spires decorating Palace Terrace & Fountain Square
+        if (crystalSprite != null)
+        {
+            Vector2[] crystals =
+            {
+                new Vector2(cx - 8.5f, 16f), new Vector2(cx + 8.5f, 16f),
+                new Vector2(cx - 7.5f, 30f), new Vector2(cx + 7.5f, 30f),
+                new Vector2(cx - 7.5f, 42f), new Vector2(cx + 7.5f, 42f),
+                new Vector2(cx - 6.5f, 61f), new Vector2(cx + 6.5f, 61f),
+            };
+            for (int i = 0; i < crystals.Length; i++)
+            {
+                CreateDepthSorted($"IceCity_Crystal_{i + 1}", props, crystalSprite, GridToLocal(crystals[i].x, crystals[i].y), 0.88f);
+            }
+        }
+
+        // 9. Frosted Marble Benches & Snow Urns encircling the Central Fountain
+        if (benchSprite != null)
+        {
+            Vector2[] benches =
+            {
+                new Vector2(cx - 4.4f, 34f), new Vector2(cx + 4.4f, 34f),
+                new Vector2(cx - 4.4f, 38.2f), new Vector2(cx + 4.4f, 38.2f),
+            };
+            for (int i = 0; i < benches.Length; i++)
+            {
+                CreateDepthSorted($"IceCity_Bench_{i + 1}", props, benchSprite, GridToLocal(benches[i].x, benches[i].y), 0.72f);
+            }
+        }
+        if (urnSprite != null)
+        {
+            Vector2[] urns =
+            {
+                new Vector2(cx - 5.2f, 19.5f), new Vector2(cx + 5.2f, 19.5f),
+                new Vector2(cx - 5.2f, 31.2f), new Vector2(cx + 5.2f, 31.2f),
+                new Vector2(cx - 5.2f, 41.2f), new Vector2(cx + 5.2f, 41.2f),
+            };
+            for (int i = 0; i < urns.Length; i++)
+            {
+                CreateDepthSorted($"IceCity_Urn_{i + 1}", props, urnSprite, GridToLocal(urns[i].x, urns[i].y), 0.68f);
+            }
+        }
+
+        // 10. Glowing Frost-Cyan Lanterns along avenues & bridges
+        if (lanternSprite != null)
+        {
+            float[] lanYs = { 61.5f, 55.5f, 50.0f, 45.0f, 40.5f, 32.0f, 27.5f, 23.0f, 19.0f };
+            for (int i = 0; i < lanYs.Length; i++)
+            {
+                CreateDepthSorted($"IceCity_Lantern_L_{i}", props, lanternSprite, GridToLocal(cx - 4.0f, lanYs[i]), 0.68f);
+                CreateDepthSorted($"IceCity_Lantern_R_{i}", props, lanternSprite, GridToLocal(cx + 4.0f, lanYs[i]), 0.68f);
+            }
+        }
+
+        // 11. White Snow Trees & Frost Grass lining the outer winter park belt
+        for (int gx = 1; gx < mapWidth - 1; gx++)
+        {
+            for (int gy = 1; gy < mapHeight - 1; gy++)
+            {
+                bool outerRing = gx <= 6 || gy <= 5 || gx >= mapWidth - 7 || gy >= mapHeight - 6;
+                bool isCanal = (gy >= 48 && gy <= 52) || (gy >= 21 && gy <= 25);
+                bool inCityCore = (gx >= 9 && gx <= 63 && gy >= 27 && gy <= 46) ||
+                                  (Mathf.Abs(gx - cx) <= 13 && gy >= 6 && gy <= 23) ||
+                                  (Mathf.Abs(gx - cx) <= 9 && gy >= 54 && gy <= 67) ||
+                                  (Mathf.Abs(gx - cx) <= 5 && gy >= 10 && gy <= 67) ||
+                                  (gx >= 8 && gx <= 26 && gy >= 12 && gy <= 21) ||
+                                  (gx >= 46 && gx <= 66 && gy >= 8 && gy <= 21) ||
+                                  Vector2.Distance(new Vector2(gx, gy), new Vector2(26f, 57f)) <= 4.2f ||
+                                  Vector2.Distance(new Vector2(gx, gy), new Vector2(46f, 57f)) <= 4.2f ||
+                                  Vector2.Distance(new Vector2(gx, gy), new Vector2(13f, 56f)) <= 4.0f ||
+                                  Vector2.Distance(new Vector2(gx, gy), new Vector2(59f, 56f)) <= 4.0f;
+                if (isCanal || inCityCore) continue;
+
+                int roll = rng.Next(100);
+                Vector2 pos = GridToLocal(gx + (float)(rng.NextDouble() - 0.5f) * 0.35f, gy + (float)(rng.NextDouble() - 0.5f) * 0.25f);
+                if (treeSprites != null && treeSprites.Length > 0 && (outerRing ? roll < 76 : roll < 30))
+                {
+                    int tIdx = rng.Next(treeSprites.Length);
+                    CreateDepthSorted($"IceCityTree_{gx}_{gy}", props, treeSprites[tIdx], pos, 0.78f + (float)rng.NextDouble() * 0.30f);
+                }
+                else if (decorSprites != null && decorSprites.Length > 0 && roll >= 30 && roll < 68)
+                {
+                    CreateDepthSorted($"IceCityGrass_{gx}_{gy}", props, decorSprites[rng.Next(decorSprites.Length)], pos, 0.58f + (float)rng.NextDouble() * 0.26f);
+                }
+            }
+        }
+
+        _boundsBuilt = false;
+        EnsureBounds();
+    }
+
+    private void EnsureBounds()
+    {
+        if (_boundsBuilt) return;
+        _blockedRects.Clear();
+        // Royal Ice Palace footprint
+        _blockedRects.Add(new Rect(castleGrid.x - 5.2f, castleGrid.y - 4.0f, 10.4f, 6.2f));
+        // Central fountain basin
+        _blockedRects.Add(new Rect(fountainGrid.x - 1.9f, fountainGrid.y - 1.5f, 3.8f, 3.0f));
+        // South canal banks (open across center bridge cx +/- 3.2)
+        _blockedRects.Add(new Rect(0f, 49.1f, 32.8f, 2.0f));
+        _blockedRects.Add(new Rect(39.2f, 49.1f, 33.0f, 2.0f));
+        // North canal banks (open across 3 bridges: x=18, x=36, x=54)
+        _blockedRects.Add(new Rect(0f, 22.1f, 15.6f, 2.0f));
+        _blockedRects.Add(new Rect(20.4f, 22.1f, 12.6f, 2.0f));
+        _blockedRects.Add(new Rect(39.2f, 22.1f, 12.4f, 2.0f));
+        _blockedRects.Add(new Rect(56.4f, 22.1f, 16.0f, 2.0f));
+        _boundsBuilt = true;
+    }
+
+    public bool IsWalkableLocal(Vector2 localPos)
+    {
+        EnsureBounds();
+        Vector2 g = LocalToGrid(localPos);
+        if (g.x < 4.0f || g.x > mapWidth - 4.0f || g.y < 4.0f || g.y > mapHeight - 4.0f)
+            return false;
+        for (int i = 0; i < _blockedRects.Count; i++)
+        {
+            if (_blockedRects[i].Contains(g)) return false;
+        }
+        return true;
+    }
+
+    public Vector2 ClampMove(Vector2 currentLocal, Vector2 deltaLocal)
+    {
+        Vector2 tgt = currentLocal + deltaLocal;
+        if (IsWalkableLocal(tgt)) return tgt;
+        Vector2 sx = new Vector2(currentLocal.x + deltaLocal.x, currentLocal.y);
+        if (IsWalkableLocal(sx)) return sx;
+        Vector2 sy = new Vector2(currentLocal.x, currentLocal.y + deltaLocal.y);
+        if (IsWalkableLocal(sy)) return sy;
+        return currentLocal;
+    }
+
+    private GameObject CreateSprite(string n, Transform p, Sprite s, Vector2 pos, float sc, int order)
+    {
+        if (s == null) return null;
+        GameObject go = new GameObject(n);
+        go.transform.SetParent(p, false);
+        go.transform.localPosition = new Vector3(pos.x, pos.y, 0f);
+        go.transform.localScale = Vector3.one * sc;
+        SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = s;
+        if (spriteMaterial != null) sr.sharedMaterial = spriteMaterial;
+        sr.sortingOrder = order;
+        return go;
+    }
+
+    private void CreateDepthSorted(string n, Transform p, Sprite s, Vector2 pos, float sc)
+    {
+        CreateSprite(n, p, s, pos, sc, -Mathf.RoundToInt(pos.y * sortScale));
+    }
+}
