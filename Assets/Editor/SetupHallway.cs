@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 /// Rebuilds HallwayRoot using the Fantasia-style modular 2:1 isometric tilemap (20x6).
 /// Auto-runs once via [InitializeOnLoad] and can be re-run from Tools menu.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupHallway
 {
     private const string MarkerPath = "Library/SetupHallway_v1.done";

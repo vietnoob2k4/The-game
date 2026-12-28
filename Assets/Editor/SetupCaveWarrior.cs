@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 /// and places CaveWarrior_NPC ("Chiến binh Hang động") patrolling inside the Central
 /// War-Room Plaza of FantasiaCaveRoot. Players can interact [E] and invite her as a companion.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupCaveWarrior
 {
     private const string MarkerPath = "Library/SetupCaveWarrior_v1.done";

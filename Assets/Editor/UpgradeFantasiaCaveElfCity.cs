@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 /// Moon-Crystal Fountain, Glow Lamp, and cave-living Lumina Tree sprites, rebuilds GeneratedCave,
 /// and re-anchors all 7 cave NPCs onto verified obstacle-free Elf City avenues and plazas.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class UpgradeFantasiaCaveElfCity
 {
     private const string MarkerPath = "Library/UpgradeFantasiaCaveElfCity_v1.done";

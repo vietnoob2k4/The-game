@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 /// Non-destructively slices Assets/Sprites/Park/ParkBoySidewalkSheet.png (8x4) and adds
 /// ParkBoySidewalk_NPC walking along the front sidewalk promenade of ParkRoot.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupParkBoySidewalk
 {
     private const string MarkerPath = "Library/SetupParkBoySidewalk_v1.done";

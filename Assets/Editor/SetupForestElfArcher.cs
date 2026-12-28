@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 /// ("Nữ Cung Thủ Elf") standing at the cobblestone village square in FantasiaForestRoot
 /// beside the village well (grid 46.2, 34.4).
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupForestElfArcher
 {
     private const string MarkerPath = "Library/SetupForestElfArcher_v1.done";

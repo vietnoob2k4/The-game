@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 /// places Thợ máy Hùng and Vy phụ tùng (engine speed upgrades, service, heavy wrench),
 /// and wires ZoneTransitionManager25D.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupBikeShop
 {
     private const string MarkerPath = "Library/SetupBikeShop_v1.done";

@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 /// places the crimson-and-gold Paifang Gate at the east end of the wooden boardwalk in FantasiaBeachRoot
 /// (grid 70.0, 46.0, flipped to face NW back down the boardwalk), and wires ZoneTransitionManager25D.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupFantasiaChina
 {
     private const string MarkerPath = "Library/SetupFantasiaChina_v1.done";

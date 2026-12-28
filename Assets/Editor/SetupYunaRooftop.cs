@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 /// Slices Assets/Sprites/YunaSheet.png (4x8 isometric grid) and places Yuna_NPC
 /// on the Rooftop terracotta deck in SampleScene.unity.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupYunaRooftop
 {
     private const string MarkerPath = "Library/SetupYunaRooftop_v1.done";

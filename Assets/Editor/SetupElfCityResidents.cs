@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 /// and spawns 4 patrolling, interactive Elf City residents/sentinels (GymPatrolNPC25D) across the
 /// 4 quiet corner ring promenades of the 64x64 subterranean Elf City (FantasiaCaveRoot).
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupElfCityResidents
 {
     private const string MarkerPath = "Library/SetupElfCityResidents_v1.done";

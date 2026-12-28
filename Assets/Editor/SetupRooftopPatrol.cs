@@ -15,7 +15,7 @@ using UnityEngine.SceneManagement;
 /// - RooftopFoxGirlSheet.png: uses strictly unclipped frames per row in an 8-step ping-pong cycle
 ///   (cols 3..7 on SE/SW/NW, cols 0..4 on NE) so the fox tail never clips.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupRooftopPatrol
 {
     private const string MarkerPath = "Library/SetupRooftopPatrol_v1.done";

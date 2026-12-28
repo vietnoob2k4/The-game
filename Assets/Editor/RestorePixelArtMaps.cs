@@ -14,7 +14,7 @@ using UnityEngine.SceneManagement;
 /// 3. Keeping WeatherRain25D active across all outdoor zones, preserving all NPC names/shops/drawers,
 ///    and keeping MainHouse, Hallway, GymInterior (all authentic AI pixel art!) untouched!
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class RestorePixelArtMaps
 {
     private const string MarkerPath = "Library/RestorePixelArtMaps_v1.done";

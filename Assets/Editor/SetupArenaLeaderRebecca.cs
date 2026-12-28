@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 /// and configures Rebecca_NPC ("Rebecca - Lãnh đạo Đấu trường") on FantasiaArenaRoot with
 /// ArenaLeaderRebeccaNPC25D and a full 7-fighter matchmaking roster.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupArenaLeaderRebecca
 {
     private const string MarkerPath = "Library/SetupArenaLeaderRebecca_v3.done";

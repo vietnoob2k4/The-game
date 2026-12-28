@@ -13,7 +13,7 @@ using UnityEngine.SceneManagement;
 /// places 4 Royal Honor Guard Knights flanking the Throne Dais and Entrance Door,
 /// and wires ZoneTransitionManager25D non-destructively without touching FantasiaCityRoot.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupFantasiaCastleInterior
 {
     private const string MarkerPath = "Library/SetupFantasiaCastleInterior_v1.done";

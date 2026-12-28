@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 /// Non-destructively places the frosted marble Ice Gate at the west edge of FantasiaForestRoot
 /// (end of Path A, grid 3.0, 21.0, flipped to face SE into the forest) and wires ZoneTransitionManager25D.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupIceForest
 {
     private const string MarkerPath = "Library/SetupIceForest_v2.done";

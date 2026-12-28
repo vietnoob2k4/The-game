@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 /// creates GameSystemRoot in SampleScene.unity with GameSaveSystem25D and GameTitleMenu25D,
 /// and wires all scene references automatically so the game boots cleanly onto the opening screen.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupGameTitleMenu
 {
     private const string MarkerPath = "Library/SetupGameTitleMenu_v1.done";

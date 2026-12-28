@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 /// using 100% authentic game pixel-art assets from FantasiaHouseTiles/, GoldShopTiles/,
 /// and FantasiaForest/. Wires ZoneTransitionManager25D.fantasiaHouseMap automatically!
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupFantasiaHouse
 {
     private const string MarkerPath = "Library/SetupFantasiaHouse_v2.done";

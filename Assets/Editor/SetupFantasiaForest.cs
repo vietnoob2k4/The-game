@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 /// sprites, builds the large 44x44 isometric FantasiaForestRoot zone in SampleScene,
 /// and wires StreetGirl_NPC (in front of the apartment) to guide the player there.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupFantasiaForest
 {
     private const string MarkerPath = "Library/SetupFantasiaForest_v22.done";

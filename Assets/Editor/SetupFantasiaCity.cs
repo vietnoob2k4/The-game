@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 /// & villagers, places the matching City Gatehouse Arch at the far east end of the
 /// golden wheat fields (73.5, 35.0), and wires ZoneTransitionManager25D.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupFantasiaCity
 {
     private const string MarkerPath = "Library/SetupFantasiaCity_v2.done";

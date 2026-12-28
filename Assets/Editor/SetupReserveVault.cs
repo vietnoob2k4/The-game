@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 /// Features 4 wide, uncluttered color-coded marble showcase bays plus outer grand marble wings
 /// and places an animated Return Teleport Pillar wired to all hub waypoints.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupReserveVault
 {
     private const string MarkerPath = "Library/SetupReserveVault_v2.done";

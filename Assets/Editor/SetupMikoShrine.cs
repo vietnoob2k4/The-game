@@ -13,7 +13,7 @@ using UnityEngine.SceneManagement;
 /// non-destructively places the sacred Miko Gate at the north-west sakura edge of FantasiaJapanRoot
 /// (grid 4.5, 20.5, flipped to face SE toward the village & west lotus pool), and wires ZoneTransitionManager25D.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupMikoShrine
 {
     private const string MarkerPath = "Library/SetupMikoShrine_v2.done";

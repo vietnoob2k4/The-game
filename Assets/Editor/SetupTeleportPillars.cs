@@ -16,7 +16,7 @@ using UnityEngine.SceneManagement;
 ///   7. Phòng Của Tôi (MainHouse — Real World)
 /// Ensures UpgradeFantasiaForestV2 runs first if its marker isn't present yet.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupTeleportPillars
 {
     private const string MarkerPath = "Library/SetupTeleportPillars_v4.done";

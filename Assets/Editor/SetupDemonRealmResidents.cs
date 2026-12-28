@@ -15,7 +15,7 @@ using UnityEngine.SceneManagement;
 /// - Slices and places all 28 new unique Demon Realm residents from Assets/Sprites/FantasiaDemonRealm/Residents/
 ///   with distinct names, dialogues, exact foot pivots, and clear obstacle-free patrol routes.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupDemonRealmResidents
 {
     private const string MarkerPath = "Library/SetupDemonRealmResidents_v5.done";

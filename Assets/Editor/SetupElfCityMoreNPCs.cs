@@ -19,7 +19,7 @@ using UnityEngine.SceneManagement;
 ///  - ElfCity_NightElf_NPC ("Chiến binh Tiên Đêm", South West Bazaar Promenade)
 ///  - ElfCity_SpearGate_NPC ("Lính gác Cổng Tây", West Gatehouse Entrance)
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupElfCityMoreNPCs
 {
     private const string MarkerPath = "Library/SetupElfCityMoreNPCs_v4.done";

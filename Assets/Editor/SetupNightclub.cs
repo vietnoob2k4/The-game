@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 /// builds the 22x14 NightclubInteriorRoot with dynamic disco lights (NightclubLights25D),
 /// places Bartender Luna and DJ Kai, and wires ZoneTransitionManager25D.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupNightclub
 {
     private const string MarkerPath = "Library/SetupNightclub_v1.done";

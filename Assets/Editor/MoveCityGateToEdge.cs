@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 /// where the golden wheat field dirt road meets the border trees, clears blocking border
 /// trees/props in that gateway opening, and extends the dirt path tiles right through to the gate.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class MoveCityGateToEdge
 {
     private const string MarkerPath = "Library/MoveCityGateToEdge_v1.done";

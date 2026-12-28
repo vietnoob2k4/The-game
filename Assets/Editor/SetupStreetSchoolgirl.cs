@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 /// Non-destructively slices Assets/Sprites/StreetSchoolgirlSheet.png (8x4) and adds
 /// StreetSchoolgirl_NPC walking along the street right in front of the main apartment (StreetRoot).
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupStreetSchoolgirl
 {
     private const string MarkerPath = "Library/SetupStreetSchoolgirl_v1.done";

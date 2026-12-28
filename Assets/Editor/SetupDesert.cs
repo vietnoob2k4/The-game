@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 /// non-destructively adds the Desert Sandstone Gate at the SE side of FantasiaArenaRoot (grid 47, 27),
 /// and wires ZoneTransitionManager25D.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupDesert
 {
     private const string MarkerPath = "Library/SetupDesert_v1.done";

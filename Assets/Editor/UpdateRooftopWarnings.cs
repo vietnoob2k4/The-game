@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 /// (Yuna_NPC and RooftopFoxGirl_NPC) so they warn the player to stay cautious
 /// when accepting the invitation to go to Fantasia.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class UpdateRooftopWarnings
 {
     private const string MarkerPath = "Library/UpdateRooftopWarnings_v1.done";

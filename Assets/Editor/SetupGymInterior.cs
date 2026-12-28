@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 /// Rebuilds GymInteriorRoot as a spacious 22x14 flagship fitness center
 /// (Fantasia-style modular 2:1 isometric tilemap) and re-anchors Yaya, Chunli, and Cammy.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupGymInterior
 {
     private const string MarkerPath = "Library/SetupGymInterior_v1.done";

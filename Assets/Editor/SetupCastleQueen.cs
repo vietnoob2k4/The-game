@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 /// and places the Royal Queen ("Nữ Vương Fantasia") standing before the throne inside
 /// FantasiaCastleInteriorRoot without rebuilding the castle or touching any manual edits.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupCastleQueen
 {
     private const string MarkerPath = "Library/SetupCastleQueen_v1.done";

@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 /// places the fortified Shinobi Gate at the north-east edge of FantasiaJapanRoot (grid 49.5, 12.5)
 /// (rebuilding nothing destructive), and wires ZoneTransitionManager25D.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupFantasiaNinjaVillage
 {
     private const string MarkerPath = "Library/SetupFantasiaNinjaVillage_v1.done";

@@ -14,7 +14,7 @@ using UnityEngine.SceneManagement;
 /// the Skeleton Crypt Gate at the north-west edge of Goblin Camp in FantasiaForestRoot
 /// (grid 3.0, 56.5), and wires ZoneTransitionManager25D.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupSkeletonRealm
 {
     private const string MarkerPath = "Library/SetupSkeletonRealm_v1.done";

@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 /// pixel-aligned walkable room bounds, foreground wall/railing occluders, and the
 /// animated 4-direction character inside.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class Setup25DScene
 {
     private const string MarkerPath = "Library/Setup25D_v33_office_npc2.done";

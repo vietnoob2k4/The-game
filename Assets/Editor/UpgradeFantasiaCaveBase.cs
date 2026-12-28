@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 /// CaveExpMerchant_NPC cleanly at her command stall.
 /// Does NOT touch FantasiaForestRoot or any other zone.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class UpgradeFantasiaCaveBase
 {
     private const string MarkerPath = "Library/UpgradeFantasiaCaveBase_v2.done";

@@ -13,7 +13,7 @@ using UnityEngine.SceneManagement;
 ///  - ParkGirlLollipop_NPC (east promenade near the fountain)
 ///  - ParkGirlFan_NPC (full scenic loop around the central fountain plaza)
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupParkWalkers
 {
     private const string MarkerPath = "Library/SetupParkWalkers_v1.done";

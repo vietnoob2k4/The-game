@@ -16,7 +16,7 @@ using UnityEngine.SceneManagement;
 ///  - CaveResident_DarkElf_NPC ("Evelyn" - North Sanctum Citadel Terrace)
 ///  - CaveResident_RedMage_NPC (East Crystal Lake Bridgehead)
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupCaveResidents
 {
     private const string MarkerPath = "Library/SetupCaveResidents_v4.done";

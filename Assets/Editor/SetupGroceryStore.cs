@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 /// using the Fantasia-style modular 2:1 isometric tilemap while preserving Shopkeeper_NPC
 /// and all shop items/prices.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupGroceryStore
 {
     private const string MarkerPath = "Library/SetupGroceryStore_v1.done";

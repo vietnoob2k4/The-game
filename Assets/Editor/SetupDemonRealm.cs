@@ -13,7 +13,7 @@ using UnityEngine.SceneManagement;
 /// places the glowing crimson-violet Demon Realm Rift Gate at the north corner of FantasiaForestRoot
 /// (grid 4.5, 4.5) prompting whether to enter Quỷ Giới, and wires ZoneTransitionManager25D.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupDemonRealm
 {
     private const string MarkerPath = "Library/SetupDemonRealm_v1.done";

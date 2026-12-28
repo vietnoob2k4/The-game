@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 /// from Assets/Sprites/RooftopFoxGirlSheet.png and places RooftopFoxGirl_NPC standing right
 /// beside Yuna_NPC on RooftopRoot without altering any manual edits.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupRooftopFoxGirl
 {
     private const string MarkerPath = "Library/SetupRooftopFoxGirl_v1.done";

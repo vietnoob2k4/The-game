@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 /// and places CityGuardCaptain_NPC ("Đội trưởng Lính gác") on the Royal Castle courtyard
 /// in FantasiaCityRoot so players can train combat stats using Fantasia Gold (G).
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupCityGuardCaptain
 {
     private const string MarkerPath = "Library/SetupCityGuardCaptain_v1.done";

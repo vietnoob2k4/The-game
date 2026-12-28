@@ -17,7 +17,7 @@ using UnityEngine.SceneManagement;
 /// 4. Re-anchors Farmer_NPC & Minotaur_NPC cleanly in the huge SE wheat field.
 /// Preserves FantasiaHouseRoot (pixel cottage!), FantasiaCaveRoot, and all city maps untouched!
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class UpgradeFantasiaForestV2
 {
     private const string MarkerPath = "Library/UpgradeFantasiaForestV2.done";

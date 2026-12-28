@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 /// and places CaveLeader_NPC ("Delva" - Trưởng làng / Lãnh đạo thành phố Elf) commanding
 /// the Sanctum Citadel terrace of FantasiaCaveRoot.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupCaveLeader
 {
     private const string MarkerPath = "Library/SetupCaveLeader_v2.done";

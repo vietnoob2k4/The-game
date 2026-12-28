@@ -13,7 +13,7 @@ using UnityEngine.SceneManagement;
 /// Note: Entries #1..#71 keep original 64x64 bay coordinates and are shifted (+12, +12) at placement;
 /// entries #72+ set isOuter88 = true and use direct 88x88 wing coordinates.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupReserveVaultNPCs
 {
     private const string MarkerPath = "Library/SetupReserveVaultNPCs_v18.done";

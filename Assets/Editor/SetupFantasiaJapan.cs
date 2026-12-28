@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 /// and falling sakura petals. Non-destructively places the vermilion Torii gate at the north-east
 /// bamboo edge of FantasiaForestRoot (grid 36, 2.5) and wires ZoneTransitionManager25D.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupFantasiaJapan
 {
     private const string MarkerPath = "Library/SetupFantasiaJapan_v1.done";

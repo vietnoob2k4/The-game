@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 /// from the south-east avenue of FantasiaCityRoot, populates it with honor guards and
 /// spectators, attaches City_To_Arena_Gate onto FantasiaCityRoot, and wires ZoneTransitionManager25D.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupFantasiaArena
 {
     private const string MarkerPath = "Library/SetupFantasiaArena_v1.done";

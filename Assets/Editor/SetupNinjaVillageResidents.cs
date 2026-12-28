@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 /// Slices and places all 35 unique residents inside FantasiaNinjaRoot (84x84 Hidden Ninja Village):
 ///  - Distributed across all districts (South Gate, Kage Sanctuary, Central Market, Training Grounds, West Clan, SE Merchant & Outer Groves).
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupNinjaVillageResidents
 {
     private const string MarkerPath = "Library/SetupNinjaVillageResidents_v4.done";

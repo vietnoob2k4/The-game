@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 /// Slices and places the unique resident(s) inside FantasiaJapanRoot (56x56 Cherry-Blossom Japan):
 ///  - Japan_01_HornedSamurai (Kaede - Kiếm sĩ Sừng Quỷ) patrolling the Grand Pagoda Shrine plaza
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupJapanResidents
 {
     private const string MarkerPath = "Library/SetupJapanResidents_v1.done";

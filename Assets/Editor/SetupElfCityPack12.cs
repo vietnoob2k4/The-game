@@ -14,7 +14,7 @@ using UnityEngine.SceneManagement;
 /// the full-width overlapping NPCDrawer25D, and places all 12 patrolling NPCs on distinct,
 /// verified obstacle-free promenades across the 64x64 Elf City (FantasiaCaveRoot).
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupElfCityPack12
 {
     private const string MarkerPath = "Library/SetupElfCityPack12_v1.done";

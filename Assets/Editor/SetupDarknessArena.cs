@@ -13,7 +13,7 @@ using UnityEngine.SceneManagement;
 /// She is a tanky, duel-to-recruit Arena gladiator (CompanionNPC25D, respecting the 4-companion cap)
 /// and is also selectable in Rebecca's Arena Matchmaker roster.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupDarknessArena
 {
     private const string MarkerPath = "Library/SetupDarknessArena_v1.done";

@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 /// preserves & re-anchors every NPC and the drivable motorcycle, and enables dynamic
 /// WeatherRain25D across all outdoor maps!
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupGoldShopAndCity
 {
     private const string MarkerPath = "Library/SetupGoldShopAndCity_v2.done";

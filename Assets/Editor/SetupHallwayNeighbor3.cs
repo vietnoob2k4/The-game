@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 /// Non-destructively slices Assets/Sprites/HallwayNeighbor3Sheet.png (8x4) and adds
 /// Neighbor3_NPC patrolling smoothly along the central carpet runner in HallwayRoot.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupHallwayNeighbor3
 {
     private const string MarkerPath = "Library/SetupHallwayNeighbor3_v1.done";

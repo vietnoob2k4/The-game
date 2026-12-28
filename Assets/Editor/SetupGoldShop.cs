@@ -13,7 +13,7 @@ using UnityEngine.SceneManagement;
 /// behind the L-shaped counter to exchange Fantasia Gold (G) <-> Real-world VNĐ,
 /// and wires everything into ZoneTransitionManager25D.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupGoldShop
 {
     private const string MarkerPath = "Library/SetupGoldShop_v2.done";

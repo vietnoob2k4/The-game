@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 /// Removes all NPC GameObjects from HospitalInteriorRoot, NightclubInteriorRoot,
 /// and BikeShopInteriorRoot in SampleScene.unity, keeping map tiles, props, lights, and doors intact.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class RemoveHospitalNightclubBikeShopNPCs
 {
     private const string MarkerPath = "Library/RemoveHospitalNightclubBikeShopNPCs_v1.done";

@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 /// at caveEntranceGrid (70, 9) in FantasiaForestRoot, clears blocking trees in front
 /// of the cave mouth, and lays a clean dirt/pebble threshold path leading into it.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class RestoreCaveEntrance
 {
     private const string MarkerPath = "Library/RestoreCaveEntrance_v1.done";

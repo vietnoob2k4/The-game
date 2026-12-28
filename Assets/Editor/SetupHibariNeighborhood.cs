@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 /// Slices Assets/Sprites/SagiriSheet.png and Assets/Sprites/HibariSheet.png (4x8 grids)
 /// and places Sagiri_NPC patrolling NeighborhoodRoot with Hibari_NPC following behind her.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupHibariNeighborhood
 {
     private const string MarkerPath = "Library/SetupHibariNeighborhood_v2.done";

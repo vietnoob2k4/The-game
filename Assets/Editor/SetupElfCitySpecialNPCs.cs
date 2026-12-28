@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 ///  - ElfCity_HighElf_NPC ("Tiên nữ Thánh Đô", patrolling GymPatrolNPC25D on Citadel terrace)
 ///  - ElfCity_Greatsword_NPC ("Kiếm sĩ Trọng kiếm", patrolling GymPatrolNPC25D on South Central Avenue)
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupElfCitySpecialNPCs
 {
     private const string MarkerPath = "Library/SetupElfCitySpecialNPCs_v2.done";

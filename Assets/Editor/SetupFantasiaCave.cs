@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 /// isometric cave dungeon), adds Cave_Entrance to FantasiaForestRoot at (70, 9),
 /// and wires transitions on ZoneTransitionManager25D.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupFantasiaCave
 {
     private const string MarkerPath = "Library/SetupFantasiaCave_v2.done";

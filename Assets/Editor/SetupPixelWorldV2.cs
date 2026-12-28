@@ -19,7 +19,7 @@ using UnityEngine.SceneManagement;
 /// Preserves MainHouse, Hallway, GymInterior, FantasiaHouse, FantasiaForest, FantasiaCave,
 /// all NPC names/shops/drawers, motorcycle riding, and WeatherRain25D outdoor rain!
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupPixelWorldV2
 {
     private const string MarkerPath = "Library/SetupPixelWorldV2.done";

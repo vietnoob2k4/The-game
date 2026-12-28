@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 /// places Bác sĩ Minh and Y tá Linh (HP/Stamina healing & medical supplies),
 /// and wires ZoneTransitionManager25D.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupHospital
 {
     private const string MarkerPath = "Library/SetupHospital_v1.done";

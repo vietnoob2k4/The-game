@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 /// Slices Assets/Sprites/CatGirlSheet.png (4x8 isometric grid) and places patrolling
 /// CatGirl_NPC walking along the sidewalk in front of the Gym (GymStreetRoot).
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupCatGirlGymStreet
 {
     private const string MarkerPath = "Library/SetupCatGirlGymStreet_v1.done";

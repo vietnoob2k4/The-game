@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 /// Rebuilds CompanyOfficeRoot as a spacious 24x15 modern tech startup office
 /// (Fantasia-style modular 2:1 isometric tilemap) and re-anchors OfficeLady & OfficeIntern patrols.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupCompanyOffice
 {
     private const string MarkerPath = "Library/SetupCompanyOffice_v1.done";

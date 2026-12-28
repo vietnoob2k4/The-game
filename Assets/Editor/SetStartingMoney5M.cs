@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 /// Non-destructively sets the protagonist's starting real-world currency (money, VNĐ)
 /// to 5,000,000 in SampleScene.unity without affecting Fantasia Gold (G).
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetStartingMoney5M
 {
     private const string MarkerPath = "Library/SetStartingMoney5M_v1.done";

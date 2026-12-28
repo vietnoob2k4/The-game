@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 /// Non-destructively adds Thảo (OfficeThao_NPC, 4-dir 8-frame walk patrol)
 /// inside CompanyOfficeRoot without touching OfficeLady_NPC or OfficeIntern_NPC.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupOfficeThao
 {
     private const string MarkerPath = "Library/SetupOfficeThao_v1.done";

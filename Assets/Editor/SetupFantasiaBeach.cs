@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 /// places the coral-ivory Coastal Gate at the north-east corner of FantasiaIceCityRoot (grid 62.5, 10.5),
 /// and wires ZoneTransitionManager25D.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupFantasiaBeach
 {
     private const string MarkerPath = "Library/SetupFantasiaBeach_v1.done";

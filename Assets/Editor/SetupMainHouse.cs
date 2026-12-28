@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 /// builds MainHouseMap25D, re-anchors Player, WardrobeInteract25D, and Knife_Pickup,
 /// and wires ZoneTransitionManager25D & CameraFollow25D.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupMainHouse
 {
     private const string MarkerPath = "Library/SetupMainHouse_v1.done";

@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 /// ArenaChampion_NPC ("Nữ Hoàng Đấu Trường") right in the center dueling ring of FantasiaArenaRoot.
 /// Players can challenge her to a live duel and unlock companion recruitment upon victory.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupArenaChampion
 {
     private const string MarkerPath = "Library/SetupArenaChampion_v1.done";

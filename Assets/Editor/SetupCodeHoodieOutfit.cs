@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 /// point-filtered pixel art matching MainCharacterBrownSheet) and wires the "I ♥ CODE" hoodie
 /// outfit frames onto PlayerSpriteAnimator25D so players can cycle into it at the bedroom Wardrobe.
 /// </summary>
-[InitializeOnLoad]
+// [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupCodeHoodieOutfit
 {
     private const string MarkerPath = "Library/SetupCodeHoodieOutfit_v1.done";
