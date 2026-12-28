@@ -51,6 +51,8 @@ public class FantasiaForestMap25D : MonoBehaviour
     [SerializeField] private Vector2Int caveEntranceGrid = new Vector2Int(70, 9);
 
     private const string GeneratedContainerName = "GeneratedForest";
+    private readonly List<Rect> _blockedRects = new List<Rect>();
+    private bool _boundsBuilt;
 
     public Vector2 SpawnLocalPosition => GridToLocal(spawnGrid.x, spawnGrid.y);
     public Vector2 GuideLocalPosition => GridToLocal(guideGrid.x, guideGrid.y);
@@ -75,6 +77,93 @@ public class FantasiaForestMap25D : MonoBehaviour
     private void Awake()
     {
         EnsureGenerated();
+        SplitPreservedGates();
+        _boundsBuilt = false;
+        EnsureBounds();
+    }
+
+    private void SplitPreservedGates()
+    {
+        Transform japanTorii = transform.Find("PreservedLandmarks/Forest_To_Japan_Torii")
+            ?? transform.Find(GeneratedContainerName + "/PropsAndTrees/Forest_To_Japan_Torii");
+        if (japanTorii != null) GateArchSplit25D.Apply(japanTorii.gameObject, sortScale);
+
+        Transform skelGate = transform.Find("PreservedLandmarks/Forest_To_Skeleton_Gate")
+            ?? transform.Find(GeneratedContainerName + "/PropsAndTrees/Forest_To_Skeleton_Gate");
+        if (skelGate != null) GateArchSplit25D.Apply(skelGate.gameObject, sortScale);
+
+        Transform iceGate = transform.Find("PreservedLandmarks/Forest_To_Ice_Gate")
+            ?? transform.Find(GeneratedContainerName + "/PropsAndTrees/Forest_To_Ice_Gate");
+        if (iceGate != null) GateArchSplit25D.Apply(iceGate.gameObject, sortScale);
+
+        Transform villageGate = transform.Find(GeneratedContainerName + "/PropsAndTrees/Village_Gate_W");
+        if (villageGate != null) GateArchSplit25D.Apply(villageGate.gameObject, sortScale);
+    }
+
+    public Vector2 LocalToGrid(Vector2 localPos)
+    {
+        float cx = (localPos.x / (tileStepX * 0.5f) - localPos.y / (tileStepY * 0.5f)) * 0.5f;
+        float cy = (-localPos.x / (tileStepX * 0.5f) - localPos.y / (tileStepY * 0.5f)) * 0.5f;
+        return new Vector2(cx + mapWidth * 0.5f, cy + mapHeight * 0.5f);
+    }
+
+    private void EnsureBounds()
+    {
+        if (_boundsBuilt) return;
+        _blockedRects.Clear();
+
+        // Main player cottage footprint (leave doorway SW at (cottageGrid.x - 0.7, cottageGrid.y + 0.85) open!)
+        _blockedRects.Add(new Rect(cottageGrid.x - 1.5f, cottageGrid.y - 1.8f, 3.3f, 2.2f));
+        // Cave entrance rock face (leave cave doorway open south!)
+        _blockedRects.Add(new Rect(caveEntranceGrid.x - 2.2f, caveEntranceGrid.y - 2.0f, 4.4f, 2.3f));
+
+        // Village civic buildings & 9 houses
+        float vx = villageCenterGrid.x;
+        float vy = villageCenterGrid.y;
+        _blockedRects.Add(new Rect(vx - 1.1f, vy - 0.9f, 2.2f, 1.8f)); // Village_Well
+        _blockedRects.Add(new Rect(vx + 7.2f - 2.0f, vy + 5.6f - 1.5f, 4.0f, 2.7f)); // Village_Blacksmith
+        _blockedRects.Add(new Rect(vx - 2.2f, vy - 5.2f - 1.6f, 4.4f, 2.9f)); // Village_Inn
+        Vector2[] vHouses =
+        {
+            new Vector2(vx - 6.0f, vy - 3.0f), new Vector2(vx + 6.0f, vy - 2.6f),
+            new Vector2(vx - 5.0f, vy + 5.0f),
+            new Vector2(vx - 9.8f, vy - 6.2f), new Vector2(vx + 10.2f, vy - 4.8f),
+            new Vector2(vx - 6.2f, vy - 8.6f), new Vector2(vx + 5.8f, vy - 8.2f),
+            new Vector2(vx - 10.2f, vy + 4.4f), new Vector2(vx - 0.6f, vy + 9.2f)
+        };
+        for (int i = 0; i < vHouses.Length; i++)
+            _blockedRects.Add(new Rect(vHouses[i].x - 1.8f, vHouses[i].y - 1.3f, 3.6f, 2.3f));
+        // Village market stalls
+        _blockedRects.Add(new Rect(vx + 3.4f - 1.1f, vy + 1.8f - 0.8f, 2.2f, 1.5f));
+        _blockedRects.Add(new Rect(vx - 2.8f - 1.1f, vy + 2.6f - 0.8f, 2.2f, 1.5f));
+        // Field huts
+        float fx = fieldCenterGrid.x;
+        float fy = fieldCenterGrid.y;
+        _blockedRects.Add(new Rect(fx + 9.5f - 1.8f, fy - 11.5f - 1.3f, 3.6f, 2.3f));
+        _blockedRects.Add(new Rect(fx - 10.5f - 1.8f, fy + 10.5f - 1.3f, 3.6f, 2.3f));
+        _boundsBuilt = true;
+    }
+
+    public bool IsWalkableLocal(Vector2 localPos)
+    {
+        EnsureBounds();
+        Vector2 g = LocalToGrid(localPos);
+        if (g.x < 1.5f || g.x > mapWidth - 1.5f || g.y < 1.5f || g.y > mapHeight - 1.5f)
+            return false;
+        for (int i = 0; i < _blockedRects.Count; i++)
+            if (_blockedRects[i].Contains(g)) return false;
+        return true;
+    }
+
+    public Vector2 ClampMove(Vector2 currentLocal, Vector2 deltaLocal)
+    {
+        Vector2 tgt = currentLocal + deltaLocal;
+        if (IsWalkableLocal(tgt)) return tgt;
+        Vector2 sx = new Vector2(currentLocal.x + deltaLocal.x, currentLocal.y);
+        if (IsWalkableLocal(sx)) return sx;
+        Vector2 sy = new Vector2(currentLocal.x, currentLocal.y + deltaLocal.y);
+        if (IsWalkableLocal(sy)) return sy;
+        return currentLocal;
     }
 
     private Transform _cachedJapanTorii;
@@ -520,7 +609,8 @@ public class FantasiaForestMap25D : MonoBehaviour
         // Traditional Vietnamese village entrance gate (cổng làng cổ mái cong đầu đao)
         if (villageGateSprite != null)
         {
-            CreateDepthSortedObject("Village_Gate_W", propsGroup.transform, villageGateSprite, GridToLocal(vx - 10.8f, vy - 0.6f), 0.92f);
+            GameObject gateGo = CreateSpriteObject("Village_Gate_W", propsGroup.transform, villageGateSprite, GridToLocal(vx - 10.8f, vy - 0.6f), 0.92f, 0);
+            GateArchSplit25D.Apply(gateGo, sortScale);
         }
 
         // Iconic Vietnamese haystacks & rainwater jars (đống rơm vàng & lu sành)

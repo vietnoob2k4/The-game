@@ -105,6 +105,7 @@ public class FantasiaIceCityMap25D : MonoBehaviour
         _cachedExitGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/IceCity_Exit_Gate");
         _cachedBeachGate = transform.Find("PreservedLandmarks/IceCity_To_Beach_Gate")
             ?? transform.Find(GeneratedContainerName + "/StructuresAndFlora/IceCity_To_Beach_Gate");
+        if (_cachedBeachGate != null) GateArchSplit25D.Apply(_cachedBeachGate.gameObject, sortScale);
         if (GetComponent<FrostSnowFall25D>() == null)
             gameObject.AddComponent<FrostSnowFall25D>();
         EnsureBounds();
@@ -208,7 +209,8 @@ public class FantasiaIceCityMap25D : MonoBehaviour
         // 2. Frost-Marble Entry Gate (native SW orientation facing out of the city avenue)
         if (gateSprite != null)
         {
-            CreateDepthSorted("IceCity_Exit_Gate", props, gateSprite, GridToLocal(entryGateGrid.x, entryGateGrid.y), 1.18f);
+            GameObject gateGo = CreateSprite("IceCity_Exit_Gate", props, gateSprite, GridToLocal(entryGateGrid.x, entryGateGrid.y), 1.18f, 0);
+            GateArchSplit25D.Apply(gateGo, sortScale);
         }
 
         // 3. Towering Glacier Ice Palace crowning the north terrace
@@ -223,13 +225,13 @@ public class FantasiaIceCityMap25D : MonoBehaviour
             CreateDepthSorted("IceCity_Central_Fountain", props, fountainSprite, GridToLocal(fountainGrid.x, fountainGrid.y), 1.06f);
         }
 
-        // 5. Four Snow-Dusted Arched Bridges spanning both frozen canals
+        // 5. Four Snow-Dusted Arched Bridges spanning both frozen canals (ground layer so players walk ON top!)
         if (bridgeSprite != null)
         {
-            CreateDepthSorted("IceCity_Bridge_S", props, bridgeSprite, GridToLocal(cx, 50.0f), 1.24f);
-            CreateDepthSorted("IceCity_Bridge_NW", props, bridgeSprite, GridToLocal(18f, 23.0f), 1.18f);
-            CreateDepthSorted("IceCity_Bridge_NC", props, bridgeSprite, GridToLocal(cx, 23.0f), 1.24f);
-            CreateDepthSorted("IceCity_Bridge_NE", props, bridgeSprite, GridToLocal(54f, 23.0f), 1.18f);
+            CreateSprite("IceCity_Bridge_S", props, bridgeSprite, GridToLocal(cx, 50.0f), 1.24f, GateArchSplit25D.BridgeGroundOrder);
+            CreateSprite("IceCity_Bridge_NW", props, bridgeSprite, GridToLocal(18f, 23.0f), 1.18f, GateArchSplit25D.BridgeGroundOrder);
+            CreateSprite("IceCity_Bridge_NC", props, bridgeSprite, GridToLocal(cx, 23.0f), 1.24f, GateArchSplit25D.BridgeGroundOrder);
+            CreateSprite("IceCity_Bridge_NE", props, bridgeSprite, GridToLocal(54f, 23.0f), 1.18f, GateArchSplit25D.BridgeGroundOrder);
         }
 
         // 6. 14 Frost Townhouses lining West, East & South avenues
@@ -376,6 +378,27 @@ public class FantasiaIceCityMap25D : MonoBehaviour
         _blockedRects.Add(new Rect(20.4f, 22.1f, 12.6f, 2.0f));
         _blockedRects.Add(new Rect(39.2f, 22.1f, 12.4f, 2.0f));
         _blockedRects.Add(new Rect(56.4f, 22.1f, 16.0f, 2.0f));
+        // 14 Frost Townhouses footprint colliders
+        Vector2[] houses =
+        {
+            new Vector2(13f, 32f), new Vector2(22f, 32f),
+            new Vector2(13f, 41f), new Vector2(22f, 41f),
+            new Vector2(50f, 32f), new Vector2(59f, 32f),
+            new Vector2(50f, 41f), new Vector2(59f, 41f),
+            new Vector2(16f, 15f), new Vector2(23f, 15f),
+            new Vector2(49f, 15f), new Vector2(56f, 15f),
+            new Vector2(26f, 57f), new Vector2(46f, 57f),
+        };
+        for (int i = 0; i < houses.Length; i++)
+            _blockedRects.Add(new Rect(houses[i].x - 2.1f, houses[i].y - 1.6f, 4.2f, 2.8f));
+        // 4 Outer Winter Cabins footprint colliders
+        Vector2[] cabins =
+        {
+            new Vector2(13f, 56f), new Vector2(59f, 56f),
+            new Vector2(10f, 18f), new Vector2(62f, 18f),
+        };
+        for (int i = 0; i < cabins.Length; i++)
+            _blockedRects.Add(new Rect(cabins[i].x - 1.8f, cabins[i].y - 1.4f, 3.6f, 2.5f));
         _boundsBuilt = true;
     }
 

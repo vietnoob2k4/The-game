@@ -98,6 +98,7 @@ public class FantasiaBeachMap25D : MonoBehaviour
         _cachedExitGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Beach_Exit_Gate");
         _cachedChinaGate = transform.Find("PreservedLandmarks/Beach_To_China_Gate")
             ?? transform.Find(GeneratedContainerName + "/StructuresAndFlora/Beach_To_China_Gate");
+        if (_cachedChinaGate != null) GateArchSplit25D.Apply(_cachedChinaGate.gameObject, sortScale);
         EnsureBounds();
     }
 
@@ -193,13 +194,14 @@ public class FantasiaBeachMap25D : MonoBehaviour
         // 2. Coral-Ivory Entry Gate (native SW orientation returning to Thành phố Băng Giá)
         if (gateSprite != null)
         {
-            CreateDepthSorted("Beach_Exit_Gate", props, gateSprite, GridToLocal(entryGateGrid.x, entryGateGrid.y), 1.12f);
+            GameObject gateGo = CreateSprite("Beach_Exit_Gate", props, gateSprite, GridToLocal(entryGateGrid.x, entryGateGrid.y), 1.12f, 0);
+            GateArchSplit25D.Apply(gateGo, sortScale);
         }
 
-        // 3. Arched Driftwood Lagoon Bridge crossing the west coastal cove
+        // 3. Arched Driftwood Lagoon Bridge crossing the west coastal cove (ground layer so players walk ON top!)
         if (bridgeSprite != null)
         {
-            CreateDepthSorted("Beach_Lagoon_Bridge", props, bridgeSprite, GridToLocal(24f, 57.0f), 1.18f);
+            CreateSprite("Beach_Lagoon_Bridge", props, bridgeSprite, GridToLocal(24f, 57.0f), 1.18f, GateArchSplit25D.BridgeGroundOrder);
         }
 
         // 4. 6 Breezy Turquoise-Roofed Beach Villas along the sunlit boardwalk
@@ -303,6 +305,15 @@ public class FantasiaBeachMap25D : MonoBehaviour
         // West lagoon cove (open across bridge x=22..26)
         _blockedRects.Add(new Rect(14f, 56.1f, 7.6f, 2.2f));
         _blockedRects.Add(new Rect(26.4f, 56.1f, 7.6f, 2.2f));
+        // 6 Beach villas footprint colliders (matches Beach_Villa_1..6)
+        Vector2[] villas =
+        {
+            new Vector2(14f, 52f), new Vector2(28f, 52f),
+            new Vector2(48f, 52f), new Vector2(62f, 52f),
+            new Vector2(19f, 62f), new Vector2(57f, 62f),
+        };
+        for (int i = 0; i < villas.Length; i++)
+            _blockedRects.Add(new Rect(villas[i].x - 2.1f, villas[i].y - 1.6f, 4.2f, 2.8f));
         _boundsBuilt = true;
     }
 

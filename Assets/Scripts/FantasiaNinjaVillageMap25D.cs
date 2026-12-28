@@ -177,10 +177,10 @@ public class FantasiaNinjaVillageMap25D : MonoBehaviour
         // 2. Fortified Village Entry Gate (faces SW across the SW-NE stone avenue, returning to Sakura Japan!)
         if (gateSprite != null)
         {
-            GameObject gateGo = CreateSprite("Ninja_Entry_Gate", props, gateSprite, GridToLocal(entryGateGrid.x, entryGateGrid.y), 1.18f,
-                -Mathf.RoundToInt(GridToLocal(entryGateGrid.x, entryGateGrid.y).y * sortScale));
+            GameObject gateGo = CreateSprite("Ninja_Entry_Gate", props, gateSprite, GridToLocal(entryGateGrid.x, entryGateGrid.y), 1.18f, 0);
             if (gateGo != null && gateGo.TryGetComponent(out SpriteRenderer gateSr))
                 gateSr.flipX = true;
+            GateArchSplit25D.Apply(gateGo, sortScale);
         }
 
         // 3. Towering Kage / Hokage Shinobi Mansion & Dojo Citadel
@@ -189,13 +189,13 @@ public class FantasiaNinjaVillageMap25D : MonoBehaviour
             CreateDepthSorted("Ninja_Kage_Dojo", props, dojoSprite, GridToLocal(dojoGrid.x, dojoGrid.y), 1.24f);
         }
 
-        // 4. Four Arched Cedar Gorge Bridges spanning twin rivers
+        // 4. Four Arched Cedar Gorge Bridges spanning twin rivers (ground layer so players walk ON top!)
         if (bridgeSprite != null)
         {
-            CreateDepthSorted("Ninja_Bridge_South", props, bridgeSprite, GridToLocal(cx, 60.5f), 1.26f);
-            CreateDepthSorted("Ninja_Bridge_North_W", props, bridgeSprite, GridToLocal(22f, 26.5f), 1.22f);
-            CreateDepthSorted("Ninja_Bridge_North_C", props, bridgeSprite, GridToLocal(cx, 26.5f), 1.26f);
-            CreateDepthSorted("Ninja_Bridge_North_E", props, bridgeSprite, GridToLocal(62f, 26.5f), 1.22f);
+            CreateSprite("Ninja_Bridge_South", props, bridgeSprite, GridToLocal(cx, 60.5f), 1.26f, GateArchSplit25D.BridgeGroundOrder);
+            CreateSprite("Ninja_Bridge_North_W", props, bridgeSprite, GridToLocal(22f, 26.5f), 1.22f, GateArchSplit25D.BridgeGroundOrder);
+            CreateSprite("Ninja_Bridge_North_C", props, bridgeSprite, GridToLocal(cx, 26.5f), 1.26f, GateArchSplit25D.BridgeGroundOrder);
+            CreateSprite("Ninja_Bridge_North_E", props, bridgeSprite, GridToLocal(62f, 26.5f), 1.22f, GateArchSplit25D.BridgeGroundOrder);
         }
 
         // 5. Lookout Watchtowers guarding the gate, training grounds & Kage plaza
@@ -346,6 +346,41 @@ public class FantasiaNinjaVillageMap25D : MonoBehaviour
         _blockedRects.Add(new Rect(24.4f, 25.2f, 15.0f, 3.6f));
         _blockedRects.Add(new Rect(44.6f, 25.2f, 15.0f, 3.6f));
         _blockedRects.Add(new Rect(64.4f, 25.2f, 20.0f, 3.6f));
+        // 6 Watchtowers footprint colliders
+        Vector2[] towers =
+        {
+            new Vector2(36.0f, 67.5f), new Vector2(48.0f, 67.5f),
+            new Vector2(30.5f, 16.5f), new Vector2(53.5f, 16.5f),
+            new Vector2(73.5f, 32.5f), new Vector2(10.5f, 34.0f)
+        };
+        for (int i = 0; i < towers.Length; i++)
+            _blockedRects.Add(new Rect(towers[i].x - 1.4f, towers[i].y - 1.2f, 2.8f, 2.2f));
+        // 14 Shinobi Houses footprint colliders
+        Vector2[] houses =
+        {
+            new Vector2(14f, 39f), new Vector2(19f, 39f), new Vector2(26f, 39f),
+            new Vector2(14f, 45f), new Vector2(19f, 45f), new Vector2(26f, 45f),
+            new Vector2(16f, 54f), new Vector2(25f, 54f),
+            new Vector2(22f, 15f), new Vector2(16f, 18f),
+            new Vector2(62f, 15f), new Vector2(68f, 18f),
+            new Vector2(58f, 54f), new Vector2(67f, 54f)
+        };
+        for (int i = 0; i < houses.Length; i++)
+            _blockedRects.Add(new Rect(houses[i].x - 1.9f, houses[i].y - 1.4f, 3.8f, 2.5f));
+        // 8 Market Bazaar Stalls footprint colliders
+        Vector2[] stalls =
+        {
+            new Vector2(34.5f, 45.5f), new Vector2(49.5f, 45.5f),
+            new Vector2(34.5f, 52.5f), new Vector2(49.5f, 52.5f),
+            new Vector2(37.5f, 40.5f), new Vector2(46.5f, 40.5f),
+            new Vector2(57.5f, 46.5f), new Vector2(69.5f, 46.5f)
+        };
+        for (int i = 0; i < stalls.Length; i++)
+            _blockedRects.Add(new Rect(stalls[i].x - 1.1f, stalls[i].y - 0.85f, 2.2f, 1.6f));
+        // 3 Village Wells footprint colliders
+        _blockedRects.Add(new Rect(mapWidth * 0.5f - 6.9f, 48.1f, 1.8f, 1.8f));
+        _blockedRects.Add(new Rect(19.1f, 41.1f, 1.8f, 1.8f));
+        _blockedRects.Add(new Rect(mapWidth * 0.5f + 7.1f, 18.6f, 1.8f, 1.8f));
         _boundsBuilt = true;
     }
 

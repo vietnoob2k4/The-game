@@ -97,6 +97,7 @@ public class FantasiaIceForestMap25D : MonoBehaviour
         _cachedExitGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Ice_Exit_Gate");
         _cachedIceCityGate = transform.Find("PreservedLandmarks/IceForest_To_IceCity_Gate")
             ?? transform.Find(GeneratedContainerName + "/StructuresAndFlora/IceForest_To_IceCity_Gate");
+        if (_cachedIceCityGate != null) GateArchSplit25D.Apply(_cachedIceCityGate.gameObject, sortScale);
         EnsureBounds();
     }
 
@@ -184,16 +185,17 @@ public class FantasiaIceForestMap25D : MonoBehaviour
         // 2. Marble Ice Entry Gate (city_gate graded to frost-white marble, native SW orientation!)
         if (gateSprite != null)
         {
-            CreateDepthSorted("Ice_Exit_Gate", props, gateSprite, GridToLocal(entryGateGrid.x, entryGateGrid.y), 1.12f);
+            GameObject gateGo = CreateSprite("Ice_Exit_Gate", props, gateSprite, GridToLocal(entryGateGrid.x, entryGateGrid.y), 1.12f, 0);
+            GateArchSplit25D.Apply(gateGo, sortScale);
         }
 
-        // 3. Frozen Arched Wooden Bridges spanning both glacial rivers
+        // 3. Frozen Arched Wooden Bridges spanning both glacial rivers (ground layer so players walk ON top!)
         if (bridgeSprite != null)
         {
-            CreateDepthSorted("Ice_Bridge_South", props, bridgeSprite, GridToLocal(cx, 53.5f), 1.24f);
-            CreateDepthSorted("Ice_Bridge_North_W", props, bridgeSprite, GridToLocal(20f, 26.5f), 1.20f);
-            CreateDepthSorted("Ice_Bridge_North_C", props, bridgeSprite, GridToLocal(cx, 26.5f), 1.24f);
-            CreateDepthSorted("Ice_Bridge_North_E", props, bridgeSprite, GridToLocal(56f, 26.5f), 1.20f);
+            CreateSprite("Ice_Bridge_South", props, bridgeSprite, GridToLocal(cx, 53.5f), 1.24f, GateArchSplit25D.BridgeGroundOrder);
+            CreateSprite("Ice_Bridge_North_W", props, bridgeSprite, GridToLocal(20f, 26.5f), 1.20f, GateArchSplit25D.BridgeGroundOrder);
+            CreateSprite("Ice_Bridge_North_C", props, bridgeSprite, GridToLocal(cx, 26.5f), 1.24f, GateArchSplit25D.BridgeGroundOrder);
+            CreateSprite("Ice_Bridge_North_E", props, bridgeSprite, GridToLocal(56f, 26.5f), 1.20f, GateArchSplit25D.BridgeGroundOrder);
         }
 
         // 4. Northern Glacier Crystal Sanctuary centerpiece
@@ -300,6 +302,15 @@ public class FantasiaIceForestMap25D : MonoBehaviour
         _blockedRects.Add(new Rect(22.4f, 25.2f, 13.0f, 3.0f));
         _blockedRects.Add(new Rect(40.6f, 25.2f, 13.0f, 3.0f));
         _blockedRects.Add(new Rect(58.4f, 25.2f, 18.0f, 3.0f));
+        // 6 Winter Cabins footprint colliders
+        Vector2[] cabins =
+        {
+            new Vector2(14f, 44f), new Vector2(26f, 45f),
+            new Vector2(50f, 45f), new Vector2(62f, 44f),
+            new Vector2(22f, 18f), new Vector2(54f, 18f),
+        };
+        for (int i = 0; i < cabins.Length; i++)
+            _blockedRects.Add(new Rect(cabins[i].x - 1.9f, cabins[i].y - 1.4f, 3.8f, 2.5f));
         _boundsBuilt = true;
     }
 

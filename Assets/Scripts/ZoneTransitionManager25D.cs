@@ -1453,6 +1453,9 @@ public class ZoneTransitionManager25D : MonoBehaviour
         playerMover.SetReserveVaultTileMap(targetZone == ActiveZone.FantasiaReserveVault ? fantasiaReserveVaultMap : null);
         playerMover.SetCaveTileMap(targetZone == ActiveZone.FantasiaCave ? fantasiaCaveMap : null);
         playerMover.SetDemonRealmTileMap(targetZone == ActiveZone.FantasiaDemonRealm ? fantasiaDemonRealmMap : null);
+        playerMover.SetFantasiaForestTileMap(targetZone == ActiveZone.FantasiaForest ? fantasiaForestMap : null);
+        playerMover.SetFantasiaCityTileMap(targetZone == ActiveZone.FantasiaCity ? fantasiaCityMap : null);
+        playerMover.SetFantasiaArenaTileMap(targetZone == ActiveZone.FantasiaArena ? fantasiaArenaMap : null);
         playerMover.UpdatePlaneDepthSort();
 
         if (playerAnimator != null)

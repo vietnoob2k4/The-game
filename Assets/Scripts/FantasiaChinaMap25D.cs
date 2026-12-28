@@ -170,7 +170,8 @@ public class FantasiaChinaMap25D : MonoBehaviour
         // 2. Grand Imperial Paifang Entry Gate (native SW orientation facing Tropical Beach return!)
         if (gateSprite != null)
         {
-            CreateDepthSorted("China_Exit_Gate", props, gateSprite, GridToLocal(entryGateGrid.x, entryGateGrid.y), 1.18f);
+            GameObject gateGo = CreateSprite("China_Exit_Gate", props, gateSprite, GridToLocal(entryGateGrid.x, entryGateGrid.y), 1.18f, 0);
+            GateArchSplit25D.Apply(gateGo, sortScale);
         }
 
         // 3. Towering Golden-Roofed Imperial Palace crowning the northern terrace
@@ -179,13 +180,13 @@ public class FantasiaChinaMap25D : MonoBehaviour
             CreateDepthSorted("China_Imperial_Palace", props, palaceSprite, GridToLocal(palaceGrid.x, palaceGrid.y), 1.24f);
         }
 
-        // 4. Four Arched Crimson-and-Gold Imperial Bridges
+        // 4. Four Arched Crimson-and-Gold Imperial Bridges (ground layer so players walk ON top!)
         if (bridgeSprite != null)
         {
-            CreateDepthSorted("China_Bridge_S", props, bridgeSprite, GridToLocal(cx, 56.5f), 1.26f);
-            CreateDepthSorted("China_Bridge_NW", props, bridgeSprite, GridToLocal(20f, 25.5f), 1.20f);
-            CreateDepthSorted("China_Bridge_NC", props, bridgeSprite, GridToLocal(cx, 25.5f), 1.26f);
-            CreateDepthSorted("China_Bridge_NE", props, bridgeSprite, GridToLocal(60f, 25.5f), 1.20f);
+            CreateSprite("China_Bridge_S", props, bridgeSprite, GridToLocal(cx, 56.5f), 1.26f, GateArchSplit25D.BridgeGroundOrder);
+            CreateSprite("China_Bridge_NW", props, bridgeSprite, GridToLocal(20f, 25.5f), 1.20f, GateArchSplit25D.BridgeGroundOrder);
+            CreateSprite("China_Bridge_NC", props, bridgeSprite, GridToLocal(cx, 25.5f), 1.26f, GateArchSplit25D.BridgeGroundOrder);
+            CreateSprite("China_Bridge_NE", props, bridgeSprite, GridToLocal(60f, 25.5f), 1.20f, GateArchSplit25D.BridgeGroundOrder);
         }
 
         // 5. 12 Traditional Golden-Tiled Siheyuan Courtyard Houses
@@ -275,6 +276,18 @@ public class FantasiaChinaMap25D : MonoBehaviour
         _blockedRects.Add(new Rect(22.4f, 24.2f, 14.4f, 3.0f));
         _blockedRects.Add(new Rect(43.2f, 24.2f, 14.4f, 3.0f));
         _blockedRects.Add(new Rect(62.4f, 24.2f, 18.0f, 3.0f));
+        // 12 Traditional Siheyuan Courtyard Houses footprint colliders
+        Vector2[] houses =
+        {
+            new Vector2(14f, 36f), new Vector2(23f, 36f),
+            new Vector2(14f, 47f), new Vector2(23f, 47f),
+            new Vector2(57f, 36f), new Vector2(66f, 36f),
+            new Vector2(57f, 47f), new Vector2(66f, 47f),
+            new Vector2(18f, 15f), new Vector2(62f, 15f),
+            new Vector2(28f, 64f), new Vector2(52f, 64f),
+        };
+        for (int i = 0; i < houses.Length; i++)
+            _blockedRects.Add(new Rect(houses[i].x - 2.1f, houses[i].y - 1.6f, 4.2f, 2.8f));
         _boundsBuilt = true;
     }
 

@@ -114,8 +114,10 @@ public class FantasiaJapanMap25D : MonoBehaviour
         _cachedExitTorii = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Japan_Entry_Torii");
         _cachedNinjaGate = transform.Find("PreservedLandmarks/Japan_To_Ninja_Gate")
             ?? transform.Find(GeneratedContainerName + "/StructuresAndFlora/Japan_To_Ninja_Gate");
+        if (_cachedNinjaGate != null) GateArchSplit25D.Apply(_cachedNinjaGate.gameObject, sortScale);
         _cachedMikoGate = transform.Find("PreservedLandmarks/Japan_To_Miko_Gate")
             ?? transform.Find(GeneratedContainerName + "/StructuresAndFlora/Japan_To_Miko_Gate");
+        if (_cachedMikoGate != null) GateArchSplit25D.Apply(_cachedMikoGate.gameObject, sortScale);
         EnsureBounds();
     }
 
@@ -216,18 +218,20 @@ public class FantasiaJapanMap25D : MonoBehaviour
         // 3. Entry Torii Gate (returns to Fantasia Forest) + Ceremonial Senbon Torii Avenue!
         if (toriiGateSprite != null)
         {
-            CreateDepthSorted("Japan_Entry_Torii", props, toriiGateSprite, GridToLocal(entryToriiGrid.x, entryToriiGrid.y), 1.05f);
+            GameObject entryTorii = CreateSprite("Japan_Entry_Torii", props, toriiGateSprite, GridToLocal(entryToriiGrid.x, entryToriiGrid.y), 1.05f, 0);
+            GateArchSplit25D.Apply(entryTorii, sortScale);
             float[] avenueYs = { 41.5f, 38.0f, 27.5f, 22.5f, 18.2f };
             for (int i = 0; i < avenueYs.Length; i++)
             {
-                CreateDepthSorted($"Japan_Torii_{i + 1}", props, toriiGateSprite, GridToLocal(cx, avenueYs[i]), 0.96f);
+                GameObject toriiGo = CreateSprite($"Japan_Torii_{i + 1}", props, toriiGateSprite, GridToLocal(cx, avenueYs[i]), 0.96f, 0);
+                GateArchSplit25D.Apply(toriiGo, sortScale);
             }
         }
 
-        // 4. Curved Vermilion Drum Bridge crossing the koi pond
+        // 4. Curved Vermilion Drum Bridge crossing the koi pond (ground layer so players walk ON top!)
         if (bridgeSprite != null)
         {
-            CreateDepthSorted("Japan_Koi_Bridge", props, bridgeSprite, GridToLocal(cx, 33.0f), 1.24f);
+            CreateSprite("Japan_Koi_Bridge", props, bridgeSprite, GridToLocal(cx, 33.0f), 1.24f, GateArchSplit25D.BridgeGroundOrder);
         }
 
         // 5. Traditional Japanese Machiya Tea Houses (west & east sakura districts)
@@ -334,6 +338,23 @@ public class FantasiaJapanMap25D : MonoBehaviour
         // Pond banks (except bridge deck crossing cx +/- 2.4)
         _blockedRects.Add(new Rect(0f, 31.2f, 25.4f, 3.6f));
         _blockedRects.Add(new Rect(30.6f, 31.2f, 25.4f, 3.6f));
+        // 6 Traditional Machiya Tea Houses footprint colliders
+        Vector2[] houses =
+        {
+            new Vector2(14.5f, 27.5f), new Vector2(19.0f, 28.0f),
+            new Vector2(37.5f, 28.0f), new Vector2(42.0f, 27.5f),
+            new Vector2(16.0f, 41.0f), new Vector2(40.0f, 41.0f)
+        };
+        for (int i = 0; i < houses.Length; i++)
+            _blockedRects.Add(new Rect(houses[i].x - 1.9f, houses[i].y - 1.4f, 3.8f, 2.5f));
+        // 4 Festival Tea & Dango Market Stalls footprint colliders
+        Vector2[] stalls =
+        {
+            new Vector2(22.5f, 43.0f), new Vector2(33.5f, 43.0f),
+            new Vector2(22.0f, 25.0f), new Vector2(34.0f, 25.0f)
+        };
+        for (int i = 0; i < stalls.Length; i++)
+            _blockedRects.Add(new Rect(stalls[i].x - 1.1f, stalls[i].y - 0.85f, 2.2f, 1.6f));
         _boundsBuilt = true;
     }
 

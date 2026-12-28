@@ -94,7 +94,21 @@ public class FantasiaArenaMap25D : MonoBehaviour
     {
         Vector2 g = LocalToGrid(localPos);
         if (g.x < 4.5f || g.x > mapWidth - 5.5f || g.y < 6.0f || g.y > mapHeight - 5.5f) return false;
+        // Royal viewing box keep on the north rim
+        float cx = mapWidth * 0.5f;
+        if (g.x > cx - 4.8f && g.x < cx + 4.8f && g.y > 2.2f && g.y < 7.6f) return false;
         return true;
+    }
+
+    public Vector2 ClampMove(Vector2 currentLocal, Vector2 deltaLocal)
+    {
+        Vector2 tgt = currentLocal + deltaLocal;
+        if (IsWalkableLocal(tgt)) return tgt;
+        Vector2 sx = new Vector2(currentLocal.x + deltaLocal.x, currentLocal.y);
+        if (IsWalkableLocal(sx)) return sx;
+        Vector2 sy = new Vector2(currentLocal.x, currentLocal.y + deltaLocal.y);
+        if (IsWalkableLocal(sy)) return sy;
+        return currentLocal;
     }
 
     public void BuildArena()
@@ -179,13 +193,15 @@ public class FantasiaArenaMap25D : MonoBehaviour
         // 3. Entrance Colosseum Gatehouse Arch on the NW side (exit back to Fantasia City SE road)
         if (gateSprite != null)
         {
-            CreateDepthSortedObject("Arena_Entrance_Gate", propsGroup.transform, gateSprite, GridToLocal(gateGrid.x, gateGrid.y), 1.12f, true);
+            GameObject gateGo = CreateSpriteObject("Arena_Entrance_Gate", propsGroup.transform, gateSprite, GridToLocal(gateGrid.x, gateGrid.y), 1.12f, 0, true);
+            GateArchSplit25D.Apply(gateGo, sortScale);
         }
 
         // 3b. Desert Sandstone Gate Arch on the SE side (leads to Sa Mạc Hoàng Kim!)
         if (desertGateSprite != null)
         {
-            CreateDepthSortedObject("Arena_To_Desert_Gate", propsGroup.transform, desertGateSprite, GridToLocal(desertGateGrid.x, desertGateGrid.y), 1.12f, false);
+            GameObject dGateGo = CreateSpriteObject("Arena_To_Desert_Gate", propsGroup.transform, desertGateSprite, GridToLocal(desertGateGrid.x, desertGateGrid.y), 1.12f, 0, false);
+            GateArchSplit25D.Apply(dGateGo, sortScale);
         }
 
         // 4. Sandstone Colosseum Perimeter Battlement Walls (framing outer oval cleanly)

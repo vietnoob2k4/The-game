@@ -158,7 +158,8 @@ public class FantasiaMikoShrineMap25D : MonoBehaviour
         if (mikoGateSprite != null)
         {
             Vector2 gPos = GridToLocal(entryGateGrid.x, entryGateGrid.y);
-            CreateSprite("Miko_Exit_Gate", props, mikoGateSprite, gPos, 1.12f, -Mathf.RoundToInt(gPos.y * sortScale));
+            GameObject gateGo = CreateSprite("Miko_Exit_Gate", props, mikoGateSprite, gPos, 1.12f, 0);
+            GateArchSplit25D.Apply(gateGo, sortScale);
         }
 
         // 3. Majestic Sacred Miko Main Shrine Hall (Honden / Haiden)
@@ -167,18 +168,18 @@ public class FantasiaMikoShrineMap25D : MonoBehaviour
             CreateDepthSorted("Miko_Main_Shrine_Hall", props, mikoHallSprite, GridToLocal(mainHallGrid.x, mainHallGrid.y), 1.16f);
         }
 
-        // 4. Vermilion Drum Bridge crossing purification moat
+        // 4. Vermilion Drum Bridge crossing purification moat (ground layer so players walk ON top!)
         if (bridgeSprite != null)
         {
-            CreateDepthSorted("Miko_Purification_Bridge", props, bridgeSprite, GridToLocal(cx, 29.5f), 1.24f);
+            CreateSprite("Miko_Purification_Bridge", props, bridgeSprite, GridToLocal(cx, 29.5f), 1.24f, GateArchSplit25D.BridgeGroundOrder);
         }
 
         // 5. Ceremonial Torii Gates framing the approach to the Inner Sanctum
         if (toriiSprite != null)
         {
-            CreateDepthSorted("Miko_Torii_1", props, toriiSprite, GridToLocal(cx, 36.2f), 1.00f);
-            CreateDepthSorted("Miko_Torii_2", props, toriiSprite, GridToLocal(cx, 24.5f), 0.98f);
-            CreateDepthSorted("Miko_Torii_3", props, toriiSprite, GridToLocal(cx, 19.6f), 0.95f);
+            GateArchSplit25D.Apply(CreateSprite("Miko_Torii_1", props, toriiSprite, GridToLocal(cx, 36.2f), 1.00f, 0), sortScale);
+            GateArchSplit25D.Apply(CreateSprite("Miko_Torii_2", props, toriiSprite, GridToLocal(cx, 24.5f), 0.98f, 0), sortScale);
+            GateArchSplit25D.Apply(CreateSprite("Miko_Torii_3", props, toriiSprite, GridToLocal(cx, 19.6f), 0.95f, 0), sortScale);
         }
 
         // 6. Side Kagura & Prayer Pavilions
@@ -255,6 +256,14 @@ public class FantasiaMikoShrineMap25D : MonoBehaviour
         // Purification moat banks (open across center bridge cx +/- 2.6)
         _blockedRects.Add(new Rect(0f, 28.2f, 23.4f, 3.4f));
         _blockedRects.Add(new Rect(28.6f, 28.2f, 23.4f, 3.4f));
+        // 4 Side Pavilions & Tea Houses footprint colliders
+        Vector2[] pavilions =
+        {
+            new Vector2(14.5f, 23.0f), new Vector2(37.5f, 23.0f),
+            new Vector2(15.5f, 38.0f), new Vector2(36.5f, 38.0f),
+        };
+        for (int i = 0; i < pavilions.Length; i++)
+            _blockedRects.Add(new Rect(pavilions[i].x - 1.9f, pavilions[i].y - 1.5f, 3.8f, 2.7f));
         _boundsBuilt = true;
     }
 

@@ -1,0 +1,81 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: "Loại bản build APK"
+        required: true
+        default: "release"
+        type: choice
+        options:
+          - release
+          - debug
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "**.md"
+      - "**.xlsx"
+      - "Tools/**"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-android:
+    name: Build Fantasia Chronicles APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          # Repo không còn dùng Git LFS; shallow clone giúp tránh tải lịch sử git ~2.8 GB cũ
+          fetch-depth: 1
+
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+          # Docker image của Unity đã kèm sẵn Android SDK/NDK/JDK riêng
+          android: true
+          dotnet: true
+          haskell: true
+          large-storage: true
+          swap-storage: false
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-Android-
+            Library-
+
+      - name: Build Android APK
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: Android
+          # Unity version tự động đọc từ ProjectSettings/ProjectVersion.txt (6000.7.1f1)
+          # Nếu GameCI không tự chọn được image phù hợp, bỏ comment dòng dưới:
+          # customImage: unityci/editor:6000.7.1f1-android-4.0.0
+          buildMethod: BuildAndroidApk.BuildFromCommandLine
+          versioning: None
+          customParameters: ${{ inputs.build_type == 'debug' && '-devBuild' || '' }}
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FantasiaChronicles-${{ inputs.build_type || 'release' }}
+          path: Builds/FantasiaChronicles.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

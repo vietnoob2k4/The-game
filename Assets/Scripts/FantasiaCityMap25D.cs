@@ -47,6 +47,8 @@ public class FantasiaCityMap25D : MonoBehaviour
     private Transform _cachedWestGate;
     private Transform _cachedArenaGate;
     private Transform _cachedCastle;
+    private readonly System.Collections.Generic.List<Rect> _blockedRects = new System.Collections.Generic.List<Rect>();
+    private bool _boundsBuilt;
 
     private void EnsureGenerated()
     {
@@ -70,19 +72,20 @@ public class FantasiaCityMap25D : MonoBehaviour
         _cachedCastle = transform.Find(GeneratedContainerName + "/BuildingsAndDecor/City_Royal_Castle");
         if (syncVisuals)
         {
-            SyncGateSort(_cachedWestGate);
-            SyncGateSort(_cachedArenaGate);
-            SyncGateSort(_cachedCastle);
+            SyncGateSort(_cachedWestGate, true);
+            SyncGateSort(_cachedArenaGate, true);
+            SyncGateSort(_cachedCastle, false);
         }
     }
 
-    private void SyncGateSort(Transform t)
+    private void SyncGateSort(Transform t, bool splitArch)
     {
         if (t == null) return;
         Vector3 lp = t.localPosition;
         if (Mathf.Abs(lp.z) > 0.0001f) { lp.z = 0f; t.localPosition = lp; }
         SpriteRenderer sr = t.GetComponent<SpriteRenderer>();
         if (sr != null) sr.sortingOrder = -Mathf.RoundToInt(lp.y * sortScale);
+        if (splitArch) GateArchSplit25D.Apply(t.gameObject, sortScale);
     }
 
     public Vector2 SpawnLocalPosition
@@ -185,6 +188,74 @@ public class FantasiaCityMap25D : MonoBehaviour
         return new Vector2(x, y);
     }
 
+    public Vector2 LocalToGrid(Vector2 localPos)
+    {
+        float cx = (localPos.x / (tileStepX * 0.5f) - localPos.y / (tileStepY * 0.5f)) * 0.5f;
+        float cy = (-localPos.x / (tileStepX * 0.5f) - localPos.y / (tileStepY * 0.5f)) * 0.5f;
+        return new Vector2(cx + mapWidth * 0.5f, cy + mapHeight * 0.5f);
+    }
+
+    private void EnsureBounds()
+    {
+        if (_boundsBuilt) return;
+        _blockedRects.Clear();
+        float cx = mapWidth * 0.5f;
+        float cy = mapHeight * 0.5f;
+
+        // Royal Castle footprint split around the SE portcullis archway so players can walk right to the door!
+        _blockedRects.Add(new Rect(cx - 4.6f, 5.2f, 4.3f, 4.4f)); // Left keep wing
+        _blockedRects.Add(new Rect(cx + 2.0f, 5.2f, 2.6f, 4.4f)); // Right keep wing
+        _blockedRects.Add(new Rect(cx - 0.3f, 5.0f, 2.3f, 1.5f)); // Back wall behind archway
+        // Grand Marble Plaza Fountain basin
+        _blockedRects.Add(new Rect(cx - 1.9f, cy - 1.5f, 3.8f, 3.0f));
+        // 10 Grand Townhouses footprint colliders
+        Vector2[] townhouses =
+        {
+            new Vector2(cx - 7.5f, cy - 6.5f), new Vector2(cx - 12.5f, cy - 6.5f),
+            new Vector2(cx + 7.5f, cy - 6.5f), new Vector2(cx + 12.5f, cy - 6.5f),
+            new Vector2(cx - 7.5f, cy + 7.5f), new Vector2(cx - 12.5f, cy + 7.5f),
+            new Vector2(cx + 7.5f, cy + 7.5f), new Vector2(cx + 12.5f, cy + 7.5f),
+            new Vector2(cx - 7.5f, 13.5f),     new Vector2(cx + 7.5f, 13.5f)
+        };
+        for (int i = 0; i < townhouses.Length; i++)
+            _blockedRects.Add(new Rect(townhouses[i].x - 2.1f, townhouses[i].y - 1.6f, 4.2f, 2.8f));
+        // 2 Guild Inns
+        _blockedRects.Add(new Rect(16.0f - 2.3f, cy - 11.5f - 1.7f, 4.6f, 3.0f));
+        _blockedRects.Add(new Rect((mapWidth - 15.0f) - 2.3f, cy + 12.5f - 1.7f, 4.6f, 3.0f));
+        // 6 Market Stalls
+        Vector2[] stalls =
+        {
+            new Vector2(cx - 5.2f, cy - 3.2f), new Vector2(cx + 5.2f, cy - 3.2f),
+            new Vector2(cx - 5.2f, cy + 4.0f), new Vector2(cx + 5.2f, cy + 4.0f),
+            new Vector2(cx + 14.0f, cy - 3.2f), new Vector2(cx + 14.0f, cy + 3.2f)
+        };
+        for (int i = 0; i < stalls.Length; i++)
+            _blockedRects.Add(new Rect(stalls[i].x - 1.15f, stalls[i].y - 0.85f, 2.3f, 1.6f));
+        _boundsBuilt = true;
+    }
+
+    public bool IsWalkableLocal(Vector2 localPos)
+    {
+        EnsureBounds();
+        Vector2 g = LocalToGrid(localPos);
+        if (g.x < 3.5f || g.x > mapWidth - 3.5f || g.y < 4.5f || g.y > mapHeight - 3.5f)
+            return false;
+        for (int i = 0; i < _blockedRects.Count; i++)
+            if (_blockedRects[i].Contains(g)) return false;
+        return true;
+    }
+
+    public Vector2 ClampMove(Vector2 currentLocal, Vector2 deltaLocal)
+    {
+        Vector2 tgt = currentLocal + deltaLocal;
+        if (IsWalkableLocal(tgt)) return tgt;
+        Vector2 sx = new Vector2(currentLocal.x + deltaLocal.x, currentLocal.y);
+        if (IsWalkableLocal(sx)) return sx;
+        Vector2 sy = new Vector2(currentLocal.x, currentLocal.y + deltaLocal.y);
+        if (IsWalkableLocal(sy)) return sy;
+        return currentLocal;
+    }
+
     public void BuildCity()
     {
         Transform existing = transform.Find(GeneratedContainerName);
@@ -272,7 +343,8 @@ public class FantasiaCityMap25D : MonoBehaviour
         // 4. Fortified West City Gatehouse Arch (exit back to the Golden Wheat Fields!)
         if (gateSprite != null)
         {
-            CreateDepthSortedObject("City_West_Gate", buildingsGroup.transform, gateSprite, GridToLocal(gateGrid.x, gateGrid.y), 1.08f);
+            GameObject gateGo = CreateSpriteObject("City_West_Gate", buildingsGroup.transform, gateSprite, GridToLocal(gateGrid.x, gateGrid.y), 1.08f, 0);
+            GateArchSplit25D.Apply(gateGo, sortScale);
         }
 
         // 5. Grand 3-story Townhouses & Shops lining the boulevards

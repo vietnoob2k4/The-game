@@ -165,7 +165,8 @@ public class FantasiaDesertMap25D : MonoBehaviour
         // 2. Monumental Sandstone Gate (returning to Đấu trường Hoàng gia)
         if (gateSprite != null)
         {
-            CreateDepthSorted("Desert_Exit_Gate", props, gateSprite, GridToLocal(entryGateGrid.x, entryGateGrid.y), 1.12f, true);
+            GameObject gateGo = CreateSprite("Desert_Exit_Gate", props, gateSprite, GridToLocal(entryGateGrid.x, entryGateGrid.y), 1.12f, 0, true);
+            GateArchSplit25D.Apply(gateGo, sortScale);
         }
 
         // 3. Great Golden Pyramid crowning the northeast sanctuary plaza
@@ -276,6 +277,27 @@ public class FantasiaDesertMap25D : MonoBehaviour
         _blockedRects.Add(new Rect(58.5f, 17.5f, 11.0f, 8.0f));
         // Oasis inner water ellipse approx
         _blockedRects.Add(new Rect(34.5f, 51.8f, 11.0f, 8.4f));
+        // 7 Nomad Camp Tents footprint colliders
+        Vector2[] tents =
+        {
+            new Vector2(18f, 34f), new Vector2(24f, 34f),
+            new Vector2(20f, 50f), new Vector2(28f, 50f),
+            new Vector2(31f, 61f), new Vector2(50f, 60f),
+            new Vector2(52f, 35f),
+        };
+        for (int i = 0; i < tents.Length; i++)
+            _blockedRects.Add(new Rect(tents[i].x - 1.7f, tents[i].y - 1.3f, 3.4f, 2.4f));
+        // 4 Golden Obelisks footprint colliders
+        Vector2 pyrCenter = new Vector2(64f, 21f);
+        Vector2[] obelisks =
+        {
+            new Vector2(pyrCenter.x - 9.5f, pyrCenter.y + 8.5f),
+            new Vector2(pyrCenter.x + 9.5f, pyrCenter.y + 8.5f),
+            new Vector2(pyrCenter.x - 9.5f, pyrCenter.y - 6.5f),
+            new Vector2(pyrCenter.x + 9.5f, pyrCenter.y - 6.5f),
+        };
+        for (int i = 0; i < obelisks.Length; i++)
+            _blockedRects.Add(new Rect(obelisks[i].x - 1.0f, obelisks[i].y - 0.8f, 2.0f, 1.5f));
         _boundsBuilt = true;
     }
 
@@ -301,9 +323,9 @@ public class FantasiaDesertMap25D : MonoBehaviour
         return currentLocal;
     }
 
-    private void CreateSprite(string n, Transform p, Sprite s, Vector2 pos, float sc, int order, bool fx = false)
+    private GameObject CreateSprite(string n, Transform p, Sprite s, Vector2 pos, float sc, int order, bool fx = false)
     {
-        if (s == null) return;
+        if (s == null) return null;
         GameObject go = new GameObject(n);
         go.transform.SetParent(p, false);
         go.transform.localPosition = new Vector3(pos.x, pos.y, 0f);
@@ -313,6 +335,7 @@ public class FantasiaDesertMap25D : MonoBehaviour
         if (spriteMaterial != null) sr.sharedMaterial = spriteMaterial;
         sr.sortingOrder = order;
         sr.flipX = fx;
+        return go;
     }
 
     private void CreateDepthSorted(string n, Transform p, Sprite s, Vector2 pos, float sc, bool fx = false)

@@ -179,7 +179,8 @@ public class FantasiaSkeletonRealmMap25D : MonoBehaviour
         // 2. Monumental South Crypt Exit Gate (returns to Goblin Camp NW!)
         if (gateSprite != null)
         {
-            CreateDepthSorted("Skeleton_Exit_Gate", props, gateSprite, GridToLocal(entryGateGrid.x, entryGateGrid.y), 1.18f);
+            GameObject gateGo = CreateSprite("Skeleton_Exit_Gate", props, gateSprite, GridToLocal(entryGateGrid.x, entryGateGrid.y), 1.18f, 0);
+            GateArchSplit25D.Apply(gateGo, sortScale);
         }
 
         // 3. Towering Necropolis Bone Citadel (Skeleton King's throne keep!)
@@ -314,6 +315,18 @@ public class FantasiaSkeletonRealmMap25D : MonoBehaviour
         _blockedRects.Add(new Rect(24.4f, 26.2f, 16.2f, 3.6f));
         _blockedRects.Add(new Rect(47.4f, 26.2f, 16.2f, 3.6f));
         _blockedRects.Add(new Rect(68.4f, 26.2f, 20.0f, 3.6f));
+        // 12 Ancient Stone Mausoleums footprint colliders
+        Vector2[] tombs =
+        {
+            new Vector2(13f, 40f), new Vector2(19f, 40f),
+            new Vector2(13f, 52f), new Vector2(19f, 52f),
+            new Vector2(69f, 40f), new Vector2(75f, 40f),
+            new Vector2(69f, 52f), new Vector2(75f, 52f),
+            new Vector2(28f, 15f), new Vector2(60f, 15f),
+            new Vector2(30f, 71f), new Vector2(58f, 71f),
+        };
+        for (int i = 0; i < tombs.Length; i++)
+            _blockedRects.Add(new Rect(tombs[i].x - 1.9f, tombs[i].y - 1.5f, 3.8f, 2.7f));
         _boundsBuilt = true;
     }
 
