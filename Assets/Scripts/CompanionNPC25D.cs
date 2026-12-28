@@ -73,6 +73,9 @@ public class CompanionNPC25D : MonoBehaviour
     [SerializeField] private float idlePatrolPauseMax = 1.8f;
 
     private Vector2 _homePos;
+    private Transform _originalParent;
+    private Vector2 _originalHomePos;
+    private bool _originalHomeCaptured;
     private int _patrolIndex;
     private float _patrolPauseTimer;
     private bool _recruited;
@@ -123,8 +126,46 @@ public class CompanionNPC25D : MonoBehaviour
         UpdateDepthSort();
     }
 
+    public void SetOriginalHome(Transform originalParent, Vector2 originalHomePos)
+    {
+        _originalParent = originalParent;
+        _originalHomePos = originalHomePos;
+        _originalHomeCaptured = true;
+    }
+
+    private void EnsureOriginalHomeCaptured()
+    {
+        if (_originalHomeCaptured) return;
+        _originalParent = transform.parent;
+        _originalHomePos = new Vector2(transform.localPosition.x, transform.localPosition.y);
+        _originalHomeCaptured = true;
+    }
+
+    public void DismissToDefaultPosition()
+    {
+        EnsureOriginalHomeCaptured();
+        _recruited = false;
+        _waiting = false;
+        _currentTarget = null;
+        _isAttacking = false;
+        _attackAnimTime = 0f;
+        _walkAnimTime = 0f;
+        _patrolIndex = 0;
+        _patrolPauseTimer = 0f;
+        if (_originalParent != null && transform.parent != _originalParent)
+        {
+            transform.SetParent(_originalParent, false);
+        }
+        transform.localPosition = new Vector3(_originalHomePos.x, _originalHomePos.y, 0f);
+        _homePos = _originalHomePos;
+        if (spriteRenderer != null) spriteRenderer.color = _baseColor;
+        ApplyWalkFrame(0);
+        UpdateDepthSort();
+    }
+
     public void ResetForNewGame(Transform originalParent, Vector2 originalHomePos)
     {
+        SetOriginalHome(originalParent, originalHomePos);
         if (originalParent != null && transform.parent != originalParent)
         {
             transform.SetParent(originalParent, false);
@@ -178,6 +219,7 @@ public class CompanionNPC25D : MonoBehaviour
         if (inventory == null) inventory = FindAnyObjectByType<PlayerInventoryStatus25D>(FindObjectsInactive.Include);
         if (hud == null) hud = FindAnyObjectByType<GameHUD25D>(FindObjectsInactive.Include);
         if (spriteRenderer != null) _baseColor = spriteRenderer.color;
+        EnsureOriginalHomeCaptured();
         _homePos = new Vector2(transform.localPosition.x, transform.localPosition.y);
         _duelHp = duelMaxHp;
         _pillBg = MakeTex(new Color(0.10f, 0.11f, 0.15f, 0.90f));
@@ -332,9 +374,90 @@ public class CompanionNPC25D : MonoBehaviour
             return;
         }
 
-        if ((_recruited && !_waiting) || (!_recruited && fightBeforeRecruit))
+        if (_recruited && !_waiting && playerTransform != null && playerTransform.parent == transform.parent)
         {
-            // 1. Try engaging nearby enemies first (Goblin Slayer fights even before recruit)
+            Vector2 pos = new Vector2(transform.localPosition.x, transform.localPosition.y);
+            Vector2 pPos = new Vector2(playerTransform.localPosition.x, playerTransform.localPosition.y);
+            Vector2 toPlayer = pPos - pos;
+            float distToPlayer = toPlayer.magnitude;
+            float leashDist = Mathf.Max(followDistance * 1.6f, 1.45f);
+
+            // 1. Always prioritize staying with / catching up to the player first!
+            if (distToPlayer > leashDist)
+            {
+                _currentTarget = null;
+                Vector2 dir = toPlayer / distToPlayer;
+                float step = Mathf.Min(moveSpeed * Time.deltaTime, distToPlayer - followDistance * 0.9f);
+                pos += dir * Mathf.Max(0f, step);
+                transform.localPosition = new Vector3(pos.x, pos.y, 0f);
+                FaceVector(dir);
+                _walkAnimTime += Time.deltaTime * walkFps;
+                ApplyWalkFrame(Mathf.FloorToInt(_walkAnimTime));
+            }
+            else
+            {
+                // 2. Only engage monsters that are right next to the player while keeping close
+                WolfEnemy25D wolf = FindNearestWolf();
+                float maxEnemyDistFromPlayer = Mathf.Max(followDistance * 2.2f, 2.2f);
+                bool wolfCloseToPlayer = wolf != null &&
+                    Vector2.Distance(pPos, new Vector2(wolf.transform.localPosition.x, wolf.transform.localPosition.y)) <= maxEnemyDistFromPlayer;
+
+                if (wolfCloseToPlayer)
+                {
+                    _currentTarget = wolf;
+                    Vector2 wPos = new Vector2(wolf.transform.localPosition.x, wolf.transform.localPosition.y);
+                    Vector2 toWolf = wPos - pos;
+                    float distW = toWolf.magnitude;
+
+                    if (distW <= attackRange)
+                    {
+                        FaceVector(toWolf);
+                        if (_attackCooldownTimer <= 0f)
+                        {
+                            _isAttacking = true;
+                            _attackAnimTime = 0f;
+                            _hitAppliedThisSwing = false;
+                            _attackCooldownTimer = attackCooldown;
+                            ApplyAttackFrame(0);
+                        }
+                        else
+                        {
+                            ApplyWalkFrame(0);
+                        }
+                    }
+                    else
+                    {
+                        Vector2 dir = toWolf / distW;
+                        pos += dir * (moveSpeed * Time.deltaTime);
+                        transform.localPosition = new Vector3(pos.x, pos.y, 0f);
+                        FaceVector(dir);
+                        _walkAnimTime += Time.deltaTime * walkFps;
+                        ApplyWalkFrame(Mathf.FloorToInt(_walkAnimTime));
+                    }
+                }
+                else if (distToPlayer > followDistance)
+                {
+                    _currentTarget = null;
+                    Vector2 dir = toPlayer / distToPlayer;
+                    float step = Mathf.Min(moveSpeed * Time.deltaTime, distToPlayer - followDistance * 0.9f);
+                    pos += dir * Mathf.Max(0f, step);
+                    transform.localPosition = new Vector3(pos.x, pos.y, 0f);
+                    FaceVector(dir);
+                    _walkAnimTime += Time.deltaTime * walkFps;
+                    ApplyWalkFrame(Mathf.FloorToInt(_walkAnimTime));
+                }
+                else
+                {
+                    _currentTarget = null;
+                    _walkAnimTime = 0f;
+                    FaceVector(toPlayer);
+                    ApplyWalkFrame(0);
+                }
+            }
+        }
+        else if (!_recruited && fightBeforeRecruit)
+        {
+            // Guard mode before recruit (e.g., Goblin Slayer fighting goblins at camp)
             WolfEnemy25D wolf = FindNearestWolf();
             if (wolf != null)
             {
@@ -370,32 +493,7 @@ public class CompanionNPC25D : MonoBehaviour
                     ApplyWalkFrame(Mathf.FloorToInt(_walkAnimTime));
                 }
             }
-            else if (_recruited && !_waiting && playerTransform != null && playerTransform.parent == transform.parent)
-            {
-                // 2. Otherwise follow behind the player (only once recruited)
-                Vector2 pos = new Vector2(transform.localPosition.x, transform.localPosition.y);
-                Vector2 pPos = new Vector2(playerTransform.localPosition.x, playerTransform.localPosition.y);
-                Vector2 toPlayer = pPos - pos;
-                float dist = toPlayer.magnitude;
-
-                if (dist > followDistance)
-                {
-                    Vector2 dir = toPlayer / dist;
-                    float step = Mathf.Min(moveSpeed * Time.deltaTime, dist - followDistance * 0.9f);
-                    pos += dir * Mathf.Max(0f, step);
-                    transform.localPosition = new Vector3(pos.x, pos.y, 0f);
-                    FaceVector(dir);
-                    _walkAnimTime += Time.deltaTime * walkFps;
-                    ApplyWalkFrame(Mathf.FloorToInt(_walkAnimTime));
-                }
-                else
-                {
-                    _walkAnimTime = 0f;
-                    FaceVector(toPlayer);
-                    ApplyWalkFrame(0);
-                }
-            }
-            else if (!_recruited && fightBeforeRecruit)
+            else
             {
                 // Return to guard spot while waiting for goblins to respawn
                 Vector2 pos = new Vector2(transform.localPosition.x, transform.localPosition.y);
@@ -788,12 +886,10 @@ public class CompanionNPC25D : MonoBehaviour
             }));
             actions.Add(new NPCDrawer25D.DrawerAction("Cho rời nhóm", () =>
             {
-                _recruited = false;
-                _waiting = false;
-                _currentTarget = null;
+                DismissToDefaultPosition();
                 int leftCount = CountRecruitedCompanions();
-                if (hud != null) hud.ShowToast($"{npcName} đã rời nhóm ({leftCount}/{MaxRecruitedCompanions}).");
-                OpenDrawer(drawer, overrideMessage: $"Được thôi, khi nào cần giúp cứ quay lại gọi ta nhé!");
+                drawer.Close(this);
+                if (hud != null) hud.ShowToast($"{npcName} đã rời nhóm và trở về vị trí mặc định ({leftCount}/{MaxRecruitedCompanions}).");
             }));
         }
         else
@@ -806,12 +902,10 @@ public class CompanionNPC25D : MonoBehaviour
             }, primary: true));
             actions.Add(new NPCDrawer25D.DrawerAction("Cho rời nhóm", () =>
             {
-                _recruited = false;
-                _waiting = false;
-                _currentTarget = null;
+                DismissToDefaultPosition();
                 int leftCount = CountRecruitedCompanions();
-                if (hud != null) hud.ShowToast($"{npcName} đã rời nhóm ({leftCount}/{MaxRecruitedCompanions}).");
-                OpenDrawer(drawer, overrideMessage: $"Được thôi, khi nào cần giúp cứ quay lại gọi ta nhé!");
+                drawer.Close(this);
+                if (hud != null) hud.ShowToast($"{npcName} đã rời nhóm và trở về vị trí mặc định ({leftCount}/{MaxRecruitedCompanions}).");
             }));
             if (requireDuelToRecruit)
             {

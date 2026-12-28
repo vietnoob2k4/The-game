@@ -172,11 +172,13 @@ public class GameSaveSystem25D : MonoBehaviour
         {
             CompanionNPC25D c = all[i];
             if (c == null) continue;
+            Vector2 origPos = new Vector2(c.transform.localPosition.x, c.transform.localPosition.y);
+            c.SetOriginalHome(c.transform.parent, origPos);
             _initialCompanions.Add(new CompanionInitialState
             {
                 npc = c,
                 originalParent = c.transform.parent,
-                originalLocalPos = new Vector2(c.transform.localPosition.x, c.transform.localPosition.y)
+                originalLocalPos = origPos
             });
         }
     }

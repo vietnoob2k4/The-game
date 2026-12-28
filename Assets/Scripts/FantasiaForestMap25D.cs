@@ -28,10 +28,13 @@ public class FantasiaForestMap25D : MonoBehaviour
     [SerializeField] private Sprite[] decorSprites;
     [SerializeField] private Sprite cottageSprite;
     [SerializeField] private Sprite villageHouseSprite;
+    [SerializeField] private Sprite villageHouseThatchSprite;
     [SerializeField] private Sprite villageInnSprite;
     [SerializeField] private Sprite villageStallSprite;
     [SerializeField] private Sprite villageWellSprite;
     [SerializeField] private Sprite villageBlacksmithSprite;
+    [SerializeField] private Sprite villageGateSprite;
+    [SerializeField] private Sprite villageHaystackSprite;
     [SerializeField] private Sprite fieldWindmillSprite;
     [SerializeField] private Sprite fieldWindmillSailsSprite;
     [SerializeField] private Sprite fieldWheatSprite;
@@ -289,7 +292,8 @@ public class FantasiaForestMap25D : MonoBehaviour
                     isBridge[gx, gy] = false;
                 }
                 bool inCityGateApproach = gx >= 90 && gy >= 49 && gy <= 56;
-                if (dVillage <= 10.5f || inHugeField || dGoblin <= 8.5f || inCityGateApproach)
+                bool inVillageClearing = dVillage <= 14.2f && !(gx >= 56 && gy >= 35);
+                if (inVillageClearing || inHugeField || dGoblin <= 8.5f || inCityGateApproach)
                 {
                     isClearing[gx, gy] = true;
                     isWater[gx, gy] = false;
@@ -421,9 +425,18 @@ public class FantasiaForestMap25D : MonoBehaviour
         if (cottageSprite != null)
         {
             Vector2 cottagePos = GridToLocal(cottageGrid.x, cottageGrid.y);
-            CreateDepthSortedObject("Fantasia_Forest_Cottage", propsGroup.transform, cottageSprite, cottagePos, 0.92f);
+            CreateDepthSortedObject("Fantasia_Forest_Cottage", propsGroup.transform, cottageSprite, cottagePos, 1.04f);
 
-            // Cozy flowers & lantern-side greenery framing the cottage yard
+            // Cozy Vietnamese homestead scenery framing the main character's cottage yard
+            if (villageHaystackSprite != null)
+            {
+                CreateDepthSortedObject("Cottage_Haystack", propsGroup.transform, villageHaystackSprite, GridToLocal(cottageGrid.x + 2.4f, cottageGrid.y + 0.6f), 0.70f);
+            }
+            if (treeSprites != null && treeSprites.Length >= 4)
+            {
+                CreateDepthSortedObject("Cottage_Bamboo_L", propsGroup.transform, treeSprites[3], GridToLocal(cottageGrid.x - 2.9f, cottageGrid.y - 1.1f), 0.86f);
+                CreateDepthSortedObject("Cottage_Bamboo_R", propsGroup.transform, treeSprites[3], GridToLocal(cottageGrid.x + 2.6f, cottageGrid.y - 1.5f), 0.82f);
+            }
             if (decorSprites != null && decorSprites.Length >= 10)
             {
                 CreateDepthSortedObject("Cottage_Flower_L", propsGroup.transform, decorSprites[6], GridToLocal(cottageGrid.x - 2.1f, cottageGrid.y + 0.8f), 0.62f);
@@ -436,64 +449,135 @@ public class FantasiaForestMap25D : MonoBehaviour
             }
         }
 
-        // 5b. Build Fantasia Starting Village on the south-right side of the forest!
+        // 5b. Build Ancient Vietnamese Starting Village (Làng Cổ Việt Nam) on the south-right side of the forest!
         int vx = villageCenterGrid.x;
         int vy = villageCenterGrid.y;
+        Sprite houseTile = villageHouseSprite;
+        Sprite houseThatch = villageHouseThatchSprite != null ? villageHouseThatchSprite : villageHouseSprite;
+
+        // Core civic buildings (giếng làng, đình làng / quán trọ cổ, lò rèn cổ, sạp chợ quê)
         if (villageWellSprite != null)
         {
-            CreateDepthSortedObject("Village_Well", propsGroup.transform, villageWellSprite, GridToLocal(vx, vy), 0.85f);
+            CreateDepthSortedObject("Village_Well", propsGroup.transform, villageWellSprite, GridToLocal(vx, vy), 0.88f);
         }
         if (villageBlacksmithSprite != null)
         {
-            CreateDepthSortedObject("Village_Blacksmith", propsGroup.transform, villageBlacksmithSprite, GridToLocal(vx + 7.2f, vy + 5.6f), 0.98f);
+            CreateDepthSortedObject("Village_Blacksmith", propsGroup.transform, villageBlacksmithSprite, GridToLocal(vx + 7.2f, vy + 5.6f), 1.00f);
         }
         if (villageInnSprite != null)
         {
-            CreateDepthSortedObject("Village_Inn", propsGroup.transform, villageInnSprite, GridToLocal(vx, vy - 5.2f), 1.05f);
+            CreateDepthSortedObject("Village_Inn", propsGroup.transform, villageInnSprite, GridToLocal(vx, vy - 5.2f), 1.04f);
         }
-        if (villageHouseSprite != null)
+
+        // Original 3 house slots converted to ancient Vietnamese houses
+        if (houseTile != null)
         {
-            CreateDepthSortedObject("Village_House_W", propsGroup.transform, villageHouseSprite, GridToLocal(vx - 6.0f, vy - 3.0f), 0.96f);
-            CreateDepthSortedObject("Village_House_E", propsGroup.transform, villageHouseSprite, GridToLocal(vx + 6.0f, vy - 2.6f), 0.96f);
-            CreateDepthSortedObject("Village_House_S", propsGroup.transform, villageHouseSprite, GridToLocal(vx - 5.0f, vy + 5.0f), 0.94f);
+            CreateDepthSortedObject("Village_House_W", propsGroup.transform, houseTile, GridToLocal(vx - 6.0f, vy - 3.0f), 0.95f);
+            CreateDepthSortedObject("Village_House_E", propsGroup.transform, houseTile, GridToLocal(vx + 6.0f, vy - 2.6f), 0.95f);
         }
+        if (houseThatch != null)
+        {
+            CreateDepthSortedObject("Village_House_S", propsGroup.transform, houseThatch, GridToLocal(vx - 5.0f, vy + 5.0f), 0.95f);
+        }
+
+        // 6 NEW ancient Vietnamese houses expanding the hamlet (total: 9 houses + Đình làng + Lò rèn = 11 buildings)
+        if (houseThatch != null)
+        {
+            CreateDepthSortedObject("Village_House_NW", propsGroup.transform, houseThatch, GridToLocal(vx - 9.8f, vy - 6.2f), 0.94f);
+            CreateDepthSortedObject("Village_House_NE2", propsGroup.transform, houseThatch, GridToLocal(vx + 10.2f, vy - 4.8f), 0.93f);
+        }
+        if (houseTile != null)
+        {
+            CreateDepthSortedObject("Village_House_N", propsGroup.transform, houseTile, GridToLocal(vx - 6.2f, vy - 8.6f), 0.95f);
+            CreateDepthSortedObject("Village_House_NE", propsGroup.transform, houseTile, GridToLocal(vx + 5.8f, vy - 8.2f), 0.95f);
+            CreateDepthSortedObject("Village_House_SW", propsGroup.transform, houseTile, GridToLocal(vx - 10.2f, vy + 4.4f), 0.94f);
+            CreateDepthSortedObject("Village_House_S2", propsGroup.transform, houseTile, GridToLocal(vx - 0.6f, vy + 9.2f), 0.95f);
+        }
+
+        // Vietnamese rural market stalls (sạp chợ quê mái lá)
         if (villageStallSprite != null)
         {
             CreateDepthSortedObject("Village_Stall_E", propsGroup.transform, villageStallSprite, GridToLocal(vx + 3.4f, vy + 1.8f), 0.88f);
             CreateDepthSortedObject("Village_Stall_W", propsGroup.transform, villageStallSprite, GridToLocal(vx - 2.8f, vy + 2.6f), 0.86f);
         }
+
+        // Traditional Vietnamese village entrance gate (cổng làng cổ mái cong đầu đao)
+        if (villageGateSprite != null)
+        {
+            CreateDepthSortedObject("Village_Gate_W", propsGroup.transform, villageGateSprite, GridToLocal(vx - 10.8f, vy - 0.6f), 0.92f);
+        }
+
+        // Iconic Vietnamese haystacks & rainwater jars (đống rơm vàng & lu sành)
+        if (villageHaystackSprite != null)
+        {
+            Vector2[] hayspots =
+            {
+                new Vector2(vx - 7.4f, vy + 5.6f),
+                new Vector2(vx - 11.4f, vy - 4.4f),
+                new Vector2(vx + 8.6f, vy - 1.8f),
+                new Vector2(vx + 11.8f, vy - 3.2f),
+                new Vector2(vx - 2.8f, vy + 9.8f)
+            };
+            for (int hi = 0; hi < hayspots.Length; hi++)
+            {
+                CreateDepthSortedObject($"Village_Haystack_{hi + 1}", propsGroup.transform, villageHaystackSprite, GridToLocal(hayspots[hi].x, hayspots[hi].y), 0.68f + (hi % 2) * 0.06f);
+            }
+        }
+
+        // Iconic Vietnamese banyan trees (cây đa đầu làng) & bamboo hedge (lũy tre xanh)
+        if (treeSprites != null && treeSprites.Length >= 4)
+        {
+            CreateDepthSortedObject("Village_Banyan_1", propsGroup.transform, treeSprites[0], GridToLocal(vx - 8.6f, vy - 1.6f), 1.05f);
+            CreateDepthSortedObject("Village_Banyan_2", propsGroup.transform, treeSprites[0], GridToLocal(vx + 3.6f, vy + 8.8f), 0.90f);
+
+            Vector2[] bambooSpots =
+            {
+                new Vector2(vx - 12.2f, vy - 7.4f),
+                new Vector2(vx - 8.8f, vy - 9.8f),
+                new Vector2(vx - 1.2f, vy - 9.6f),
+                new Vector2(vx + 3.2f, vy - 9.8f),
+                new Vector2(vx + 9.2f, vy - 8.4f),
+                new Vector2(vx - 12.0f, vy + 6.4f),
+                new Vector2(vx - 6.8f, vy + 9.6f)
+            };
+            for (int bi = 0; bi < bambooSpots.Length; bi++)
+            {
+                CreateDepthSortedObject($"Village_Bamboo_{bi + 1}", propsGroup.transform, treeSprites[3], GridToLocal(bambooSpots[bi].x, bambooSpots[bi].y), 0.86f + (bi % 3) * 0.08f);
+            }
+        }
+
         if (decorSprites != null && decorSprites.Length >= 12)
         {
-            CreateDepthSortedObject("Village_Entrance_Sign", propsGroup.transform, decorSprites[11], GridToLocal(vx - 9.2f, vy - 0.5f), 0.72f);
+            CreateDepthSortedObject("Village_Entrance_Sign", propsGroup.transform, decorSprites[11], GridToLocal(vx - 9.2f, vy + 0.9f), 0.72f);
             CreateDepthSortedObject("Village_Flower_1", propsGroup.transform, decorSprites[6], GridToLocal(vx - 3.2f, vy - 3.6f), 0.62f);
             CreateDepthSortedObject("Village_Flower_2", propsGroup.transform, decorSprites[7], GridToLocal(vx + 3.2f, vy - 3.4f), 0.62f);
             CreateDepthSortedObject("Village_Flower_3", propsGroup.transform, decorSprites[6], GridToLocal(vx + 4.8f, vy + 4.2f), 0.62f);
+            CreateDepthSortedObject("Village_Flower_4", propsGroup.transform, decorSprites[7], GridToLocal(vx - 7.2f, vy - 6.8f), 0.62f);
+            CreateDepthSortedObject("Village_Flower_5", propsGroup.transform, decorSprites[6], GridToLocal(vx + 8.4f, vy - 5.4f), 0.62f);
+            CreateDepthSortedObject("Village_Flower_6", propsGroup.transform, decorSprites[7], GridToLocal(vx - 1.8f, vy + 7.4f), 0.62f);
             CreateDepthSortedObject("Village_Bush_1", propsGroup.transform, decorSprites[5], GridToLocal(vx - 8.2f, vy + 3.0f), 0.72f);
             CreateDepthSortedObject("Village_Bush_2", propsGroup.transform, decorSprites[5], GridToLocal(vx + 7.6f, vy + 1.2f), 0.72f);
+            CreateDepthSortedObject("Village_Bush_3", propsGroup.transform, decorSprites[5], GridToLocal(vx - 4.4f, vy - 7.8f), 0.72f);
         }
 
-        // 5c. MASSIVE SE Golden Farmland & Dual-Windmill Kingdom (36x34 standalone-sized meadow!)
+        // 5c. MASSIVE SE Vietnamese Wet Rice Paddy Kingdom (Cánh đồng lúa nước & chòi canh ruộng!)
         int fx = fieldCenterGrid.x;
         int fy = fieldCenterGrid.y;
-        if (fieldWindmillSprite != null)
+        Sprite fieldHutSprite = villageHouseThatchSprite != null ? villageHouseThatchSprite : fieldWindmillSprite;
+        if (fieldHutSprite != null)
         {
-            Vector2[] mills = { new Vector2(fx + 9.5f, fy - 11.5f), new Vector2(fx - 10.5f, fy + 10.5f) };
-            for (int m = 0; m < mills.Length; m++)
+            Vector2[] huts = { new Vector2(fx + 9.5f, fy - 11.5f), new Vector2(fx - 10.5f, fy + 10.5f) };
+            for (int m = 0; m < huts.Length; m++)
             {
-                float sc = m == 0 ? 1.12f : 0.96f;
-                GameObject wmObj = CreateDepthSortedObject($"Field_Windmill_{m + 1}", propsGroup.transform, fieldWindmillSprite, GridToLocal(mills[m].x, mills[m].y), sc);
-                if (fieldWindmillSailsSprite != null)
+                float sc = m == 0 ? 0.96f : 0.90f;
+                CreateDepthSortedObject($"Field_Hut_{m + 1}", propsGroup.transform, fieldHutSprite, GridToLocal(huts[m].x, huts[m].y), sc);
+                if (villageHaystackSprite != null)
                 {
-                    SpriteRenderer wmSr = wmObj.GetComponent<SpriteRenderer>();
-                    GameObject sailsObj = new GameObject("Windmill_Sails");
-                    sailsObj.transform.SetParent(wmObj.transform, false);
-                    sailsObj.transform.localPosition = new Vector3(-0.46f, 2.13f, 0f);
-                    sailsObj.transform.localScale = new Vector3(0.92f, 1.0f, 1.0f);
-                    SpriteRenderer sSr = sailsObj.AddComponent<SpriteRenderer>();
-                    sSr.sprite = fieldWindmillSailsSprite;
-                    if (spriteMaterial != null) sSr.sharedMaterial = spriteMaterial;
-                    sSr.sortingOrder = (wmSr != null ? wmSr.sortingOrder : 0) + 1;
-                    sailsObj.AddComponent<WindmillSpin25D>();
+                    CreateDepthSortedObject($"Field_Haystack_{m + 1}", propsGroup.transform, villageHaystackSprite, GridToLocal(huts[m].x + 2.2f, huts[m].y + 1.0f), 0.72f);
+                }
+                if (treeSprites != null && treeSprites.Length >= 4)
+                {
+                    CreateDepthSortedObject($"Field_Bamboo_{m + 1}", propsGroup.transform, treeSprites[3], GridToLocal(huts[m].x - 2.3f, huts[m].y - 1.1f), 0.88f);
                 }
             }
         }

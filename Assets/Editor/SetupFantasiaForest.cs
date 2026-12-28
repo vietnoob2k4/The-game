@@ -80,18 +80,20 @@ public static class SetupFantasiaForest
             .ToArray();
         Sprite[] propSprites = LoadAndConfigurePrefix("prop_", new Vector2(0.5f, 0.14f));
         Sprite[] decorSprites = LoadAndConfigurePrefix("decor_", new Vector2(0.5f, 0.12f));
-        Sprite[] cottageArr = LoadAndConfigurePrefix("cottage_", new Vector2(0.5f, 0.14f));
-        Sprite cottageSprite = cottageArr.Length > 0 ? cottageArr[0] : null;
-        Sprite villageHouseSprite = ConfigureSingleSprite($"{SpritesFolder}/village_house_00.png", new Vector2(0.5f, 0.14f));
-        Sprite villageInnSprite = ConfigureSingleSprite($"{SpritesFolder}/village_inn_00.png", new Vector2(0.5f, 0.14f));
-        Sprite villageStallSprite = ConfigureSingleSprite($"{SpritesFolder}/village_stall_00.png", new Vector2(0.5f, 0.14f));
-        Sprite villageWellSprite = ConfigureSingleSprite($"{SpritesFolder}/village_well_00.png", new Vector2(0.5f, 0.14f));
-        Sprite villageBlacksmithSprite = ConfigureSingleSprite($"{SpritesFolder}/village_blacksmith_00.png", new Vector2(0.5f, 0.14f));
-        Sprite fieldWindmillSprite = ConfigureSingleSprite($"{SpritesFolder}/field_windmill_00.png", new Vector2(0.5f, 0.14f));
-        Sprite fieldWindmillSailsSprite = ConfigureSingleSprite($"{SpritesFolder}/field_windmill_sails_00.png", new Vector2(0.5f, 0.5f));
-        Sprite fieldWheatSprite = ConfigureSingleSprite($"{SpritesFolder}/field_wheat_00.png", new Vector2(0.5f, 0.45f));
-        Sprite fieldWheatLeft = ConfigureSingleSprite($"{SpritesFolder}/field_wheat_01.png", new Vector2(0.5f, 0.45f));
-        Sprite fieldWheatRight = ConfigureSingleSprite($"{SpritesFolder}/field_wheat_02.png", new Vector2(0.5f, 0.45f));
+        Sprite villageHouseSprite = ConfigureSingleSprite($"{SpritesFolder}/vn_village_house_tile_00.png", new Vector2(0.5f, 0.14f));
+        Sprite cottageSprite = villageHouseSprite;
+        Sprite villageHouseThatchSprite = ConfigureSingleSprite($"{SpritesFolder}/vn_village_house_thatch_00.png", new Vector2(0.5f, 0.14f));
+        Sprite villageInnSprite = ConfigureSingleSprite($"{SpritesFolder}/vn_village_inn_00.png", new Vector2(0.5f, 0.14f));
+        Sprite villageStallSprite = ConfigureSingleSprite($"{SpritesFolder}/vn_village_stall_00.png", new Vector2(0.5f, 0.14f));
+        Sprite villageWellSprite = ConfigureSingleSprite($"{SpritesFolder}/vn_village_well_00.png", new Vector2(0.5f, 0.14f));
+        Sprite villageBlacksmithSprite = ConfigureSingleSprite($"{SpritesFolder}/vn_village_blacksmith_00.png", new Vector2(0.5f, 0.14f));
+        Sprite villageGateSprite = ConfigureSingleSprite($"{SpritesFolder}/vn_village_gate_00.png", new Vector2(0.5f, 0.08f));
+        Sprite villageHaystackSprite = ConfigureSingleSprite($"{SpritesFolder}/vn_village_haystack_00.png", new Vector2(0.5f, 0.10f));
+        Sprite fieldWindmillSprite = villageHouseThatchSprite;
+        Sprite fieldWindmillSailsSprite = null;
+        Sprite fieldWheatSprite = ConfigureSingleSprite($"{SpritesFolder}/vn_rice_paddy_00.png", new Vector2(0.5f, 0.45f));
+        Sprite fieldWheatLeft = ConfigureSingleSprite($"{SpritesFolder}/vn_rice_paddy_01.png", new Vector2(0.5f, 0.45f));
+        Sprite fieldWheatRight = ConfigureSingleSprite($"{SpritesFolder}/vn_rice_paddy_02.png", new Vector2(0.5f, 0.45f));
         Sprite[] wheatSwayCycle = new[] { fieldWheatLeft, fieldWheatSprite, fieldWheatRight, fieldWheatSprite }
             .Where(s => s != null)
             .ToArray();
@@ -167,10 +169,13 @@ public static class SetupFantasiaForest
         AssignSpriteArray(mapSo.FindProperty("decorSprites"), decorSprites);
         mapSo.FindProperty("cottageSprite").objectReferenceValue = cottageSprite;
         mapSo.FindProperty("villageHouseSprite").objectReferenceValue = villageHouseSprite;
+        mapSo.FindProperty("villageHouseThatchSprite").objectReferenceValue = villageHouseThatchSprite;
         mapSo.FindProperty("villageInnSprite").objectReferenceValue = villageInnSprite;
         mapSo.FindProperty("villageStallSprite").objectReferenceValue = villageStallSprite;
         mapSo.FindProperty("villageWellSprite").objectReferenceValue = villageWellSprite;
         mapSo.FindProperty("villageBlacksmithSprite").objectReferenceValue = villageBlacksmithSprite;
+        mapSo.FindProperty("villageGateSprite").objectReferenceValue = villageGateSprite;
+        mapSo.FindProperty("villageHaystackSprite").objectReferenceValue = villageHaystackSprite;
         mapSo.FindProperty("fieldWindmillSprite").objectReferenceValue = fieldWindmillSprite;
         mapSo.FindProperty("fieldWindmillSailsSprite").objectReferenceValue = fieldWindmillSailsSprite;
         mapSo.FindProperty("fieldWheatSprite").objectReferenceValue = fieldWheatSprite;
@@ -396,7 +401,7 @@ public static class SetupFantasiaForest
         string[][] dialogues =
         {
             new[] { "Dân làng: Hôm nay trời đẹp quá, đi chợ mua ít đồ ăn thôi!", "Dân làng: Có các lính gác tuần tra nên làng mình rất yên bình." },
-            new[] { "Dân làng: Lúa mì ngoài cánh đồng phía đông đang chín vàng rực rồi đấy.", "Dân làng: Cần lương thực đi đường thì ra đầu cánh đồng gặp bác nông dân nhé!" },
+            new[] { "Dân làng: Lúa nước ngoài cánh đồng phía đông đang xanh mướt, sắp trổ bông rồi đấy.", "Dân làng: Cần lương thực đi đường thì ra đầu cánh đồng gặp bác nông dân nhé!" },
             new[] { "Dân làng: Tiếng búa gõ của anh thợ rèn lúc nào cũng vang khắp cả góc làng.", "Dân làng: Muốn mua kiếm tốt cứ ghé qua nhà thợ rèn nhé." },
             new[] { "Dân làng: Giếng nước giữa quảng trường mát lắm, lại đây nghỉ chân chút đi!" },
             new[] { "Dân làng: Nghe nói trong rừng phía đông bắc có con Vua Sói dữ tợn lắm, lữ khách nhớ cẩn thận!" }
@@ -489,7 +494,7 @@ public static class SetupFantasiaForest
 
         SerializedProperty lines = cSo.FindProperty("dialogueLines");
         lines.arraySize = 3;
-        lines.GetArrayElementAtIndex(0).stringValue = "Nữ chiến binh Minotaur: Gió trên cánh đồng lúa mì này thật yên bình... nhưng ta lại thích chiến đấu hơn!";
+        lines.GetArrayElementAtIndex(0).stringValue = "Nữ chiến binh Minotaur: Gió trên cánh đồng lúa nước này thật yên bình... nhưng ta lại thích chiến đấu hơn!";
         lines.GetArrayElementAtIndex(1).stringValue = "Nữ chiến binh Minotaur: Nếu cậu định đi săn bầy sói hay Vua Sói, cứ gọi ta đi cùng.";
         lines.GetArrayElementAtIndex(2).stringValue = "Nữ chiến binh Minotaur: Chiếc rìu lửa này luôn sẵn sàng chém bay mọi quái vật!";
 

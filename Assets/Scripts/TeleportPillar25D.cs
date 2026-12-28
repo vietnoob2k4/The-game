@@ -44,6 +44,13 @@ public class TeleportPillar25D : MonoBehaviour
     private bool _modalOpen;
     private float _animPhase;
     private Vector2 _scroll;
+    private bool _isDraggingScroll;
+    private bool _dragMoved;
+    private float _dragStartY;
+    private float _dragStartScrollY;
+    private float _lastDragY;
+    private float _scrollVelocityY;
+    private float _lastDragTime;
 
     private Texture2D _backdropTex;
     private Texture2D _panelTex;
@@ -164,6 +171,9 @@ public class TeleportPillar25D : MonoBehaviour
             _activeModalOwner.CloseModal();
         }
         _scroll = Vector2.zero;
+        _isDraggingScroll = false;
+        _dragMoved = false;
+        _scrollVelocityY = 0f;
         _modalOpen = true;
         _activeModalOwner = this;
         if (hud != null) hud.SetExternalPanelOpen(true);
@@ -224,9 +234,63 @@ public class TeleportPillar25D : MonoBehaviour
         subSt.normal.textColor = new Color(0.76f, 0.84f, 0.92f, 1f);
         GUI.Label(new Rect(panel.x + 16f, panel.y + 42f, panel.width - 32f, 20f), $"Vị trí hiện tại: {displayName} ({regionLabel})", subSt);
 
-        // Scrollable waypoint destination rows
+        // Scrollable waypoint destination rows (supports finger swipe / drag + inertia on mobile!)
         Rect scrollOuter = new Rect(panel.x + 18f, panel.y + 70f, panel.width - 36f, listH);
-        Rect scrollInner = new Rect(0f, 0f, scrollOuter.width - (contentH > listH ? 18f : 0f), Mathf.Max(contentH, listH));
+        bool hasScrollbar = contentH > listH;
+        float maxScrollY = Mathf.Max(0f, contentH - listH);
+        Rect scrollInner = new Rect(0f, 0f, scrollOuter.width - (hasScrollbar ? 18f : 0f), Mathf.Max(contentH, listH));
+        Rect dragHitArea = new Rect(scrollOuter.x, scrollOuter.y, scrollInner.width, scrollOuter.height);
+
+        Event ev = Event.current;
+        if (ev != null && hasScrollbar)
+        {
+            if (ev.type == EventType.MouseDown && ev.button == 0 && dragHitArea.Contains(ev.mousePosition))
+            {
+                _isDraggingScroll = true;
+                _dragMoved = false;
+                _dragStartY = ev.mousePosition.y;
+                _dragStartScrollY = _scroll.y;
+                _lastDragY = ev.mousePosition.y;
+                _lastDragTime = Time.unscaledTime;
+                _scrollVelocityY = 0f;
+            }
+            else if (ev.type == EventType.MouseDrag && _isDraggingScroll)
+            {
+                float dyFromStart = ev.mousePosition.y - _dragStartY;
+                if (Mathf.Abs(dyFromStart) > 8f)
+                {
+                    _dragMoved = true;
+                }
+                if (_dragMoved)
+                {
+                    float now = Time.unscaledTime;
+                    float dt = Mathf.Max(0.001f, now - _lastDragTime);
+                    float stepY = ev.mousePosition.y - _lastDragY;
+                    _scrollVelocityY = Mathf.Lerp(_scrollVelocityY, -stepY / dt, 0.55f);
+                    _lastDragY = ev.mousePosition.y;
+                    _lastDragTime = now;
+                    _scroll.y = Mathf.Clamp(_dragStartScrollY - dyFromStart, 0f, maxScrollY);
+                    ev.Use();
+                }
+            }
+            else if (ev.type == EventType.MouseUp && _isDraggingScroll)
+            {
+                bool wasDrag = _dragMoved;
+                _isDraggingScroll = false;
+                _dragMoved = false;
+                if (wasDrag)
+                {
+                    ev.Use();
+                }
+            }
+            else if (ev.type == EventType.Repaint && !_isDraggingScroll && Mathf.Abs(_scrollVelocityY) > 4f)
+            {
+                _scroll.y = Mathf.Clamp(_scroll.y + _scrollVelocityY * Time.unscaledDeltaTime, 0f, maxScrollY);
+                _scrollVelocityY *= Mathf.Exp(-7.5f * Time.unscaledDeltaTime);
+                if (_scroll.y <= 0f || _scroll.y >= maxScrollY) _scrollVelocityY = 0f;
+            }
+        }
+
         _scroll = GUI.BeginScrollView(scrollOuter, _scroll, scrollInner);
 
         GUIStyle nameSt = new GUIStyle(GUI.skin.label)
@@ -279,7 +343,7 @@ public class TeleportPillar25D : MonoBehaviour
             {
                 GUI.Label(btnR, "● Đang ở đây", curBadgeSt);
             }
-            else if (GUI.Button(btnR, isLocked ? "Đang khóa" : "Dịch chuyển", btnSt))
+            else if (!_dragMoved && GUI.Button(btnR, isLocked ? "Đang khóa" : "Dịch chuyển", btnSt))
             {
                 if (isLocked)
                 {

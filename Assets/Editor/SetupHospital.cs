@@ -173,51 +173,7 @@ public static class SetupHospital
         hSo.ApplyModifiedPropertiesWithoutUndo();
         hospMap.BuildHospital();
 
-        // 6. Place Bác sĩ Minh & Y tá Linh
-        PlayerMover25D playerMover = Object.FindAnyObjectByType<PlayerMover25D>(FindObjectsInactive.Include);
-        PlayerInventoryStatus25D inv = Object.FindAnyObjectByType<PlayerInventoryStatus25D>(FindObjectsInactive.Include);
-        GameHUD25D hud = Object.FindAnyObjectByType<GameHUD25D>(FindObjectsInactive.Include);
-
-        PlaceStaffNpc(
-            hospRoot.transform,
-            "HospitalDoctor_NPC",
-            hospMap.DoctorNpcLocal,
-            0.60f,
-            spriteMat,
-            doctorFrames,
-            HospitalDoctorNPC25D.StaffRole.Doctor,
-            HospitalDoctorNPC25D.DefaultFacing.SE,
-            "[E] Bác sĩ Minh",
-            new[]
-            {
-                "Bác sĩ Minh: Chào bạn! Nhìn bạn hơi mệt đấy, để tôi kiểm tra chỉ số HP cho nhé.",
-                "Bác sĩ Minh: Dù đánh nhau ở Fantasia hay tập quá sức ở Phòng Gym, cứ vào đây là khỏe lại ngay!",
-                "Bác sĩ Minh: Mang theo Túi sơ cứu khi đi xa nhé — rất hữu ích lúc nguy cấp."
-            },
-            playerMover != null ? playerMover.transform : null,
-            inv,
-            hud);
-
-        PlaceStaffNpc(
-            hospRoot.transform,
-            "HospitalNurse_NPC",
-            hospMap.NurseNpcLocal,
-            0.58f,
-            spriteMat,
-            nurseFrames != null && nurseFrames.Length == 4 ? nurseFrames : doctorFrames,
-            HospitalDoctorNPC25D.StaffRole.Nurse,
-            HospitalDoctorNPC25D.DefaultFacing.SE,
-            "[E] Y tá Linh",
-            new[]
-            {
-                "Y tá Linh: Chào mừng đến Bệnh viện Phố Gym! Bạn cần sơ cứu nhanh hay mua thuốc bổ ạ?",
-                "Y tá Linh: Phòng khám Bác sĩ Minh nằm ngay phía trong bên trái, khu giường bệnh ở phía sau nhé!",
-                "Y tá Linh: Uống đủ nước và nghỉ ngơi đầy đủ thì chiến đấu mới bền sức được nha!"
-            },
-            playerMover != null ? playerMover.transform : null,
-            inv,
-            hud);
-
+        // NPCs removed per user request (Bác sĩ Minh & Y tá Linh no longer spawned here).
         hospRoot.SetActive(false);
 
         // 7. Wire ZoneTransitionManager25D

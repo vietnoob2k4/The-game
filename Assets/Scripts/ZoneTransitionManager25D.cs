@@ -845,15 +845,15 @@ public class ZoneTransitionManager25D : MonoBehaviour
             {
                 Vector2 nbSpawn = neighborhoodMap != null ? neighborhoodMap.NbRightSpawnLocal : neighborhoodSpawnPx;
                 Vector2 trig = streetMap != null ? streetMap.StreetLeftExitLocal : BoundsTrigger(streetBounds, streetLeftExitPx);
-                if (CheckRoadExit(trig, playerLocal))
-                    StartCoroutine(DoTransition(ActiveZone.Neighborhood, nbSpawn, PlayerSpriteAnimator25D.FacingDirection.SW));
+                HandleRoadExit("road_street_nb", "Sang Khu phố (Bên trái)", trig, playerLocal, canPrompt,
+                    () => StartCoroutine(DoTransition(ActiveZone.Neighborhood, nbSpawn, PlayerSpriteAnimator25D.FacingDirection.SW)));
             }
             if (gymStreetRoot != null)
             {
                 Vector2 gsSpawn = gymStreetMap != null ? gymStreetMap.GymStLeftSpawnLocal : gymLeftSpawnPx;
                 Vector2 trig = streetMap != null ? streetMap.StreetRightExitLocal : BoundsTrigger(streetBounds, streetRightExitPx);
-                if (CheckRoadExit(trig, playerLocal))
-                    StartCoroutine(DoTransition(ActiveZone.GymStreet, gsSpawn, PlayerSpriteAnimator25D.FacingDirection.NE));
+                HandleRoadExit("road_street_gym", "Sang Phố Phòng Gym", trig, playerLocal, canPrompt,
+                    () => StartCoroutine(DoTransition(ActiveZone.GymStreet, gsSpawn, PlayerSpriteAnimator25D.FacingDirection.NE)));
             }
         }
         else if (_currentZone == ActiveZone.GymStreet)
@@ -861,15 +861,15 @@ public class ZoneTransitionManager25D : MonoBehaviour
             bool isRiding = motorcycle != null && motorcycle.IsRiding;
             Vector2 sSpawn = streetMap != null ? streetMap.StreetRightSpawnLocal : streetRightSpawnPx;
             Vector2 lTrig = gymStreetMap != null ? gymStreetMap.GymStLeftExitLocal : BoundsTrigger(gymStreetBounds, gymLeftExitPx);
-            if (CheckRoadExit(lTrig, playerLocal))
-                StartCoroutine(DoTransition(ActiveZone.Street, sSpawn, PlayerSpriteAnimator25D.FacingDirection.SW));
+            HandleRoadExit("road_gym_street", "Về Sảnh & Đường phố", lTrig, playerLocal, canPrompt,
+                () => StartCoroutine(DoTransition(ActiveZone.Street, sSpawn, PlayerSpriteAnimator25D.FacingDirection.SW)));
 
             if (parkRoot != null)
             {
                 Vector2 pSpawn = parkMap != null ? parkMap.ParkLeftSpawnLocal : parkLeftSpawnPx;
                 Vector2 rTrig = gymStreetMap != null ? gymStreetMap.GymStRightExitLocal : BoundsTrigger(gymStreetBounds, gymRightExitPx);
-                if (CheckRoadExit(rTrig, playerLocal))
-                    StartCoroutine(DoTransition(ActiveZone.Park, pSpawn, PlayerSpriteAnimator25D.FacingDirection.NE));
+                HandleRoadExit("road_gym_park", "Sang Công viên", rTrig, playerLocal, canPrompt,
+                    () => StartCoroutine(DoTransition(ActiveZone.Park, pSpawn, PlayerSpriteAnimator25D.FacingDirection.NE)));
             }
             if (!isRiding && gymInteriorRoot != null)
             {
@@ -890,15 +890,15 @@ public class ZoneTransitionManager25D : MonoBehaviour
         {
             Vector2 gsSpawn = gymStreetMap != null ? gymStreetMap.GymStRightSpawnLocal : gymRightSpawnPx;
             Vector2 lTrig = parkMap != null ? parkMap.ParkLeftExitLocal : BoundsTrigger(parkBounds, parkLeftExitPx);
-            if (CheckRoadExit(lTrig, playerLocal))
-                StartCoroutine(DoTransition(ActiveZone.GymStreet, gsSpawn, PlayerSpriteAnimator25D.FacingDirection.SW));
+            HandleRoadExit("road_park_gym", "Về Phố Phòng Gym", lTrig, playerLocal, canPrompt,
+                () => StartCoroutine(DoTransition(ActiveZone.GymStreet, gsSpawn, PlayerSpriteAnimator25D.FacingDirection.SW)));
 
             if (eastStreetRoot != null)
             {
                 Vector2 eSpawn = eastStreetMap != null ? eastStreetMap.EastLeftSpawnLocal : eastLeftSpawnPx;
                 Vector2 rTrig = parkMap != null ? parkMap.ParkRightExitLocal : BoundsTrigger(parkBounds, parkRightExitPx);
-                if (CheckRoadExit(rTrig, playerLocal))
-                    StartCoroutine(DoTransition(ActiveZone.EastStreet, eSpawn, PlayerSpriteAnimator25D.FacingDirection.NE));
+                HandleRoadExit("road_park_east", "Sang Khu phố Đông", rTrig, playerLocal, canPrompt,
+                    () => StartCoroutine(DoTransition(ActiveZone.EastStreet, eSpawn, PlayerSpriteAnimator25D.FacingDirection.NE)));
             }
         }
         else if (_currentZone == ActiveZone.EastStreet)
@@ -906,8 +906,8 @@ public class ZoneTransitionManager25D : MonoBehaviour
             bool isRiding = motorcycle != null && motorcycle.IsRiding;
             Vector2 pSpawn = parkMap != null ? parkMap.ParkRightSpawnLocal : parkRightSpawnPx;
             Vector2 lTrig = eastStreetMap != null ? eastStreetMap.EastLeftExitLocal : BoundsTrigger(eastStreetBounds, eastLeftExitPx);
-            if (CheckRoadExit(lTrig, playerLocal))
-                StartCoroutine(DoTransition(ActiveZone.Park, pSpawn, PlayerSpriteAnimator25D.FacingDirection.SW));
+            HandleRoadExit("road_east_park", "Về Công viên", lTrig, playerLocal, canPrompt,
+                () => StartCoroutine(DoTransition(ActiveZone.Park, pSpawn, PlayerSpriteAnimator25D.FacingDirection.SW)));
 
             if (!isRiding && companyOfficeRoot != null)
             {
@@ -964,8 +964,8 @@ public class ZoneTransitionManager25D : MonoBehaviour
             bool isRiding = motorcycle != null && motorcycle.IsRiding;
             Vector2 sSpawn = streetMap != null ? streetMap.StreetLeftSpawnLocal : streetLeftSpawnPx;
             Vector2 rTrig = neighborhoodMap != null ? neighborhoodMap.NbRightExitLocal : BoundsTrigger(neighborhoodBounds, neighborhoodExitPx);
-            if (CheckRoadExit(rTrig, playerLocal))
-                StartCoroutine(DoTransition(ActiveZone.Street, sSpawn, PlayerSpriteAnimator25D.FacingDirection.NE));
+            HandleRoadExit("road_nb_street", "Về Sảnh & Đường phố", rTrig, playerLocal, canPrompt,
+                () => StartCoroutine(DoTransition(ActiveZone.Street, sSpawn, PlayerSpriteAnimator25D.FacingDirection.NE)));
 
             if (!isRiding && goldShopRoot != null)
             {
@@ -1012,12 +1012,18 @@ public class ZoneTransitionManager25D : MonoBehaviour
     {
         if (_isTransitioning || onEnter == null) return;
         float dist = Vector2.Distance(playerLocal, triggerLocal);
-        if (allowAutoWalk && dist <= autoWalkDist)
+        float interactDist = Mathf.Max(promptDist, autoWalkDist);
+        if (canPrompt && dist <= interactDist)
         {
-            onEnter();
-            return;
+            InteractionMenu25D.EnsureInstance().Register(key, label, onEnter);
         }
-        if (canPrompt && dist <= promptDist)
+    }
+
+    private void HandleRoadExit(string key, string label, Vector2 triggerLocal, Vector2 playerLocal, bool canPrompt, System.Action onEnter)
+    {
+        if (_isTransitioning || onEnter == null || !canPrompt) return;
+        float dist = Vector2.Distance(playerLocal, triggerLocal);
+        if (dist <= 1.85f)
         {
             InteractionMenu25D.EnsureInstance().Register(key, label, onEnter);
         }

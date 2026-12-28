@@ -162,49 +162,7 @@ public static class SetupNightclub
         cSo.ApplyModifiedPropertiesWithoutUndo();
         clubMap.BuildNightclub();
 
-        // 5. Place Bartender Luna & DJ Kai
-        PlayerMover25D playerMover = Object.FindAnyObjectByType<PlayerMover25D>(FindObjectsInactive.Include);
-        PlayerInventoryStatus25D inv = Object.FindAnyObjectByType<PlayerInventoryStatus25D>(FindObjectsInactive.Include);
-        GameHUD25D hud = Object.FindAnyObjectByType<GameHUD25D>(FindObjectsInactive.Include);
-
-        PlaceStaffNpc(
-            clubRoot.transform,
-            "NightclubBartender_NPC",
-            clubMap.BartenderNpcLocal,
-            0.58f,
-            spriteMat,
-            lunaFrames,
-            NightclubNPC25D.StaffRole.Bartender,
-            NightclubNPC25D.DefaultFacing.SE,
-            "[E] Bartender Luna",
-            new[]
-            {
-                "Luna: Chào mừng đến Neon Club! Hôm nay tan làm ở công ty sang chill chút nha?",
-                "Luna: Thử một ly Cocktail Neon đặc trưng không — tỉnh táo tức thì luôn!",
-                "Luna: Khu VIP phía đông còn có Champagne thượng hạng nếu bạn muốn tiệc tùng hết nấc."
-            },
-            playerMover != null ? playerMover.transform : null,
-            inv, clubLights, hud);
-
-        PlaceStaffNpc(
-            clubRoot.transform,
-            "NightclubDJ_NPC",
-            clubMap.DjNpcLocal,
-            0.60f,
-            spriteMat,
-            djFrames,
-            NightclubNPC25D.StaffRole.DJ,
-            NightclubNPC25D.DefaultFacing.SE,
-            "[E] DJ Kai",
-            new[]
-            {
-                "DJ Kai: Yo! Sàn disco đêm nay đang cháy hết mình rồi — muốn đổi màu đèn sân khấu không?",
-                "DJ Kai: Thử chế độ Cầu Vồng Party đi, ánh sáng quét cực đã mắt luôn!",
-                "DJ Kai: Đừng ngại lên sàn nhảy giữa phòng nhé!"
-            },
-            playerMover != null ? playerMover.transform : null,
-            inv, clubLights, hud);
-
+        // NPCs removed per user request (Bartender Luna & DJ Kai no longer spawned here).
         clubRoot.SetActive(false);
 
         // 6. Wire ZoneTransitionManager25D

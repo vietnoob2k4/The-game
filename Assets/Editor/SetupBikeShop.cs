@@ -173,50 +173,7 @@ public static class SetupBikeShop
         bSo.ApplyModifiedPropertiesWithoutUndo();
         shopMap.BuildBikeShop();
 
-        // 6. Place Thợ máy Hùng & Cô phụ tùng Vy
-        PlayerMover25D playerMover = Object.FindAnyObjectByType<PlayerMover25D>(FindObjectsInactive.Include);
-        PlayerInventoryStatus25D inv = Object.FindAnyObjectByType<PlayerInventoryStatus25D>(FindObjectsInactive.Include);
-        MotorcycleRide25D moto = Object.FindAnyObjectByType<MotorcycleRide25D>(FindObjectsInactive.Include);
-        GameHUD25D hud = Object.FindAnyObjectByType<GameHUD25D>(FindObjectsInactive.Include);
-
-        PlaceStaffNpc(
-            shopRoot.transform,
-            "MechanicHung_NPC",
-            shopMap.MechanicNpcLocal,
-            0.60f,
-            spriteMat,
-            hungFrames,
-            BikeMechanicNPC25D.StaffRole.Mechanic,
-            BikeMechanicNPC25D.DefaultFacing.SE,
-            "[E] Thợ máy Hùng",
-            new[]
-            {
-                "Thợ máy Hùng: Xe máy chạy hơi ì rồi hả? Đưa lên cầu nâng anh căn chỉnh cho bốc ngay!",
-                "Thợ máy Hùng: Độ động cơ tới Cấp 3 là lướt khắp các con phố nhanh như chớp luôn.",
-                "Thợ máy Hùng: Muốn thử Cờ-lê hạng nặng đi Fantasia? Cứng cáp lắm đó, +12 ATK!"
-            },
-            playerMover != null ? playerMover.transform : null,
-            inv, moto, hud);
-
-        PlaceStaffNpc(
-            shopRoot.transform,
-            "PartsClerkVy_NPC",
-            shopMap.ClerkNpcLocal,
-            0.58f,
-            spriteMat,
-            vyFrames,
-            BikeMechanicNPC25D.StaffRole.PartsClerk,
-            BikeMechanicNPC25D.DefaultFacing.SE,
-            "[E] Vy phụ tùng",
-            new[]
-            {
-                "Vy phụ tùng: Chào mừng tới Tiệm sửa xe! Bạn cần mua nước bổ hay phụ tùng gì nào?",
-                "Vy phụ tùng: Anh Hùng đang trực ở cầu nâng phía trong — cần độ tốc độ xe máy thì cứ gặp ảnh nhé!",
-                "Vy phụ tùng: Xe bảo dưỡng định kỳ sẽ chạy êm hơn nhiều đấy nha!"
-            },
-            playerMover != null ? playerMover.transform : null,
-            inv, moto, hud);
-
+        // NPCs removed per user request (Thợ máy Hùng & Vy phụ tùng no longer spawned here).
         shopRoot.SetActive(false);
 
         // 7. Wire ZoneTransitionManager25D

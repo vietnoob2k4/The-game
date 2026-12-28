@@ -25,7 +25,7 @@ public class FarmerNPC25D : MonoBehaviour
     [SerializeField] private string promptLabel = "[E] Bác nông dân";
     [SerializeField] private string[] dialogueLines =
     {
-        "Bác nông dân: Chào cháu! Lúa mì năm nay được mùa lắm, cần mua chút lương thực đi đường không?",
+        "Bác nông dân: Chào cháu! Lúa nước năm nay được mùa lắm, cần mua chút lương thực đi đường không?",
         "Bác nông dân: Săn sói trong rừng tốn sức lắm, nhớ mang theo bánh mì dự phòng nhé!",
         "Bác nông dân: Bác chỉ nhận Vàng Fantasia (G) thôi nha."
     };
@@ -68,8 +68,8 @@ public class FarmerNPC25D : MonoBehaviour
 
     private static readonly FoodOffer[] Offers =
     {
-        new FoodOffer("wheat_bread", "Bánh mì lúa mạch", "Bánh mì mới nướng thơm lừng. (+35 Đói • +15 HP)", 15, 15, 0, 35),
-        new FoodOffer("fresh_wheat_ration", "Bó lương thực đồng", "Lương khô lúa mì giúp hồi sức nhanh. (+50 Đói • +25 TL)", 25, 0, 25, 50),
+        new FoodOffer("wheat_bread", "Cơm nắm muối vừng", "Cơm nắm dẻo thơm hương lúa mới. (+35 Đói • +15 HP)", 15, 15, 0, 35),
+        new FoodOffer("fresh_wheat_ration", "Xôi nếp làng", "Xôi nếp gạo mới giúp hồi sức nhanh. (+50 Đói • +25 TL)", 25, 0, 25, 50),
         new FoodOffer("village_food_basket", "Giỏ lương thực làng", "Đầy đủ bánh mì, trái cây và nước suối. (+80 Đói • +50 HP • +40 TL)", 45, 50, 40, 80)
     };
 
