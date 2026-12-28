@@ -68,8 +68,17 @@ public class FantasiaCaveMap25D : MonoBehaviour
     public Vector2 MerchantLocalPosition => GridToLocal(15.0f, 28.6f);
     public Vector2 LeaderLocalPosition => GridToLocal(32.0f, 17.8f);
 
+    private void EnsureGenerated()
+    {
+        if (transform.Find(GeneratedContainerName) == null)
+        {
+            BuildCave();
+        }
+    }
+
     private void Awake()
     {
+        EnsureGenerated();
         RefreshCollisionFromScene(true);
     }
 

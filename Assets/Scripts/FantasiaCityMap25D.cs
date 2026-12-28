@@ -48,15 +48,25 @@ public class FantasiaCityMap25D : MonoBehaviour
     private Transform _cachedArenaGate;
     private Transform _cachedCastle;
 
+    private void EnsureGenerated()
+    {
+        if (transform.Find(GeneratedContainerName) == null)
+        {
+            BuildCity();
+        }
+    }
+
     private void Awake()
     {
+        EnsureGenerated();
         RefreshLiveGates(true);
     }
 
     public void RefreshLiveGates(bool syncVisuals = true)
     {
         _cachedWestGate = transform.Find(GeneratedContainerName + "/BuildingsAndDecor/City_West_Gate");
-        _cachedArenaGate = transform.Find(GeneratedContainerName + "/BuildingsAndDecor/City_To_Arena_Gate");
+        _cachedArenaGate = transform.Find("PreservedLandmarks/City_To_Arena_Gate")
+            ?? transform.Find(GeneratedContainerName + "/BuildingsAndDecor/City_To_Arena_Gate");
         _cachedCastle = transform.Find(GeneratedContainerName + "/BuildingsAndDecor/City_Royal_Castle");
         if (syncVisuals)
         {
@@ -109,7 +119,8 @@ public class FantasiaCityMap25D : MonoBehaviour
         get
         {
             if (_cachedArenaGate == null)
-                _cachedArenaGate = transform.Find(GeneratedContainerName + "/BuildingsAndDecor/City_To_Arena_Gate");
+                _cachedArenaGate = transform.Find("PreservedLandmarks/City_To_Arena_Gate")
+                    ?? transform.Find(GeneratedContainerName + "/BuildingsAndDecor/City_To_Arena_Gate");
             if (_cachedArenaGate != null)
                 return new Vector2(_cachedArenaGate.localPosition.x, _cachedArenaGate.localPosition.y);
             return GridToLocal(45.5f, 26.0f);
@@ -121,7 +132,8 @@ public class FantasiaCityMap25D : MonoBehaviour
         get
         {
             if (_cachedArenaGate == null)
-                _cachedArenaGate = transform.Find(GeneratedContainerName + "/BuildingsAndDecor/City_To_Arena_Gate");
+                _cachedArenaGate = transform.Find("PreservedLandmarks/City_To_Arena_Gate")
+                    ?? transform.Find(GeneratedContainerName + "/BuildingsAndDecor/City_To_Arena_Gate");
             if (_cachedArenaGate != null)
             {
                 Vector2 gate = new Vector2(_cachedArenaGate.localPosition.x, _cachedArenaGate.localPosition.y);

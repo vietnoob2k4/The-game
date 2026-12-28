@@ -57,8 +57,17 @@ public class FantasiaDemonRealmMap25D : MonoBehaviour
     public Vector2 ExitLocalPosition => GridToLocal(exitGrid.x, exitGrid.y);
     public Vector2 QueenLocalPosition => GridToLocal(32.0f, 17.8f);
 
+    private void EnsureGenerated()
+    {
+        if (transform.Find(GeneratedContainerName) == null)
+        {
+            BuildDemonRealm();
+        }
+    }
+
     private void Awake()
     {
+        EnsureGenerated();
         RefreshCollisionFromScene(true);
     }
 

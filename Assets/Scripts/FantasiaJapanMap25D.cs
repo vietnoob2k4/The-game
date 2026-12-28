@@ -61,7 +61,8 @@ public class FantasiaJapanMap25D : MonoBehaviour
         get
         {
             if (_cachedNinjaGate == null)
-                _cachedNinjaGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Japan_To_Ninja_Gate");
+                _cachedNinjaGate = transform.Find("PreservedLandmarks/Japan_To_Ninja_Gate")
+                    ?? transform.Find(GeneratedContainerName + "/StructuresAndFlora/Japan_To_Ninja_Gate");
             if (_cachedNinjaGate != null)
                 return new Vector2(_cachedNinjaGate.localPosition.x, _cachedNinjaGate.localPosition.y);
             return GridToLocal(49.5f, 12.5f);
@@ -75,7 +76,8 @@ public class FantasiaJapanMap25D : MonoBehaviour
         get
         {
             if (_cachedMikoGate == null)
-                _cachedMikoGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Japan_To_Miko_Gate");
+                _cachedMikoGate = transform.Find("PreservedLandmarks/Japan_To_Miko_Gate")
+                    ?? transform.Find(GeneratedContainerName + "/StructuresAndFlora/Japan_To_Miko_Gate");
             if (_cachedMikoGate != null)
                 return new Vector2(_cachedMikoGate.localPosition.x, _cachedMikoGate.localPosition.y);
             return GridToLocal(4.5f, 20.5f);
@@ -98,9 +100,22 @@ public class FantasiaJapanMap25D : MonoBehaviour
 
     public Vector2 ShrineApproachLocalPosition => GridToLocal(shrineGrid.x, shrineGrid.y + 4.8f);
 
+    private void EnsureGenerated()
+    {
+        if (transform.Find(GeneratedContainerName) == null)
+        {
+            BuildJapanMap();
+        }
+    }
+
     private void Awake()
     {
+        EnsureGenerated();
         _cachedExitTorii = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Japan_Entry_Torii");
+        _cachedNinjaGate = transform.Find("PreservedLandmarks/Japan_To_Ninja_Gate")
+            ?? transform.Find(GeneratedContainerName + "/StructuresAndFlora/Japan_To_Ninja_Gate");
+        _cachedMikoGate = transform.Find("PreservedLandmarks/Japan_To_Miko_Gate")
+            ?? transform.Find(GeneratedContainerName + "/StructuresAndFlora/Japan_To_Miko_Gate");
         EnsureBounds();
     }
 

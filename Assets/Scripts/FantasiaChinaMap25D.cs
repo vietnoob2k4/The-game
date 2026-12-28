@@ -68,8 +68,17 @@ public class FantasiaChinaMap25D : MonoBehaviour
         }
     }
 
+    private void EnsureGenerated()
+    {
+        if (transform.Find(GeneratedContainerName) == null)
+        {
+            BuildChinaMap();
+        }
+    }
+
     private void Awake()
     {
+        EnsureGenerated();
         _cachedExitGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/China_Exit_Gate");
         EnsureBounds();
     }

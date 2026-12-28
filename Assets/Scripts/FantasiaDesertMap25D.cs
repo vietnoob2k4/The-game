@@ -68,8 +68,17 @@ public class FantasiaDesertMap25D : MonoBehaviour
         }
     }
 
+    private void EnsureGenerated()
+    {
+        if (transform.Find(GeneratedContainerName) == null)
+        {
+            BuildDesert();
+        }
+    }
+
     private void Awake()
     {
+        EnsureGenerated();
         _cachedExitGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Desert_Exit_Gate");
         EnsureBounds();
     }

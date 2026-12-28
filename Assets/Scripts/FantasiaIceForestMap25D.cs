@@ -61,7 +61,8 @@ public class FantasiaIceForestMap25D : MonoBehaviour
         get
         {
             if (_cachedIceCityGate == null)
-                _cachedIceCityGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/IceForest_To_IceCity_Gate");
+                _cachedIceCityGate = transform.Find("PreservedLandmarks/IceForest_To_IceCity_Gate")
+                    ?? transform.Find(GeneratedContainerName + "/StructuresAndFlora/IceForest_To_IceCity_Gate");
             if (_cachedIceCityGate != null)
                 return new Vector2(_cachedIceCityGate.localPosition.x, _cachedIceCityGate.localPosition.y);
             return GridToLocal(70.5f, 40.0f);
@@ -82,9 +83,20 @@ public class FantasiaIceForestMap25D : MonoBehaviour
         }
     }
 
+    private void EnsureGenerated()
+    {
+        if (transform.Find(GeneratedContainerName) == null)
+        {
+            BuildIceForest();
+        }
+    }
+
     private void Awake()
     {
+        EnsureGenerated();
         _cachedExitGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Ice_Exit_Gate");
+        _cachedIceCityGate = transform.Find("PreservedLandmarks/IceForest_To_IceCity_Gate")
+            ?? transform.Find(GeneratedContainerName + "/StructuresAndFlora/IceForest_To_IceCity_Gate");
         EnsureBounds();
     }
 

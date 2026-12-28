@@ -66,8 +66,17 @@ public class FantasiaMikoShrineMap25D : MonoBehaviour
         }
     }
 
+    private void EnsureGenerated()
+    {
+        if (transform.Find(GeneratedContainerName) == null)
+        {
+            BuildShrine();
+        }
+    }
+
     private void Awake()
     {
+        EnsureGenerated();
         _cachedExitGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Miko_Exit_Gate");
         EnsureBounds();
     }

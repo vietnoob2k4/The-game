@@ -68,8 +68,17 @@ public class FantasiaSkeletonRealmMap25D : MonoBehaviour
         }
     }
 
+    private void EnsureGenerated()
+    {
+        if (transform.Find(GeneratedContainerName) == null)
+        {
+            BuildRealm();
+        }
+    }
+
     private void Awake()
     {
+        EnsureGenerated();
         _cachedExitGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Skeleton_Exit_Gate");
         EnsureBounds();
     }

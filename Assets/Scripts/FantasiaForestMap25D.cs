@@ -64,13 +64,27 @@ public class FantasiaForestMap25D : MonoBehaviour
     public Vector2 FieldEastEdgeLocalPosition => GridToLocal(87f, 54f);
     public Vector2 GoblinCampLocalPosition => GridToLocal(goblinCampGrid.x, goblinCampGrid.y);
 
+    private void EnsureGenerated()
+    {
+        if (transform.Find(GeneratedContainerName) == null)
+        {
+            BuildForest();
+        }
+    }
+
+    private void Awake()
+    {
+        EnsureGenerated();
+    }
+
     private Transform _cachedJapanTorii;
     public Vector2 JapanToriiLocalPosition
     {
         get
         {
             if (_cachedJapanTorii == null)
-                _cachedJapanTorii = transform.Find(GeneratedContainerName + "/PropsAndTrees/Forest_To_Japan_Torii");
+                _cachedJapanTorii = transform.Find("PreservedLandmarks/Forest_To_Japan_Torii")
+                    ?? transform.Find(GeneratedContainerName + "/PropsAndTrees/Forest_To_Japan_Torii");
             if (_cachedJapanTorii != null)
                 return new Vector2(_cachedJapanTorii.localPosition.x, _cachedJapanTorii.localPosition.y);
             return GridToLocal(36f, 2.5f);
@@ -84,7 +98,8 @@ public class FantasiaForestMap25D : MonoBehaviour
         get
         {
             if (_cachedSkeletonGate == null)
-                _cachedSkeletonGate = transform.Find(GeneratedContainerName + "/PropsAndTrees/Forest_To_Skeleton_Gate");
+                _cachedSkeletonGate = transform.Find("PreservedLandmarks/Forest_To_Skeleton_Gate")
+                    ?? transform.Find(GeneratedContainerName + "/PropsAndTrees/Forest_To_Skeleton_Gate");
             if (_cachedSkeletonGate != null)
                 return new Vector2(_cachedSkeletonGate.localPosition.x, _cachedSkeletonGate.localPosition.y);
             return GridToLocal(3.0f, 56.5f);
@@ -98,7 +113,8 @@ public class FantasiaForestMap25D : MonoBehaviour
         get
         {
             if (_cachedIceGate == null)
-                _cachedIceGate = transform.Find(GeneratedContainerName + "/PropsAndTrees/Forest_To_Ice_Gate");
+                _cachedIceGate = transform.Find("PreservedLandmarks/Forest_To_Ice_Gate")
+                    ?? transform.Find(GeneratedContainerName + "/PropsAndTrees/Forest_To_Ice_Gate");
             if (_cachedIceGate != null)
                 return new Vector2(_cachedIceGate.localPosition.x, _cachedIceGate.localPosition.y);
             return GridToLocal(3.0f, 21.0f);

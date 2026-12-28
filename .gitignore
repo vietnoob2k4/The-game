@@ -69,3 +69,9 @@ TestResults*.xml
 Thumbs.db
 *~
 .~lock.*#
+
+# Local Python tooling / caches
+.venv/
+__pycache__/
+*.pyc
+*.pyo

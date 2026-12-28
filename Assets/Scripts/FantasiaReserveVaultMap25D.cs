@@ -48,6 +48,19 @@ public class FantasiaReserveVaultMap25D : MonoBehaviour
     public Vector2 PillarLocalPosition => GridToLocal(pillarGrid.x, pillarGrid.y);
     public Vector2 SpawnLocalPosition => GridToLocal(spawnGrid.x, spawnGrid.y);
 
+    private void EnsureGenerated()
+    {
+        if (transform.Find(GeneratedContainerName) == null)
+        {
+            BuildVault();
+        }
+    }
+
+    private void Awake()
+    {
+        EnsureGenerated();
+    }
+
     public Vector2 GridToLocal(float gx, float gy)
     {
         float cx = gx - mapWidth * 0.5f;

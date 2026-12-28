@@ -69,7 +69,8 @@ public class FantasiaIceCityMap25D : MonoBehaviour
         get
         {
             if (_cachedBeachGate == null)
-                _cachedBeachGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/IceCity_To_Beach_Gate");
+                _cachedBeachGate = transform.Find("PreservedLandmarks/IceCity_To_Beach_Gate")
+                    ?? transform.Find(GeneratedContainerName + "/StructuresAndFlora/IceCity_To_Beach_Gate");
             if (_cachedBeachGate != null)
                 return new Vector2(_cachedBeachGate.localPosition.x, _cachedBeachGate.localPosition.y);
             return GridToLocal(62.5f, 10.5f);
@@ -90,9 +91,20 @@ public class FantasiaIceCityMap25D : MonoBehaviour
         }
     }
 
+    private void EnsureGenerated()
+    {
+        if (transform.Find(GeneratedContainerName) == null)
+        {
+            BuildIceCity();
+        }
+    }
+
     private void Awake()
     {
+        EnsureGenerated();
         _cachedExitGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/IceCity_Exit_Gate");
+        _cachedBeachGate = transform.Find("PreservedLandmarks/IceCity_To_Beach_Gate")
+            ?? transform.Find(GeneratedContainerName + "/StructuresAndFlora/IceCity_To_Beach_Gate");
         if (GetComponent<FrostSnowFall25D>() == null)
             gameObject.AddComponent<FrostSnowFall25D>();
         EnsureBounds();

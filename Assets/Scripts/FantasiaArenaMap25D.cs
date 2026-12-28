@@ -60,6 +60,20 @@ public class FantasiaArenaMap25D : MonoBehaviour
 
     public Vector2 DesertExitSpawnLocalPosition => DesertGateLocalPosition + new Vector2(-1.45f, 0.72f);
 
+    private void EnsureGenerated()
+    {
+        if (transform.Find(GeneratedContainerName) == null)
+        {
+            BuildArena();
+        }
+    }
+
+    private void Awake()
+    {
+        EnsureGenerated();
+        _cachedDesertGate = transform.Find(GeneratedContainerName + "/StructuresAndProps/Arena_To_Desert_Gate");
+    }
+
     public Vector2 GridToLocal(float gx, float gy)
     {
         float cx = gx - mapWidth * 0.5f;

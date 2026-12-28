@@ -62,7 +62,8 @@ public class FantasiaBeachMap25D : MonoBehaviour
         get
         {
             if (_cachedChinaGate == null)
-                _cachedChinaGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Beach_To_China_Gate");
+                _cachedChinaGate = transform.Find("PreservedLandmarks/Beach_To_China_Gate")
+                    ?? transform.Find(GeneratedContainerName + "/StructuresAndFlora/Beach_To_China_Gate");
             if (_cachedChinaGate != null)
                 return new Vector2(_cachedChinaGate.localPosition.x, _cachedChinaGate.localPosition.y);
             return GridToLocal(70.0f, 46.0f);
@@ -83,9 +84,20 @@ public class FantasiaBeachMap25D : MonoBehaviour
         }
     }
 
+    private void EnsureGenerated()
+    {
+        if (transform.Find(GeneratedContainerName) == null)
+        {
+            BuildBeach();
+        }
+    }
+
     private void Awake()
     {
+        EnsureGenerated();
         _cachedExitGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Beach_Exit_Gate");
+        _cachedChinaGate = transform.Find("PreservedLandmarks/Beach_To_China_Gate")
+            ?? transform.Find(GeneratedContainerName + "/StructuresAndFlora/Beach_To_China_Gate");
         EnsureBounds();
     }
 
