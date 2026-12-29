@@ -1,0 +1,132 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: "Loại bản build EXE"
+        required: true
+        default: "release"
+        type: choice
+        options:
+          - release
+          - debug
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "**.md"
+      - "**.xlsx"
+      - "Tools/**"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows:
+    name: Build Fantasia Chronicles EXE
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          swap-storage: false
+
+      - name: Cache Unity Library (Windows)
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Windows-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-Windows-
+
+      - name: Build Windows EXE
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          DEV_FLAG: ${{ inputs.build_type == 'debug' && '-devBuild' || '' }}
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/Builds" "$RUNNER_TEMP/unity-config"
+          cat > "$RUNNER_TEMP/unity-config/services-config.json" <<'JSON'
+          {
+            "clientConnectTimeoutSec": 5,
+            "clientHandshakeTimeoutSec": 10
+          }
+          JSON
+
+          docker run --rm \
+            --workdir /github/workspace \
+            -e UNITY_EMAIL \
+            -e UNITY_PASSWORD \
+            -e DEV_FLAG \
+            -v "$GITHUB_WORKSPACE:/github/workspace" \
+            -v "$RUNNER_TEMP/unity-config/services-config.json:/usr/share/unity3d/config/services-config.json:ro" \
+            -v /home/runner/work/_temp/_github_home:/root \
+            --shm-size=1025m \
+            unityci/editor:6000.7.1f1-windows-mono-4.0.0 \
+            /bin/bash -c '
+              set -euo pipefail
+              mkdir -p /root/.local/share/unity3d/Unity /root/.cache/unity3d /root/.config/unity3d/Unity/licenses
+
+              LIC_BIN="/opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client"
+              UNITY_BIN="$(command -v unity-editor || ls /opt/unity/Editor/Unity /opt/unity/editors/*/Editor/Unity 2>/dev/null | head -n 1)"
+              if [ -z "$UNITY_BIN" ]; then
+                echo "Could not locate Unity editor binary" >&2
+                exit 1
+              fi
+
+              cleanup_license() {
+                echo "=== Cleanup: Deactivating temporary CI license ==="
+                if [ -x "$LIC_BIN" ]; then
+                  "$LIC_BIN" --deactivate-all --username="$UNITY_EMAIL" --password="$UNITY_PASSWORD" >/dev/null 2>&1 || true
+                  "$LIC_BIN" --return-ulf --username="$UNITY_EMAIL" --password="$UNITY_PASSWORD" >/dev/null 2>&1 || true
+                fi
+              }
+              trap cleanup_license EXIT
+
+              echo "=== Step 1: Activate Unity License ==="
+              set +e
+              "$LIC_BIN" --activate-all --include-personal --username="$UNITY_EMAIL" --password="$UNITY_PASSWORD"
+              ACT_EXIT=$?
+              if [ "$ACT_EXIT" -ne 0 ]; then
+                "$LIC_BIN" --activate-ulf --username="$UNITY_EMAIL" --password="$UNITY_PASSWORD"
+                ACT_EXIT=$?
+              fi
+              set -e
+              if [ "$ACT_EXIT" -ne 0 ]; then
+                echo "::error ::Unity.Licensing.Client activation failed with exit code $ACT_EXIT"
+                exit "$ACT_EXIT"
+              fi
+
+              echo "=== Step 2: Build Windows x64 EXE ==="
+              "$UNITY_BIN" \
+                -logFile - \
+                -quit \
+                -projectPath /github/workspace \
+                -buildTarget Win64 \
+                -executeMethod BuildWindowsExe.BuildFromCommandLine \
+                $DEV_FLAG
+
+              ls -lh /github/workspace/Builds/Windows
+            '
+
+      - name: Upload Windows EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FantasiaChronicles-windows-${{ inputs.build_type || 'release' }}
+          path: Builds/Windows
+          if-no-files-found: error
+          retention-days: 14

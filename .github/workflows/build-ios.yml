@@ -1,0 +1,210 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: "Loại bản build IPA (unsigned — cài qua Sideloadly / AltStore / TrollStore)"
+        required: true
+        default: "release"
+        type: choice
+        options:
+          - release
+          - debug
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "**.md"
+      - "**.xlsx"
+      - "Tools/**"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  export-xcode:
+    name: Export iOS Xcode Project
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          swap-storage: false
+
+      - name: Cache Unity Library (iOS)
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-iOS-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-iOS-
+
+      - name: Export Xcode project
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          DEV_FLAG: ${{ inputs.build_type == 'debug' && '-devBuild' || '' }}
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/Builds" "$RUNNER_TEMP/unity-config"
+          cat > "$RUNNER_TEMP/unity-config/services-config.json" <<'JSON'
+          {
+            "clientConnectTimeoutSec": 5,
+            "clientHandshakeTimeoutSec": 10
+          }
+          JSON
+
+          docker run --rm \
+            --workdir /github/workspace \
+            -e UNITY_EMAIL \
+            -e UNITY_PASSWORD \
+            -e DEV_FLAG \
+            -v "$GITHUB_WORKSPACE:/github/workspace" \
+            -v "$RUNNER_TEMP/unity-config/services-config.json:/usr/share/unity3d/config/services-config.json:ro" \
+            -v /home/runner/work/_temp/_github_home:/root \
+            --shm-size=1025m \
+            unityci/editor:6000.7.1f1-ios-4.0.0 \
+            /bin/bash -c '
+              set -euo pipefail
+              mkdir -p /root/.local/share/unity3d/Unity /root/.cache/unity3d /root/.config/unity3d/Unity/licenses
+
+              LIC_BIN="/opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client"
+              UNITY_BIN="$(command -v unity-editor || ls /opt/unity/Editor/Unity /opt/unity/editors/*/Editor/Unity 2>/dev/null | head -n 1)"
+              if [ -z "$UNITY_BIN" ]; then
+                echo "Could not locate Unity editor binary" >&2
+                exit 1
+              fi
+
+              cleanup_license() {
+                echo "=== Cleanup: Deactivating temporary CI license ==="
+                if [ -x "$LIC_BIN" ]; then
+                  "$LIC_BIN" --deactivate-all --username="$UNITY_EMAIL" --password="$UNITY_PASSWORD" >/dev/null 2>&1 || true
+                  "$LIC_BIN" --return-ulf --username="$UNITY_EMAIL" --password="$UNITY_PASSWORD" >/dev/null 2>&1 || true
+                fi
+              }
+              trap cleanup_license EXIT
+
+              echo "=== Step 1: Activate Unity License ==="
+              set +e
+              "$LIC_BIN" --activate-all --include-personal --username="$UNITY_EMAIL" --password="$UNITY_PASSWORD"
+              ACT_EXIT=$?
+              if [ "$ACT_EXIT" -ne 0 ]; then
+                "$LIC_BIN" --activate-ulf --username="$UNITY_EMAIL" --password="$UNITY_PASSWORD"
+                ACT_EXIT=$?
+              fi
+              set -e
+              if [ "$ACT_EXIT" -ne 0 ]; then
+                echo "::error ::Unity.Licensing.Client activation failed with exit code $ACT_EXIT"
+                exit "$ACT_EXIT"
+              fi
+
+              echo "=== Step 2: Export iOS Xcode Project ==="
+              "$UNITY_BIN" \
+                -logFile - \
+                -quit \
+                -projectPath /github/workspace \
+                -buildTarget iOS \
+                -executeMethod BuildIosIpa.BuildFromCommandLine \
+                $DEV_FLAG
+
+              # Archive as tar to preserve macOS executable bits on MapFileParser.sh / process_symbols.sh
+              tar -cf /github/workspace/Builds/ios-xcode.tar -C /github/workspace/Builds/iOS .
+              ls -lh /github/workspace/Builds/ios-xcode.tar
+            '
+
+      - name: Upload Xcode project (temp)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-xcode-temp
+          path: Builds/ios-xcode.tar
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  build-ipa:
+    name: Build Unsigned iOS IPA
+    needs: export-xcode
+    runs-on: macos-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Download Xcode project
+        uses: actions/download-artifact@v4
+        with:
+          name: ios-xcode-temp
+          path: Builds
+
+      - name: Extract Xcode project
+        run: |
+          mkdir -p Builds/iOS
+          tar -xf Builds/ios-xcode.tar -C Builds/iOS
+          rm -f Builds/ios-xcode.tar
+          # Ensure Unity helper scripts stay executable
+          find Builds/iOS -maxdepth 2 -name "*.sh" -exec chmod +x {} + || true
+          ls -la Builds/iOS
+
+      - name: Build unsigned .app and package .ipa
+        env:
+          BUILD_TYPE: ${{ inputs.build_type || 'release' }}
+        run: |
+          set -euo pipefail
+          CONFIG="Release"
+          if [ "$BUILD_TYPE" = "debug" ]; then
+            CONFIG="Debug"
+          fi
+          xcodebuild -version
+
+          if [ -d Builds/iOS/Unity-iPhone.xcworkspace ]; then
+            TARGET_ARGS=(-workspace Builds/iOS/Unity-iPhone.xcworkspace)
+          else
+            TARGET_ARGS=(-project Builds/iOS/Unity-iPhone.xcodeproj)
+          fi
+
+          xcodebuild \
+            "${TARGET_ARGS[@]}" \
+            -scheme Unity-iPhone \
+            -configuration "$CONFIG" \
+            -sdk iphoneos \
+            -derivedDataPath Builds/DerivedData \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=NO \
+            ENABLE_BITCODE=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
+
+          APP_PATH="$(find Builds/DerivedData/Build/Products -maxdepth 3 -name '*.app' -type d | head -n 1)"
+          if [ -z "$APP_PATH" ]; then
+            echo "Could not locate built .app bundle!" >&2
+            exit 1
+          fi
+          echo "Found app bundle: $APP_PATH"
+
+          mkdir -p Builds/ipa_stage/Payload
+          cp -R "$APP_PATH" Builds/ipa_stage/Payload/
+          (cd Builds/ipa_stage && zip -r -y ../FantasiaChronicles.ipa Payload)
+          ls -lh Builds/FantasiaChronicles.ipa
+
+      - name: Upload iOS IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FantasiaChronicles-ios-${{ inputs.build_type || 'release' }}
+          path: Builds/FantasiaChronicles.ipa
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

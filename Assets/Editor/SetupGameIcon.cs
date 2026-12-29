@@ -1,7 +1,9 @@
 #if UNITY_EDITOR
 using System.IO;
 using UnityEditor;
+#if UNITY_ANDROID
 using UnityEditor.Android;
+#endif
 using UnityEditor.Build;
 using UnityEngine;
 
@@ -58,8 +60,9 @@ public static class SetupGameIcon
         // 1. Default icon (Standalone / fallback across platforms)
         PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { mainIcon }, IconKind.Any);
 
-        // 2. Android icons (Adaptive — Round & Legacy were removed/obsoleted in Unity 6000.7+;
-        //    Unity 6000.7+ Adaptive icons require 3 layers: Background, Foreground, Monochrome)
+        // 2. Android icons (Adaptive — guarded by UNITY_ANDROID so Windows/iOS builds compile cleanly;
+        //    Round & Legacy were removed/obsoleted in Unity 6000.7+; Adaptive requires 3 layers)
+#if UNITY_ANDROID
         if (bgIcon != null && fgIcon != null)
         {
             PlatformIcon[] adaptive = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, AndroidPlatformIconKind.Adaptive);
@@ -83,6 +86,7 @@ public static class SetupGameIcon
                 PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, AndroidPlatformIconKind.Adaptive, adaptive);
             }
         }
+#endif
 
         AssetDatabase.SaveAssets();
         Debug.Log("[SetupGameIcon] Applied Concept 4 (Rune Frame & Runic Notches) as game icon (Default + Android Adaptive).");
