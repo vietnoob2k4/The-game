@@ -83,19 +83,27 @@ jobs:
                 exit 1
               fi
               echo "Using Unity binary: $UNITY_BIN"
-              RUN_PREFIX=""
               if command -v xvfb-run >/dev/null 2>&1; then
-                RUN_PREFIX="xvfb-run --auto-servernum --server-args=-screen 0 640x480x24"
+                xvfb-run --auto-servernum --server-args="-screen 0 640x480x24" "$UNITY_BIN" \
+                  -batchmode -nographics -quit \
+                  -username "$UNITY_EMAIL" \
+                  -password "$UNITY_PASSWORD" \
+                  -projectPath /github/workspace \
+                  -buildTarget Android \
+                  -executeMethod BuildAndroidApk.BuildFromCommandLine \
+                  $DEV_FLAG \
+                  -logFile -
+              else
+                "$UNITY_BIN" \
+                  -batchmode -nographics -quit \
+                  -username "$UNITY_EMAIL" \
+                  -password "$UNITY_PASSWORD" \
+                  -projectPath /github/workspace \
+                  -buildTarget Android \
+                  -executeMethod BuildAndroidApk.BuildFromCommandLine \
+                  $DEV_FLAG \
+                  -logFile -
               fi
-              $RUN_PREFIX "$UNITY_BIN" \
-                -batchmode -nographics -quit \
-                -username "$UNITY_EMAIL" \
-                -password "$UNITY_PASSWORD" \
-                -projectPath /github/workspace \
-                -buildTarget Android \
-                -executeMethod BuildAndroidApk.BuildFromCommandLine \
-                $DEV_FLAG \
-                -logFile -
             '
 
       - name: Upload APK artifact
