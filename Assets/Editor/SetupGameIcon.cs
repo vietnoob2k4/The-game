@@ -58,7 +58,8 @@ public static class SetupGameIcon
         // 1. Default icon (Standalone / fallback across platforms)
         PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { mainIcon }, IconKind.Any);
 
-        // 2. Android icons (Adaptive — Round & Legacy were removed/obsoleted in Unity 6000.7+)
+        // 2. Android icons (Adaptive — Round & Legacy were removed/obsoleted in Unity 6000.7+;
+        //    Unity 6000.7+ Adaptive icons require 3 layers: Background, Foreground, Monochrome)
         if (bgIcon != null && fgIcon != null)
         {
             PlatformIcon[] adaptive = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, AndroidPlatformIconKind.Adaptive);
@@ -66,7 +67,18 @@ public static class SetupGameIcon
             {
                 for (int i = 0; i < adaptive.Length; i++)
                 {
-                    adaptive[i].SetTextures(bgIcon, fgIcon);
+                    int maxLayers = adaptive[i].maxLayerCount;
+                    if (maxLayers == 3)
+                        adaptive[i].SetTextures(bgIcon, fgIcon, null);
+                    else if (maxLayers > 3)
+                    {
+                        var texs = new Texture2D[maxLayers];
+                        texs[0] = bgIcon;
+                        texs[1] = fgIcon;
+                        adaptive[i].SetTextures(texs);
+                    }
+                    else
+                        adaptive[i].SetTextures(bgIcon, fgIcon);
                 }
                 PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, AndroidPlatformIconKind.Adaptive, adaptive);
             }
