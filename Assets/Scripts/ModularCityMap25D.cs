@@ -3,12 +3,12 @@ using UnityEngine;
 
 /// <summary>
 /// Unified modular 2:1 dimetric isometric map builder (Fantasia style) for:
-/// GoldShop (14x10), Rooftop (16x10), Street (20x10), Neighborhood (20x11),
-/// GymStreet (20x10), Park (22x13), and EastStreet (20x10).
+/// GoldShop (14x10), Rooftop (16x10), Street (30x14), Neighborhood (30x15),
+/// GymStreet (30x14), Park (34x20), and EastStreet (30x14).
 /// Exposes exact grid collision, dynamic parked-bike obstacle support, and door/NPC anchors.
 /// </summary>
 [DisallowMultipleComponent]
-public class ModularCityMap25D : MonoBehaviour
+public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
 {
     public enum MapPreset
     {
@@ -156,59 +156,59 @@ public class ModularCityMap25D : MonoBehaviour
     public Vector2 RooftopExitSpawnLocal => GridToLocal(10.5f, 1.55f);
     public Vector2 YunaNpcLocal => GridToLocal(4.2f, 5.5f);
 
-    // Street (20x10)
-    public Vector2 StreetLobbyTriggerLocal => GridToLocal(8.5f, 0.35f);
-    public Vector2 StreetLobbySpawnLocal => GridToLocal(8.5f, 1.65f);
-    public Vector2 BikeShopDoorTriggerLocal => GridToLocal(12.5f, 0.35f);
-    public Vector2 BikeShopDoorSpawnLocal => GridToLocal(12.5f, 1.75f);
-    public Vector2 StreetLeftExitLocal => GridToLocal(0.3f, 7.2f);
-    public Vector2 StreetLeftSpawnLocal => GridToLocal(1.8f, 7.2f);
-    public Vector2 StreetRightExitLocal => GridToLocal(19.0f, 7.2f);
-    public Vector2 StreetRightSpawnLocal => GridToLocal(17.4f, 7.2f);
-    public Vector2 PeronaNpcLocal => GridToLocal(11.6f, 2.7f);
-    public Vector2 StreetFantasiaReturnLocal => GridToLocal(9.6f, 3.4f);
-    public Vector2 StreetBikeSpawnLocal => GridToLocal(13.6f, 5.8f);
+    // Street (30x14)
+    public Vector2 StreetLobbyTriggerLocal => GridToLocal(12.5f, 0.35f);
+    public Vector2 StreetLobbySpawnLocal => GridToLocal(12.5f, 1.85f);
+    public Vector2 BikeShopDoorTriggerLocal => GridToLocal(18.5f, 0.35f);
+    public Vector2 BikeShopDoorSpawnLocal => GridToLocal(18.5f, 1.85f);
+    public Vector2 StreetLeftExitLocal => GridToLocal(0.3f, 9.2f);
+    public Vector2 StreetLeftSpawnLocal => GridToLocal(2.0f, 9.2f);
+    public Vector2 StreetRightExitLocal => GridToLocal(29.0f, 9.2f);
+    public Vector2 StreetRightSpawnLocal => GridToLocal(27.2f, 9.2f);
+    public Vector2 PeronaNpcLocal => GridToLocal(16.3f, 2.75f);
+    public Vector2 StreetFantasiaReturnLocal => GridToLocal(14.8f, 4.3f);
+    public Vector2 StreetBikeSpawnLocal => GridToLocal(19.6f, 7.6f);
 
-    // Neighborhood (20x11)
-    public Vector2 NbRightExitLocal => GridToLocal(19.0f, 7.6f);
-    public Vector2 NbRightSpawnLocal => GridToLocal(17.3f, 7.6f);
-    public Vector2 NbGoldTriggerLocal => GridToLocal(4.5f, 0.6f);
-    public Vector2 NbGoldSpawnLocal => GridToLocal(4.5f, 2.0f);
-    public Vector2 NbStoreTriggerLocal => GridToLocal(12.5f, 0.6f);
-    public Vector2 NbStoreSpawnLocal => GridToLocal(12.5f, 2.0f);
+    // Neighborhood (30x15)
+    public Vector2 NbRightExitLocal => GridToLocal(29.0f, 10.0f);
+    public Vector2 NbRightSpawnLocal => GridToLocal(27.0f, 10.0f);
+    public Vector2 NbGoldTriggerLocal => GridToLocal(6.5f, 0.5f);
+    public Vector2 NbGoldSpawnLocal => GridToLocal(6.5f, 2.1f);
+    public Vector2 NbStoreTriggerLocal => GridToLocal(18.5f, 0.5f);
+    public Vector2 NbStoreSpawnLocal => GridToLocal(18.5f, 2.1f);
     public Vector2[] SagiriPatrolLocal => new[]
     {
-        GridToLocal(8.5f, 3.6f),
-        GridToLocal(16.0f, 3.6f),
-        GridToLocal(16.0f, 5.0f),
-        GridToLocal(3.2f, 5.0f),
-        GridToLocal(3.2f, 3.6f),
+        GridToLocal(16.4f, 3.5f),
+        GridToLocal(24.8f, 3.5f),
+        GridToLocal(24.8f, 4.9f),
+        GridToLocal(3.8f, 4.9f),
+        GridToLocal(3.8f, 3.5f),
     };
 
-    // GymStreet (20x10)
-    public Vector2 GymStLeftExitLocal => GridToLocal(0.3f, 7.2f);
-    public Vector2 GymStLeftSpawnLocal => GridToLocal(1.8f, 7.2f);
-    public Vector2 GymStRightExitLocal => GridToLocal(19.0f, 7.2f);
-    public Vector2 GymStRightSpawnLocal => GridToLocal(17.4f, 7.2f);
-    public Vector2 GymStDoorTriggerLocal => GridToLocal(8.5f, 0.35f);
-    public Vector2 GymStDoorSpawnLocal => GridToLocal(8.5f, 1.7f);
-    public Vector2 HospitalDoorTriggerLocal => GridToLocal(10.5f, 0.35f);
-    public Vector2 HospitalDoorSpawnLocal => GridToLocal(10.5f, 1.7f);
-    public Vector2 CatGirlNpcLocal => GridToLocal(11.6f, 2.6f);
+    // GymStreet (30x14)
+    public Vector2 GymStLeftExitLocal => GridToLocal(0.3f, 9.2f);
+    public Vector2 GymStLeftSpawnLocal => GridToLocal(2.0f, 9.2f);
+    public Vector2 GymStRightExitLocal => GridToLocal(29.0f, 9.2f);
+    public Vector2 GymStRightSpawnLocal => GridToLocal(27.2f, 9.2f);
+    public Vector2 GymStDoorTriggerLocal => GridToLocal(12.5f, 0.35f);
+    public Vector2 GymStDoorSpawnLocal => GridToLocal(12.5f, 1.85f);
+    public Vector2 HospitalDoorTriggerLocal => GridToLocal(16.5f, 0.35f);
+    public Vector2 HospitalDoorSpawnLocal => GridToLocal(16.5f, 1.85f);
+    public Vector2 CatGirlNpcLocal => GridToLocal(14.5f, 3.0f);
 
-    // Park (22x13)
-    public Vector2 ParkLeftExitLocal => GridToLocal(0.3f, 10.6f);
-    public Vector2 ParkLeftSpawnLocal => GridToLocal(1.9f, 10.6f);
-    public Vector2 ParkRightExitLocal => GridToLocal(21.0f, 10.6f);
-    public Vector2 ParkRightSpawnLocal => GridToLocal(19.3f, 10.6f);
+    // Park (34x20)
+    public Vector2 ParkLeftExitLocal => GridToLocal(0.3f, 16.5f);
+    public Vector2 ParkLeftSpawnLocal => GridToLocal(2.2f, 16.5f);
+    public Vector2 ParkRightExitLocal => GridToLocal(33.0f, 16.5f);
+    public Vector2 ParkRightSpawnLocal => GridToLocal(31.0f, 16.5f);
 
-    // EastStreet (20x10)
-    public Vector2 EastLeftExitLocal => GridToLocal(0.3f, 7.2f);
-    public Vector2 EastLeftSpawnLocal => GridToLocal(1.8f, 7.2f);
-    public Vector2 EastOfficeTriggerLocal => GridToLocal(8.5f, 0.35f);
-    public Vector2 EastOfficeSpawnLocal => GridToLocal(8.5f, 1.7f);
-    public Vector2 NightclubDoorTriggerLocal => GridToLocal(10.5f, 0.35f);
-    public Vector2 NightclubDoorSpawnLocal => GridToLocal(10.5f, 1.75f);
+    // EastStreet (30x14)
+    public Vector2 EastLeftExitLocal => GridToLocal(0.3f, 9.2f);
+    public Vector2 EastLeftSpawnLocal => GridToLocal(2.0f, 9.2f);
+    public Vector2 EastOfficeTriggerLocal => GridToLocal(12.5f, 0.35f);
+    public Vector2 EastOfficeSpawnLocal => GridToLocal(12.5f, 1.85f);
+    public Vector2 NightclubDoorTriggerLocal => GridToLocal(18.5f, 0.35f);
+    public Vector2 NightclubDoorSpawnLocal => GridToLocal(18.5f, 1.85f);
 
     private void Awake() => RefreshCollisionFromScene(true);
 
@@ -250,9 +250,9 @@ public class ModularCityMap25D : MonoBehaviour
         {
             case MapPreset.GoldShop: mapWidth = 14; mapHeight = 10; break;
             case MapPreset.Rooftop: mapWidth = 16; mapHeight = 10; break;
-            case MapPreset.Neighborhood: mapWidth = 20; mapHeight = 11; break;
-            case MapPreset.Park: mapWidth = 22; mapHeight = 13; break;
-            default: mapWidth = 20; mapHeight = 10; break;
+            case MapPreset.Neighborhood: mapWidth = 30; mapHeight = 15; break;
+            case MapPreset.Park: mapWidth = 34; mapHeight = 20; break;
+            default: mapWidth = 30; mapHeight = 14; break;
         }
 
         GameObject root = new GameObject(GeneratedContainerName);
@@ -300,16 +300,21 @@ public class ModularCityMap25D : MonoBehaviour
             case MapPreset.Rooftop:
                 return gx <= 8 ? floorRoofTerra : floorRoofConcrete;
             case MapPreset.Park:
-                if (gy >= 9) return PickRoad(gx, gy, 10, new[] { 4, 17 });
-                bool path = (gx >= 9 && gx <= 12) || (gy >= 4 && gy <= 5) || Vector2.Distance(new Vector2(gx, gy), new Vector2(10.5f, 4.5f)) <= 3.1f;
+                if (gy >= 14) return PickRoad(gx, gy, 16, new[] { 6, 17, 27 });
+                bool path = (gx >= 15 && gx <= 18 && gy <= 13) ||
+                            (gy >= 6 && gy <= 7 && gx >= 2 && gx <= 31) ||
+                            (gy >= 12 && gy <= 13 && gx >= 1 && gx <= 32) ||
+                            ((gx == 7 || gx == 26) && gy >= 6 && gy <= 12) ||
+                            Vector2.Distance(new Vector2(gx, gy), new Vector2(17.0f, 6.8f)) <= 4.0f ||
+                            Vector2.Distance(new Vector2(gx, gy), new Vector2(7.0f, 5.2f)) <= 2.4f;
                 if (path && floorParkPath != null) return floorParkPath;
                 return (gx + gy) % 2 == 0 ? floorGrass0 : floorGrass1;
             case MapPreset.Neighborhood:
-                if (gy <= 5) return gy == 5 ? floorTactile : (((gx + gy) % 2 == 0 || floorSidewalkAlt == null) ? floorSidewalk : floorSidewalkAlt);
-                return PickRoad(gx, gy, 8, new[] { 3, 15 });
+                if (gy <= 6) return gy == 6 ? floorTactile : (((gx + gy) % 2 == 0 || floorSidewalkAlt == null) ? floorSidewalk : floorSidewalkAlt);
+                return PickRoad(gx, gy, 10, new[] { 5, 14, 24 });
             default: // Street, GymStreet, EastStreet
-                if (gy <= 4) return gy == 4 ? floorTactile : (((gx + gy) % 2 == 0 || floorSidewalkAlt == null) ? floorSidewalk : floorSidewalkAlt);
-                return PickRoad(gx, gy, 7, new[] { 4, 15 });
+                if (gy <= 5) return gy == 5 ? floorTactile : (((gx + gy) % 2 == 0 || floorSidewalkAlt == null) ? floorSidewalk : floorSidewalkAlt);
+                return PickRoad(gx, gy, 9, new[] { 5, 14, 24 });
         }
     }
 
@@ -429,218 +434,308 @@ public class ModularCityMap25D : MonoBehaviour
 
     private void PlaceFacadeRow(Transform walls, Sprite[] facades)
     {
-        // Exact 10-module span covering [-0.5 .. 19.5] aligned cleanly behind the sidewalk!
-        float[] xs = { 0.5f, 2.5f, 4.5f, 6.5f, 8.5f, 10.5f, 12.5f, 14.5f, 16.5f, 18.5f };
-        for (int i = 0; i < xs.Length; i++)
+        if (facades == null) return;
+        for (int i = 0; i < facades.Length; i++)
         {
-            Sprite s = (facades != null && i < facades.Length && facades[i] != null) ? facades[i] : wallPlainSW;
-            PlaceWall($"Facade_{i}", walls, s, xs[i], -0.45f, -32 + i);
+            Sprite s = facades[i] != null ? facades[i] : wallPlainSW;
+            PlaceWall($"Facade_{i}", walls, s, 0.5f + i * 2.0f, -0.45f, -32 + i);
         }
     }
 
     private void BuildStreet(Transform decor, Transform walls, Transform props)
     {
+        // 15 facades covering [0.5 .. 28.5] — Lobby centered at gx=12.5, BikeShop at gx=18.5
         PlaceFacadeRow(walls, new[]
         {
-            bldgCafeSW, bldgAptSW, bldgAptSW, bldgCafeSW, bldgLobbySW,
-            bldgAptSW, bldgBikeShopSW != null ? bldgBikeShopSW : bldgCafeSW, bldgAptSW, bldgAptSW, bldgCafeSW
+            bldgCafeSW, bldgAptSW, bldgAptSW, bldgCafeSW, bldgAptSW,
+            bldgCafeSW, bldgLobbySW, bldgAptSW, bldgCafeSW,
+            bldgBikeShopSW != null ? bldgBikeShopSW : bldgCafeSW,
+            bldgAptSW, bldgCafeSW, bldgAptSW, bldgAptSW, bldgCafeSW
         });
 
-        PlaceProp("GuardBooth", props, propGuardBooth, 5.0f, 1.3f, 0.96f, false);
-        PlaceProp("Vending_1", props, propVending, 6.5f, 1.2f, 0.94f, false);
-        PlaceProp("Scooter_1", props, propScooter, 1.5f, 1.4f, 0.98f, false);
-        PlaceProp("Scooter_2", props, propScooter, 2.8f, 1.4f, 0.98f, false);
-        PlaceProp("Scooter_3", props, propScooter, 10.9f, 1.4f, 0.98f, false);
-        PlaceProp("Scooter_4", props, propScooter, 14.1f, 1.4f, 0.98f, false);
-        // Street's TeaStall uses authentic AI iced-coffee table set!
-        PlaceProp("TeaStall", props, propCafeSet != null ? propCafeSet : propTeaStall, 3.6f, 3.2f, 0.96f, false);
-        PlaceProp("CafeSet_1", props, propCafeSet, 7.3f, 2.85f, 0.94f, false);
-        PlaceProp("MenuStand_1", props, propMenuStand, 7.3f, 1.95f, 0.92f, false);
-        PlaceProp("BobaCart", props, propBobaCart, 14.9f, 3.05f, 0.94f, false);
-        PlaceProp("BusStop", props, propBusStop, 17.2f, 2.35f, 0.96f, false);
-        PlaceProp("FlowerBed_1", props, propFlowerBed, 2.1f, 3.8f, 0.96f, false);
-        PlaceProp("FlowerBed_2", props, propFlowerBed, 12.4f, 3.85f, 0.96f, false);
-        PlaceProp("Tree_1", props, propCityTree, 0.95f, 3.7f, 0.98f, false);
-        PlaceProp("Tree_2", props, propCityTree, 5.8f, 3.8f, 0.96f, false);
-        PlaceProp("Tree_3", props, propCityTree, 18.2f, 3.8f, 0.98f, false);
-        PlaceProp("Trash_1", props, propTrashGreen, 4.7f, 3.85f, 0.92f, false);
-        PlaceProp("Trash_2", props, propTrashGreen, 16.5f, 3.85f, 0.92f, false);
-        PlaceProp("Lamp_1", props, propCityLamp, 4.1f, 4.25f, 0.96f, false);
-        PlaceProp("Lamp_2", props, propCityLamp, 10.6f, 4.25f, 0.96f, false);
-        PlaceProp("Lamp_3", props, propCityLamp, 16.0f, 4.25f, 0.96f, false);
-        PlaceProp("TrafficLight_1", props, propTrafficLight, 4.4f, 4.45f, 0.96f, false);
-        PlaceProp("TrafficLight_2", props, propTrafficLight, 15.4f, 4.45f, 0.96f, false);
-        PlaceProp("ElectricPole_1", props, propElectricPole, 0.3f, 4.25f, 0.98f, false);
-        PlaceProp("ElectricPole_2", props, propElectricPole, 19.2f, 4.35f, 0.98f, false);
+        // Shopfront band (y=1.2..2.2), keeping Lobby [11.2..13.8] & BikeShop [17.2..19.8] clear
+        PlaceProp("Scooter_1", props, propScooter, 1.6f, 1.4f, 0.98f, false);
+        PlaceProp("Scooter_2", props, propScooter, 3.0f, 1.4f, 0.98f, false);
+        PlaceProp("TeaStall", props, propCafeSet != null ? propCafeSet : propTeaStall, 4.2f, 2.15f, 0.96f, false);
+        PlaceProp("CafeSet_1", props, propCafeSet, 5.8f, 2.1f, 0.94f, false);
+        PlaceProp("MenuStand_1", props, propMenuStand, 6.9f, 1.75f, 0.92f, false);
+        PlaceProp("Bench_1", props, propBench, 7.6f, 1.5f, 0.92f, false);
+        PlaceProp("Vending_1", props, propVending, 8.6f, 1.25f, 0.94f, false);
+        PlaceProp("GuardBooth", props, propGuardBooth, 10.2f, 1.3f, 0.96f, false);
+        PlaceProp("Scooter_3", props, propScooter, 16.6f, 1.4f, 0.98f, false);
+        PlaceProp("Scooter_4", props, propScooter, 20.6f, 1.4f, 0.98f, false);
+        PlaceProp("Bench_2", props, propBench, 21.2f, 1.5f, 0.92f, false);
+        PlaceProp("BobaCart", props, propBobaCart, 22.6f, 2.1f, 0.94f, false);
+        PlaceProp("MenuStand_2", props, propMenuStand, 23.5f, 1.6f, 0.92f, false);
+        PlaceProp("CafeSet_2", props, propCafeSet, 24.4f, 2.15f, 0.94f, false);
+        PlaceProp("Vending_2", props, propVending, 25.7f, 1.25f, 0.94f, false);
+        PlaceProp("BusStop", props, propBusStop, 26.8f, 2.2f, 0.96f, false);
+
+        // Open pedestrian promenade across y=2.9..4.6; curb props sit cleanly at y=4.85..5.45
+        PlaceProp("ElectricPole_1", props, propElectricPole, 0.35f, 5.2f, 0.98f, false);
+        PlaceProp("Tree_1", props, propCityTree, 1.2f, 4.85f, 0.98f, false);
+        PlaceProp("FlowerBed_1", props, propFlowerBed, 3.2f, 4.95f, 0.96f, false);
+        PlaceProp("Trash_1", props, propTrashGreen, 4.6f, 5.0f, 0.92f, false);
+        PlaceProp("Lamp_1", props, propCityLamp, 4.9f, 5.3f, 0.96f, false);
+        PlaceProp("TrafficLight_1", props, propTrafficLight, 5.4f, 5.45f, 0.96f, false);
+        PlaceProp("Tree_2", props, propCityTree, 8.2f, 4.9f, 0.96f, false);
+        PlaceProp("FlowerBed_2", props, propFlowerBed, 9.8f, 4.95f, 0.96f, false);
+        PlaceProp("Lamp_2", props, propCityLamp, 11.2f, 5.35f, 0.96f, false);
+        PlaceProp("TrafficLight_2", props, propTrafficLight, 13.8f, 5.45f, 0.96f, false);
+        PlaceProp("Lamp_3", props, propCityLamp, 17.6f, 5.35f, 0.96f, false);
+        PlaceProp("FlowerBed_3", props, propFlowerBed, 20.2f, 4.95f, 0.96f, false);
+        PlaceProp("Tree_3", props, propCityTree, 22.0f, 4.9f, 0.98f, false);
+        PlaceProp("Trash_2", props, propTrashGreen, 23.4f, 5.0f, 0.92f, false);
+        PlaceProp("TrafficLight_3", props, propTrafficLight, 24.4f, 5.45f, 0.96f, false);
+        PlaceProp("Lamp_4", props, propCityLamp, 25.4f, 5.35f, 0.96f, false);
+        PlaceProp("FlowerBed_4", props, propFlowerBed, 27.0f, 4.95f, 0.96f, false);
+        PlaceProp("Tree_4", props, propCityTree, 28.2f, 4.9f, 0.98f, false);
+        PlaceProp("ElectricPole_2", props, propElectricPole, 29.1f, 5.2f, 0.98f, false);
     }
 
     private void BuildNeighborhood(Transform decor, Transform walls, Transform props)
     {
-        // Flush 10-module facades: Gold Shop centered at gx=4.5 & Grocery Store centered at gx=12.5
+        // 15 facades covering [0.5 .. 28.5] — Gold Shop at gx=6.5, Grocery Store at gx=18.5
         bool hasNewFacades = bldgGoldSW != null && bldgStoreSW != null;
         PlaceFacadeRow(walls, new[]
         {
-            bldgAptSW, bldgCafeSW, bldgGoldSW, bldgCafeSW, bldgAptSW,
-            bldgAptSW, bldgStoreSW, bldgCafeSW, bldgAptSW, bldgAptSW
+            bldgAptSW, bldgCafeSW, bldgAptSW, bldgGoldSW, bldgCafeSW,
+            bldgAptSW, bldgAptSW, bldgCafeSW, bldgAptSW, bldgStoreSW,
+            bldgCafeSW, bldgAptSW, bldgCafeSW, bldgAptSW, bldgAptSW
         });
         if (!hasNewFacades)
         {
-            PlaceWall("GoldAwning", walls, awningGoldSW, 4.5f, 0.25f, 650);
+            PlaceWall("GoldAwning", walls, awningGoldSW, 6.5f, 0.25f, 650);
             if (awningBlueSE != null)
             {
-                Vector2 gp = GridToLocal(12.5f, 0.25f) + new Vector2(0f, 0.72f);
+                Vector2 gp = GridToLocal(18.5f, 0.25f) + new Vector2(0f, 0.72f);
                 CreateSprite("GroceryAwning", walls, awningBlueSE, gp, 1f, 650, false);
             }
         }
 
-        // Sagiri patrol lane occupies y=3.6..5.0, x=3.2..16.0 -> keep that band 100% clear!
-        PlaceProp("GrocerySnackRack", props, propRedSnackRack, 14.0f, 1.15f, 0.94f, false);
-        PlaceProp("Vending_1", props, propVending, 11.0f, 1.15f, 0.94f, false);
-        PlaceProp("BobaCart", props, propBobaCart, 2.8f, 1.65f, 0.94f, false);
-        PlaceProp("CafeSet_1", props, propCafeSet, 6.9f, 1.85f, 0.94f, false);
-        PlaceProp("CafeSet_2", props, propCafeSet, 15.8f, 2.25f, 0.94f, false);
-        PlaceProp("MenuStand_1", props, propMenuStand, 7.9f, 1.65f, 0.92f, false);
-        PlaceProp("Bench_1", props, propBench, 9.0f, 1.85f, 0.92f, false);
-        PlaceProp("Trash_1", props, propTrashGreen, 10.3f, 1.35f, 0.92f, false);
-        PlaceProp("Tree_L", props, propCityTree, 1.0f, 2.15f, 0.96f, false);
-        PlaceProp("Tree_M", props, propCityTree, 9.8f, 2.25f, 0.94f, false);
-        PlaceProp("Tree_R", props, propCityTree, 18.2f, 2.15f, 0.96f, false);
-        PlaceProp("Scooter_1", props, propScooter, 1.2f, 1.35f, 0.96f, false);
-        PlaceProp("Scooter_2", props, propScooter, 17.2f, 1.45f, 0.96f, false);
-        PlaceProp("Scooter_3", props, propScooter, 18.5f, 1.45f, 0.96f, false);
-        PlaceProp("FlowerBed_1", props, propFlowerBed, 1.3f, 3.8f, 0.96f, false);
-        PlaceProp("FlowerBed_2", props, propFlowerBed, 18.2f, 3.8f, 0.96f, false);
-        PlaceProp("BusStop", props, propBusStop, 17.3f, 5.2f, 0.95f, false);
-        PlaceProp("Lamp_1", props, propCityLamp, 5.8f, 5.55f, 0.96f, false);
-        PlaceProp("Lamp_2", props, propCityLamp, 13.2f, 5.55f, 0.96f, false);
-        PlaceProp("TrafficLight_1", props, propTrafficLight, 3.2f, 5.55f, 0.96f, false);
-        PlaceProp("TrafficLight_2", props, propTrafficLight, 15.1f, 5.55f, 0.96f, false);
-        PlaceProp("ElectricPole_1", props, propElectricPole, 0.3f, 5.55f, 0.98f, false);
-        PlaceProp("ElectricPole_2", props, propElectricPole, 19.2f, 5.55f, 0.98f, false);
+        // Sagiri patrol lane occupies y=4.1..5.2, x=3.8..24.8 -> keep that band 100% clear!
+        PlaceProp("Scooter_1", props, propScooter, 1.2f, 1.4f, 0.96f, false);
+        PlaceProp("Tree_L", props, propCityTree, 1.0f, 2.5f, 0.96f, false);
+        PlaceProp("BobaCart", props, propBobaCart, 3.6f, 1.9f, 0.94f, false);
+        PlaceProp("MenuStand_1", props, propMenuStand, 4.6f, 1.65f, 0.92f, false);
+        PlaceProp("CafeSet_1", props, propCafeSet, 9.2f, 2.0f, 0.94f, false);
+        PlaceProp("Bench_1", props, propBench, 11.2f, 1.65f, 0.92f, false);
+        PlaceProp("Tree_M1", props, propCityTree, 12.6f, 2.25f, 0.94f, false);
+        PlaceProp("CafeSet_2", props, propCafeSet, 14.2f, 2.0f, 0.94f, false);
+        PlaceProp("Trash_1", props, propTrashGreen, 15.6f, 1.45f, 0.92f, false);
+        PlaceProp("Vending_1", props, propVending, 16.7f, 1.2f, 0.94f, false);
+        PlaceProp("GrocerySnackRack", props, propRedSnackRack, 20.2f, 1.2f, 0.94f, false);
+        PlaceProp("CafeSet_3", props, propCafeSet, 22.2f, 2.1f, 0.94f, false);
+        PlaceProp("MenuStand_2", props, propMenuStand, 23.3f, 1.65f, 0.92f, false);
+        PlaceProp("Tree_M2", props, propCityTree, 25.0f, 2.25f, 0.94f, false);
+        PlaceProp("Scooter_2", props, propScooter, 26.8f, 1.45f, 0.96f, false);
+        PlaceProp("Scooter_3", props, propScooter, 28.1f, 1.45f, 0.96f, false);
+        PlaceProp("Tree_R", props, propCityTree, 28.4f, 2.6f, 0.96f, false);
+
+        // Curbside strip (y=5.95..6.45) completely south of Sagiri & Hibari
+        PlaceProp("ElectricPole_1", props, propElectricPole, 0.35f, 6.2f, 0.98f, false);
+        PlaceProp("FlowerBed_1", props, propFlowerBed, 1.6f, 5.95f, 0.96f, false);
+        PlaceProp("TrafficLight_1", props, propTrafficLight, 5.0f, 6.45f, 0.96f, false);
+        PlaceProp("Lamp_1", props, propCityLamp, 6.0f, 6.35f, 0.96f, false);
+        PlaceProp("FlowerBed_2", props, propFlowerBed, 8.8f, 5.95f, 0.96f, false);
+        PlaceProp("Tree_C1", props, propCityTree, 11.2f, 6.0f, 0.96f, false);
+        PlaceProp("Lamp_2", props, propCityLamp, 13.2f, 6.35f, 0.96f, false);
+        PlaceProp("TrafficLight_2", props, propTrafficLight, 14.4f, 6.45f, 0.96f, false);
+        PlaceProp("FlowerBed_3", props, propFlowerBed, 16.6f, 5.95f, 0.96f, false);
+        PlaceProp("Tree_C2", props, propCityTree, 20.8f, 6.0f, 0.96f, false);
+        PlaceProp("Lamp_3", props, propCityLamp, 22.6f, 6.35f, 0.96f, false);
+        PlaceProp("TrafficLight_3", props, propTrafficLight, 24.4f, 6.45f, 0.96f, false);
+        PlaceProp("BusStop", props, propBusStop, 26.2f, 5.95f, 0.95f, false);
+        PlaceProp("FlowerBed_4", props, propFlowerBed, 28.1f, 5.95f, 0.96f, false);
+        PlaceProp("ElectricPole_2", props, propElectricPole, 29.1f, 6.2f, 0.98f, false);
     }
 
     private void BuildGymStreet(Transform decor, Transform walls, Transform props)
     {
+        // 15 facades covering [0.5 .. 28.5] — Gym at gx=12.5, Hospital at gx=16.5
         PlaceFacadeRow(walls, new[]
         {
-            bldgAptSW, bldgCafeSW, bldgAptSW, bldgCafeSW, bldgGymSW,
-            bldgHospitalSW != null ? bldgHospitalSW : bldgAptSW, bldgCafeSW, bldgAptSW, bldgAptSW, bldgCafeSW
+            bldgAptSW, bldgCafeSW, bldgAptSW, bldgCafeSW, bldgAptSW,
+            bldgCafeSW, bldgGymSW, bldgCafeSW,
+            bldgHospitalSW != null ? bldgHospitalSW : bldgAptSW,
+            bldgAptSW, bldgCafeSW, bldgAptSW, bldgCafeSW, bldgAptSW, bldgCafeSW
         });
 
-        PlaceProp("Vending_1", props, propVending, 6.7f, 1.2f, 0.94f, false);
-        PlaceProp("TeaStall", props, propTeaStall, 3.8f, 2.9f, 0.94f, false);
-        PlaceProp("CafeSet_1", props, propCafeSet, 5.4f, 2.4f, 0.94f, false);
-        PlaceProp("MenuStand_1", props, propMenuStand, 6.2f, 1.9f, 0.92f, false);
-        PlaceProp("BobaCart", props, propBobaCart, 14.9f, 2.95f, 0.94f, false);
-        PlaceProp("Bench_1", props, propBench, 13.5f, 1.45f, 0.92f, false);
-        PlaceProp("Scooter_1", props, propScooter, 1.5f, 1.4f, 0.96f, false);
-        PlaceProp("Scooter_2", props, propScooter, 2.8f, 1.4f, 0.96f, false);
-        PlaceProp("Scooter_3", props, propScooter, 16.4f, 1.4f, 0.96f, false);
-        PlaceProp("Scooter_4", props, propScooter, 17.7f, 1.4f, 0.96f, false);
-        PlaceProp("FlowerBed_1", props, propFlowerBed, 2.4f, 3.8f, 0.96f, false);
-        PlaceProp("FlowerBed_2", props, propFlowerBed, 12.8f, 3.85f, 0.96f, false);
-        PlaceProp("Tree_L", props, propCityTree, 0.95f, 3.7f, 0.98f, false);
-        PlaceProp("Tree_R", props, propCityTree, 18.2f, 3.7f, 0.98f, false);
-        PlaceProp("Trash_1", props, propTrashGreen, 11.4f, 3.85f, 0.92f, false);
-        PlaceProp("Lamp_1", props, propCityLamp, 5.6f, 4.25f, 0.96f, false);
-        PlaceProp("Lamp_2", props, propCityLamp, 14.2f, 4.25f, 0.96f, false);
-        PlaceProp("TrafficLight_1", props, propTrafficLight, 4.4f, 4.45f, 0.96f, false);
-        PlaceProp("TrafficLight_2", props, propTrafficLight, 15.4f, 4.45f, 0.96f, false);
-        PlaceProp("ElectricPole_1", props, propElectricPole, 0.3f, 4.25f, 0.98f, false);
-        PlaceProp("ElectricPole_2", props, propElectricPole, 19.2f, 4.35f, 0.98f, false);
+        PlaceProp("Scooter_1", props, propScooter, 1.6f, 1.4f, 0.96f, false);
+        PlaceProp("Scooter_2", props, propScooter, 3.0f, 1.4f, 0.96f, false);
+        PlaceProp("TeaStall", props, propTeaStall, 4.8f, 2.35f, 0.94f, false);
+        PlaceProp("CafeSet_1", props, propCafeSet, 6.6f, 2.2f, 0.94f, false);
+        PlaceProp("MenuStand_1", props, propMenuStand, 7.6f, 1.75f, 0.92f, false);
+        PlaceProp("Bench_1", props, propBench, 8.8f, 1.5f, 0.92f, false);
+        PlaceProp("Vending_1", props, propVending, 10.3f, 1.25f, 0.94f, false);
+        PlaceProp("Bench_2", props, propBench, 18.6f, 1.5f, 0.92f, false);
+        PlaceProp("BobaCart", props, propBobaCart, 20.6f, 2.2f, 0.94f, false);
+        PlaceProp("CafeSet_2", props, propCafeSet, 22.4f, 2.2f, 0.94f, false);
+        PlaceProp("MenuStand_2", props, propMenuStand, 23.5f, 1.75f, 0.92f, false);
+        PlaceProp("BusStop", props, propBusStop, 25.4f, 2.15f, 0.95f, false);
+        PlaceProp("Scooter_3", props, propScooter, 27.4f, 1.4f, 0.96f, false);
+        PlaceProp("Scooter_4", props, propScooter, 28.6f, 1.4f, 0.96f, false);
+
+        // Open promenade y=2.9..4.6; curb props sit at y=4.9..5.45
+        PlaceProp("ElectricPole_1", props, propElectricPole, 0.35f, 5.2f, 0.98f, false);
+        PlaceProp("Tree_L", props, propCityTree, 1.2f, 4.9f, 0.98f, false);
+        PlaceProp("FlowerBed_1", props, propFlowerBed, 3.0f, 4.95f, 0.96f, false);
+        PlaceProp("TrafficLight_1", props, propTrafficLight, 5.0f, 5.45f, 0.96f, false);
+        PlaceProp("Lamp_1", props, propCityLamp, 6.2f, 5.35f, 0.96f, false);
+        PlaceProp("Tree_M1", props, propCityTree, 8.6f, 4.9f, 0.96f, false);
+        PlaceProp("Trash_1", props, propTrashGreen, 10.4f, 5.0f, 0.92f, false);
+        PlaceProp("Lamp_2", props, propCityLamp, 11.2f, 5.35f, 0.96f, false);
+        PlaceProp("TrafficLight_2", props, propTrafficLight, 13.8f, 5.45f, 0.96f, false);
+        PlaceProp("Lamp_3", props, propCityLamp, 17.6f, 5.35f, 0.96f, false);
+        PlaceProp("FlowerBed_2", props, propFlowerBed, 19.6f, 4.95f, 0.96f, false);
+        PlaceProp("Tree_M2", props, propCityTree, 21.8f, 4.9f, 0.96f, false);
+        PlaceProp("Trash_2", props, propTrashGreen, 23.2f, 5.0f, 0.92f, false);
+        PlaceProp("TrafficLight_3", props, propTrafficLight, 24.4f, 5.45f, 0.96f, false);
+        PlaceProp("Lamp_4", props, propCityLamp, 25.6f, 5.35f, 0.96f, false);
+        PlaceProp("FlowerBed_3", props, propFlowerBed, 27.2f, 4.95f, 0.96f, false);
+        PlaceProp("Tree_R", props, propCityTree, 28.4f, 4.9f, 0.98f, false);
+        PlaceProp("ElectricPole_2", props, propElectricPole, 29.1f, 5.2f, 0.98f, false);
     }
 
     private void BuildPark(Transform decor, Transform walls, Transform props)
     {
         Sprite pBench = propParkBench != null ? propParkBench : propBench;
 
-        // Iconic central water fountain plaza!
-        PlaceProp("ParkFountain", props, propFountain, 10.5f, 4.5f, 1.02f, false);
-        // West Vietnamese octagonal gazebo & East serene lotus pond!
-        if (propGazebo != null) PlaceProp("ParkGazebo", props, propGazebo, 4.2f, 3.6f, 0.98f, false);
-        if (propLotusPond != null) PlaceProp("ParkLotusPond", props, propLotusPond, 16.6f, 4.8f, 0.98f, false);
-        // Outdoor park fitness pull-up & exercise bars
-        if (propFitness != null) PlaceProp("ParkFitness", props, propFitness, 13.8f, 1.95f, 0.94f, false);
+        // Grand Central Water Fountain Plaza (17.0, 6.8)
+        PlaceProp("ParkFountain", props, propFountain, 17.0f, 6.8f, 1.12f, false);
+        // West Vietnamese Octagonal Gazebo Garden & East Serene Lotus Pond
+        if (propGazebo != null) PlaceProp("ParkGazebo", props, propGazebo, 7.0f, 4.6f, 1.02f, false);
+        if (propLotusPond != null) PlaceProp("ParkLotusPond", props, propLotusPond, 26.8f, 4.8f, 1.02f, false);
+        // North-East Outdoor Fitness Lawn (2 stations!)
+        if (propFitness != null)
+        {
+            PlaceProp("ParkFitness_1", props, propFitness, 22.2f, 2.2f, 0.96f, false);
+            PlaceProp("ParkFitness_2", props, propFitness, 24.8f, 2.2f, 0.96f, false);
+        }
 
-        PlaceProp("Bench_W", props, pBench, 6.8f, 4.5f, 0.92f, false);
-        PlaceProp("Bench_E", props, pBench, 13.8f, 4.5f, 0.92f, true);
-        PlaceProp("Bench_S1", props, pBench, 7.6f, 7.6f, 0.92f, false);
-        PlaceProp("Bench_S2", props, pBench, 13.4f, 7.6f, 0.92f, false);
+        // Benches framing fountain plaza, gazebo, lotus pond, and south promenade
+        PlaceProp("Bench_W", props, pBench, 12.4f, 6.8f, 0.94f, false);
+        PlaceProp("Bench_E", props, pBench, 21.4f, 6.8f, 0.94f, true);
+        PlaceProp("Bench_N1", props, pBench, 14.2f, 3.8f, 0.92f, false);
+        PlaceProp("Bench_N2", props, pBench, 19.8f, 3.8f, 0.92f, true);
+        PlaceProp("Bench_G1", props, pBench, 4.4f, 8.8f, 0.92f, false);
+        PlaceProp("Bench_G2", props, pBench, 9.8f, 8.8f, 0.92f, true);
+        PlaceProp("Bench_P1", props, pBench, 24.2f, 8.8f, 0.92f, false);
+        PlaceProp("Bench_P2", props, pBench, 29.2f, 8.8f, 0.92f, true);
+        PlaceProp("Bench_S1", props, pBench, 11.8f, 11.2f, 0.94f, false);
+        PlaceProp("Bench_S2", props, pBench, 21.6f, 11.2f, 0.94f, false);
 
-        // Lush park trees, tall canopy trees, bougainvillea, flowering hedges & flower beds!
+        // Lush perimeter trees, tall canopy trees, bougainvillea & hedges
         Vector2[] trees =
         {
-            new Vector2(1.4f, 1.6f), new Vector2(6.8f, 1.3f), new Vector2(16.6f, 1.3f), new Vector2(19.9f, 1.8f),
-            new Vector2(1.6f, 6.2f), new Vector2(19.6f, 6.6f), new Vector2(4.4f, 8.1f), new Vector2(18.0f, 8.1f)
+            new Vector2(1.5f, 1.5f), new Vector2(6.5f, 1.2f), new Vector2(11.8f, 1.3f),
+            new Vector2(20.2f, 1.3f), new Vector2(28.2f, 1.3f), new Vector2(32.0f, 1.8f),
+            new Vector2(1.5f, 5.6f), new Vector2(32.2f, 5.8f),
+            new Vector2(1.8f, 9.8f), new Vector2(32.2f, 9.8f),
+            new Vector2(4.8f, 11.2f), new Vector2(30.2f, 11.2f)
         };
         for (int i = 0; i < trees.Length; i++)
-            PlaceProp($"ParkTree_{i + 1}", props, propCityTree, trees[i].x, trees[i].y, 0.96f, false);
-        PlaceProp("TallTree_N", props, propTallTree, 10.5f, 1.1f, 0.96f, false);
-        PlaceProp("Boug_W", props, propBougainvillea, 2.2f, 4.2f, 0.96f, false);
-        PlaceProp("Boug_E", props, propBougainvillea, 19.3f, 4.2f, 0.96f, false);
+            PlaceProp($"ParkTree_{i + 1}", props, propCityTree, trees[i].x, trees[i].y, 0.98f, false);
+        PlaceProp("TallTree_N", props, propTallTree, 17.0f, 1.1f, 1.00f, false);
+        PlaceProp("TallTree_W", props, propTallTree, 3.2f, 2.8f, 0.98f, false);
+        PlaceProp("TallTree_E", props, propTallTree, 30.5f, 4.4f, 0.98f, false);
+        PlaceProp("Boug_W", props, propBougainvillea, 2.6f, 7.6f, 0.96f, false);
+        PlaceProp("Boug_E", props, propBougainvillea, 31.0f, 7.8f, 0.96f, false);
+
         if (propParkHedge != null)
         {
-            PlaceProp("Hedge_N1", props, propParkHedge, 8.6f, 1.55f, 0.94f, false);
-            PlaceProp("Hedge_N2", props, propParkHedge, 12.1f, 1.55f, 0.94f, false);
-            PlaceProp("Hedge_S1", props, propParkHedge, 5.4f, 6.3f, 0.94f, false);
+            PlaceProp("Hedge_N1", props, propParkHedge, 14.4f, 1.6f, 0.94f, false);
+            PlaceProp("Hedge_N2", props, propParkHedge, 19.4f, 1.6f, 0.94f, false);
+            PlaceProp("Hedge_W", props, propParkHedge, 9.6f, 2.2f, 0.94f, false);
+            PlaceProp("Hedge_E", props, propParkHedge, 22.6f, 4.0f, 0.94f, false);
         }
-        PlaceProp("FlowerBed_1", props, propFlowerBed, 8.2f, 2.75f, 0.94f, false);
-        PlaceProp("FlowerBed_2", props, propFlowerBed, 12.8f, 2.75f, 0.94f, false);
-        PlaceProp("FlowerBed_3", props, propFlowerBed, 7.8f, 6.2f, 0.94f, false);
-        PlaceProp("FlowerBed_4", props, propFlowerBed, 13.2f, 6.2f, 0.94f, false);
-        PlaceProp("PotCluster_1", props, propPotCluster, 9.1f, 7.4f, 0.90f, false);
-        PlaceProp("PotCluster_2", props, propPotCluster, 11.9f, 7.4f, 0.90f, false);
+
+        PlaceProp("FlowerBed_1", props, propFlowerBed, 13.8f, 5.0f, 0.94f, false);
+        PlaceProp("FlowerBed_2", props, propFlowerBed, 20.2f, 5.0f, 0.94f, false);
+        PlaceProp("FlowerBed_3", props, propFlowerBed, 13.8f, 9.2f, 0.94f, false);
+        PlaceProp("FlowerBed_4", props, propFlowerBed, 20.2f, 9.2f, 0.94f, false);
+        PlaceProp("FlowerBed_5", props, propFlowerBed, 6.6f, 9.8f, 0.94f, false);
+        PlaceProp("FlowerBed_6", props, propFlowerBed, 26.8f, 9.4f, 0.94f, false);
+        PlaceProp("PotCluster_1", props, propPotCluster, 14.5f, 10.8f, 0.92f, false);
+        PlaceProp("PotCluster_2", props, propPotCluster, 19.5f, 10.8f, 0.92f, false);
 
         Vector2[] bushes =
         {
-            new Vector2(3.4f, 1.6f), new Vector2(14.8f, 3.0f),
-            new Vector2(3.4f, 6.8f), new Vector2(17.6f, 6.6f)
+            new Vector2(4.2f, 1.8f), new Vector2(11.0f, 4.0f),
+            new Vector2(23.0f, 5.4f), new Vector2(3.6f, 10.2f), new Vector2(29.8f, 6.2f)
         };
         for (int i = 0; i < bushes.Length; i++)
             PlaceProp($"Bush_{i + 1}", props, propBush, bushes[i].x, bushes[i].y, 0.94f, false);
 
-        PlaceProp("Lamp_1", props, propCityLamp, 8.4f, 6.8f, 0.96f, false);
-        PlaceProp("Lamp_2", props, propCityLamp, 12.6f, 6.8f, 0.96f, false);
-        PlaceProp("Lamp_3", props, propCityLamp, 5.8f, 8.35f, 0.96f, false);
-        PlaceProp("Lamp_4", props, propCityLamp, 14.8f, 8.35f, 0.96f, false);
-        PlaceProp("Trash_1", props, propTrashGreen, 11.8f, 8.4f, 0.90f, false);
-        PlaceProp("Vending_1", props, propVending, 18.6f, 2.5f, 0.94f, false);
-        PlaceProp("BobaCart", props, propBobaCart, 15.8f, 7.45f, 0.94f, false);
-        PlaceProp("MenuStand_1", props, propMenuStand, 14.6f, 7.45f, 0.92f, false);
-        PlaceProp("CafeSet_1", props, propCafeSet, 17.3f, 7.35f, 0.92f, false);
-        PlaceProp("BusStop", props, propBusStop, 2.3f, 8.2f, 0.95f, false);
-        PlaceProp("TrafficLight_1", props, propTrafficLight, 4.4f, 8.65f, 0.96f, false);
-        PlaceProp("TrafficLight_2", props, propTrafficLight, 17.4f, 8.65f, 0.96f, false);
+        // Refreshments & Cafe Terrace (SE lawn beside south promenade)
+        PlaceProp("Vending_1", props, propVending, 30.8f, 2.8f, 0.94f, false);
+        PlaceProp("MenuStand_1", props, propMenuStand, 25.0f, 10.6f, 0.92f, false);
+        PlaceProp("BobaCart", props, propBobaCart, 26.4f, 10.6f, 0.94f, false);
+        PlaceProp("CafeSet_1", props, propCafeSet, 28.4f, 10.4f, 0.94f, false);
+        PlaceProp("CafeSet_2", props, propCafeSet, 30.4f, 10.4f, 0.94f, false);
+
+        // Lamps & Road Edge (promenade y=11.8..12.8 stays 100% open!)
+        PlaceProp("Lamp_1", props, propCityLamp, 13.8f, 10.0f, 0.96f, false);
+        PlaceProp("Lamp_2", props, propCityLamp, 20.2f, 10.0f, 0.96f, false);
+        PlaceProp("Lamp_3", props, propCityLamp, 8.6f, 13.2f, 0.96f, false);
+        PlaceProp("Lamp_4", props, propCityLamp, 14.6f, 13.2f, 0.96f, false);
+        PlaceProp("Lamp_5", props, propCityLamp, 19.4f, 13.2f, 0.96f, false);
+        PlaceProp("Lamp_6", props, propCityLamp, 25.2f, 13.2f, 0.96f, false);
+        PlaceProp("Lamp_7", props, propCityLamp, 10.2f, 4.6f, 0.96f, false);
+        PlaceProp("Lamp_8", props, propCityLamp, 23.8f, 4.6f, 0.96f, false);
+        PlaceProp("BusStop", props, propBusStop, 3.2f, 12.2f, 0.95f, false);
+        PlaceProp("Trash_1", props, propTrashGreen, 15.4f, 13.1f, 0.90f, false);
+        PlaceProp("Trash_2", props, propTrashGreen, 23.4f, 13.1f, 0.90f, false);
+        PlaceProp("TrafficLight_1", props, propTrafficLight, 6.0f, 13.5f, 0.96f, false);
+        PlaceProp("TrafficLight_2", props, propTrafficLight, 17.0f, 13.5f, 0.96f, false);
+        PlaceProp("TrafficLight_3", props, propTrafficLight, 27.0f, 13.5f, 0.96f, false);
+        PlaceProp("ElectricPole_1", props, propElectricPole, 0.4f, 13.2f, 0.98f, false);
+        PlaceProp("ElectricPole_2", props, propElectricPole, 33.0f, 13.2f, 0.98f, false);
     }
 
     private void BuildEastStreet(Transform decor, Transform walls, Transform props)
     {
+        // 15 facades covering [0.5 .. 28.5] — Company Office at gx=12.5, Nightclub at gx=18.5
         PlaceFacadeRow(walls, new[]
         {
-            bldgCafeSW, bldgAptSW, bldgOfficeSW, bldgOfficeSW, bldgLobbySW,
-            bldgNightclubSW != null ? bldgNightclubSW : bldgOfficeSW, bldgOfficeSW, bldgCafeSW, bldgAptSW, bldgCafeSW
+            bldgCafeSW, bldgAptSW, bldgOfficeSW, bldgOfficeSW, bldgAptSW,
+            bldgCafeSW, bldgOfficeSW, bldgLobbySW, bldgCafeSW,
+            bldgNightclubSW != null ? bldgNightclubSW : bldgOfficeSW,
+            bldgOfficeSW, bldgCafeSW, bldgAptSW, bldgOfficeSW, bldgCafeSW
         });
 
-        PlaceProp("BusStop", props, propBusStop, 2.8f, 2.5f, 0.96f, false);
-        PlaceProp("Scooter_1", props, propScooter, 4.6f, 1.4f, 0.96f, false);
-        PlaceProp("Scooter_2", props, propScooter, 5.9f, 1.4f, 0.96f, false);
-        PlaceProp("Vending_1", props, propVending, 12.2f, 1.2f, 0.94f, false);
-        PlaceProp("Bench_1", props, propBench, 13.7f, 1.4f, 0.92f, false);
-        PlaceProp("MenuStand_1", props, propMenuStand, 14.6f, 2.1f, 0.92f, false);
-        PlaceProp("CafeSet_1", props, propCafeSet, 15.6f, 2.5f, 0.94f, false);
-        PlaceProp("Scooter_3", props, propScooter, 16.9f, 1.4f, 0.96f, false);
-        PlaceProp("Scooter_4", props, propScooter, 18.2f, 1.4f, 0.96f, false);
-        PlaceProp("FlowerBed_1", props, propFlowerBed, 6.2f, 3.8f, 0.96f, false);
-        PlaceProp("FlowerBed_2", props, propFlowerBed, 12.0f, 3.8f, 0.96f, false);
-        PlaceProp("Tree_L", props, propCityTree, 0.95f, 3.7f, 0.98f, false);
-        PlaceProp("Tree_R", props, propCityTree, 18.1f, 3.7f, 0.98f, false);
-        PlaceProp("Trash_1", props, propTrashGreen, 13.6f, 3.85f, 0.92f, false);
-        PlaceProp("Lamp_1", props, propCityLamp, 5.4f, 4.25f, 0.96f, false);
-        PlaceProp("Lamp_2", props, propCityLamp, 14.4f, 4.25f, 0.96f, false);
-        PlaceProp("TrafficLight_1", props, propTrafficLight, 4.4f, 4.45f, 0.96f, false);
-        PlaceProp("TrafficLight_2", props, propTrafficLight, 15.4f, 4.45f, 0.96f, false);
-        PlaceProp("ElectricPole_1", props, propElectricPole, 0.3f, 4.25f, 0.98f, false);
-        PlaceProp("ElectricPole_2", props, propElectricPole, 19.2f, 4.35f, 0.98f, false);
+        PlaceProp("BusStop", props, propBusStop, 3.2f, 2.2f, 0.96f, false);
+        PlaceProp("Scooter_1", props, propScooter, 5.8f, 1.4f, 0.96f, false);
+        PlaceProp("Scooter_2", props, propScooter, 7.2f, 1.4f, 0.96f, false);
+        PlaceProp("CafeSet_1", props, propCafeSet, 9.2f, 2.1f, 0.94f, false);
+        PlaceProp("MenuStand_1", props, propMenuStand, 10.2f, 1.7f, 0.92f, false);
+        PlaceProp("Vending_1", props, propVending, 15.0f, 1.2f, 0.94f, false);
+        PlaceProp("Bench_1", props, propBench, 16.2f, 1.45f, 0.92f, false);
+        PlaceProp("Vending_2", props, propVending, 20.6f, 1.2f, 0.94f, false);
+        PlaceProp("Bench_2", props, propBench, 21.9f, 1.45f, 0.92f, false);
+        PlaceProp("MenuStand_2", props, propMenuStand, 23.0f, 1.7f, 0.92f, false);
+        PlaceProp("CafeSet_2", props, propCafeSet, 24.2f, 2.2f, 0.94f, false);
+        PlaceProp("Scooter_3", props, propScooter, 26.5f, 1.4f, 0.96f, false);
+        PlaceProp("Scooter_4", props, propScooter, 27.9f, 1.4f, 0.96f, false);
+
+        PlaceProp("ElectricPole_1", props, propElectricPole, 0.35f, 5.2f, 0.98f, false);
+        PlaceProp("Tree_L", props, propCityTree, 1.2f, 4.9f, 0.98f, false);
+        PlaceProp("FlowerBed_1", props, propFlowerBed, 3.8f, 4.95f, 0.96f, false);
+        PlaceProp("TrafficLight_1", props, propTrafficLight, 5.0f, 5.45f, 0.96f, false);
+        PlaceProp("Lamp_1", props, propCityLamp, 6.6f, 5.35f, 0.96f, false);
+        PlaceProp("FlowerBed_2", props, propFlowerBed, 9.4f, 4.95f, 0.96f, false);
+        PlaceProp("Tree_M1", props, propCityTree, 10.8f, 4.9f, 0.96f, false);
+        PlaceProp("Lamp_2", props, propCityLamp, 11.8f, 5.35f, 0.96f, false);
+        PlaceProp("TrafficLight_2", props, propTrafficLight, 14.4f, 5.45f, 0.96f, false);
+        PlaceProp("FlowerBed_3", props, propFlowerBed, 16.2f, 4.95f, 0.96f, false);
+        PlaceProp("Lamp_3", props, propCityLamp, 17.4f, 5.35f, 0.96f, false);
+        PlaceProp("Tree_M2", props, propCityTree, 21.2f, 4.9f, 0.96f, false);
+        PlaceProp("Trash_1", props, propTrashGreen, 22.8f, 5.0f, 0.92f, false);
+        PlaceProp("TrafficLight_3", props, propTrafficLight, 24.4f, 5.45f, 0.96f, false);
+        PlaceProp("Lamp_4", props, propCityLamp, 25.6f, 5.35f, 0.96f, false);
+        PlaceProp("FlowerBed_4", props, propFlowerBed, 27.0f, 4.95f, 0.96f, false);
+        PlaceProp("Tree_R", props, propCityTree, 28.3f, 4.9f, 0.98f, false);
+        PlaceProp("ElectricPole_2", props, propElectricPole, 29.1f, 5.2f, 0.98f, false);
     }
 
     public void RefreshCollisionFromScene(bool syncVisuals = true)

@@ -13,7 +13,7 @@ using UnityEngine;
 /// - Gentle continuous falling snow overlay (FrostSnowFall25D).
 /// </summary>
 [DisallowMultipleComponent]
-public class FantasiaIceForestMap25D : MonoBehaviour
+public class FantasiaIceForestMap25D : MonoBehaviour, IWalkableMap25D
 {
     [Header("Map Size")]
     [SerializeField, Min(40)] private int mapWidth = 76;
@@ -153,12 +153,7 @@ public class FantasiaIceForestMap25D : MonoBehaviour
 
                 bool isSouthIceRiver = gy >= 52 && gy <= 55;
                 bool isNorthIceRiver = gy >= 25 && gy <= 28;
-                bool onBridgeS = Mathf.Abs(gx - cx) <= 2 && isSouthIceRiver;
-                bool onBridgeNW = Mathf.Abs(gx - 20) <= 2 && isNorthIceRiver;
-                bool onBridgeNC = Mathf.Abs(gx - cx) <= 2 && isNorthIceRiver;
-                bool onBridgeNE = Mathf.Abs(gx - 56) <= 2 && isNorthIceRiver;
-                bool isWater = ((isSouthIceRiver && !onBridgeS) ||
-                                (isNorthIceRiver && !onBridgeNW && !onBridgeNC && !onBridgeNE)) && waterSprite != null;
+                bool isWater = (isSouthIceRiver || isNorthIceRiver) && waterSprite != null;
 
                 bool isMainRoad = Mathf.Abs(gx - cx) <= 2 && gy >= 12 && gy <= 70;
                 bool isCrossMid = Mathf.Abs(gy - 40) <= 2 && gx >= 12 && gx <= 72;
@@ -172,8 +167,7 @@ public class FantasiaIceForestMap25D : MonoBehaviour
                 if (isWater)
                     tile = waterSprite;
                 else if ((isMainRoad || isCrossMid || isWestLane || isEastLane ||
-                          isSanctuary || isCenterGlade || isEntryPlaza ||
-                          onBridgeS || onBridgeNW || onBridgeNC || onBridgeNE) && pathSprite != null)
+                          isSanctuary || isCenterGlade || isEntryPlaza) && pathSprite != null)
                     tile = pathSprite;
                 else
                     tile = groundSprites[rng.Next(groundSprites.Length)];

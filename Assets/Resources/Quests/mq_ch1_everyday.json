@@ -1,0 +1,127 @@
+{
+  "id": "MQ_CH1_EVERYDAY",
+  "category": "Main",
+  "chapterLabel": "CHƯƠNG 1",
+  "title": "Một Ngày Bình Thường?",
+  "description": "Chuẩn bị đầy đủ tại Thế giới thực (vũ khí, lời khuyên của hàng xóm, lương thực và vàng G) trước khi cùng Perona bước sang thế giới Fantasia.",
+  "nextHintLabel": "Chương 2: Dấu Vết Giữa Hai Thế Giới",
+  "bannerEyebrow": "HOÀN THÀNH CHƯƠNG 1",
+  "sortOrder": 1,
+  "autoUnlock": true,
+  "autoPinOnUnlock": true,
+  "hiddenInLog": false,
+  "isSequential": false,
+  "showBannerOnComplete": true,
+  "prereqQuestIds": [],
+  "prereqFlags": [],
+  "setFlagsOnComplete": [
+    "CH1_COMPLETED",
+    "ENTERED_FANTASIA_PREPARED"
+  ],
+  "objectives": [
+    {
+      "id": "pick_knife",
+      "type": "CollectItem",
+      "targetId": "knife",
+      "targetCount": 1,
+      "label": "Nhặt Dao bếp trong căn hộ",
+      "hint": "Gợi ý: Đi tới gần rồi bấm [E]",
+      "stepExp": 15
+    },
+    {
+      "id": "talk_nonko",
+      "type": "TalkNpc",
+      "targetId": "nonko",
+      "targetCount": 1,
+      "label": "Ra Hành lang chào chị Nonko",
+      "hint": "Gợi ý: Ra khỏi phòng để gặp Nonko",
+      "stepExp": 10
+    },
+    {
+      "id": "talk_yuna",
+      "type": "TalkNpc",
+      "targetId": "yuna",
+      "targetCount": 1,
+      "label": "Lên Sân thượng nghe Yuna cảnh báo",
+      "hint": "Gợi ý: Nói chuyện với Yuna & Cô gái tai cáo trên Sân thượng",
+      "stepExp": 15,
+      "groupTag": "rooftop",
+      "toastOnDone": "Yuna đã cảnh báo bạn! Hãy nói chuyện thêm với Cô gái tai cáo nếu chưa gặp."
+    },
+    {
+      "id": "talk_fox_girl",
+      "type": "TalkNpc",
+      "targetId": "tai cáo|fox",
+      "targetCount": 1,
+      "label": "Nghe Cô gái tai cáo trên Sân thượng",
+      "hint": "Gợi ý: Đứng cạnh Yuna trên Sân thượng",
+      "stepExp": 15,
+      "groupTag": "rooftop",
+      "toastOnDone": "Cô gái tai cáo đã nhắc bạn! Hãy nói chuyện thêm với Yuna nếu chưa gặp."
+    },
+    {
+      "id": "talk_schoolgirl",
+      "type": "TalkNpc",
+      "targetId": "nữ sinh",
+      "targetCount": 1,
+      "label": "Xuống Phố hỏi đường Nữ sinh đi học",
+      "hint": "Gợi ý: Con phố ngay trước chung cư"
+    },
+    {
+      "id": "buy_food",
+      "type": "BuyItem",
+      "targetId": "*",
+      "targetCount": 1,
+      "label": "Mua 1 món ăn/nước ở Tiệm tạp hoá",
+      "hint": "Gợi ý: Rẽ trái ngoài phố • Mua bằng VNĐ",
+      "toastOnDone": "Đã chuẩn bị lương thực! Hãy ghé Tiệm Vàng bên cạnh để đổi thử G."
+    },
+    {
+      "id": "exchange_gold",
+      "type": "ExchangeGold",
+      "targetId": "*",
+      "targetCount": 1,
+      "countIsThreshold": true,
+      "label": "Đổi ít nhất 1 G ở Tiệm vàng",
+      "hint": "Gợi ý: Cạnh Tiệm tạp hoá (500,000đ = 1 G)",
+      "toastOnDone": "Sẵn sàng rồi! Mở túi [I] trang bị Dao bếp rồi gặp Perona trước cổng chung cư."
+    },
+    {
+      "id": "enter_fantasia",
+      "type": "VisitZone",
+      "targetId": "FantasiaForest",
+      "targetCount": 1,
+      "onlyWhenOthersDone": true,
+      "label": "Trang bị Dao bếp [I] & đi tới Fantasia cùng Perona",
+      "hint": "Gợi ý: Ra cổng chung cư gặp Perona để qua Fantasia"
+    }
+  ],
+  "earlyHints": [
+    {
+      "id": "perona_early",
+      "targetNpcId": "perona",
+      "warnIfPrepIncomplete": true,
+      "warnIfNoWeapon": true,
+      "prepIncompleteToast": "Gợi ý: Bạn chưa hoàn tất chuẩn bị ở Thế giới thực — vẫn có thể đi hoặc chuẩn bị kỹ hơn!",
+      "noWeaponToast": "Gợi ý: Nhấn [I] trang bị Dao bếp trước khi qua Fantasia!",
+      "once": true
+    }
+  ],
+  "rewards": {
+    "exp": 80,
+    "moneyVnd": 0,
+    "gold": 2,
+    "restoreHp": 0,
+    "restoreStamina": 0,
+    "restoreHunger": 0,
+    "items": [
+      {
+        "id": "yuna_warning_note",
+        "displayName": "Lời Nhắc Của Yuna",
+        "description": "Mẩu ghi chú cẩn thận Yuna gửi trước lúc rời chung cư: luôn giữ vũ khí trong tay và cảnh giác trước mọi lời mời ở Fantasia.",
+        "category": "KeyItem",
+        "quantity": 1
+      }
+    ]
+  }
+}

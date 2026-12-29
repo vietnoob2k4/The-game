@@ -12,7 +12,7 @@ using UnityEngine;
 /// - Amber dune ridges, ancient broken ruin pillars, layered sandstone rocks & Saguaro cacti
 /// </summary>
 [DisallowMultipleComponent]
-public class FantasiaDesertMap25D : MonoBehaviour
+public class FantasiaDesertMap25D : MonoBehaviour, IWalkableMap25D
 {
     [Header("Map Size")]
     [SerializeField, Min(48)] private int mapWidth = 84;

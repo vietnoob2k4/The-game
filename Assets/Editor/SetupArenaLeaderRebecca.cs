@@ -89,6 +89,8 @@ public static class SetupArenaLeaderRebecca
         Sprite[][] gkAtk = LoadOrSliceSheet("Assets/Sprites/FantasiaForest/GoblinKingAttackSheet.png", "GoblinKingAtk", 14f / 189f);
         Sprite[][] darkWalk = LoadOrSliceSheet("Assets/Sprites/FantasiaArena/DarknessWalkSheet.png", "DarknessWalk", 7f / 189f);
         Sprite[][] darkAtk = LoadOrSliceSheet("Assets/Sprites/FantasiaArena/DarknessAttackSheet.png", "DarknessAtk", 7f / 189f);
+        Sprite[][] tigerWalk = LoadOrSliceSheet("Assets/Sprites/FantasiaArena/ArenaTigerWalkSheet.png", "ArenaTigerWalk", 17f / 189f);
+        Sprite[][] tigerAtk = LoadOrSliceSheet("Assets/Sprites/FantasiaArena/ArenaTigerAttackSheet.png", "ArenaTigerAtk", 17f / 189f);
 
         PlayerMover25D player = Object.FindAnyObjectByType<PlayerMover25D>(FindObjectsInactive.Include);
         PlayerInventoryStatus25D inv = Object.FindAnyObjectByType<PlayerInventoryStatus25D>(FindObjectsInactive.Include);
@@ -96,6 +98,11 @@ public static class SetupArenaLeaderRebecca
         Material spriteMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Sprite25D_Unlit.mat");
 
         Transform champTf = arenaRoot.transform.Find("ArenaChampion_NPC");
+        if (champTf == null)
+        {
+            GameObject keepRoot = FindRoot("FantasiaArenaKeepRoot");
+            if (keepRoot != null) champTf = keepRoot.transform.Find("ArenaChampion_NPC");
+        }
         CompanionNPC25D arenaChamp = champTf != null ? champTf.GetComponent<CompanionNPC25D>() : null;
         CompanionNPC25D darknessNpc = SetupDarknessArena.EnsureDarknessInScene(saveScene: false, silent: silent);
 
@@ -162,6 +169,8 @@ public static class SetupArenaLeaderRebecca
             entries.Add(BuildEntry("goblin_slayer", "Goblin Slayer", "Thợ săn kỳ cựu", 4, 170, 16, 2.08f, 1.10f, 1.08f, 9f, 14f, 0.50f, 220, 135, false, false, null, gsWalk, gsAtk));
         if (HasValidFrames(gkWalk) && HasValidFrames(gkAtk))
             entries.Add(BuildEntry("goblin_king", "Vua Goblin", "Trùm Đấu trường", 5, 260, 20, 1.72f, 1.38f, 1.35f, 8f, 12f, 0.80f, 380, 260, false, false, null, gkWalk, gkAtk));
+        if (HasValidFrames(tigerWalk) && HasValidFrames(tigerAtk))
+            entries.Add(BuildEntry("arena_tiger", "Mãnh Hổ Đấu Trường", "Quái thú Hoàng gia", 4, 210, 19, 2.28f, 1.22f, 1.02f, 10f, 14f, 0.62f, 260, 170, false, false, null, tigerWalk, tigerAtk));
 
         SerializedProperty rosterProp = so.FindProperty("roster");
         rosterProp.arraySize = entries.Count;

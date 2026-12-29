@@ -8,7 +8,7 @@ using UnityEngine;
 /// tool chest, tire stacks, air compressor, oil drums, and parts warehouse corner.
 /// </summary>
 [DisallowMultipleComponent]
-public class BikeShopInteriorMap25D : MonoBehaviour
+public class BikeShopInteriorMap25D : MonoBehaviour, IWalkableMap25D
 {
     [Header("Map Size (Isometric Grid)")]
     [SerializeField, Min(16)] private int mapWidth = 20;

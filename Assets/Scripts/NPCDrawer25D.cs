@@ -28,6 +28,8 @@ public class NPCDrawer25D : MonoBehaviour
 
     private static NPCDrawer25D _instance;
     public static NPCDrawer25D Instance => _instance;
+    /// <summary>Fired whenever any NPC opens the dialogue drawer (owner, npcName).</summary>
+    public static event Action<UnityEngine.Object, string> OnAnyDrawerOpened;
 
     [SerializeField] private GameHUD25D hud;
     [SerializeField, Min(0.05f)] private float slideDuration = 0.18f;
@@ -122,6 +124,17 @@ public class NPCDrawer25D : MonoBehaviour
         _isOpen = true;
         if (hud == null) hud = FindAnyObjectByType<GameHUD25D>();
         if (hud != null) hud.SetExternalPanelOpen(true);
+        FriendshipSystem25D.AugmentDrawerActions(owner, _npcName, _portrait, _actions);
+        OnAnyDrawerOpened?.Invoke(owner, _npcName);
+    }
+
+    public void ReplaceActions(IList<DrawerAction> actions)
+    {
+        _actions.Clear();
+        if (actions != null)
+        {
+            for (int i = 0; i < actions.Count; i++) _actions.Add(actions[i]);
+        }
     }
 
     public void SetMessage(string message)

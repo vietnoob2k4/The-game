@@ -8,7 +8,7 @@ using UnityEngine;
 /// plush purple VIP lounge booths with champagne tables, and dark-glass VIP entrance.
 /// </summary>
 [DisallowMultipleComponent]
-public class NightclubInteriorMap25D : MonoBehaviour
+public class NightclubInteriorMap25D : MonoBehaviour, IWalkableMap25D
 {
     [Header("Map Size (Isometric Grid)")]
     [SerializeField, Min(16)] private int mapWidth = 22;

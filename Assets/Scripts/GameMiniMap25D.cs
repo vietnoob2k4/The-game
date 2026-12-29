@@ -1,17 +1,18 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Responsive live Minimap (top-right, below ≡ Menu) + expandable Full-Screen Map Overlay ([M] or tap)
-/// featuring two switchable tabs:
-///   1. "Bản đồ hiện tại" — cached live terrain radar built directly from the active zone's SpriteRenderers
-///      with real-time markers for Player (gold chevron), Companions (cyan), NPCs (emerald),
-///      Enemies/Bosses (crimson), and Gates/Portals (amber/violet diamond).
-///   2. "Toàn thế giới" — interactive World Atlas showing all 23 interconnected maps across
-///      Thế giới thực (12) and Fantasia (11), current location highlight, Allow Contents lock badges,
-///      and clickable map node details.
-/// Auto-spawns on AfterSceneLoad just like MobileControls25D (zero scene edits required).
+/// Redesigned mobile-first Minimap + World Atlas + Interactive Region Map Viewer:
+/// - Corner minimap (top-right): aspect-ratio-preserved live terrain radar with facing arrow,
+///   compass marker (B), crisp gate/NPC/companion/enemy/boss icons, and click/tap guard.
+/// - World Map ([M] or tap minimap): clean responsive header, zero-overlap touch-friendly
+///   card atlas ("Thẻ vùng") AND spacious pannable node graph ("Sơ đồ"), dynamic exact counts.
+/// - Interactive Region Preview: tapping ANY region in either view immediately opens that
+///   region's detailed terrain map (real baked sprites when present, stylized biome preview
+///   fallback when lazy-generated), live NPC/enemy/gate counts, clickable neighbor jumps,
+///   pan/zoom controls, and one-tap Teleport button (respecting Allow Contents & motorcycle rules).
 /// </summary>
 [DisallowMultipleComponent]
 public class GameMiniMap25D : MonoBehaviour
@@ -21,6 +22,7 @@ public class GameMiniMap25D : MonoBehaviour
 
     public enum MapTab { CurrentZone = 0, WorldAtlas = 1 }
     private enum AtlasFilter { All = 0, RealWorld = 1, Fantasia = 2 }
+    private enum AtlasLayoutMode { Cards = 0, Graph = 1 }
 
     private struct EntityDot
     {
@@ -29,17 +31,17 @@ public class GameMiniMap25D : MonoBehaviour
         public float radius;
         public bool isDiamond;
         public bool isBoss;
-        public string label;
     }
 
     private struct AtlasNode
     {
         public ZoneTransitionManager25D.ActiveZone zone;
+        public string rootName;
         public string shortName;
         public bool isFantasia;
-        public Vector2 normPos; // (0..1, 0..1) inside the atlas canvas
+        public Vector2 graphPos; // Virtual canvas coordinates inside 1180x760 (zero overlap!)
         public string desc;
-        public string linksText;
+        public string sizeTag;
     }
 
     private struct AtlasEdge
@@ -47,6 +49,19 @@ public class GameMiniMap25D : MonoBehaviour
         public ZoneTransitionManager25D.ActiveZone a;
         public ZoneTransitionManager25D.ActiveZone b;
         public bool isPortal;
+    }
+
+    private class CachedMapData
+    {
+        public Texture2D tex;
+        public Rect bounds;
+        public bool hasRealTerrain;
+        public int gateCount;
+        public int npcCount;
+        public int compCount;
+        public int enemyCount;
+        public readonly List<Vector2> gates = new List<Vector2>();
+        public readonly List<EntityDot> dots = new List<EntityDot>();
     }
 
     [Header("Optional Scene Refs (Auto-resolved)")]
@@ -59,85 +74,133 @@ public class GameMiniMap25D : MonoBehaviour
     private bool _tookExternalLock;
     private MapTab _activeTab = MapTab.CurrentZone;
     private AtlasFilter _atlasFilter = AtlasFilter.All;
-    private ZoneTransitionManager25D.ActiveZone _selectedAtlasZone = ZoneTransitionManager25D.ActiveZone.FantasiaForest;
+    private AtlasLayoutMode _atlasMode = AtlasLayoutMode.Cards;
+    private bool _atlasModeInitialized;
+    private bool _viewingRegionPreview;
+    private ZoneTransitionManager25D.ActiveZone _previewZone;
 
-    // Live cached terrain minimap
+    // Interactive scrolling / pan / zoom state
+    private Vector2 _cardScroll;
+    private Vector2 _graphScroll;
+    private bool _isDraggingScroll;
+    private Vector2 _lastDragMousePos;
+    private float _viewZoom = 1f;
+    private Vector2 _viewPanOffset;
+    private bool _isDraggingView;
+    private Vector2 _lastViewMousePos;
+
+    // Corner minimap click-guard rect (in virtual GUI coords)
+    private Rect _cornerCardRect;
+    private float _lastGuiScale = 1f;
+
+    // Live active zone radar
     private ZoneTransitionManager25D.ActiveZone _bakedZone = (ZoneTransitionManager25D.ActiveZone)(-1);
     private Transform _bakedRoot;
-    private Texture2D _zoneTex;
-    private Rect _zoneLocalBounds = new Rect(-10f, -10f, 20f, 20f);
-    private readonly List<Vector2> _gateLocalPositions = new List<Vector2>();
-    private readonly List<EntityDot> _dynamicDots = new List<EntityDot>();
-    private float _nextDotRefreshTime;
+    private CachedMapData _activeMapData;
+    private readonly Dictionary<ZoneTransitionManager25D.ActiveZone, CachedMapData> _previewCache =
+        new Dictionary<ZoneTransitionManager25D.ActiveZone, CachedMapData>();
 
-    // Cached entity refs in current zone (refreshed on zone enter & every ~2s)
     private CompanionNPC25D[] _cachedCompanions = new CompanionNPC25D[0];
     private WolfEnemy25D[] _cachedEnemies = new WolfEnemy25D[0];
     private MonoBehaviour[] _cachedNpcs = new MonoBehaviour[0];
+    private float _nextDotRefreshTime;
     private float _nextScanTime;
 
-    // UI textures & styles
+    // UI textures
     private Texture2D _panelBg;
+    private Texture2D _headerBg;
+    private Texture2D _cardBg;
+    private Texture2D _cardSelBg;
     private Texture2D _mapBg;
     private Texture2D _borderCol;
     private Texture2D _goldCol;
+    private Texture2D _cyanCol;
+    private Texture2D _emeraldCol;
+    private Texture2D _crimsonCol;
     private Texture2D _btnBg;
     private Texture2D _btnActiveBg;
+    private Texture2D _btnGoldBg;
+    private Texture2D _lockedBg;
     private Texture2D _whiteTex;
     private Texture2D _circleTex;
     private Texture2D _diamondTex;
-    private Texture2D _lockedBg;
+    private Texture2D _arrowTex;
 
+    // GUIStyles
     private GUIStyle _hdrStyle;
     private GUIStyle _smallStyle;
+    private GUIStyle _mutedStyle;
     private GUIStyle _tinyStyle;
+    private GUIStyle _badgeStyle;
     private GUIStyle _btnStyle;
     private GUIStyle _btnActiveStyle;
+    private GUIStyle _btnGoldStyle;
     private GUIStyle _nodeStyle;
     private GUIStyle _titleStyle;
+    private GUIStyle _sectionStyle;
 
+    private const float GraphCanvasW = 1180f;
+    private const float GraphCanvasH = 760f;
+    private const int MapTexRes = 224;
+
+    // Single source of truth: ALL 40 zones (15 Real World + 25 Fantasia) with verified root names & zero-overlap graph layout
     private static readonly AtlasNode[] WorldNodes =
     {
-        // === THẾ GIỚI THỰC (15 maps, left side x: 0.06 .. 0.44) ===
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.Rooftop, shortName = "Tầng thượng", isFantasia = false, normPos = new Vector2(0.14f, 0.14f), desc = "Sân thượng chung cư, có Yuna và cô gái cáo tóc trắng đi dạo.", linksText = "Nối với: Hành lang" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.Hallway, shortName = "Hành lang", isFantasia = false, normPos = new Vector2(0.14f, 0.34f), desc = "Hành lang căn hộ cùng hàng xóm và thang máy xuống phố.", linksText = "Nối với: Trong nhà, Tầng thượng, Sảnh & Đường phố" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.MainHouse, shortName = "Trong nhà", isFantasia = false, normPos = new Vector2(0.06f, 0.56f), desc = "Căn hộ của nhân vật chính (tủ đồ, trang phục, giường ngủ).", linksText = "Nối với: Hành lang" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.Street, shortName = "Đường phố", isFantasia = false, normPos = new Vector2(0.19f, 0.56f), desc = "Sảnh chung cư, đường phố chính, Tiệm sửa xe & cổng dịch chuyển tới Fantasia.", linksText = "Nối với: Hành lang, Khu phố, Tiệm sửa xe, Phố Gym, Rừng Fantasia" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.BikeShopInterior, shortName = "Tiệm sửa xe", isFantasia = false, normPos = new Vector2(0.21f, 0.36f), desc = "Tiệm sửa xe & độ động cơ xe máy cùng Thợ máy Hùng và Vy phụ tùng.", linksText = "Nối với: Đường phố" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.Neighborhood, shortName = "Khu phố", isFantasia = false, normPos = new Vector2(0.13f, 0.78f), desc = "Khu phố thương mại phía tây với cửa hàng tiện lợi và tiệm vàng.", linksText = "Nối với: Đường phố, Tiệm tạp hoá, Tiệm Vàng" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.GroceryStore, shortName = "Tiệm tạp hoá", isFantasia = false, normPos = new Vector2(0.06f, 0.92f), desc = "Mua đồ ăn và vật phẩm hồi phục bằng tiền Việt (đ).", linksText = "Nối với: Khu phố" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.GoldShop, shortName = "Tiệm Vàng", isFantasia = false, normPos = new Vector2(0.20f, 0.92f), desc = "Mua/bán vàng và quy đổi giữa tiền Việt (đ) với tiền Fantasia (G).", linksText = "Nối với: Khu phố" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.GymStreet, shortName = "Phố Gym", isFantasia = false, normPos = new Vector2(0.31f, 0.44f), desc = "Con phố dẫn tới phòng tập Gym, Bệnh viện và hướng sang công viên.", linksText = "Nối với: Đường phố, Phòng Gym, Bệnh viện, Công viên" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.GymInterior, shortName = "Phòng Gym", isFantasia = false, normPos = new Vector2(0.28f, 0.22f), desc = "Phòng tập thể hình cùng quản lý Yaya, Cammy và Chunli.", linksText = "Nối với: Phố Gym" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.HospitalInterior, shortName = "Bệnh viện", isFantasia = false, normPos = new Vector2(0.40f, 0.28f), desc = "Bệnh viện hiện đại trên Phố Gym: khám chữa hồi đầy HP/Thể lực cùng Bác sĩ Minh và Y tá Linh.", linksText = "Nối với: Phố Gym" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.Park, shortName = "Công viên", isFantasia = false, normPos = new Vector2(0.38f, 0.64f), desc = "Công viên trung tâm có đài phun nước và lối đi bộ rợp cây.", linksText = "Nối với: Phố Gym, Khu phố Đông" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.EastStreet, shortName = "Phố Đông", isFantasia = false, normPos = new Vector2(0.42f, 0.84f), desc = "Khu phố Đông dẫn tới tòa nhà văn phòng công ty và Quán Bar Vũ Trường.", linksText = "Nối với: Công viên, Công ty, Bar Vũ Trường" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.CompanyOffice, shortName = "Công ty", isFantasia = false, normPos = new Vector2(0.31f, 0.88f), desc = "Văn phòng làm việc nơi nhận lương.", linksText = "Nối với: Phố Đông" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.NightclubInterior, shortName = "Bar Vũ Trường", isFantasia = false, normPos = new Vector2(0.44f, 0.72f), desc = "Quán Bar Vũ Trường rực rỡ ánh đèn neon với Bartender Luna, DJ Kai và sàn nhảy disco.", linksText = "Nối với: Phố Đông" },
+        // === THẾ GIỚI THỰC (15 maps, left half x: 85 .. 460) ===
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.Rooftop,          rootName = "RooftopRoot",          shortName = "Tầng thượng",     isFantasia = false, graphPos = new Vector2(125f, 88f),  sizeTag = "16×10", desc = "Sân thượng chung cư, có Yuna và cô gái cáo tóc trắng đi dạo." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.Hallway,          rootName = "HallwayRoot",          shortName = "Hành lang",       isFantasia = false, graphPos = new Vector2(125f, 186f), sizeTag = "Nội thất", desc = "Hành lang căn hộ cùng hàng xóm và thang máy xuống phố." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.MainHouse,        rootName = "HouseRoot",            shortName = "Trong nhà",       isFantasia = false, graphPos = new Vector2(96f,  296f), sizeTag = "Nội thất", desc = "Căn hộ của nhân vật chính (tủ đồ, tủ lạnh, giường ngủ)." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.Street,           rootName = "StreetRoot",           shortName = "Đường phố",       isFantasia = false, graphPos = new Vector2(236f, 296f), sizeTag = "30×14", desc = "Đại lộ chung cư, xe máy, Tiệm sửa xe & trụ dịch chuyển sang Fantasia." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.BikeShopInterior, rootName = "BikeShopInteriorRoot", shortName = "Tiệm sửa xe",     isFantasia = false, graphPos = new Vector2(265f, 186f), sizeTag = "Nội thất", desc = "Tiệm sửa xe & độ động cơ xe máy cùng Thợ máy Hùng và Vy." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.Neighborhood,     rootName = "NeighborhoodRoot",     shortName = "Khu phố",         isFantasia = false, graphPos = new Vector2(150f, 434f), sizeTag = "30×15", desc = "Khu phố thương mại phía tây với Tiệm Vàng và Tiệm tạp hoá." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.GroceryStore,     rootName = "GroceryStoreRoot",     shortName = "Tiệm tạp hoá",    isFantasia = false, graphPos = new Vector2(92f,  548f), sizeTag = "14×10", desc = "Mua đồ ăn và vật phẩm hồi phục bằng tiền Việt (đ)." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.GoldShop,         rootName = "GoldShopRoot",         shortName = "Tiệm Vàng",       isFantasia = false, graphPos = new Vector2(218f, 548f), sizeTag = "14×10", desc = "Mua/bán vàng và quy đổi tiền Việt (đ) sang Vàng Fantasia (G)." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.GymStreet,        rootName = "GymStreetRoot",        shortName = "Phố Gym",         isFantasia = false, graphPos = new Vector2(382f, 296f), sizeTag = "30×14", desc = "Đại lộ dẫn tới Phòng Gym, Bệnh viện và Công viên trung tâm." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.GymInterior,      rootName = "GymInteriorRoot",      shortName = "Phòng Gym",       isFantasia = false, graphPos = new Vector2(396f, 186f), sizeTag = "Nội thất", desc = "Phòng tập thể hình cùng quản lý Yaya, Cammy và Chunli." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.HospitalInterior, rootName = "HospitalInteriorRoot", shortName = "Bệnh viện",       isFantasia = false, graphPos = new Vector2(396f, 88f),  sizeTag = "Nội thất", desc = "Khám chữa hồi đầy HP/Thể lực cùng Bác sĩ Minh và Y tá Linh." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.Park,             rootName = "ParkRoot",             shortName = "Công viên",       isFantasia = false, graphPos = new Vector2(382f, 434f), sizeTag = "34×20", desc = "Công viên rộng lớn với đài phun nước, chòi bát giác, hồ sen và khu tập." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.EastStreet,       rootName = "EastStreetRoot",       shortName = "Phố Đông",        isFantasia = false, graphPos = new Vector2(382f, 548f), sizeTag = "30×14", desc = "Khu cao ốc văn phòng Công ty và Quán Bar Vũ Trường rực rỡ đèn neon." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.CompanyOffice,    rootName = "CompanyOfficeRoot",    shortName = "Công ty",         isFantasia = false, graphPos = new Vector2(288f, 658f), sizeTag = "24×15", desc = "Văn phòng công nghệ nơi làm việc nhận lương." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.NightclubInterior,rootName = "NightclubInteriorRoot",shortName = "Bar Vũ Trường",   isFantasia = false, graphPos = new Vector2(422f, 658f), sizeTag = "Nội thất", desc = "Bar Vũ Trường với Bartender Luna, DJ Kai và sàn nhảy disco." },
 
-        // === THẾ GIỚI FANTASIA (17 maps, right side x: 0.54 .. 0.94) ===
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaReserveVault, shortName = "✦ Kho NPC", isFantasia = true, normPos = new Vector2(0.84f, 0.08f), desc = "Điện Lưu Trữ 88×88: chỉ đến bằng Trụ dịch chuyển — 4 khu đá cẩm thạch rộng và hành lang lớn để cất & xem nhân vật chưa dùng.", linksText = "Chỉ đến bằng: Trụ dịch chuyển (TP)" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaChina, shortName = "Trung Nguyên", isFantasia = true, normPos = new Vector2(0.84f, 0.94f), desc = "Trung Nguyên Cổ Đại 80×80 với Hoàng cung mái vàng, cổng Paifang đỏ vàng, cây ngân hạnh và hoa mẫu đơn.", linksText = "Nối với: Bãi Biển Thiên Đường (rìa đông)" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaBeach, shortName = "Bãi Biển", isFantasia = true, normPos = new Vector2(0.64f, 0.94f), desc = "Bãi biển thiên đường 76×76 ngập nắng vàng, nước biển ngọc lam, cầu tàu gỗ, ô dù và biệt thự biển.", linksText = "Nối với: Thành phố Băng Giá (đông bắc), Trung Nguyên Cổ Đại (rìa đông)" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaIceCity, shortName = "TP Băng Giá", isFantasia = true, normPos = new Vector2(0.54f, 0.80f), desc = "Thành phố băng đá cẩm thạch 72×72 với cung điện băng, đài phun nước đóng băng và khu phố tuyết.", linksText = "Nối với: Rừng Băng Giá (rìa đông), Bãi Biển Thiên Đường (đông bắc)" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaIceForest, shortName = "Rừng Băng Giá", isFantasia = true, normPos = new Vector2(0.54f, 0.48f), desc = "Rừng tuyết trắng 76×76 với cây cỏ băng trắng, cầu gỗ phủ tuyết và tinh thể băng.", linksText = "Nối với: Rừng khởi đầu (rìa tây), Thành phố Băng Giá" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaHouse, shortName = "Nhà gỗ", isFantasia = true, normPos = new Vector2(0.56f, 0.72f), desc = "Ngôi nhà gỗ khởi đầu ấm áp ở khu rừng Fantasia.", linksText = "Nối với: Rừng khởi đầu" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaForest, shortName = "Rừng khởi đầu", isFantasia = true, normPos = new Vector2(0.64f, 0.52f), desc = "Trung tâm Fantasia: làng cổ Việt Nam, cánh đồng lúa nước, bãi sói và trại Goblin.", linksText = "Nối với: Đường phố, Nhà gỗ, Kinh thành, Hang Elf, Quỷ Giới, Xứ Anh Đào, Lãnh địa Xương" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaSkeletonRealm, shortName = "Lãnh địa Xương", isFantasia = true, normPos = new Vector2(0.55f, 0.30f), desc = "Nghĩa địa khổng lồ 88×88 ở tây bắc trại Goblin, nơi Vua Xương trấn giữ.", linksText = "Nối với: Rừng khởi đầu (tây bắc trại Goblin)" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaDemonRealm, shortName = "Quỷ Giới", isFantasia = true, normPos = new Vector2(0.63f, 0.14f), desc = "Vùng đất dung nham 64×64 của Nữ Chúa Quỷ Giới và cư dân quỷ tộc.", linksText = "Nối với: Rừng khởi đầu (góc bắc) • Cần Allow Contents" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaCave, shortName = "Hang Làng Elf", isFantasia = true, normPos = new Vector2(0.75f, 0.24f), desc = "Thành phố ngầm phát quang dành riêng cho tộc Elf dưới lòng đất.", linksText = "Nối với: Rừng khởi đầu (phía bắc) • Cần Allow Contents" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaJapan, shortName = "Xứ Anh Đào", isFantasia = true, normPos = new Vector2(0.84f, 0.42f), desc = "Thung lũng Nhật Bản rực sắc hoa anh đào, hồ cá koi và đền tháp 3 tầng.", linksText = "Nối với: Rừng khởi đầu, Đền Thờ Miko, Làng Ninja" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaMikoShrine, shortName = "Đền Miko", isFantasia = true, normPos = new Vector2(0.92f, 0.20f), desc = "Ngôi đền thần đạo yên tĩnh dưới tán anh đào do Hộ Vệ Đền Miko trấn giữ.", linksText = "Nối với: Xứ Anh Đào (góc tây bắc)" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaNinjaVillage, shortName = "Làng Ninja", isFantasia = true, normPos = new Vector2(0.92f, 0.56f), desc = "Mật Ẩn Thôn 84×84 với lâu đài Kage, bãi tập và 35 cư dân shinobi.", linksText = "Nối với: Xứ Anh Đào (đông bắc) • Cần Allow Contents" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaCity, shortName = "Kinh thành", isFantasia = true, normPos = new Vector2(0.76f, 0.72f), desc = "Thành phố lớn cuối cánh đồng lúa nước, có đội trưởng lính gác luyện tập.", linksText = "Nối với: Rừng khởi đầu, Lâu đài, Đấu trường" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaCastle, shortName = "Lâu đài", isFantasia = true, normPos = new Vector2(0.70f, 0.90f), desc = "Đại sảnh hoàng gia tráng lệ bên trong Kinh thành Fantasia.", linksText = "Nối với: Kinh thành" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaArena, shortName = "Đấu trường", isFantasia = true, normPos = new Vector2(0.84f, 0.80f), desc = "Đấu trường Hoàng gia do Rebecca điều hành cùng Darkness và các đấu sĩ.", linksText = "Nối với: Kinh thành (tây bắc), Sa Mạc Hoàng Kim (đông nam)" },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaDesert, shortName = "Sa Mạc", isFantasia = true, normPos = new Vector2(0.93f, 0.88f), desc = "Sa Mạc Hoàng Kim 84×84 với Đại Kim Tự Tháp, Ốc đảo ngọc bích, lều du mục và cột Obelisk vàng.", linksText = "Nối với: Đấu trường Hoàng gia (tây bắc)" },
+        // === THẾ GIỚI FANTASIA (25 maps, right half x: 545 .. 1110, spacious 5-column layout) ===
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaDemonRealm,    rootName = "FantasiaDemonRealmRoot",    shortName = "Quỷ Giới",        isFantasia = true, graphPos = new Vector2(692f, 84f),  sizeTag = "64×64", desc = "Vùng đất dung nham của Nữ Chúa Quỷ Giới và cư dân quỷ tộc." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaCave,          rootName = "FantasiaCaveRoot",          shortName = "Hang Làng Elf",   isFantasia = true, graphPos = new Vector2(838f, 84f),  sizeTag = "Hang động", desc = "Thành phố ngầm phát quang dành riêng cho tộc Elf dưới lòng đất." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaReserveVault,  rootName = "FantasiaReserveVaultRoot",  shortName = "Kho NPC [TP]",    isFantasia = true, graphPos = new Vector2(1018f,84f),  sizeTag = "88×88", desc = "Điện Lưu Trữ: chỉ đến bằng Trụ dịch chuyển — cất & xem nhân vật dự bị." },
+
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaSkeletonRealm, rootName = "FantasiaSkeletonRealmRoot", shortName = "Lãnh địa Xương",  isFantasia = true, graphPos = new Vector2(598f, 194f), sizeTag = "88×88", desc = "Nghĩa địa rộng lớn nơi Chiến binh, Cung thủ Xương và Vua Xương trấn giữ." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaJapan,         rootName = "FantasiaJapanRoot",         shortName = "Xứ Anh Đào",      isFantasia = true, graphPos = new Vector2(898f, 194f), sizeTag = "Lớn", desc = "Thung lũng Nhật Bản rực sắc hoa anh đào, hồ cá koi và đền tháp 3 tầng." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaMikoShrine,    rootName = "FantasiaMikoShrineRoot",    shortName = "Đền Miko",        isFantasia = true, graphPos = new Vector2(1062f,194f), sizeTag = "Đền thờ", desc = "Ngôi đền thần đạo yên tĩnh dưới tán anh đào do Hộ Vệ Miko trấn giữ." },
+
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaIceForest,     rootName = "FantasiaIceForestRoot",     shortName = "Rừng Băng Giá",   isFantasia = true, graphPos = new Vector2(598f, 304f), sizeTag = "76×76", desc = "Rừng tuyết trắng phủ băng giá, cầu gỗ tuyết và tinh thể băng." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaForest,        rootName = "FantasiaForestRoot",        shortName = "Rừng khởi đầu",   isFantasia = true, graphPos = new Vector2(748f, 304f), sizeTag = "Trung tâm", desc = "Trung tâm Fantasia: làng cổ Việt Nam, cánh đồng lúa, bãi sói và trại Goblin." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaDragonCave,    rootName = "FantasiaDragonCaveRoot",    shortName = "Hang Rồng",       isFantasia = true, graphPos = new Vector2(912f, 304f), sizeTag = "56×56", desc = "Hang núi lửa góc đông Rừng Fantasia, sào huyệt Hỏa Long Chúa." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaNinjaVillage,  rootName = "FantasiaNinjaRoot",         shortName = "Làng Ninja",      isFantasia = true, graphPos = new Vector2(1062f,304f), sizeTag = "84×84", desc = "Mật Ẩn Thôn với lâu đài Kage, bãi tập và 35 cư dân shinobi." },
+
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaHouse,         rootName = "FantasiaHouseRoot",         shortName = "Nhà gỗ",          isFantasia = true, graphPos = new Vector2(598f, 414f), sizeTag = "Nội thất", desc = "Ngôi nhà gỗ khởi đầu ấm áp, có rương thay trang phục." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaCity,          rootName = "FantasiaCityRoot",          shortName = "Kinh thành",      isFantasia = true, graphPos = new Vector2(768f, 414f), sizeTag = "Kinh đô", desc = "Thành phố lớn có Thương nhân Thuốc, Đội trưởng Lính gác luyện tập." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaPrison,        rootName = "FantasiaPrisonRoot",        shortName = "Nhà tù",          isFantasia = true, graphPos = new Vector2(918f, 414f), sizeTag = "20×14", desc = "Nhà tù Kinh thành với 5 phòng giam song sắt, bàn cai ngục và đuốc sắt." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaArenaKeep,     rootName = "FantasiaArenaKeepRoot",     shortName = "Điện Đấu trường", isFantasia = true, graphPos = new Vector2(1062f,414f), sizeTag = "Đại điện", desc = "Đại điện đỏ-vàng trong lâu đài Đấu trường Hoàng gia." },
+
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaIceCity,       rootName = "FantasiaIceCityRoot",       shortName = "TP Băng Giá",     isFantasia = true, graphPos = new Vector2(598f, 524f), sizeTag = "72×72", desc = "Thành phố cẩm thạch băng với cung điện băng và đài phun nước đóng băng." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaCastle,        rootName = "FantasiaCastleInteriorRoot",shortName = "Lâu đài",         isFantasia = true, graphPos = new Vector2(748f, 524f), sizeTag = "Nội thất", desc = "Đại sảnh hoàng gia tráng lệ bên trong Kinh thành Fantasia." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaArena,         rootName = "FantasiaArenaRoot",         shortName = "Đấu trường",      isFantasia = true, graphPos = new Vector2(912f, 524f), sizeTag = "54×54", desc = "Đấu trường Hoàng gia (Rebecca, Darkness), nối Sa Mạc (ĐN) & Amazon (TN)." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaArenaBasement, rootName = "FantasiaArenaBasementRoot", shortName = "Hầm Đấu trường",  isFantasia = true, graphPos = new Vector2(1062f,524f), sizeTag = "22×16", desc = "Tầng hầm đá dưới lâu đài Đấu trường: lò rèn, chuồng thú và doanh trại." },
+
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaBrutalCity,    rootName = "FantasiaBrutalCityRoot",    shortName = "TP Bê Tông",      isFantasia = true, graphPos = new Vector2(598f, 634f), sizeTag = "72×72", desc = "Đô thị Brutalism bê tông xám với kênh phản chiếu và tháp Habitat." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaVanXuan,       rootName = "FantasiaVanXuanRoot",       shortName = "Vạn Xuân Thành",  isFantasia = true, graphPos = new Vector2(748f, 634f), sizeTag = "108×108", desc = "Thành phố cổ Việt Nam đón Tết quanh năm: Đào, Quất, Mai, Hồ Xuân Thủy." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaAmazon,        rootName = "FantasiaAmazonRoot",        shortName = "Rừng Amazon",     isFantasia = true, graphPos = new Vector2(908f, 634f), sizeTag = "108×108", desc = "Rừng rậm nhiệt đới siêu rộng: sông xanh, 3 cầu gỗ, làng rừng, Đền Mặt Trời & Hang Minotaur." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaMinotaurCave,  rootName = "FantasiaMinotaurCaveRoot",  shortName = "Hang Minotaur",   isFantasia = true, graphPos = new Vector2(955f, 718f), sizeTag = "56×56", desc = "Hang đá rêu phong trong rừng Amazon: 6 Quái Minotaur & Boss Minotaur 4 Tay." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaDesert,        rootName = "FantasiaDesertRoot",        shortName = "Sa Mạc",          isFantasia = true, graphPos = new Vector2(1062f,634f), sizeTag = "84×84", desc = "Sa Mạc Hoàng Kim với Đại Kim Tự Tháp, Ốc đảo ngọc bích & bão cát." },
+
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaBeach,         rootName = "FantasiaBeachRoot",         shortName = "Bãi Biển",        isFantasia = true, graphPos = new Vector2(678f, 718f), sizeTag = "76×76", desc = "Bãi biển thiên đường nắng vàng, nước ngọc lam, cầu tàu gỗ & biệt thự biển." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaChina,         rootName = "FantasiaChinaRoot",         shortName = "Trung Nguyên",    isFantasia = true, graphPos = new Vector2(868f, 718f), sizeTag = "80×80", desc = "Trung Nguyên Cổ Đại với Hoàng cung mái vàng, cổng Paifang & cây ngân hạnh." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaGarden,        rootName = "FantasiaGardenRoot",        shortName = "Vườn Cây [TP]",   isFantasia = true, graphPos = new Vector2(1042f, 718f), sizeTag = "36×36", desc = "Vườn Cây (chỉ đến bằng Trụ dịch chuyển): trồng 4 loại cây, tưới nước, hái quả & hoa sen, mời bạn bè [F] đến dạo chơi." },
     };
 
     private static readonly AtlasEdge[] WorldEdges =
     {
-        // Real world links
+        // Real world
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.Rooftop, b = ZoneTransitionManager25D.ActiveZone.Hallway },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.Hallway, b = ZoneTransitionManager25D.ActiveZone.MainHouse },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.Hallway, b = ZoneTransitionManager25D.ActiveZone.Street },
@@ -156,23 +219,42 @@ public class GameMiniMap25D : MonoBehaviour
         // Cross-world portal
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.Street, b = ZoneTransitionManager25D.ActiveZone.FantasiaForest, isPortal = true },
 
-        // Fantasia links
+        // Fantasia
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaForest, b = ZoneTransitionManager25D.ActiveZone.FantasiaHouse },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaForest, b = ZoneTransitionManager25D.ActiveZone.FantasiaCity },
-        new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaCity, b = ZoneTransitionManager25D.ActiveZone.FantasiaCastle },
-        new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaCity, b = ZoneTransitionManager25D.ActiveZone.FantasiaArena },
-        new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaArena, b = ZoneTransitionManager25D.ActiveZone.FantasiaDesert, isPortal = true },
+        new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaForest, b = ZoneTransitionManager25D.ActiveZone.FantasiaVanXuan, isPortal = true },
+        new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaForest, b = ZoneTransitionManager25D.ActiveZone.FantasiaDragonCave, isPortal = true },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaForest, b = ZoneTransitionManager25D.ActiveZone.FantasiaSkeletonRealm, isPortal = true },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaForest, b = ZoneTransitionManager25D.ActiveZone.FantasiaIceForest, isPortal = true },
-        new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaIceForest, b = ZoneTransitionManager25D.ActiveZone.FantasiaIceCity, isPortal = true },
-        new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaIceCity, b = ZoneTransitionManager25D.ActiveZone.FantasiaBeach, isPortal = true },
-        new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaBeach, b = ZoneTransitionManager25D.ActiveZone.FantasiaChina, isPortal = true },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaForest, b = ZoneTransitionManager25D.ActiveZone.FantasiaDemonRealm, isPortal = true },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaForest, b = ZoneTransitionManager25D.ActiveZone.FantasiaCave, isPortal = true },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaForest, b = ZoneTransitionManager25D.ActiveZone.FantasiaJapan, isPortal = true },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaJapan, b = ZoneTransitionManager25D.ActiveZone.FantasiaMikoShrine, isPortal = true },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaJapan, b = ZoneTransitionManager25D.ActiveZone.FantasiaNinjaVillage, isPortal = true },
+        new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaCity, b = ZoneTransitionManager25D.ActiveZone.FantasiaCastle },
+        new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaCity, b = ZoneTransitionManager25D.ActiveZone.FantasiaPrison },
+        new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaCity, b = ZoneTransitionManager25D.ActiveZone.FantasiaArena },
+        new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaArena, b = ZoneTransitionManager25D.ActiveZone.FantasiaArenaKeep },
+        new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaArenaKeep, b = ZoneTransitionManager25D.ActiveZone.FantasiaArenaBasement },
+        new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaArena, b = ZoneTransitionManager25D.ActiveZone.FantasiaDesert, isPortal = true },
+        new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaArena, b = ZoneTransitionManager25D.ActiveZone.FantasiaAmazon, isPortal = true },
+        new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaAmazon, b = ZoneTransitionManager25D.ActiveZone.FantasiaMinotaurCave, isPortal = true },
+        new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaIceForest, b = ZoneTransitionManager25D.ActiveZone.FantasiaIceCity, isPortal = true },
+        new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaIceCity, b = ZoneTransitionManager25D.ActiveZone.FantasiaBeach, isPortal = true },
+        new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaIceCity, b = ZoneTransitionManager25D.ActiveZone.FantasiaBrutalCity, isPortal = true },
+        new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaBeach, b = ZoneTransitionManager25D.ActiveZone.FantasiaChina, isPortal = true },
     };
+
+    public static bool IsWorldMapOpen => Instance != null && Instance._expanded;
+
+    public static bool IsScreenPointOverMiniMap(Vector2 screenPos)
+    {
+        if (Instance == null || Instance._expanded || Instance._lastGuiScale <= 0.001f) return false;
+        if (Instance.hud != null && (Instance.hud.IsAnyPanelOpen || Instance.hud.IsHiddenForTitle)) return false;
+        if (GameTitleMenu25D.IsOverlayOpen) return false;
+        Vector2 vp = new Vector2(screenPos.x / Instance._lastGuiScale, (Screen.height - screenPos.y) / Instance._lastGuiScale);
+        return Instance._cornerCardRect.Contains(vp);
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void EnsureOnLoad()
@@ -210,17 +292,31 @@ public class GameMiniMap25D : MonoBehaviour
             IsMapOpen = false;
         }
         ReleaseExternalLock();
-        DestroyTex(_zoneTex);
+        if (_activeMapData != null && _activeMapData.tex != null) DestroyTex(_activeMapData.tex);
+        foreach (var kv in _previewCache)
+        {
+            if (kv.Value != null && kv.Value.tex != null) DestroyTex(kv.Value.tex);
+        }
+        _previewCache.Clear();
+
         DestroyTex(_panelBg);
+        DestroyTex(_headerBg);
+        DestroyTex(_cardBg);
+        DestroyTex(_cardSelBg);
         DestroyTex(_mapBg);
         DestroyTex(_borderCol);
         DestroyTex(_goldCol);
+        DestroyTex(_cyanCol);
+        DestroyTex(_emeraldCol);
+        DestroyTex(_crimsonCol);
         DestroyTex(_btnBg);
         DestroyTex(_btnActiveBg);
+        DestroyTex(_btnGoldBg);
+        DestroyTex(_lockedBg);
         DestroyTex(_whiteTex);
         DestroyTex(_circleTex);
         DestroyTex(_diamondTex);
-        DestroyTex(_lockedBg);
+        DestroyTex(_arrowTex);
     }
 
     private void ResolveRefs()
@@ -234,14 +330,23 @@ public class GameMiniMap25D : MonoBehaviour
     public void ToggleExpanded(MapTab? preferredTab = null)
     {
         if (GameTitleMenu25D.IsOverlayOpen || (hud != null && hud.IsHiddenForTitle)) return;
-
         if (!_expanded)
         {
             if (hud != null && hud.IsAnyPanelOpen) return;
             _expanded = true;
             IsMapOpen = true;
+            _viewingRegionPreview = false;
+            _viewZoom = 1f;
+            _viewPanOffset = Vector2.zero;
+            if (!_atlasModeInitialized)
+            {
+                _atlasModeInitialized = true;
+                // Mobile / touch / smaller viewports start cleanly in zero-overlap card grid!
+                _atlasMode = (Application.isMobilePlatform || MobileControls25D.ShouldShowForPlatform() || Screen.width < 1100)
+                    ? AtlasLayoutMode.Cards
+                    : AtlasLayoutMode.Graph;
+            }
             if (preferredTab.HasValue) _activeTab = preferredTab.Value;
-            if (zoneManager != null) _selectedAtlasZone = zoneManager.CurrentZone;
             if (hud != null)
             {
                 hud.SetExternalPanelOpen(true);
@@ -254,9 +359,31 @@ public class GameMiniMap25D : MonoBehaviour
         }
     }
 
+    public void OpenRegionPreview(ZoneTransitionManager25D.ActiveZone zone)
+    {
+        _previewZone = zone;
+        _viewingRegionPreview = true;
+        _activeTab = MapTab.WorldAtlas;
+        _viewZoom = 1f;
+        _viewPanOffset = Vector2.zero;
+
+        // If inspecting current zone, reuse fresh live active map data
+        if (zoneManager != null && zone == zoneManager.CurrentZone && _activeMapData != null)
+            return;
+
+        if (!_previewCache.ContainsKey(zone))
+        {
+            CachedMapData built = BakePreviewForZone(zone);
+            _previewCache[zone] = built;
+        }
+    }
+
     public void CloseMap()
     {
         _expanded = false;
+        _viewingRegionPreview = false;
+        _isDraggingScroll = false;
+        _isDraggingView = false;
         IsMapOpen = false;
         ReleaseExternalLock();
     }
@@ -264,9 +391,7 @@ public class GameMiniMap25D : MonoBehaviour
     private void ReleaseExternalLock()
     {
         if (_tookExternalLock && hud != null)
-        {
             hud.SetExternalPanelOpen(false);
-        }
         _tookExternalLock = false;
     }
 
@@ -278,37 +403,40 @@ public class GameMiniMap25D : MonoBehaviour
         Keyboard kb = Keyboard.current;
         if (kb != null && !GameTitleMenu25D.IsOverlayOpen && (hud == null || !hud.IsHiddenForTitle))
         {
-            if (kb.mKey.wasPressedThisFrame)
-            {
-                ToggleExpanded();
-            }
+            if (kb.mKey.wasPressedThisFrame) ToggleExpanded();
             else if (kb.escapeKey.wasPressedThisFrame && _expanded)
             {
-                CloseMap();
+                if (_viewingRegionPreview) _viewingRegionPreview = false;
+                else CloseMap();
             }
         }
 
-        if (_expanded && GameTitleMenu25D.IsOverlayOpen)
-        {
-            CloseMap();
-        }
+        if (_expanded && GameTitleMenu25D.IsOverlayOpen) CloseMap();
 
         Transform activeRoot = playerMover.transform.parent;
         if (activeRoot != null && (zoneManager.CurrentZone != _bakedZone || activeRoot != _bakedRoot))
         {
-            BakeZoneMap(zoneManager.CurrentZone, activeRoot);
+            _bakedZone = zoneManager.CurrentZone;
+            _bakedRoot = activeRoot;
+            if (_activeMapData != null && _activeMapData.tex != null) DestroyTex(_activeMapData.tex);
+            _activeMapData = BakeZoneFromRoot(zoneManager.CurrentZone, activeRoot, includeInactive: false);
             ScanZoneEntities(activeRoot);
-            _selectedAtlasZone = zoneManager.CurrentZone;
+            // Refresh preview cache entry for this zone now that it's built live!
+            if (_previewCache.TryGetValue(_bakedZone, out var oldPrev))
+            {
+                if (oldPrev != null && oldPrev.tex != null) DestroyTex(oldPrev.tex);
+                _previewCache.Remove(_bakedZone);
+            }
         }
         else if (activeRoot != null && Time.unscaledTime >= _nextScanTime)
         {
             ScanZoneEntities(activeRoot);
         }
 
-        if (Time.unscaledTime >= _nextDotRefreshTime)
+        if (Time.unscaledTime >= _nextDotRefreshTime && _activeMapData != null)
         {
-            _nextDotRefreshTime = Time.unscaledTime + 0.12f;
-            RefreshEntityDots(activeRoot);
+            _nextDotRefreshTime = Time.unscaledTime + 0.14f;
+            RefreshActiveDots(activeRoot);
         }
     }
 
@@ -324,104 +452,211 @@ public class GameMiniMap25D : MonoBehaviour
         for (int i = 0; i < all.Length; i++)
         {
             MonoBehaviour mb = all[i];
-            if (mb == null) continue;
-            string tn = mb.GetType().Name;
-            if (tn == "NeighborNPC25D" || tn == "GymPatrolNPC25D" || tn == "ShopNPC25D" ||
-                tn == "BlacksmithNPC25D" || tn == "FarmerNPC25D" || tn == "GoldShopNPC25D" ||
-                tn == "CaveExpMerchantNPC25D" || tn == "ArenaLeaderRebeccaNPC25D" ||
-                tn == "CityGuardCaptainNPC25D" || tn == "FollowNPC25D")
-            {
+            if (mb != null && IsNpcScriptType(mb.GetType().Name))
                 npcList.Add(mb);
-            }
         }
         _cachedNpcs = npcList.ToArray();
     }
 
-    private void RefreshEntityDots(Transform activeRoot)
+    private static bool IsNpcScriptType(string tn)
     {
-        _dynamicDots.Clear();
-        if (activeRoot == null) return;
+        return tn == "NeighborNPC25D" || tn == "GymPatrolNPC25D" || tn == "ShopNPC25D" ||
+               tn == "BlacksmithNPC25D" || tn == "FarmerNPC25D" || tn == "GoldShopNPC25D" ||
+               tn == "CaveExpMerchantNPC25D" || tn == "PotionMerchantNPC25D" ||
+               tn == "ArenaLeaderRebeccaNPC25D" || tn == "CityGuardCaptainNPC25D" || tn == "FollowNPC25D";
+    }
 
-        // Gates / Portals / Doors
-        for (int i = 0; i < _gateLocalPositions.Count; i++)
+    private void RefreshActiveDots(Transform activeRoot)
+    {
+        if (_activeMapData == null || activeRoot == null) return;
+        _activeMapData.dots.Clear();
+        int nNpc = 0, nComp = 0, nEnemy = 0;
+
+        for (int i = 0; i < _activeMapData.gates.Count; i++)
         {
-            _dynamicDots.Add(new EntityDot
+            _activeMapData.dots.Add(new EntityDot
             {
-                localPos = _gateLocalPositions[i],
+                localPos = _activeMapData.gates[i],
                 color = new Color(0.98f, 0.78f, 0.28f, 1f),
-                radius = 5.5f,
+                radius = 5.4f,
                 isDiamond = true
             });
         }
 
-        // Friendly NPCs
         for (int i = 0; i < _cachedNpcs.Length; i++)
         {
             MonoBehaviour mb = _cachedNpcs[i];
-            if (mb == null || !mb.gameObject.activeInHierarchy || mb.transform.parent != activeRoot) continue;
-            _dynamicDots.Add(new EntityDot
+            if (mb == null || !mb.gameObject.activeInHierarchy) continue;
+            nNpc++;
+            _activeMapData.dots.Add(new EntityDot
             {
-                localPos = mb.transform.localPosition,
-                color = new Color(0.32f, 0.88f, 0.56f, 0.95f),
+                localPos = GetLocalToRoot(mb.transform, activeRoot),
+                color = new Color(0.28f, 0.90f, 0.54f, 0.95f),
                 radius = 3.2f
             });
         }
 
-        // Companions
         for (int i = 0; i < _cachedCompanions.Length; i++)
         {
             CompanionNPC25D comp = _cachedCompanions[i];
-            if (comp == null || !comp.gameObject.activeInHierarchy || comp.transform.parent != activeRoot) continue;
-            _dynamicDots.Add(new EntityDot
+            if (comp == null || !comp.gameObject.activeInHierarchy) continue;
+            nComp++;
+            _activeMapData.dots.Add(new EntityDot
             {
-                localPos = comp.transform.localPosition,
-                color = new Color(0.30f, 0.92f, 0.98f, 1f),
-                radius = comp.IsActivelyFollowing ? 4.4f : 3.8f
+                localPos = GetLocalToRoot(comp.transform, activeRoot),
+                color = new Color(0.30f, 0.92f, 1.0f, 1f),
+                radius = comp.IsActivelyFollowing ? 4.4f : 3.6f
             });
         }
 
-        // Enemies / Bosses
         for (int i = 0; i < _cachedEnemies.Length; i++)
         {
             WolfEnemy25D en = _cachedEnemies[i];
             if (en == null || !en.IsAlive) continue;
+            nEnemy++;
             bool boss = en.EnemyName.Contains("Vua") || en.gameObject.name.Contains("Boss");
-            _dynamicDots.Add(new EntityDot
+            _activeMapData.dots.Add(new EntityDot
             {
-                localPos = en.transform.localPosition,
-                color = boss ? new Color(1.0f, 0.26f, 0.34f, 1f) : new Color(0.95f, 0.30f, 0.24f, 0.95f),
+                localPos = GetLocalToRoot(en.transform, activeRoot),
+                color = boss ? new Color(1.0f, 0.22f, 0.30f, 1f) : new Color(0.95f, 0.30f, 0.24f, 0.95f),
                 radius = boss ? 5.6f : 3.2f,
                 isBoss = boss
             });
         }
+
+        _activeMapData.npcCount = nNpc;
+        _activeMapData.compCount = nComp;
+        _activeMapData.enemyCount = nEnemy;
     }
 
-    private void BakeZoneMap(ZoneTransitionManager25D.ActiveZone zone, Transform root)
+    private CachedMapData BakePreviewForZone(ZoneTransitionManager25D.ActiveZone zone)
     {
-        _bakedZone = zone;
-        _bakedRoot = root;
-        _gateLocalPositions.Clear();
+        Transform root = FindRootForZone(zone);
+        if (root == null)
+            return BuildSchematicPreview(zone);
 
-        const int res = 192;
-        if (_zoneTex == null)
+        // If procedural map hasn't been generated yet on disk, try safe EnsureGenerated / Build once?
+        // First read existing SpriteRenderers (including inactive children)
+        SpriteRenderer[] existing = root.GetComponentsInChildren<SpriteRenderer>(true);
+        if (existing.Length < 12)
         {
-            _zoneTex = new Texture2D(res, res, TextureFormat.RGBA32, false)
+            // Keep inactive root untouched on disk; draw clean stylized biome schematic preview!
+            CachedMapData schem = BuildSchematicPreview(zone);
+            // Still count any saved NPCs & enemies living inside the inactive root!
+            PopulateEntityCounts(root, schem, true);
+            return schem;
+        }
+
+        CachedMapData data = BakeZoneFromRoot(zone, root, includeInactive: true);
+        PopulateEntityCounts(root, data, true);
+        return data;
+    }
+
+    private void PopulateEntityCounts(Transform root, CachedMapData data, bool includeInactive)
+    {
+        data.npcCount = 0;
+        data.compCount = 0;
+        data.enemyCount = 0;
+        MonoBehaviour[] all = root.GetComponentsInChildren<MonoBehaviour>(includeInactive);
+        for (int i = 0; i < all.Length; i++)
+        {
+            MonoBehaviour mb = all[i];
+            if (mb == null) continue;
+            if (mb is CompanionNPC25D)
+            {
+                data.compCount++;
+                if (data.hasRealTerrain)
+                    data.dots.Add(new EntityDot { localPos = GetLocalToRoot(mb.transform, root), color = new Color(0.30f, 0.92f, 1.0f, 1f), radius = 3.8f });
+            }
+            else if (mb is WolfEnemy25D en)
+            {
+                data.enemyCount++;
+                bool boss = en.EnemyName.Contains("Vua") || en.gameObject.name.Contains("Boss");
+                if (data.hasRealTerrain)
+                    data.dots.Add(new EntityDot { localPos = GetLocalToRoot(mb.transform, root), color = new Color(0.96f, 0.28f, 0.24f, 1f), radius = boss ? 5.2f : 3.2f, isBoss = boss });
+            }
+            else if (IsNpcScriptType(mb.GetType().Name))
+            {
+                data.npcCount++;
+                if (data.hasRealTerrain)
+                    data.dots.Add(new EntityDot { localPos = GetLocalToRoot(mb.transform, root), color = new Color(0.28f, 0.90f, 0.54f, 0.95f), radius = 3.2f });
+            }
+        }
+    }
+
+    private CachedMapData BuildSchematicPreview(ZoneTransitionManager25D.ActiveZone zone)
+    {
+        const int res = 192;
+        Texture2D tex = new Texture2D(res, res, TextureFormat.RGBA32, false)
+        {
+            filterMode = FilterMode.Bilinear,
+            wrapMode = TextureWrapMode.Clamp
+        };
+        Color bg = GetBiomeBaseBg(zone);
+        Color ground = GetBiomeGroundColor(zone);
+        Color path = GetBiomePathColor(zone);
+        Color water = GetBiomeWaterColor(zone);
+        Color tree = GetBiomeTreeColor(zone);
+        Color st = GetBiomeStructureColor(zone);
+
+        Color[] px = new Color[res * res];
+        int mid = res / 2;
+        for (int y = 0; y < res; y++)
+        {
+            for (int x = 0; x < res; x++)
+            {
+                float dx = Mathf.Abs(x - mid) / (res * 0.42f);
+                float dy = Mathf.Abs(y - mid) / (res * 0.42f);
+                float d = dx + dy;
+                Color c = bg;
+                if (d <= 1.0f)
+                {
+                    float n = Mathf.Sin(x * 0.08f) * Mathf.Cos(y * 0.09f);
+                    c = Color.Lerp(ground, Color.Lerp(ground, bg, 0.22f), Mathf.Clamp01(d * 0.45f));
+                    if (Mathf.Abs(x - mid) <= 6 || Mathf.Abs(y - mid) <= 6) c = path;
+                    else if (Mathf.Abs((y - mid) - Mathf.Sin(x * 0.06f) * 18f) <= 9f && zone != ZoneTransitionManager25D.ActiveZone.FantasiaDesert) c = water;
+                    else if (d > 0.72f && n > 0.1f) c = tree;
+                    else if (Mathf.Abs(x - mid) < 22 && Mathf.Abs(y - mid) < 18 && d < 0.35f) c = st;
+                }
+                else if (d <= 1.04f)
+                {
+                    c = Color.Lerp(bg, new Color(0.92f, 0.74f, 0.36f, 1f), 0.55f);
+                }
+                px[y * res + x] = c;
+            }
+        }
+        tex.SetPixels(px);
+        tex.Apply();
+
+        return new CachedMapData
+        {
+            tex = tex,
+            bounds = new Rect(-10f, -10f, 20f, 20f),
+            hasRealTerrain = false
+        };
+    }
+
+    private CachedMapData BakeZoneFromRoot(ZoneTransitionManager25D.ActiveZone zone, Transform root, bool includeInactive)
+    {
+        CachedMapData data = new CachedMapData
+        {
+            hasRealTerrain = true,
+            tex = new Texture2D(MapTexRes, MapTexRes, TextureFormat.RGBA32, false)
             {
                 filterMode = FilterMode.Bilinear,
                 wrapMode = TextureWrapMode.Clamp
-            };
-        }
+            }
+        };
 
         Color bgCol = GetBiomeBaseBg(zone);
-        Color[] pixels = new Color[res * res];
+        Color[] pixels = new Color[MapTexRes * MapTexRes];
         for (int i = 0; i < pixels.Length; i++) pixels[i] = bgCol;
 
-        SpriteRenderer[] srs = root.GetComponentsInChildren<SpriteRenderer>(false);
+        SpriteRenderer[] srs = root.GetComponentsInChildren<SpriteRenderer>(includeInactive);
         float minX = float.MaxValue, maxX = float.MinValue, minY = float.MaxValue, maxY = float.MinValue;
         bool hasAny = false;
+        int limit = Mathf.Min(srs.Length, 20000);
 
-        // First pass: collect bounds & gate markers (ignore Player/NPCs/Enemies)
-        int limit = Mathf.Min(srs.Length, 18000);
         for (int i = 0; i < limit; i++)
         {
             SpriteRenderer sr = srs[i];
@@ -437,27 +672,38 @@ public class GameMiniMap25D : MonoBehaviour
             hasAny = true;
 
             string gn = t.name;
-            if (gn.Contains("Gate") || gn.Contains("Torii") || gn.Contains("Portal") || gn.Contains("CaveEntrance") || gn.Contains("Door"))
+            if (gn.Contains("Gate") || gn.Contains("Torii") || gn.Contains("Portal") || gn.Contains("CaveEntrance") ||
+                (gn.Contains("Door") && !gn.Contains("Mat") && !gn.Contains("Doormat")))
             {
-                if (!gn.Contains("Lantern") && !gn.Contains("Brazier"))
-                    _gateLocalPositions.Add(new Vector2(lp.x, lp.y));
+                if (!gn.Contains("Lantern") && !gn.Contains("Brazier") && !gn.Contains("LeftPillar") && !gn.Contains("RightPillar") && !gn.Contains("OverheadArch"))
+                    data.gates.Add(new Vector2(lp.x, lp.y));
             }
         }
 
-        if (!hasAny || maxX - minX < 1f || maxY - minY < 1f)
+        if (!hasAny || maxX - minX < 0.8f || maxY - minY < 0.8f)
         {
-            _zoneLocalBounds = new Rect(-8f, -5f, 16f, 10f);
-            _zoneTex.SetPixels(pixels);
-            _zoneTex.Apply();
-            return;
+            data.hasRealTerrain = false;
+            DestroyTex(data.tex);
+            return BuildSchematicPreview(zone);
         }
 
-        // Pad bounds cleanly for breathing room
-        float padX = Mathf.Max(1.2f, (maxX - minX) * 0.06f);
-        float padY = Mathf.Max(1.2f, (maxY - minY) * 0.06f);
-        _zoneLocalBounds = new Rect(minX - padX, minY - padY, (maxX - minX) + padX * 2f, (maxY - minY) + padY * 2f);
+        // Preserve generous clean padding
+        float padX = Mathf.Max(1.0f, (maxX - minX) * 0.06f);
+        float padY = Mathf.Max(1.0f, (maxY - minY) * 0.06f);
+        data.bounds = new Rect(minX - padX, minY - padY, (maxX - minX) + padX * 2f, (maxY - minY) + padY * 2f);
+        data.gateCount = data.gates.Count;
 
-        // Second pass: paint terrain first (low sortingOrder), then structures/trees on top
+        for (int i = 0; i < data.gates.Count; i++)
+        {
+            data.dots.Add(new EntityDot
+            {
+                localPos = data.gates[i],
+                color = new Color(0.98f, 0.78f, 0.28f, 1f),
+                radius = 5.0f,
+                isDiamond = true
+            });
+        }
+
         Color defaultGround = GetBiomeGroundColor(zone);
         Color defaultPath = GetBiomePathColor(zone);
         Color defaultWater = GetBiomeWaterColor(zone);
@@ -478,21 +724,26 @@ public class GameMiniMap25D : MonoBehaviour
                 bool isTerrain = sr.sortingOrder < -5000 || sn.Contains("ground") || sn.Contains("grass") ||
                                  sn.Contains("floor") || sn.Contains("water") || sn.Contains("lava") ||
                                  sn.Contains("path") || sn.Contains("road") || sn.Contains("tile") ||
-                                 gn.StartsWith("st_") || gn.StartsWith("nt_") || gn.StartsWith("jt_") || gn.StartsWith("mt_");
+                                 sn.Contains("asphalt") || sn.Contains("sidewalk") || sn.Contains("bridge_tile") ||
+                                 gn.StartsWith("t_") || gn.StartsWith("st_") || gn.StartsWith("nt_") ||
+                                 gn.StartsWith("jt_") || gn.StartsWith("mt_") || gn.StartsWith("az_") || gn.StartsWith("dt_");
 
                 if ((pass == 0 && !isTerrain) || (pass == 1 && isTerrain)) continue;
 
                 Vector3 lp = GetLocalToRoot(t, root);
-                int px = Mathf.Clamp(Mathf.RoundToInt((lp.x - _zoneLocalBounds.x) / _zoneLocalBounds.width * (res - 1)), 0, res - 1);
-                int py = Mathf.Clamp(Mathf.RoundToInt((lp.y - _zoneLocalBounds.y) / _zoneLocalBounds.height * (res - 1)), 0, res - 1);
+                int px = Mathf.Clamp(Mathf.RoundToInt((lp.x - data.bounds.x) / data.bounds.width * (MapTexRes - 1)), 0, MapTexRes - 1);
+                int py = Mathf.Clamp(Mathf.RoundToInt((lp.y - data.bounds.y) / data.bounds.height * (MapTexRes - 1)), 0, MapTexRes - 1);
 
                 Color c;
-                int stamp = 1;
+                int stamp;
                 if (pass == 0)
                 {
                     if (sn.Contains("lava") || sn.Contains("magma")) c = new Color(0.92f, 0.34f, 0.14f, 1f);
-                    else if (sn.Contains("water") || sn.Contains("pond") || sn.Contains("river") || sn.Contains("pool")) c = defaultWater;
-                    else if (sn.Contains("path") || sn.Contains("road") || sn.Contains("bridge") || sn.Contains("stone") || sn.Contains("plaza") || sn.Contains("cobble")) c = defaultPath;
+                    else if (sn.Contains("water") || sn.Contains("pond") || sn.Contains("river") || sn.Contains("pool") || sn.Contains("ocean")) c = defaultWater;
+                    else if (sn.Contains("bridge")) c = new Color(0.68f, 0.45f, 0.26f, 1f);
+                    else if (sn.Contains("asphalt") || sn.Contains("lane") || sn.Contains("crosswalk")) c = new Color(0.24f, 0.26f, 0.30f, 1f);
+                    else if (sn.Contains("sidewalk") || sn.Contains("tactile")) c = new Color(0.76f, 0.56f, 0.44f, 1f);
+                    else if (sn.Contains("path") || sn.Contains("road") || sn.Contains("stone") || sn.Contains("plaza") || sn.Contains("cobble") || sn.Contains("mud")) c = defaultPath;
                     else c = defaultGround;
                     stamp = 2;
                 }
@@ -500,22 +751,27 @@ public class GameMiniMap25D : MonoBehaviour
                 {
                     if (sn.Contains("citadel") || sn.Contains("dojo") || sn.Contains("castle") || sn.Contains("shrine") ||
                         sn.Contains("hall") || sn.Contains("house") || sn.Contains("tomb") || sn.Contains("inn") ||
-                        sn.Contains("tower") || sn.Contains("arena") || sn.Contains("gate") || sn.Contains("torii"))
+                        sn.Contains("tower") || sn.Contains("arena") || sn.Contains("gate") || sn.Contains("torii") ||
+                        sn.Contains("bldg") || sn.Contains("ziggurat") || sn.Contains("pyramid") || sn.Contains("cottage") ||
+                        sn.Contains("gazebo") || sn.Contains("tent") || sn.Contains("wall"))
                     {
                         c = defaultStruct;
                         stamp = 3;
                     }
                     else if (sn.Contains("bridge"))
                     {
-                        c = new Color(0.76f, 0.44f, 0.30f, 1f);
+                        c = new Color(0.76f, 0.50f, 0.30f, 1f);
                         stamp = 2;
                     }
-                    else if (sn.Contains("tree") || sn.Contains("bamboo") || sn.Contains("sakura") || sn.Contains("bush") || sn.Contains("decor"))
+                    else if (sn.Contains("tree") || sn.Contains("kapok") || sn.Contains("palm") || sn.Contains("banana") ||
+                             sn.Contains("bamboo") || sn.Contains("sakura") || sn.Contains("bush") || sn.Contains("fern") ||
+                             sn.Contains("hedge"))
                     {
                         c = defaultTree;
                         stamp = 1;
                     }
-                    else if (sn.Contains("stall") || sn.Contains("well") || sn.Contains("basin") || sn.Contains("fountain") || sn.Contains("grave"))
+                    else if (sn.Contains("stall") || sn.Contains("well") || sn.Contains("basin") || sn.Contains("fountain") ||
+                             sn.Contains("totem") || sn.Contains("obelisk") || sn.Contains("ruin") || sn.Contains("pillar"))
                     {
                         c = Color.Lerp(defaultPath, defaultStruct, 0.55f);
                         stamp = 1;
@@ -529,19 +785,80 @@ public class GameMiniMap25D : MonoBehaviour
                 for (int dy = -stamp; dy <= stamp; dy++)
                 {
                     int yy = py + dy;
-                    if (yy < 0 || yy >= res) continue;
+                    if (yy < 0 || yy >= MapTexRes) continue;
                     for (int dx = -stamp; dx <= stamp; dx++)
                     {
                         int xx = px + dx;
-                        if (xx < 0 || xx >= res) continue;
-                        pixels[yy * res + xx] = c;
+                        if (xx < 0 || xx >= MapTexRes) continue;
+                        pixels[yy * MapTexRes + xx] = c;
                     }
                 }
             }
         }
 
-        _zoneTex.SetPixels(pixels);
-        _zoneTex.Apply();
+        // Subtle dark border vignette around frame edges
+        data.tex.SetPixels(pixels);
+        data.tex.Apply();
+        return data;
+    }
+
+    private static Transform FindRootForZone(ZoneTransitionManager25D.ActiveZone zone)
+    {
+        if (!TryGetNode(zone, out AtlasNode node) || string.IsNullOrEmpty(node.rootName))
+            return null;
+        Scene scene = SceneManager.GetActiveScene();
+        GameObject[] roots = scene.GetRootGameObjects();
+        for (int i = 0; i < roots.Length; i++)
+        {
+            if (roots[i].name == node.rootName)
+                return roots[i].transform;
+        }
+        return null;
+    }
+
+    private Vector2 GetTeleportArrivalLocal(ZoneTransitionManager25D.ActiveZone zone)
+    {
+        if (TeleportPillar25D.TryGetArrivalForZone(zone, out Vector2 tpPos))
+            return tpPos;
+
+        // Safe walkable spawn fallbacks for modern districts & interior maps without a Teleport Pillar
+        Transform root = FindRootForZone(zone);
+        if (root != null)
+        {
+            ModularCityMap25D city = root.GetComponent<ModularCityMap25D>();
+            if (city != null)
+            {
+                switch (zone)
+                {
+                    case ZoneTransitionManager25D.ActiveZone.GoldShop: return city.GoldExitSpawnLocal;
+                    case ZoneTransitionManager25D.ActiveZone.Rooftop: return city.RooftopExitSpawnLocal;
+                    case ZoneTransitionManager25D.ActiveZone.Street: return city.StreetLobbySpawnLocal;
+                    case ZoneTransitionManager25D.ActiveZone.Neighborhood: return city.NbRightSpawnLocal;
+                    case ZoneTransitionManager25D.ActiveZone.GymStreet: return city.GymStLeftSpawnLocal;
+                    case ZoneTransitionManager25D.ActiveZone.Park: return city.ParkLeftSpawnLocal;
+                    case ZoneTransitionManager25D.ActiveZone.EastStreet: return city.EastLeftSpawnLocal;
+                }
+            }
+            // Check common SpawnLocalPosition / ExitDoorSpawnLocal / ExitSpawnLocal properties
+            MonoBehaviour[] mbs = root.GetComponents<MonoBehaviour>();
+            string[] propNames = { "SpawnLocalPosition", "ExitDoorSpawnLocal", "ExitSpawnLocal", "AptDoorSpawnLocal", "FrontDoorSpawnLocalPosition" };
+            for (int i = 0; i < mbs.Length; i++)
+            {
+                if (mbs[i] == null) continue;
+                var t = mbs[i].GetType();
+                for (int p = 0; p < propNames.Length; p++)
+                {
+                    var pi = t.GetProperty(propNames[p], System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+                    if (pi != null && pi.PropertyType == typeof(Vector2))
+                    {
+                        try { return (Vector2)pi.GetValue(mbs[i]); } catch { }
+                    }
+                }
+            }
+        }
+        if (zoneManager != null)
+            return zoneManager.GetSafeFallbackSpawnLocal(zone);
+        return Vector2.zero;
     }
 
     private static bool IsDynamicCharacter(Transform t)
@@ -556,6 +873,7 @@ public class GameMiniMap25D : MonoBehaviour
             t.GetComponent<FarmerNPC25D>() != null ||
             t.GetComponent<GoldShopNPC25D>() != null ||
             t.GetComponent<CaveExpMerchantNPC25D>() != null ||
+            t.GetComponent<PotionMerchantNPC25D>() != null ||
             t.GetComponent<ArenaLeaderRebeccaNPC25D>() != null ||
             t.GetComponent<CityGuardCaptainNPC25D>() != null ||
             t.GetComponent<FollowNPC25D>() != null)
@@ -565,6 +883,7 @@ public class GameMiniMap25D : MonoBehaviour
 
     private static Vector3 GetLocalToRoot(Transform t, Transform root)
     {
+        if (t == root) return Vector3.zero;
         if (t.parent == root) return t.localPosition;
         Vector3 pos = t.localPosition;
         Transform cur = t.parent;
@@ -576,135 +895,24 @@ public class GameMiniMap25D : MonoBehaviour
         return pos;
     }
 
-    private static Color GetBiomeBaseBg(ZoneTransitionManager25D.ActiveZone z)
-    {
-        switch (z)
-        {
-            case ZoneTransitionManager25D.ActiveZone.FantasiaDemonRealm: return new Color(0.14f, 0.08f, 0.10f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaSkeletonRealm: return new Color(0.10f, 0.14f, 0.16f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaIceForest:
-            case ZoneTransitionManager25D.ActiveZone.FantasiaIceCity: return new Color(0.14f, 0.20f, 0.28f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaBeach: return new Color(0.10f, 0.36f, 0.58f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaChina: return new Color(0.18f, 0.14f, 0.10f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaDesert: return new Color(0.28f, 0.20f, 0.10f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaReserveVault: return new Color(0.10f, 0.12f, 0.22f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.NightclubInterior: return new Color(0.10f, 0.06f, 0.18f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaCave: return new Color(0.08f, 0.12f, 0.19f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaJapan:
-            case ZoneTransitionManager25D.ActiveZone.FantasiaMikoShrine: return new Color(0.24f, 0.18f, 0.22f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaNinjaVillage: return new Color(0.10f, 0.16f, 0.14f, 1f);
-            default: return new Color(0.10f, 0.13f, 0.17f, 1f);
-        }
-    }
-
-    private static Color GetBiomeGroundColor(ZoneTransitionManager25D.ActiveZone z)
-    {
-        switch (z)
-        {
-            case ZoneTransitionManager25D.ActiveZone.FantasiaJapan:
-            case ZoneTransitionManager25D.ActiveZone.FantasiaMikoShrine: return new Color(0.84f, 0.66f, 0.74f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaDemonRealm: return new Color(0.30f, 0.19f, 0.22f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaSkeletonRealm: return new Color(0.28f, 0.34f, 0.35f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaIceForest:
-            case ZoneTransitionManager25D.ActiveZone.FantasiaIceCity: return new Color(0.84f, 0.91f, 0.96f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaBeach: return new Color(0.92f, 0.84f, 0.56f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaDesert: return new Color(0.92f, 0.76f, 0.42f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaChina: return new Color(0.32f, 0.54f, 0.30f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaReserveVault: return new Color(0.76f, 0.80f, 0.88f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaNinjaVillage: return new Color(0.22f, 0.36f, 0.29f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaCave: return new Color(0.19f, 0.28f, 0.38f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaCity:
-            case ZoneTransitionManager25D.ActiveZone.FantasiaArena: return new Color(0.54f, 0.56f, 0.54f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaCastle:
-            case ZoneTransitionManager25D.ActiveZone.FantasiaHouse: return new Color(0.46f, 0.39f, 0.34f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaForest: return new Color(0.30f, 0.54f, 0.30f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.NightclubInterior: return new Color(0.24f, 0.14f, 0.36f, 1f);
-            default: return new Color(0.32f, 0.35f, 0.40f, 1f);
-        }
-    }
-
-    private static Color GetBiomePathColor(ZoneTransitionManager25D.ActiveZone z)
-    {
-        switch (z)
-        {
-            case ZoneTransitionManager25D.ActiveZone.FantasiaDemonRealm: return new Color(0.46f, 0.34f, 0.38f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaSkeletonRealm: return new Color(0.48f, 0.52f, 0.54f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaIceForest:
-            case ZoneTransitionManager25D.ActiveZone.FantasiaIceCity: return new Color(0.68f, 0.78f, 0.88f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaBeach: return new Color(0.76f, 0.62f, 0.42f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaChina: return new Color(0.84f, 0.78f, 0.62f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaDesert: return new Color(0.82f, 0.68f, 0.44f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaJapan:
-            case ZoneTransitionManager25D.ActiveZone.FantasiaMikoShrine: return new Color(0.76f, 0.72f, 0.70f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaNinjaVillage: return new Color(0.46f, 0.48f, 0.52f, 1f);
-            default: return new Color(0.68f, 0.63f, 0.52f, 1f);
-        }
-    }
-
-    private static Color GetBiomeWaterColor(ZoneTransitionManager25D.ActiveZone z)
-    {
-        switch (z)
-        {
-            case ZoneTransitionManager25D.ActiveZone.FantasiaDemonRealm: return new Color(0.92f, 0.34f, 0.14f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaSkeletonRealm: return new Color(0.24f, 0.62f, 0.72f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaIceForest:
-            case ZoneTransitionManager25D.ActiveZone.FantasiaIceCity: return new Color(0.42f, 0.78f, 0.92f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaBeach: return new Color(0.18f, 0.76f, 0.86f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaChina: return new Color(0.20f, 0.62f, 0.54f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaDesert: return new Color(0.16f, 0.72f, 0.68f, 1f);
-            default: return new Color(0.24f, 0.56f, 0.80f, 1f);
-        }
-    }
-
-    private static Color GetBiomeTreeColor(ZoneTransitionManager25D.ActiveZone z)
-    {
-        switch (z)
-        {
-            case ZoneTransitionManager25D.ActiveZone.FantasiaJapan:
-            case ZoneTransitionManager25D.ActiveZone.FantasiaMikoShrine: return new Color(0.92f, 0.48f, 0.62f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaDemonRealm: return new Color(0.66f, 0.18f, 0.24f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaSkeletonRealm: return new Color(0.46f, 0.58f, 0.62f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaIceForest:
-            case ZoneTransitionManager25D.ActiveZone.FantasiaIceCity: return new Color(0.95f, 0.98f, 1.0f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaBeach: return new Color(0.24f, 0.72f, 0.30f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaChina: return new Color(0.92f, 0.72f, 0.18f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaDesert: return new Color(0.24f, 0.64f, 0.28f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaNinjaVillage: return new Color(0.14f, 0.26f, 0.20f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaCave: return new Color(0.32f, 0.76f, 0.84f, 1f);
-            default: return new Color(0.18f, 0.38f, 0.18f, 1f);
-        }
-    }
-
-    private static Color GetBiomeStructureColor(ZoneTransitionManager25D.ActiveZone z)
-    {
-        switch (z)
-        {
-            case ZoneTransitionManager25D.ActiveZone.FantasiaJapan:
-            case ZoneTransitionManager25D.ActiveZone.FantasiaMikoShrine: return new Color(0.84f, 0.26f, 0.22f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaDemonRealm: return new Color(0.22f, 0.14f, 0.20f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaSkeletonRealm: return new Color(0.80f, 0.82f, 0.78f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaIceForest:
-            case ZoneTransitionManager25D.ActiveZone.FantasiaIceCity: return new Color(0.44f, 0.68f, 0.88f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaBeach: return new Color(0.28f, 0.78f, 0.88f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaChina: return new Color(0.84f, 0.24f, 0.18f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaDesert: return new Color(0.90f, 0.72f, 0.28f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.FantasiaNinjaVillage: return new Color(0.30f, 0.32f, 0.38f, 1f);
-            default: return new Color(0.86f, 0.68f, 0.42f, 1f);
-        }
-    }
-
+    // ==================== ONGUI ====================
     private void OnGUI()
     {
         if (zoneManager == null || playerMover == null || GameTitleMenu25D.IsOverlayOpen) return;
         if (hud != null && hud.IsHiddenForTitle) return;
 
         InitStyles();
+        int prevDepth = GUI.depth;
+        if (_expanded) GUI.depth = -310;
         Matrix4x4 prevMatrix = ResponsiveGUI25D.Begin(out float vw, out float vh);
+        _lastGuiScale = vw > 0f ? Screen.width / vw : 1f;
 
         if (!_expanded)
         {
             if (hud == null || !hud.IsAnyPanelOpen)
                 DrawCornerMiniMap(vw);
+            else
+                _cornerCardRect = Rect.zero;
         }
         else
         {
@@ -712,6 +920,7 @@ public class GameMiniMap25D : MonoBehaviour
         }
 
         ResponsiveGUI25D.End(prevMatrix);
+        GUI.depth = prevDepth;
     }
 
     private void DrawCornerMiniMap(float vw)
@@ -719,20 +928,27 @@ public class GameMiniMap25D : MonoBehaviour
         const float w = 166f;
         const float h = 190f;
         Rect card = new Rect(vw - w - 14f, 56f, w, h);
+        _cornerCardRect = card;
 
-        DrawBordered(card, _panelBg, _goldCol, 1.5f);
+        DrawBordered(card, _panelBg, _goldCol, 1.8f);
 
-        // Header zone name
-        Rect hdr = new Rect(card.x + 4f, card.y + 3f, card.width - 8f, 20f);
-        GUI.Label(hdr, ShortZoneLabel(zoneManager.CurrentZone), _hdrStyle);
+        // Header strip
+        Rect hdrBar = new Rect(card.x + 2f, card.y + 2f, card.width - 4f, 22f);
+        GUI.DrawTexture(hdrBar, _headerBg);
+        GUI.Label(hdrBar, ShortZoneLabel(zoneManager.CurrentZone), _hdrStyle);
 
-        // Map viewport
-        Rect mapRect = new Rect(card.x + 6f, card.y + 24f, card.width - 12f, 140f);
-        DrawMapViewport(mapRect, showLegendDots: true);
+        // Crisp aspect-ratio-preserved radar viewport
+        Rect mapRect = new Rect(card.x + 6f, card.y + 26f, card.width - 12f, 138f);
+        DrawMapViewport(_activeMapData, mapRect, showPlayer: true, interactivePanZoom: false);
 
-        // Footer button / tap target
+        // Cardinal North badge ("B") pinned top-center of radar
+        Rect nBadge = new Rect(mapRect.center.x - 9f, mapRect.y + 3f, 18f, 15f);
+        DrawBordered(nBadge, _headerBg, _goldCol, 1f);
+        GUI.Label(nBadge, "B", _tinyStyle);
+
+        // Bottom tap hint
         Rect foot = new Rect(card.x + 6f, mapRect.yMax + 3f, card.width - 12f, 19f);
-        GUI.Label(foot, "[M] Bản đồ thế giới", _tinyStyle);
+        GUI.Label(foot, MobileControls25D.IsVisible ? "Chạm mở Bản đồ" : "Bản đồ [M]", _tinyStyle);
 
         if (GUI.Button(card, GUIContent.none, GUIStyle.none))
         {
@@ -743,85 +959,655 @@ public class GameMiniMap25D : MonoBehaviour
     private void DrawExpandedMapOverlay(float vw, float vh)
     {
         // Dim scrim
-        GUI.color = new Color(0f, 0f, 0f, 0.72f);
+        GUI.color = new Color(0.02f, 0.03f, 0.06f, 0.78f);
         GUI.DrawTexture(new Rect(0f, 0f, vw, vh), _whiteTex);
         GUI.color = Color.white;
 
-        float pw = Mathf.Min(960f, vw - 28f);
-        float ph = Mathf.Min(600f, vh - 28f);
+        float margin = vw < 680f ? 8f : 18f;
+        float pw = Mathf.Min(1100f, vw - margin * 2f);
+        float ph = Mathf.Min(680f, vh - margin * 2f);
         Rect panel = new Rect((vw - pw) * 0.5f, (vh - ph) * 0.5f, pw, ph);
-        DrawBordered(panel, _panelBg, _goldCol, 2.2f);
+        DrawBordered(panel, _panelBg, _goldCol, 2f);
 
-        // Title bar & tabs
-        GUI.Label(new Rect(panel.x + 16f, panel.y + 10f, 260f, 30f), "BẢN ĐỒ THẾ GIỚI", _titleStyle);
+        // Responsive Header Bar (zero overlap even on narrow mobile widths!)
+        float headerH = 52f;
+        Rect header = new Rect(panel.x + 2f, panel.y + 2f, panel.width - 4f, headerH);
+        GUI.DrawTexture(header, _headerBg);
+        GUI.DrawTexture(new Rect(header.x, header.yMax - 1f, header.width, 1f), _borderCol);
 
-        Rect tab1 = new Rect(panel.x + 250f, panel.y + 10f, 168f, 30f);
-        Rect tab2 = new Rect(tab1.xMax + 8f, panel.y + 10f, 168f, 30f);
-        if (GUI.Button(tab1, "Khu vực hiện tại", _activeTab == MapTab.CurrentZone ? _btnActiveStyle : _btnStyle))
-            _activeTab = MapTab.CurrentZone;
-        if (GUI.Button(tab2, "Toàn thế giới (28)", _activeTab == MapTab.WorldAtlas ? _btnActiveStyle : _btnStyle))
-            _activeTab = MapTab.WorldAtlas;
-
-        if (GUI.Button(new Rect(panel.xMax - 88f, panel.y + 10f, 74f, 30f), "Đóng [M]", _btnStyle))
+        float closeW = vw < 680f ? 76f : 96f;
+        Rect closeBtn = new Rect(panel.xMax - closeW - 10f, panel.y + 9f, closeW, 34f);
+        if (GUI.Button(closeBtn, vw < 680f ? "Đóng" : "Đóng [M]", _btnStyle))
         {
             CloseMap();
             return;
         }
 
-        Rect body = new Rect(panel.x + 14f, panel.y + 50f, panel.width - 28f, panel.height - 64f);
-        if (_activeTab == MapTab.CurrentZone)
+        if (_viewingRegionPreview)
+        {
+            float backW = vw < 680f ? 96f : 138f;
+            Rect backBtn = new Rect(panel.x + 10f, panel.y + 9f, backW, 34f);
+            if (GUI.Button(backBtn, vw < 680f ? "← Thế giới" : "← Về Thế giới", _btnStyle))
+            {
+                _viewingRegionPreview = false;
+                _viewZoom = 1f;
+                _viewPanOffset = Vector2.zero;
+            }
+            string pTitle = ZoneTransitionManager25D.GetZoneDisplayName(_previewZone);
+            GUI.Label(new Rect(backBtn.xMax + 10f, panel.y + 9f, closeBtn.x - backBtn.xMax - 20f, 34f), pTitle, _titleStyle);
+        }
+        else
+        {
+            float tabW = Mathf.Clamp((closeBtn.x - (panel.x + 20f) - 10f) * 0.5f, 110f, 195f);
+            Rect tab1 = new Rect(panel.x + 10f, panel.y + 9f, tabW, 34f);
+            Rect tab2 = new Rect(tab1.xMax + 8f, panel.y + 9f, tabW, 34f);
+            if (GUI.Button(tab1, vw < 620f ? "Hiện tại" : "Khu vực hiện tại", _activeTab == MapTab.CurrentZone ? _btnActiveStyle : _btnStyle))
+            {
+                _activeTab = MapTab.CurrentZone;
+                _viewZoom = 1f;
+                _viewPanOffset = Vector2.zero;
+            }
+            if (GUI.Button(tab2, $"Thế giới ({WorldNodes.Length})", _activeTab == MapTab.WorldAtlas ? _btnActiveStyle : _btnStyle))
+            {
+                _activeTab = MapTab.WorldAtlas;
+            }
+        }
+
+        Rect body = new Rect(panel.x + 12f, panel.y + headerH + 10f, panel.width - 24f, panel.height - headerH - 22f);
+        if (_viewingRegionPreview)
+            DrawRegionPreviewTab(body);
+        else if (_activeTab == MapTab.CurrentZone)
             DrawCurrentZoneTab(body);
         else
             DrawWorldAtlasTab(body);
+
+        // Tap outside panel to close
+        Event ev = Event.current;
+        if (ev != null && ev.type == EventType.MouseDown && !panel.Contains(ev.mousePosition))
+        {
+            CloseMap();
+            ev.Use();
+        }
     }
 
     private void DrawCurrentZoneTab(Rect body)
     {
-        float sideW = Mathf.Clamp(body.width * 0.28f, 195f, 240f);
-        Rect mapRect = new Rect(body.x, body.y, body.width - sideW - 12f, body.height);
-        DrawMapViewport(mapRect, showLegendDots: true);
-
-        Rect side = new Rect(mapRect.xMax + 12f, body.y, sideW, body.height);
-        DrawBordered(side, _mapBg, _borderCol, 1.5f);
-
-        float x = side.x + 12f;
-        float w = side.width - 24f;
-        float y = side.y + 12f;
-
-        GUI.Label(new Rect(x, y, w, 24f), zoneManager.CurrentZoneLabel, _titleStyle);
-        y += 28f;
-        string worldTxt = zoneManager.IsInFantasia ? "Thế giới: Fantasia" : "Thế giới: Thực";
-        GUI.Label(new Rect(x, y, w, 20f), worldTxt, _smallStyle);
-        y += 22f;
-        Vector2 lp = playerMover.transform.localPosition;
-        GUI.Label(new Rect(x, y, w, 20f), $"Tọa độ: ({lp.x:F1}, {lp.y:F1})", _smallStyle);
-        y += 28f;
-
-        int nNpc = 0, nComp = 0, nEnemy = 0;
-        for (int i = 0; i < _dynamicDots.Count; i++)
+        bool sideBySide = body.width >= 660f;
+        Rect mapRect, sideRect;
+        if (sideBySide)
         {
-            EntityDot d = _dynamicDots[i];
-            if (d.isDiamond) continue;
-            if (d.color.r > 0.85f && d.color.g < 0.4f) nEnemy++;
-            else if (d.color.b > 0.9f) nComp++;
-            else nNpc++;
+            float sideW = Mathf.Clamp(body.width * 0.28f, 200f, 250f);
+            mapRect = new Rect(body.x, body.y, body.width - sideW - 12f, body.height);
+            sideRect = new Rect(mapRect.xMax + 12f, body.y, sideW, body.height);
+        }
+        else
+        {
+            float sideH = 190f;
+            mapRect = new Rect(body.x, body.y, body.width, body.height - sideH - 10f);
+            sideRect = new Rect(body.x, mapRect.yMax + 10f, body.width, sideH);
         }
 
-        GUI.Label(new Rect(x, y, w, 20f), $"• Cổng / Lối ra: {_gateLocalPositions.Count}", _smallStyle); y += 20f;
-        GUI.Label(new Rect(x, y, w, 20f), $"• NPC / Thương nhân: {nNpc}", _smallStyle); y += 20f;
-        GUI.Label(new Rect(x, y, w, 20f), $"• Đồng hành: {nComp}", _smallStyle); y += 20f;
-        GUI.Label(new Rect(x, y, w, 20f), $"• Quái vật / Boss: {nEnemy}", _smallStyle); y += 30f;
+        DrawMapViewport(_activeMapData, mapRect, showPlayer: true, interactivePanZoom: true);
+        DrawZoomControls(mapRect);
 
-        GUI.Label(new Rect(x, y, w, 20f), "CHÚ GIẢI", _hdrStyle); y += 24f;
-        DrawLegendRow(x, y, w, new Color(1f, 0.88f, 0.25f, 1f), "Nhân vật chính (bạn)", false); y += 21f;
-        DrawLegendRow(x, y, w, new Color(0.30f, 0.92f, 0.98f, 1f), "Đồng hành chiến đấu", false); y += 21f;
-        DrawLegendRow(x, y, w, new Color(0.32f, 0.88f, 0.56f, 1f), "NPC / Cư dân / Shop", false); y += 21f;
-        DrawLegendRow(x, y, w, new Color(0.95f, 0.30f, 0.24f, 1f), "Quái vật / Boss", false); y += 21f;
-        DrawLegendRow(x, y, w, new Color(0.98f, 0.78f, 0.28f, 1f), "Cổng / Cửa chuyển map", true);
+        DrawBordered(sideRect, _cardBg, _borderCol, 1.4f);
+        float x = sideRect.x + 12f;
+        float w = sideRect.width - 24f;
+        float y = sideRect.y + 10f;
 
-        Rect atlasBtn = new Rect(x, side.yMax - 44f, w, 32f);
-        if (GUI.Button(atlasBtn, "Xem Toàn thế giới →", _btnActiveStyle))
+        GUI.Label(new Rect(x, y, w, 24f), zoneManager.CurrentZoneLabel, _titleStyle); y += 26f;
+        Vector2 lp = playerMover.transform.localPosition;
+        string worldTxt = zoneManager.IsInFantasia ? "Fantasia" : "Thế giới thực";
+        GUI.Label(new Rect(x, y, w, 18f), $"{worldTxt}  •  ({lp.x:F1}, {lp.y:F1})", _mutedStyle); y += 22f;
+
+        if (_activeMapData != null)
+        {
+            string statsTxt = sideBySide
+                ? $"Cổng: {_activeMapData.gateCount}\nNPC / Shop: {_activeMapData.npcCount}\nĐồng hành: {_activeMapData.compCount}\nQuái / Boss: {_activeMapData.enemyCount}"
+                : $"Cổng: {_activeMapData.gateCount}  •  NPC: {_activeMapData.npcCount}  •  Đồng hành: {_activeMapData.compCount}  •  Quái: {_activeMapData.enemyCount}";
+            float sh = sideBySide ? 76f : 22f;
+            GUI.Label(new Rect(x, y, w, sh), statsTxt, _smallStyle);
+            y += sh + 6f;
+        }
+
+        if (sideBySide)
+        {
+            GUI.Label(new Rect(x, y, w, 18f), "CHÚ GIẢI", _sectionStyle); y += 22f;
+            DrawLegendRow(x, y, w, new Color(1f, 0.90f, 0.28f), "Vị trí của bạn", false); y += 20f;
+            DrawLegendRow(x, y, w, new Color(0.30f, 0.92f, 1.0f), "Đồng hành", false); y += 20f;
+            DrawLegendRow(x, y, w, new Color(0.28f, 0.90f, 0.54f), "NPC / Thương nhân", false); y += 20f;
+            DrawLegendRow(x, y, w, new Color(0.95f, 0.30f, 0.24f), "Quái vật / Boss", false); y += 20f;
+            DrawLegendRow(x, y, w, new Color(0.98f, 0.78f, 0.28f), "Cổng / Lối ra", true);
+        }
+
+        Rect atlasBtn = new Rect(x, sideRect.yMax - 44f, w, 34f);
+        if (GUI.Button(atlasBtn, "Mở Bản đồ Thế giới →", _btnGoldStyle))
             _activeTab = MapTab.WorldAtlas;
+    }
+
+    private void DrawWorldAtlasTab(Rect body)
+    {
+        int realCount = 0, fanCount = 0;
+        for (int i = 0; i < WorldNodes.Length; i++)
+        {
+            if (WorldNodes[i].isFantasia) fanCount++;
+            else realCount++;
+        }
+
+        // Responsive filter + layout mode bar (big touch-friendly buttons!)
+        float barH = 34f;
+        bool compact = body.width < 660f;
+        float fx = body.x;
+        float fAllW = compact ? 86f : 108f;
+        float fRealW = compact ? 82f : 124f;
+        float fFanW = compact ? 88f : 114f;
+        if (GUI.Button(new Rect(fx, body.y, fAllW, barH), $"Tất cả ({WorldNodes.Length})", _atlasFilter == AtlasFilter.All ? _btnActiveStyle : _btnStyle)) _atlasFilter = AtlasFilter.All;
+        fx += fAllW + 6f;
+        if (GUI.Button(new Rect(fx, body.y, fRealW, barH), compact ? $"Thực ({realCount})" : $"Thế giới thực ({realCount})", _atlasFilter == AtlasFilter.RealWorld ? _btnActiveStyle : _btnStyle)) _atlasFilter = AtlasFilter.RealWorld;
+        fx += fRealW + 6f;
+        if (GUI.Button(new Rect(fx, body.y, fFanW, barH), $"Fantasia ({fanCount})", _atlasFilter == AtlasFilter.Fantasia ? _btnActiveStyle : _btnStyle)) _atlasFilter = AtlasFilter.Fantasia;
+
+        float modeW = compact ? 66f : 96f;
+        Rect mGraph = new Rect(body.xMax - modeW, body.y, modeW, barH);
+        Rect mCards = new Rect(mGraph.x - modeW - 6f, body.y, modeW, barH);
+        if (GUI.Button(mCards, compact ? "Thẻ" : "Thẻ vùng", _atlasMode == AtlasLayoutMode.Cards ? _btnActiveStyle : _btnStyle)) _atlasMode = AtlasLayoutMode.Cards;
+        if (GUI.Button(mGraph, compact ? "Sơ đồ" : "Sơ đồ nối", _atlasMode == AtlasLayoutMode.Graph ? _btnActiveStyle : _btnStyle)) _atlasMode = AtlasLayoutMode.Graph;
+
+        // Subtle helper cue
+        float hintY = body.y + barH + 6f;
+        GUI.Label(new Rect(body.x, hintY, body.width, 18f),
+            "Chạm / nhấn vào bất kỳ vùng đất nào để mở xem bản đồ chi tiết & dịch chuyển.", _mutedStyle);
+
+        Rect canvas = new Rect(body.x, hintY + 22f, body.width, body.yMax - (hintY + 22f));
+        if (_atlasMode == AtlasLayoutMode.Cards)
+            DrawAtlasCardGrid(canvas);
+        else
+            DrawAtlasNodeGraph(canvas);
+    }
+
+    private void DrawAtlasCardGrid(Rect canvas)
+    {
+        DrawBordered(canvas, _mapBg, _borderCol, 1.4f);
+
+        float pad = 10f;
+        float viewW = canvas.width - 18f;
+        int cols = viewW >= 880f ? 4 : (viewW >= 610f ? 3 : (viewW >= 360f ? 2 : 1));
+        float gap = 10f;
+        float cardW = (viewW - pad * 2f - gap * (cols - 1)) / cols;
+        float cardH = 88f;
+
+        // Partition visible nodes by realm
+        List<AtlasNode> realList = new List<AtlasNode>();
+        List<AtlasNode> fanList = new List<AtlasNode>();
+        for (int i = 0; i < WorldNodes.Length; i++)
+        {
+            if (_atlasFilter != AtlasFilter.Fantasia && !WorldNodes[i].isFantasia) realList.Add(WorldNodes[i]);
+            if (_atlasFilter != AtlasFilter.RealWorld && WorldNodes[i].isFantasia) fanList.Add(WorldNodes[i]);
+        }
+
+        float totalH = pad;
+        if (realList.Count > 0)
+        {
+            int rows = Mathf.CeilToInt(realList.Count / (float)cols);
+            totalH += 28f + rows * cardH + Mathf.Max(0, rows - 1) * gap + 14f;
+        }
+        if (fanList.Count > 0)
+        {
+            int rows = Mathf.CeilToInt(fanList.Count / (float)cols);
+            totalH += 28f + rows * cardH + Mathf.Max(0, rows - 1) * gap + pad;
+        }
+
+        // Support smooth touch/drag scrolling inside ScrollView
+        HandleDragScroll(canvas, ref _cardScroll, totalH);
+
+        _cardScroll = GUI.BeginScrollView(canvas, _cardScroll, new Rect(0f, 0f, viewW, Mathf.Max(canvas.height, totalH)));
+        float cy = pad;
+        bool allowContents = GameSaveSystem25D.IsAllowContentsEnabled;
+        ZoneTransitionManager25D.ActiveZone curZone = zoneManager.CurrentZone;
+
+        if (realList.Count > 0)
+        {
+            GUI.Label(new Rect(pad, cy, viewW - pad * 2f, 22f), $"THẾ GIỚI THỰC ({realList.Count} khu vực)", _sectionStyle);
+            cy += 28f;
+            cy = DrawCardGroup(realList, pad, cy, cardW, cardH, gap, cols, curZone, allowContents) + 14f;
+        }
+        if (fanList.Count > 0)
+        {
+            GUI.Label(new Rect(pad, cy, viewW - pad * 2f, 22f), $"THẾ GIỚI FANTASIA ({fanList.Count} vùng đất)", _sectionStyle);
+            cy += 28f;
+            DrawCardGroup(fanList, pad, cy, cardW, cardH, gap, cols, curZone, allowContents);
+        }
+
+        GUI.EndScrollView();
+    }
+
+    private float DrawCardGroup(List<AtlasNode> list, float padX, float startY, float cardW, float cardH, float gap, int cols,
+        ZoneTransitionManager25D.ActiveZone curZone, bool allowContents)
+    {
+        for (int i = 0; i < list.Count; i++)
+        {
+            AtlasNode n = list[i];
+            int r = i / cols;
+            int c = i % cols;
+            Rect cr = new Rect(padX + c * (cardW + gap), startY + r * (cardH + gap), cardW, cardH);
+
+            bool isCur = n.zone == curZone;
+            bool isLocked = ZoneTransitionManager25D.IsContentGatedZone(n.zone) && !allowContents;
+            bool hovering = Event.current != null && cr.Contains(Event.current.mousePosition);
+
+            Texture2D fill = isLocked ? _lockedBg : (isCur ? _cardSelBg : (hovering ? _btnBg : _cardBg));
+            Texture2D border = isCur ? _goldCol : (hovering ? _cyanCol : _borderCol);
+            DrawBordered(cr, fill, border, isCur ? 2f : 1.2f);
+
+            // Color-coded biome accent bar along left edge
+            Color prev = GUI.color;
+            GUI.color = GetBiomeGroundColor(n.zone);
+            GUI.DrawTexture(new Rect(cr.x + 2f, cr.y + 2f, 7f, cr.height - 4f), _whiteTex);
+            GUI.color = prev;
+
+            float tx = cr.x + 15f;
+            float tw = cr.width - 22f;
+
+            // Title + Status pill
+            GUI.Label(new Rect(tx, cr.y + 7f, tw - 62f, 22f), n.shortName, _nodeStyle);
+            string badge = isCur ? "Ở ĐÂY" : (isLocked ? "KHÓA" : "XEM >");
+            Rect br = new Rect(cr.xMax - 64f, cr.y + 8f, 56f, 18f);
+            DrawBordered(br, isCur ? _btnGoldBg : (isLocked ? _lockedBg : _headerBg), isCur ? _goldCol : (isLocked ? _crimsonCol : _cyanCol), 1f);
+            GUI.Label(br, badge, _badgeStyle);
+
+            // Short description (2 lines max)
+            GUI.Label(new Rect(tx, cr.y + 32f, tw, 34f), n.desc, _mutedStyle);
+
+            // Footer tag: size + neighbors count
+            int links = CountNeighbors(n.zone);
+            string foot = links > 0 ? $"{n.sizeTag}  •  {links} lối nối" : $"{n.sizeTag}  •  Dịch chuyển [TP]";
+            GUI.Label(new Rect(tx, cr.yMax - 20f, tw, 16f), foot, _tinyStyle);
+
+            if (GUI.Button(cr, GUIContent.none, GUIStyle.none) && !_isDraggingScroll)
+            {
+                OpenRegionPreview(n.zone);
+            }
+        }
+        int totalRows = Mathf.CeilToInt(list.Count / (float)cols);
+        return startY + totalRows * cardH + Mathf.Max(0, totalRows - 1) * gap;
+    }
+
+    private void DrawAtlasNodeGraph(Rect canvas)
+    {
+        DrawBordered(canvas, _mapBg, _borderCol, 1.4f);
+
+        float contentW = _atlasFilter == AtlasFilter.All ? GraphCanvasW : 720f;
+        float contentH = GraphCanvasH;
+        // Center horizontally if viewport is wider than graph
+        if (canvas.width > contentW) contentW = canvas.width - 18f;
+
+        HandleDragScroll(canvas, ref _graphScroll, contentH);
+
+        _graphScroll = GUI.BeginScrollView(canvas, _graphScroll, new Rect(0f, 0f, contentW, contentH));
+
+        // Realm region frames
+        if (_atlasFilter == AtlasFilter.All)
+        {
+            Color prev = GUI.color;
+            GUI.color = new Color(0.12f, 0.22f, 0.34f, 0.45f);
+            GUI.DrawTexture(new Rect(18f, 16f, 470f, contentH - 32f), _whiteTex);
+            GUI.color = new Color(0.24f, 0.17f, 0.12f, 0.45f);
+            GUI.DrawTexture(new Rect(516f, 16f, 646f, contentH - 32f), _whiteTex);
+            GUI.color = prev;
+            GUI.Label(new Rect(34f, 24f, 300f, 22f), "THẾ GIỚI THỰC (15)", _sectionStyle);
+            GUI.Label(new Rect(532f, 24f, 300f, 22f), "THẾ GIỚI FANTASIA (24)", _sectionStyle);
+        }
+
+        // Draw edges cleanly behind nodes
+        for (int i = 0; i < WorldEdges.Length; i++)
+        {
+            AtlasEdge e = WorldEdges[i];
+            if (!TryGetNode(e.a, out AtlasNode na) || !TryGetNode(e.b, out AtlasNode nb)) continue;
+            if (!NodeMatchesFilter(na) || !NodeMatchesFilter(nb)) continue;
+            Vector2 pa = GraphPosForFilter(na, contentW);
+            Vector2 pb = GraphPosForFilter(nb, contentW);
+            Color lc = e.isPortal
+                ? new Color(0.96f, 0.74f, 0.26f, 0.85f)
+                : (na.isFantasia ? new Color(0.84f, 0.66f, 0.42f, 0.72f) : new Color(0.42f, 0.76f, 0.96f, 0.72f));
+            DrawLine(pa, pb, e.isPortal ? 3.0f : 2.0f, lc);
+        }
+
+        bool allowContents = GameSaveSystem25D.IsAllowContentsEnabled;
+        ZoneTransitionManager25D.ActiveZone curZone = zoneManager.CurrentZone;
+        const float nw = 128f;
+        const float nh = 40f;
+
+        for (int i = 0; i < WorldNodes.Length; i++)
+        {
+            AtlasNode n = WorldNodes[i];
+            if (!NodeMatchesFilter(n)) continue;
+            Vector2 c = GraphPosForFilter(n, contentW);
+            Rect nr = new Rect(c.x - nw * 0.5f, c.y - nh * 0.5f, nw, nh);
+
+            bool isCur = n.zone == curZone;
+            bool isLocked = ZoneTransitionManager25D.IsContentGatedZone(n.zone) && !allowContents;
+            bool hovering = Event.current != null && nr.Contains(Event.current.mousePosition);
+
+            Texture2D fill = isLocked ? _lockedBg : (isCur ? _cardSelBg : (hovering ? _btnBg : _panelBg));
+            Texture2D border = isCur ? _goldCol : (hovering ? _cyanCol : _borderCol);
+            DrawBordered(nr, fill, border, isCur ? 2.4f : 1.2f);
+
+            // Tiny biome dot stripe left
+            Color prev = GUI.color;
+            GUI.color = GetBiomeGroundColor(n.zone);
+            GUI.DrawTexture(new Rect(nr.x + 2f, nr.y + 2f, 5f, nr.height - 4f), _whiteTex);
+            GUI.color = prev;
+
+            string lbl = isCur ? $"[O] {n.shortName}" : (isLocked ? $"[K] {n.shortName}" : n.shortName);
+            GUI.Label(new Rect(nr.x + 8f, nr.y + 2f, nr.width - 12f, nr.height - 4f), lbl, _nodeStyle);
+
+            if (GUI.Button(nr, GUIContent.none, GUIStyle.none) && !_isDraggingScroll)
+            {
+                OpenRegionPreview(n.zone);
+            }
+        }
+
+        GUI.EndScrollView();
+    }
+
+    private Vector2 GraphPosForFilter(AtlasNode n, float contentW)
+    {
+        if (_atlasFilter == AtlasFilter.All) return n.graphPos;
+        if (_atlasFilter == AtlasFilter.RealWorld)
+        {
+            float x = Mathf.Lerp(95f, contentW - 95f, Mathf.InverseLerp(80f, 440f, n.graphPos.x));
+            return new Vector2(x, n.graphPos.y);
+        }
+        float fx = Mathf.Lerp(95f, contentW - 95f, Mathf.InverseLerp(580f, 1080f, n.graphPos.x));
+        return new Vector2(fx, n.graphPos.y);
+    }
+
+    private void DrawRegionPreviewTab(Rect body)
+    {
+        bool isCur = zoneManager.CurrentZone == _previewZone;
+        CachedMapData mapData = isCur ? _activeMapData : (_previewCache.TryGetValue(_previewZone, out var cached) ? cached : null);
+        if (mapData == null)
+        {
+            mapData = BakePreviewForZone(_previewZone);
+            _previewCache[_previewZone] = mapData;
+        }
+
+        bool sideBySide = body.width >= 680f;
+        Rect mapRect, infoRect;
+        if (sideBySide)
+        {
+            float infoW = Mathf.Clamp(body.width * 0.32f, 230f, 300f);
+            mapRect = new Rect(body.x, body.y, body.width - infoW - 12f, body.height);
+            infoRect = new Rect(mapRect.xMax + 12f, body.y, infoW, body.height);
+        }
+        else
+        {
+            float infoH = 228f;
+            mapRect = new Rect(body.x, body.y, body.width, body.height - infoH - 10f);
+            infoRect = new Rect(body.x, mapRect.yMax + 10f, body.width, infoH);
+        }
+
+        DrawMapViewport(mapData, mapRect, showPlayer: isCur, interactivePanZoom: true);
+        DrawZoomControls(mapRect);
+
+        if (mapData != null && !mapData.hasRealTerrain)
+        {
+            Rect notice = new Rect(mapRect.x + 12f, mapRect.yMax - 36f, Mathf.Min(360f, mapRect.width - 24f), 26f);
+            DrawBordered(notice, _headerBg, _goldCol, 1f);
+            GUI.Label(notice, "Sơ đồ mô phỏng — dịch chuyển để dựng địa hình thật", _tinyStyle);
+        }
+
+        // Info & Navigation Panel
+        DrawBordered(infoRect, _cardBg, _borderCol, 1.4f);
+        TryGetNode(_previewZone, out AtlasNode node);
+        bool locked = ZoneTransitionManager25D.IsContentGatedZone(_previewZone) && !GameSaveSystem25D.IsAllowContentsEnabled;
+
+        float x = infoRect.x + 12f;
+        float w = infoRect.width - 24f;
+        float y = infoRect.y + 10f;
+
+        GUI.Label(new Rect(x, y, w, 24f), ZoneTransitionManager25D.GetZoneDisplayName(_previewZone), _titleStyle); y += 26f;
+
+        string realm = node.isFantasia ? "Fantasia" : "Thế giới thực";
+        string status = isCur ? "ĐANG Ở ĐÂY" : (locked ? "CẦN ALLOW CONTENTS" : "MỞ SẴN");
+        GUI.Label(new Rect(x, y, w, 18f), $"{realm}  •  {node.sizeTag}  •  {status}", _sectionStyle); y += 22f;
+
+        GUI.Label(new Rect(x, y, w, sideBySide ? 54f : 36f), node.desc ?? "", _smallStyle);
+        y += sideBySide ? 58f : 40f;
+
+        // Stats strip
+        string counts = mapData != null
+            ? $"Cổng: {mapData.gateCount}  •  NPC: {mapData.npcCount}  •  Đ.Hành: {mapData.compCount}  •  Quái: {mapData.enemyCount}"
+            : "";
+        GUI.Label(new Rect(x, y, w, 20f), counts, _mutedStyle); y += 26f;
+
+        // Clickable Neighbor Region Chips ("Vùng liền kề")
+        List<ZoneTransitionManager25D.ActiveZone> neighbors = GetNeighbors(_previewZone);
+        if (neighbors.Count > 0)
+        {
+            GUI.Label(new Rect(x, y, w, 18f), "VÙNG LIỀN KỀ (chạm để xem)", _sectionStyle); y += 22f;
+            float cx = x;
+            float chipH = 28f;
+            float chipGap = 6f;
+            for (int i = 0; i < neighbors.Count; i++)
+            {
+                if (y + chipH > infoRect.yMax - 54f) break;
+                string label = ShortZoneLabel(neighbors[i]);
+                float chipW = Mathf.Min(w, Mathf.Max(82f, label.Length * 7.8f + 18f));
+                if (cx + chipW > x + w)
+                {
+                    cx = x;
+                    y += chipH + chipGap;
+                    if (y + chipH > infoRect.yMax - 54f) break;
+                }
+                if (GUI.Button(new Rect(cx, y, chipW, chipH), label, _btnStyle))
+                {
+                    OpenRegionPreview(neighbors[i]);
+                    return;
+                }
+                cx += chipW + chipGap;
+            }
+        }
+
+        // Primary Teleport Action Button pinned to bottom
+        Rect tpRect = new Rect(x, infoRect.yMax - 44f, w, 34f);
+        if (isCur)
+        {
+            bool prevEn = GUI.enabled;
+            GUI.enabled = false;
+            GUI.Button(tpRect, "Bạn đang ở khu vực này", _btnStyle);
+            GUI.enabled = prevEn;
+        }
+        else if (locked)
+        {
+            bool prevEn = GUI.enabled;
+            GUI.enabled = false;
+            GUI.Button(tpRect, "Đang khóa (bật Allow Contents)", _btnStyle);
+            GUI.enabled = prevEn;
+        }
+        else
+        {
+            if (GUI.Button(tpRect, "Dịch chuyển tới vùng này", _btnGoldStyle))
+            {
+                Vector2 dest = GetTeleportArrivalLocal(_previewZone);
+                string destName = ZoneTransitionManager25D.GetZoneDisplayName(_previewZone);
+                CloseMap();
+                zoneManager.TeleportTo(_previewZone, dest, PlayerSpriteAnimator25D.FacingDirection.SE, destName);
+            }
+        }
+    }
+
+    private void DrawZoomControls(Rect mapRect)
+    {
+        Rect bar = new Rect(mapRect.xMax - 122f, mapRect.y + 8f, 114f, 30f);
+        DrawBordered(bar, _panelBg, _borderCol, 1f);
+        if (GUI.Button(new Rect(bar.x + 3f, bar.y + 3f, 30f, 24f), "−", _btnStyle))
+        {
+            _viewZoom = Mathf.Max(1f, _viewZoom - 0.5f);
+            if (_viewZoom <= 1.01f) _viewPanOffset = Vector2.zero;
+        }
+        GUI.Label(new Rect(bar.x + 34f, bar.y + 3f, 44f, 24f), $"{_viewZoom:0.#}×", _tinyStyle);
+        if (GUI.Button(new Rect(bar.x + 80f, bar.y + 3f, 30f, 24f), "+", _btnStyle))
+        {
+            _viewZoom = Mathf.Min(3f, _viewZoom + 0.5f);
+        }
+    }
+
+    private void DrawMapViewport(CachedMapData data, Rect mapRect, bool showPlayer, bool interactivePanZoom, CachedMapData customData = null)
+    {
+        CachedMapData d = customData ?? data;
+        DrawBordered(mapRect, _mapBg, _borderCol, 1.2f);
+        if (d == null || d.tex == null) return;
+
+        // Handle drag pan when zoomed in
+        if (interactivePanZoom && _viewZoom > 1.01f)
+        {
+            Event ev = Event.current;
+            if (ev != null)
+            {
+                if (ev.type == EventType.MouseDown && mapRect.Contains(ev.mousePosition))
+                {
+                    _isDraggingView = true;
+                    _lastViewMousePos = ev.mousePosition;
+                }
+                else if (ev.type == EventType.MouseDrag && _isDraggingView)
+                {
+                    _viewPanOffset += (ev.mousePosition - _lastViewMousePos);
+                    _lastViewMousePos = ev.mousePosition;
+                    ev.Use();
+                }
+                else if (ev.type == EventType.MouseUp)
+                {
+                    _isDraggingView = false;
+                }
+            }
+        }
+
+        // Preserve REAL map aspect ratio (never stretch/squash streets!)
+        Rect inner = new Rect(mapRect.x + 4f, mapRect.y + 4f, mapRect.width - 8f, mapRect.height - 8f);
+        float mapAspect = Mathf.Max(0.25f, d.bounds.width / Mathf.Max(0.1f, d.bounds.height));
+        float viewAspect = inner.width / Mathf.Max(1f, inner.height);
+        float fitW, fitH;
+        if (mapAspect > viewAspect)
+        {
+            fitW = inner.width;
+            fitH = fitW / mapAspect;
+        }
+        else
+        {
+            fitH = inner.height;
+            fitW = fitH * mapAspect;
+        }
+
+        float z = interactivePanZoom ? _viewZoom : 1f;
+        float drawW = fitW * z;
+        float drawH = fitH * z;
+        float maxPanX = Mathf.Max(0f, (drawW - inner.width) * 0.5f + 24f);
+        float maxPanY = Mathf.Max(0f, (drawH - inner.height) * 0.5f + 24f);
+        if (interactivePanZoom)
+        {
+            _viewPanOffset.x = Mathf.Clamp(_viewPanOffset.x, -maxPanX, maxPanX);
+            _viewPanOffset.y = Mathf.Clamp(_viewPanOffset.y, -maxPanY, maxPanY);
+        }
+        Vector2 pan = interactivePanZoom ? _viewPanOffset : Vector2.zero;
+        Rect drawRect = new Rect(
+            inner.center.x - drawW * 0.5f + pan.x,
+            inner.center.y - drawH * 0.5f + pan.y,
+            drawW, drawH);
+
+        GUI.BeginGroup(inner);
+        Rect localDraw = new Rect(drawRect.x - inner.x, drawRect.y - inner.y, drawRect.width, drawRect.height);
+        GUI.DrawTexture(localDraw, d.tex, ScaleMode.StretchToFill);
+
+        // Draw entity dots
+        Color prev = GUI.color;
+        float dotScale = inner.width > 260f ? 1.45f : 0.95f;
+        for (int i = 0; i < d.dots.Count; i++)
+        {
+            EntityDot dot = d.dots[i];
+            Vector2 sp = LocalToRect(dot.localPos, d.bounds, localDraw);
+            float sz = dot.radius * 2f * dotScale;
+            GUI.color = dot.color;
+            GUI.DrawTexture(new Rect(sp.x - sz * 0.5f, sp.y - sz * 0.5f, sz, sz), dot.isDiamond ? _diamondTex : _circleTex);
+            if (dot.isBoss)
+            {
+                float ring = sz + 4f * dotScale;
+                GUI.color = new Color(1f, 0.90f, 0.35f, 0.90f);
+                GUI.DrawTexture(new Rect(sp.x - ring * 0.5f, sp.y - ring * 0.5f, ring, ring), _diamondTex);
+                GUI.color = dot.color;
+                GUI.DrawTexture(new Rect(sp.x - sz * 0.5f, sp.y - sz * 0.5f, sz, sz), _circleTex);
+            }
+        }
+
+        // Pulsing Player Arrow reflecting real facing direction
+        if (showPlayer && playerMover != null)
+        {
+            Vector2 pSp = LocalToRect(playerMover.transform.localPosition, d.bounds, localDraw);
+            float pulse = 1f + 0.22f * Mathf.Sin(Time.unscaledTime * 5f);
+            float halo = 13f * dotScale * pulse;
+            GUI.color = new Color(1f, 0.88f, 0.22f, 0.34f);
+            GUI.DrawTexture(new Rect(pSp.x - halo * 0.5f, pSp.y - halo * 0.5f, halo, halo), _circleTex);
+
+            float angle = FacingToAngleDeg(playerAnimator != null ? playerAnimator.CurrentFacing : PlayerSpriteAnimator25D.FacingDirection.SE);
+            float aSz = 11f * dotScale;
+            Matrix4x4 pm = GUI.matrix;
+            GUIUtility.RotateAroundPivot(angle, pSp);
+            GUI.color = new Color(0.08f, 0.08f, 0.12f, 1f);
+            GUI.DrawTexture(new Rect(pSp.x - (aSz + 3f) * 0.5f, pSp.y - (aSz + 3f) * 0.5f, aSz + 3f, aSz + 3f), _arrowTex);
+            GUI.color = new Color(1f, 0.92f, 0.28f, 1f);
+            GUI.DrawTexture(new Rect(pSp.x - aSz * 0.5f, pSp.y - aSz * 0.5f, aSz, aSz), _arrowTex);
+            GUI.matrix = pm;
+        }
+
+        GUI.color = prev;
+        GUI.EndGroup();
+    }
+
+    private void HandleDragScroll(Rect area, ref Vector2 scroll, float contentH)
+    {
+        Event ev = Event.current;
+        if (ev == null) return;
+        if (ev.type == EventType.MouseDown && area.Contains(ev.mousePosition))
+        {
+            _isDraggingScroll = false;
+            _lastDragMousePos = ev.mousePosition;
+        }
+        else if (ev.type == EventType.MouseDrag && area.Contains(ev.mousePosition))
+        {
+            Vector2 delta = ev.mousePosition - _lastDragMousePos;
+            if (delta.magnitude > 4f) _isDraggingScroll = true;
+            if (_isDraggingScroll)
+            {
+                scroll -= delta;
+                scroll.y = Mathf.Clamp(scroll.y, 0f, Mathf.Max(0f, contentH - area.height));
+                _lastDragMousePos = ev.mousePosition;
+                ev.Use();
+            }
+        }
+        else if (ev.type == EventType.MouseUp)
+        {
+            _isDraggingScroll = false;
+        }
+    }
+
+    private static float FacingToAngleDeg(PlayerSpriteAnimator25D.FacingDirection facing)
+    {
+        // Arrow texture points UP (0 deg = North)
+        switch (facing)
+        {
+            case PlayerSpriteAnimator25D.FacingDirection.NE: return 45f;
+            case PlayerSpriteAnimator25D.FacingDirection.SE: return 135f;
+            case PlayerSpriteAnimator25D.FacingDirection.SW: return 225f;
+            case PlayerSpriteAnimator25D.FacingDirection.NW: return 315f;
+            default: return 135f;
+        }
+    }
+
+    private static Vector2 LocalToRect(Vector2 localPos, Rect bounds, Rect r)
+    {
+        float u = Mathf.Clamp01((localPos.x - bounds.x) / Mathf.Max(0.01f, bounds.width));
+        float v = Mathf.Clamp01((localPos.y - bounds.y) / Mathf.Max(0.01f, bounds.height));
+        return new Vector2(r.x + u * r.width, r.yMax - v * r.height);
     }
 
     private void DrawLegendRow(float x, float y, float w, Color c, string text, bool diamond)
@@ -833,143 +1619,23 @@ public class GameMiniMap25D : MonoBehaviour
         GUI.Label(new Rect(x + 18f, y, w - 18f, 20f), text, _smallStyle);
     }
 
-    private void DrawMapViewport(Rect mapRect, bool showLegendDots)
+    private static List<ZoneTransitionManager25D.ActiveZone> GetNeighbors(ZoneTransitionManager25D.ActiveZone zone)
     {
-        DrawBordered(mapRect, _mapBg, _borderCol, 1f);
-        if (_zoneTex != null)
-        {
-            GUI.DrawTexture(mapRect, _zoneTex, ScaleMode.StretchToFill);
-        }
-
-        if (!showLegendDots) return;
-
-        // Draw entity dots
-        Color prev = GUI.color;
-        float dotScale = mapRect.width > 300f ? 1.55f : 1.0f;
-        for (int i = 0; i < _dynamicDots.Count; i++)
-        {
-            EntityDot d = _dynamicDots[i];
-            Vector2 sp = LocalToRect(d.localPos, mapRect);
-            float sz = d.radius * 2f * dotScale;
-            GUI.color = d.color;
-            GUI.DrawTexture(new Rect(sp.x - sz * 0.5f, sp.y - sz * 0.5f, sz, sz), d.isDiamond ? _diamondTex : _circleTex);
-            if (d.isBoss)
-            {
-                float ring = sz + 4f * dotScale;
-                GUI.color = new Color(1f, 0.90f, 0.35f, 0.85f);
-                GUI.DrawTexture(new Rect(sp.x - ring * 0.5f, sp.y - ring * 0.5f, ring, ring), _diamondTex);
-                GUI.color = d.color;
-                GUI.DrawTexture(new Rect(sp.x - sz * 0.5f, sp.y - sz * 0.5f, sz, sz), _circleTex);
-            }
-        }
-
-        // Pulsing player dot
-        Vector2 pSp = LocalToRect(playerMover.transform.localPosition, mapRect);
-        float pulse = 1f + 0.22f * Mathf.Sin(Time.unscaledTime * 5f);
-        float pOuter = 11f * dotScale * pulse;
-        float pInner = 6.5f * dotScale;
-        GUI.color = new Color(1f, 0.88f, 0.22f, 0.38f);
-        GUI.DrawTexture(new Rect(pSp.x - pOuter * 0.5f, pSp.y - pOuter * 0.5f, pOuter, pOuter), _circleTex);
-        GUI.color = new Color(0.10f, 0.10f, 0.12f, 1f);
-        GUI.DrawTexture(new Rect(pSp.x - (pInner + 2f) * 0.5f, pSp.y - (pInner + 2f) * 0.5f, pInner + 2f, pInner + 2f), _circleTex);
-        GUI.color = new Color(1f, 0.92f, 0.30f, 1f);
-        GUI.DrawTexture(new Rect(pSp.x - pInner * 0.5f, pSp.y - pInner * 0.5f, pInner, pInner), _circleTex);
-        GUI.color = prev;
-    }
-
-    private Vector2 LocalToRect(Vector2 localPos, Rect r)
-    {
-        float u = Mathf.Clamp01((localPos.x - _zoneLocalBounds.x) / Mathf.Max(0.01f, _zoneLocalBounds.width));
-        float v = Mathf.Clamp01((localPos.y - _zoneLocalBounds.y) / Mathf.Max(0.01f, _zoneLocalBounds.height));
-        return new Vector2(r.x + u * r.width, r.yMax - v * r.height);
-    }
-
-    private void DrawWorldAtlasTab(Rect body)
-    {
-        // Filter strip
-        Rect fAll = new Rect(body.x, body.y, 110f, 26f);
-        Rect fReal = new Rect(fAll.xMax + 6f, body.y, 130f, 26f);
-        Rect fFan = new Rect(fReal.xMax + 6f, body.y, 120f, 26f);
-        if (GUI.Button(fAll, "Tất cả (28)", _atlasFilter == AtlasFilter.All ? _btnActiveStyle : _btnStyle)) _atlasFilter = AtlasFilter.All;
-        if (GUI.Button(fReal, "Thế giới thực", _atlasFilter == AtlasFilter.RealWorld ? _btnActiveStyle : _btnStyle)) _atlasFilter = AtlasFilter.RealWorld;
-        if (GUI.Button(fFan, "Fantasia", _atlasFilter == AtlasFilter.Fantasia ? _btnActiveStyle : _btnStyle)) _atlasFilter = AtlasFilter.Fantasia;
-
-        float infoH = 82f;
-        Rect canvas = new Rect(body.x, body.y + 34f, body.width, body.height - infoH - 42f);
-        DrawBordered(canvas, _mapBg, _borderCol, 1.5f);
-
-        // Two realm backdrops when viewing All
-        if (_atlasFilter == AtlasFilter.All)
-        {
-            Rect leftBg = new Rect(canvas.x + 6f, canvas.y + 6f, canvas.width * 0.455f - 6f, canvas.height - 12f);
-            Rect rightBg = new Rect(canvas.x + canvas.width * 0.475f, canvas.y + 6f, canvas.width * 0.525f - 6f, canvas.height - 12f);
-            GUI.color = new Color(0.14f, 0.22f, 0.30f, 0.55f);
-            GUI.DrawTexture(leftBg, _whiteTex);
-            GUI.color = new Color(0.24f, 0.18f, 0.12f, 0.55f);
-            GUI.DrawTexture(rightBg, _whiteTex);
-            GUI.color = Color.white;
-            GUI.Label(new Rect(leftBg.x + 10f, leftBg.y + 6f, 220f, 20f), "THẾ GIỚI THỰC (12 MAP)", _hdrStyle);
-            GUI.Label(new Rect(rightBg.x + 10f, rightBg.y + 6f, 240f, 20f), "THẾ GIỚI FANTASIA (16 MAP)", _hdrStyle);
-        }
-
-        // Draw edges
+        List<ZoneTransitionManager25D.ActiveZone> list = new List<ZoneTransitionManager25D.ActiveZone>(6);
         for (int i = 0; i < WorldEdges.Length; i++)
         {
-            AtlasEdge e = WorldEdges[i];
-            if (!TryGetNode(e.a, out AtlasNode na) || !TryGetNode(e.b, out AtlasNode nb)) continue;
-            if (!NodeMatchesFilter(na) || !NodeMatchesFilter(nb)) continue;
-            Vector2 pa = NodeScreenPos(na, canvas);
-            Vector2 pb = NodeScreenPos(nb, canvas);
-            Color lc = e.isPortal
-                ? new Color(0.96f, 0.72f, 0.26f, 0.85f)
-                : (na.isFantasia ? new Color(0.86f, 0.68f, 0.42f, 0.65f) : new Color(0.42f, 0.74f, 0.96f, 0.65f));
-            DrawLine(pa, pb, e.isPortal ? 2.6f : 1.8f, lc);
+            if (WorldEdges[i].a == zone && !list.Contains(WorldEdges[i].b)) list.Add(WorldEdges[i].b);
+            else if (WorldEdges[i].b == zone && !list.Contains(WorldEdges[i].a)) list.Add(WorldEdges[i].a);
         }
+        return list;
+    }
 
-        // Draw clickable map nodes
-        bool allowContents = GameSaveSystem25D.IsAllowContentsEnabled;
-        ZoneTransitionManager25D.ActiveZone curZone = zoneManager.CurrentZone;
-        float nw = _atlasFilter == AtlasFilter.All ? Mathf.Clamp(canvas.width * 0.108f, 82f, 108f) : 124f;
-        float nh = _atlasFilter == AtlasFilter.All ? 28f : 34f;
-
-        for (int i = 0; i < WorldNodes.Length; i++)
-        {
-            AtlasNode n = WorldNodes[i];
-            if (!NodeMatchesFilter(n)) continue;
-            Vector2 center = NodeScreenPos(n, canvas);
-            Rect nr = new Rect(center.x - nw * 0.5f, center.y - nh * 0.5f, nw, nh);
-
-            bool isCur = n.zone == curZone;
-            bool isSel = n.zone == _selectedAtlasZone;
-            bool isLocked = ZoneTransitionManager25D.IsContentGatedZone(n.zone) && !allowContents;
-
-            Texture2D fill = isLocked ? _lockedBg : (isCur ? _btnActiveBg : _panelBg);
-            Texture2D border = isCur ? _goldCol : (isSel ? _whiteTex : _borderCol);
-            DrawBordered(nr, fill, border, isCur ? 2.5f : (isSel ? 2f : 1f));
-
-            string lbl = isLocked ? $"🔒 {n.shortName}" : n.shortName;
-            if (isCur) lbl = $"★ {lbl}";
-            GUI.Label(nr, lbl, _nodeStyle);
-            if (GUI.Button(nr, GUIContent.none, GUIStyle.none))
-            {
-                _selectedAtlasZone = n.zone;
-            }
-        }
-
-        // Selected node info bar
-        Rect info = new Rect(body.x, body.yMax - infoH, body.width, infoH);
-        DrawBordered(info, _mapBg, _goldCol, 1.5f);
-        if (TryGetNode(_selectedAtlasZone, out AtlasNode sel))
-        {
-            bool locked = ZoneTransitionManager25D.IsContentGatedZone(sel.zone) && !allowContents;
-            string status = locked
-                ? "  •  [🔒 Cần bật Allow Contents trong Cài đặt]"
-                : (sel.zone == curZone ? "  •  [★ VỊ TRÍ HIỆN TẠI]" : "  •  [Mở sẵn]");
-            GUI.Label(new Rect(info.x + 14f, info.y + 8f, info.width - 28f, 24f),
-                $"{ZoneTransitionManager25D.GetZoneDisplayName(sel.zone)}{status}", _titleStyle);
-            GUI.Label(new Rect(info.x + 14f, info.y + 34f, info.width - 28f, 20f), sel.desc, _smallStyle);
-            GUI.Label(new Rect(info.x + 14f, info.y + 55f, info.width - 28f, 20f), sel.linksText, _tinyStyle);
-        }
+    private static int CountNeighbors(ZoneTransitionManager25D.ActiveZone zone)
+    {
+        int n = 0;
+        for (int i = 0; i < WorldEdges.Length; i++)
+            if (WorldEdges[i].a == zone || WorldEdges[i].b == zone) n++;
+        return n;
     }
 
     private bool NodeMatchesFilter(AtlasNode n)
@@ -977,23 +1643,6 @@ public class GameMiniMap25D : MonoBehaviour
         if (_atlasFilter == AtlasFilter.RealWorld) return !n.isFantasia;
         if (_atlasFilter == AtlasFilter.Fantasia) return n.isFantasia;
         return true;
-    }
-
-    private Vector2 NodeScreenPos(AtlasNode n, Rect canvas)
-    {
-        float u = n.normPos.x;
-        float v = n.normPos.y;
-        if (_atlasFilter == AtlasFilter.RealWorld)
-        {
-            u = Mathf.InverseLerp(0.03f, 0.46f, u);
-            u = Mathf.Lerp(0.08f, 0.92f, u);
-        }
-        else if (_atlasFilter == AtlasFilter.Fantasia)
-        {
-            u = Mathf.InverseLerp(0.51f, 0.96f, u);
-            u = Mathf.Lerp(0.08f, 0.92f, u);
-        }
-        return new Vector2(canvas.x + 8f + u * (canvas.width - 16f), canvas.y + 28f + v * (canvas.height - 44f));
     }
 
     private static bool TryGetNode(ZoneTransitionManager25D.ActiveZone zone, out AtlasNode node)
@@ -1016,6 +1665,134 @@ public class GameMiniMap25D : MonoBehaviour
         return ZoneTransitionManager25D.GetZoneDisplayName(z);
     }
 
+    // ==================== BIOME PALETTE ====================
+    private static Color GetBiomeBaseBg(ZoneTransitionManager25D.ActiveZone z)
+    {
+        switch (z)
+        {
+            case ZoneTransitionManager25D.ActiveZone.FantasiaDemonRealm: return new Color(0.14f, 0.08f, 0.10f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaDragonCave: return new Color(0.16f, 0.07f, 0.05f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaSkeletonRealm: return new Color(0.10f, 0.14f, 0.16f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaIceForest:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaIceCity: return new Color(0.14f, 0.20f, 0.28f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaBrutalCity: return new Color(0.14f, 0.15f, 0.18f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaBeach: return new Color(0.10f, 0.36f, 0.58f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaChina: return new Color(0.18f, 0.14f, 0.10f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaDesert: return new Color(0.28f, 0.20f, 0.10f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaAmazon: return new Color(0.06f, 0.16f, 0.10f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaMinotaurCave: return new Color(0.08f, 0.10f, 0.12f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaReserveVault: return new Color(0.10f, 0.12f, 0.22f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.NightclubInterior: return new Color(0.10f, 0.06f, 0.18f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaCave: return new Color(0.08f, 0.12f, 0.19f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaJapan:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaMikoShrine: return new Color(0.24f, 0.18f, 0.22f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaNinjaVillage: return new Color(0.10f, 0.16f, 0.14f, 1f);
+            default: return new Color(0.08f, 0.11f, 0.15f, 1f);
+        }
+    }
+
+    private static Color GetBiomeGroundColor(ZoneTransitionManager25D.ActiveZone z)
+    {
+        switch (z)
+        {
+            case ZoneTransitionManager25D.ActiveZone.FantasiaJapan:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaMikoShrine: return new Color(0.86f, 0.62f, 0.72f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaDemonRealm: return new Color(0.42f, 0.22f, 0.26f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaDragonCave: return new Color(0.56f, 0.22f, 0.16f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaSkeletonRealm: return new Color(0.32f, 0.42f, 0.44f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaIceForest:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaIceCity: return new Color(0.76f, 0.88f, 0.96f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaBrutalCity: return new Color(0.54f, 0.56f, 0.60f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaBeach: return new Color(0.92f, 0.82f, 0.46f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaDesert: return new Color(0.92f, 0.74f, 0.36f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaAmazon: return new Color(0.24f, 0.54f, 0.26f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaMinotaurCave: return new Color(0.32f, 0.28f, 0.26f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaGarden: return new Color(0.42f, 0.72f, 0.34f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaChina: return new Color(0.38f, 0.60f, 0.32f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaVanXuan: return new Color(0.88f, 0.48f, 0.56f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaReserveVault: return new Color(0.70f, 0.76f, 0.90f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaNinjaVillage: return new Color(0.24f, 0.42f, 0.34f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaCave: return new Color(0.24f, 0.38f, 0.56f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaCity:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaArena: return new Color(0.76f, 0.68f, 0.48f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaPrison: return new Color(0.40f, 0.42f, 0.46f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaCastle:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaArenaKeep:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaArenaBasement:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaHouse: return new Color(0.58f, 0.46f, 0.34f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaForest:
+            case ZoneTransitionManager25D.ActiveZone.Park: return new Color(0.30f, 0.60f, 0.32f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.NightclubInterior: return new Color(0.54f, 0.24f, 0.78f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.GoldShop: return new Color(0.92f, 0.74f, 0.28f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.HospitalInterior: return new Color(0.78f, 0.88f, 0.94f, 1f);
+            default: return new Color(0.40f, 0.52f, 0.66f, 1f);
+        }
+    }
+
+    private static Color GetBiomePathColor(ZoneTransitionManager25D.ActiveZone z)
+    {
+        switch (z)
+        {
+            case ZoneTransitionManager25D.ActiveZone.FantasiaDemonRealm: return new Color(0.46f, 0.34f, 0.38f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaSkeletonRealm: return new Color(0.48f, 0.52f, 0.54f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaIceForest:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaIceCity: return new Color(0.68f, 0.78f, 0.88f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaBrutalCity: return new Color(0.30f, 0.32f, 0.35f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaBeach: return new Color(0.76f, 0.62f, 0.42f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaChina: return new Color(0.84f, 0.78f, 0.62f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaDesert: return new Color(0.82f, 0.68f, 0.44f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaAmazon: return new Color(0.62f, 0.50f, 0.32f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaMinotaurCave: return new Color(0.56f, 0.50f, 0.44f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaGarden: return new Color(0.84f, 0.74f, 0.52f, 1f);
+            default: return new Color(0.72f, 0.68f, 0.58f, 1f);
+        }
+    }
+
+    private static Color GetBiomeWaterColor(ZoneTransitionManager25D.ActiveZone z)
+    {
+        switch (z)
+        {
+            case ZoneTransitionManager25D.ActiveZone.FantasiaDemonRealm:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaDragonCave: return new Color(0.92f, 0.34f, 0.14f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaAmazon: return new Color(0.14f, 0.60f, 0.62f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaMinotaurCave: return new Color(0.16f, 0.36f, 0.44f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaBeach: return new Color(0.18f, 0.76f, 0.86f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaGarden: return new Color(0.24f, 0.72f, 0.76f, 1f);
+            default: return new Color(0.24f, 0.58f, 0.82f, 1f);
+        }
+    }
+
+    private static Color GetBiomeTreeColor(ZoneTransitionManager25D.ActiveZone z)
+    {
+        switch (z)
+        {
+            case ZoneTransitionManager25D.ActiveZone.FantasiaJapan:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaMikoShrine: return new Color(0.92f, 0.48f, 0.62f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaDemonRealm: return new Color(0.66f, 0.18f, 0.24f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaIceForest:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaIceCity: return new Color(0.92f, 0.96f, 1.0f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaChina: return new Color(0.92f, 0.72f, 0.18f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaAmazon: return new Color(0.12f, 0.36f, 0.16f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaGarden: return new Color(0.22f, 0.54f, 0.22f, 1f);
+            default: return new Color(0.18f, 0.40f, 0.20f, 1f);
+        }
+    }
+
+    private static Color GetBiomeStructureColor(ZoneTransitionManager25D.ActiveZone z)
+    {
+        switch (z)
+        {
+            case ZoneTransitionManager25D.ActiveZone.FantasiaJapan:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaMikoShrine: return new Color(0.84f, 0.26f, 0.22f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaAmazon: return new Color(0.62f, 0.68f, 0.50f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaChina: return new Color(0.84f, 0.24f, 0.18f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaDesert: return new Color(0.92f, 0.74f, 0.28f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaGarden: return new Color(0.76f, 0.56f, 0.30f, 1f);
+            default: return new Color(0.86f, 0.68f, 0.42f, 1f);
+        }
+    }
+
+    // ==================== HELPERS & STYLES ====================
     private void DrawLine(Vector2 a, Vector2 b, float thickness, Color color)
     {
         Matrix4x4 prevM = GUI.matrix;
@@ -1037,16 +1814,24 @@ public class GameMiniMap25D : MonoBehaviour
 
     private void BuildTextures()
     {
-        _panelBg = MakeTex(new Color(0.09f, 0.11f, 0.16f, 0.94f));
-        _mapBg = MakeTex(new Color(0.06f, 0.08f, 0.12f, 0.96f));
-        _borderCol = MakeTex(new Color(0.32f, 0.37f, 0.46f, 1f));
-        _goldCol = MakeTex(new Color(0.90f, 0.72f, 0.34f, 1f));
-        _btnBg = MakeTex(new Color(0.18f, 0.22f, 0.30f, 1f));
-        _btnActiveBg = MakeTex(new Color(0.36f, 0.30f, 0.16f, 1f));
-        _lockedBg = MakeTex(new Color(0.28f, 0.14f, 0.16f, 1f));
+        _panelBg = MakeTex(new Color(0.08f, 0.10f, 0.15f, 0.96f));
+        _headerBg = MakeTex(new Color(0.12f, 0.15f, 0.22f, 1f));
+        _cardBg = MakeTex(new Color(0.12f, 0.15f, 0.21f, 0.98f));
+        _cardSelBg = MakeTex(new Color(0.32f, 0.26f, 0.13f, 1f));
+        _mapBg = MakeTex(new Color(0.06f, 0.08f, 0.12f, 0.98f));
+        _borderCol = MakeTex(new Color(0.30f, 0.35f, 0.44f, 1f));
+        _goldCol = MakeTex(new Color(0.92f, 0.74f, 0.34f, 1f));
+        _cyanCol = MakeTex(new Color(0.38f, 0.86f, 0.98f, 1f));
+        _emeraldCol = MakeTex(new Color(0.28f, 0.82f, 0.52f, 1f));
+        _crimsonCol = MakeTex(new Color(0.88f, 0.32f, 0.34f, 1f));
+        _btnBg = MakeTex(new Color(0.20f, 0.25f, 0.35f, 1f));
+        _btnActiveBg = MakeTex(new Color(0.36f, 0.30f, 0.15f, 1f));
+        _btnGoldBg = MakeTex(new Color(0.85f, 0.65f, 0.22f, 1f));
+        _lockedBg = MakeTex(new Color(0.26f, 0.13f, 0.15f, 0.98f));
         _whiteTex = MakeTex(Color.white);
-        _circleTex = MakeShapeTex(24, diamond: false);
-        _diamondTex = MakeShapeTex(24, diamond: true);
+        _circleTex = MakeShapeTex(28, diamond: false);
+        _diamondTex = MakeShapeTex(28, diamond: true);
+        _arrowTex = MakeArrowTex(28);
     }
 
     private void InitStyles()
@@ -1057,43 +1842,74 @@ public class GameMiniMap25D : MonoBehaviour
             fontSize = 11,
             fontStyle = FontStyle.Bold,
             alignment = TextAnchor.MiddleCenter,
+            wordWrap = false,
             normal = { textColor = new Color(0.98f, 0.84f, 0.44f) }
         };
         _smallStyle = new GUIStyle(GUI.skin.label)
         {
             fontSize = 12,
+            wordWrap = true,
             normal = { textColor = new Color(0.92f, 0.94f, 0.97f) }
+        };
+        _mutedStyle = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = 11,
+            wordWrap = true,
+            normal = { textColor = new Color(0.70f, 0.76f, 0.84f) }
         };
         _tinyStyle = new GUIStyle(GUI.skin.label)
         {
             fontSize = 10,
             alignment = TextAnchor.MiddleCenter,
-            normal = { textColor = new Color(0.72f, 0.78f, 0.86f) }
+            wordWrap = false,
+            normal = { textColor = new Color(0.78f, 0.84f, 0.92f) }
+        };
+        _badgeStyle = new GUIStyle(_tinyStyle)
+        {
+            fontSize = 9,
+            fontStyle = FontStyle.Bold,
+            normal = { textColor = Color.white }
         };
         _titleStyle = new GUIStyle(GUI.skin.label)
         {
             fontSize = 15,
             fontStyle = FontStyle.Bold,
-            normal = { textColor = new Color(0.98f, 0.82f, 0.40f) }
+            alignment = TextAnchor.MiddleLeft,
+            wordWrap = false,
+            normal = { textColor = new Color(0.98f, 0.84f, 0.44f) }
+        };
+        _sectionStyle = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = 11,
+            fontStyle = FontStyle.Bold,
+            alignment = TextAnchor.MiddleLeft,
+            normal = { textColor = new Color(0.46f, 0.88f, 1.0f) }
         };
         _btnStyle = new GUIStyle(GUI.skin.button)
         {
             fontSize = 12,
             fontStyle = FontStyle.Bold,
+            alignment = TextAnchor.MiddleCenter,
             normal = { textColor = Color.white, background = _btnBg },
-            hover = { textColor = new Color(1f, 0.92f, 0.65f), background = _btnActiveBg }
+            hover = { textColor = new Color(1f, 0.92f, 0.65f), background = _btnActiveBg },
+            active = { textColor = Color.white, background = _btnActiveBg }
         };
         _btnActiveStyle = new GUIStyle(_btnStyle)
         {
             normal = { textColor = new Color(1f, 0.90f, 0.56f), background = _btnActiveBg }
         };
+        _btnGoldStyle = new GUIStyle(_btnStyle)
+        {
+            normal = { textColor = new Color(0.08f, 0.09f, 0.12f), background = _btnGoldBg },
+            hover = { textColor = Color.black, background = _goldCol },
+            active = { textColor = Color.black, background = _goldCol }
+        };
         _nodeStyle = new GUIStyle(GUI.skin.label)
         {
-            fontSize = 10,
+            fontSize = 11,
             fontStyle = FontStyle.Bold,
-            alignment = TextAnchor.MiddleCenter,
+            alignment = TextAnchor.MiddleLeft,
             wordWrap = false,
-            padding = new RectOffset(2, 2, 0, 0),
             normal = { textColor = new Color(0.96f, 0.97f, 0.99f) }
         };
     }
@@ -1119,6 +1935,24 @@ public class GameMiniMap25D : MonoBehaviour
                 float d = diamond ? (dx + dy) : Mathf.Sqrt(dx * dx + dy * dy);
                 float a = Mathf.Clamp01((1f - d) * 6f);
                 t.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+            }
+        }
+        t.Apply();
+        return t;
+    }
+
+    private static Texture2D MakeArrowTex(int sz)
+    {
+        Texture2D t = new Texture2D(sz, sz, TextureFormat.RGBA32, false);
+        for (int y = 0; y < sz; y++)
+        {
+            float v = (sz - 1 - y) / (float)(sz - 1); // 0 = bottom, 1 = tip (top)
+            for (int x = 0; x < sz; x++)
+            {
+                float u = Mathf.Abs(x - (sz - 1) * 0.5f) / ((sz - 1) * 0.5f);
+                // Crisp chevron arrow pointing UP
+                bool inside = u <= (1f - v) * 0.85f && v >= 0.10f && !(v < 0.30f && u < (0.30f - v) * 1.4f);
+                t.SetPixel(x, y, inside ? Color.white : Color.clear);
             }
         }
         t.Apply();

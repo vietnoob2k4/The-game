@@ -105,10 +105,58 @@ public class CompanionNPC25D : MonoBehaviour
 
     public const int MaxRecruitedCompanions = 4;
 
+    private static readonly List<CompanionNPC25D> ActiveInstances = new List<CompanionNPC25D>();
+    private static readonly List<CompanionNPC25D> _scratchFollowers = new List<CompanionNPC25D>();
+
+    private static readonly Vector2[] FormationSlots =
+    {
+        new Vector2(-1.06f, -0.22f),
+        new Vector2( 1.06f, -0.22f),
+        new Vector2(-0.70f,  0.74f),
+        new Vector2( 0.70f,  0.74f),
+    };
+
+    private static int _nextOrderId = 1;
+    private int _orderId;
+
+    private void OnEnable()
+    {
+        if (_orderId == 0) _orderId = _nextOrderId++;
+        if (!ActiveInstances.Contains(this)) ActiveInstances.Add(this);
+    }
+
+    private void OnDisable()
+    {
+        ActiveInstances.Remove(this);
+    }
+
     public bool IsRecruited => _recruited;
     public bool IsWaiting => _waiting;
     public bool IsInDuel => _inDuel;
+
+    public bool TakeSkillDamage(int dmg, Vector2 knockDir, string skillLabel)
+    {
+        if (!_inDuel || _duelHp <= 0) return false;
+        _duelHp = Mathf.Max(0, _duelHp - Mathf.Max(1, dmg));
+        _duelHitFlashTimer = 0.16f;
+        if (knockDir.sqrMagnitude > 0.0001f)
+        {
+            transform.localPosition = new Vector3(
+                transform.localPosition.x + knockDir.x,
+                transform.localPosition.y + knockDir.y,
+                0f);
+        }
+        if (_duelHp <= 0)
+        {
+            OnDuelVictory(NPCDrawer25D.Instance);
+            return true;
+        }
+        if (hud != null) hud.ShowToast($"{skillLabel} trúng {npcName} (-{dmg} HP)");
+        return true;
+    }
     public bool IsDuelWon => _duelWon;
+    public static event System.Action<string, string> OnAnyCompanionRecruited;
+    public static event System.Action<string, string> OnAnyDuelWon;
     public bool IsActivelyFollowing => _recruited && !_waiting && !_inDuel;
 
     public void ApplySaveState(bool recruited, bool waiting, bool duelWon)
@@ -378,16 +426,21 @@ public class CompanionNPC25D : MonoBehaviour
         {
             Vector2 pos = new Vector2(transform.localPosition.x, transform.localPosition.y);
             Vector2 pPos = new Vector2(playerTransform.localPosition.x, playerTransform.localPosition.y);
-            Vector2 toPlayer = pPos - pos;
-            float distToPlayer = toPlayer.magnitude;
-            float leashDist = Mathf.Max(followDistance * 1.6f, 1.45f);
+            bool hasSlot = TryGetFormationTarget(pPos, out Vector2 slotTarget);
+            Vector2 followTarget = hasSlot ? slotTarget : pPos;
+            float arrivalDist = hasSlot ? 0.14f : followDistance;
+            Vector2 toTarget = followTarget - pos;
+            float distToTarget = toTarget.magnitude;
+            float distToPlayer = Vector2.Distance(pos, pPos);
+            float leashDist = Mathf.Max(followDistance * 1.6f, 1.85f);
 
-            // 1. Always prioritize staying with / catching up to the player first!
-            if (distToPlayer > leashDist)
+            // 1. Always prioritize staying with / catching up to the player's formation slot first!
+            if (distToPlayer > leashDist && distToTarget > arrivalDist)
             {
                 _currentTarget = null;
-                Vector2 dir = toPlayer / distToPlayer;
-                float step = Mathf.Min(moveSpeed * Time.deltaTime, distToPlayer - followDistance * 0.9f);
+                Vector2 dir = toTarget / distToTarget;
+                float moveCap = hasSlot ? distToTarget : Mathf.Max(0f, distToTarget - followDistance * 0.9f);
+                float step = Mathf.Min(moveSpeed * Time.deltaTime, moveCap);
                 pos += dir * Mathf.Max(0f, step);
                 transform.localPosition = new Vector3(pos.x, pos.y, 0f);
                 FaceVector(dir);
@@ -435,11 +488,12 @@ public class CompanionNPC25D : MonoBehaviour
                         ApplyWalkFrame(Mathf.FloorToInt(_walkAnimTime));
                     }
                 }
-                else if (distToPlayer > followDistance)
+                else if (distToTarget > arrivalDist)
                 {
                     _currentTarget = null;
-                    Vector2 dir = toPlayer / distToPlayer;
-                    float step = Mathf.Min(moveSpeed * Time.deltaTime, distToPlayer - followDistance * 0.9f);
+                    Vector2 dir = toTarget / distToTarget;
+                    float moveCap = hasSlot ? distToTarget : Mathf.Max(0f, distToTarget - followDistance * 0.9f);
+                    float step = Mathf.Min(moveSpeed * Time.deltaTime, moveCap);
                     pos += dir * Mathf.Max(0f, step);
                     transform.localPosition = new Vector3(pos.x, pos.y, 0f);
                     FaceVector(dir);
@@ -450,7 +504,7 @@ public class CompanionNPC25D : MonoBehaviour
                 {
                     _currentTarget = null;
                     _walkAnimTime = 0f;
-                    FaceVector(toPlayer);
+                    FaceVector(pPos - pos);
                     ApplyWalkFrame(0);
                 }
             }
@@ -686,7 +740,7 @@ public class CompanionNPC25D : MonoBehaviour
                 if (hitDist <= duelAttackRange * 1.40f && inventory != null && !inventory.IsDead)
                 {
                     int dmg = inventory.TakeDamage(duelAttackDamage);
-                    if (hud != null) hud.ShowToast($"{npcName} tấn công (-{dmg} HP)!");
+                    if (hud != null) hud.ShowToast($"{npcName} tấn công (-{dmg} HP){inventory.FormatIncomingHitTag()}!");
                 }
             }
 
@@ -796,6 +850,7 @@ public class CompanionNPC25D : MonoBehaviour
 
         if (firstWin)
         {
+            OnAnyDuelWon?.Invoke(gameObject.name, npcName);
             bool leveledUp = inventory != null && inventory.AddExpAndGold(duelExpReward, duelGoldReward);
             if (hud != null)
             {
@@ -867,6 +922,7 @@ public class CompanionNPC25D : MonoBehaviour
                 }
                 _recruited = true;
                 _waiting = false;
+                OnAnyCompanionRecruited?.Invoke(gameObject.name, npcName);
                 int newCount = latestCount + 1;
                 if (hud != null) hud.ShowToast($"{npcName} đã gia nhập đồng hành! ({newCount}/{MaxRecruitedCompanions})");
                 OpenDrawer(drawer, overrideMessage: recruitMessage);
@@ -953,6 +1009,121 @@ public class CompanionNPC25D : MonoBehaviour
         if (set == null || set.Length == 0) { ApplyWalkFrame(0); return; }
         Sprite s = set[Mathf.Clamp(rawIdx, 0, set.Length - 1)];
         if (s != null) spriteRenderer.sprite = s;
+    }
+
+    private void LateUpdate()
+    {
+        if (!IsActivelyFollowing || !gameObject.activeInHierarchy) return;
+        ApplyCompanionSeparation(Time.deltaTime);
+        UpdateDepthSort();
+    }
+
+    private bool TryGetFormationTarget(Vector2 playerPos, out Vector2 slotTarget)
+    {
+        _scratchFollowers.Clear();
+        Transform myParent = transform.parent;
+        for (int i = 0; i < ActiveInstances.Count; i++)
+        {
+            CompanionNPC25D c = ActiveInstances[i];
+            if (c != null && c.gameObject.activeInHierarchy && c.transform.parent == myParent && c.IsActivelyFollowing)
+            {
+                _scratchFollowers.Add(c);
+            }
+        }
+
+        int count = _scratchFollowers.Count;
+        if (count < 2)
+        {
+            slotTarget = playerPos;
+            return false;
+        }
+
+        _scratchFollowers.Sort((a, b) => a._orderId.CompareTo(b._orderId));
+        int idx = _scratchFollowers.IndexOf(this);
+        if (idx < 0)
+        {
+            slotTarget = playerPos;
+            return false;
+        }
+
+        float scaleFactor = Mathf.Clamp(Mathf.Abs(transform.localScale.x) / 0.46f, 0.95f, 1.55f);
+        Vector2 offset;
+        if (idx < FormationSlots.Length && count <= FormationSlots.Length)
+        {
+            offset = FormationSlots[idx] * scaleFactor;
+        }
+        else
+        {
+            float angle = (Mathf.PI * 2f * idx) / count + Mathf.PI * 0.25f;
+            offset = new Vector2(Mathf.Cos(angle) * 1.15f, Mathf.Sin(angle) * 0.72f) * scaleFactor;
+        }
+
+        slotTarget = playerPos + offset;
+        return true;
+    }
+
+    public void ApplyCompanionSeparation(float dt)
+    {
+        Transform myParent = transform.parent;
+        Vector2 pos = new Vector2(transform.localPosition.x, transform.localPosition.y);
+        Vector2 push = Vector2.zero;
+        float myScale = Mathf.Abs(transform.localScale.x);
+
+        // Separate smoothly & firmly from all other companions in the same zone
+        for (int i = 0; i < ActiveInstances.Count; i++)
+        {
+            CompanionNPC25D other = ActiveInstances[i];
+            if (other == null || other == this || !other.gameObject.activeInHierarchy || other.transform.parent != myParent)
+                continue;
+            if (other._inDuel) continue;
+
+            Vector2 otherPos = new Vector2(other.transform.localPosition.x, other.transform.localPosition.y);
+            Vector2 diff = pos - otherPos;
+            float otherScale = Mathf.Abs(other.transform.localScale.x);
+            float minSep = Mathf.Max(0.86f, (myScale + otherScale) * 0.95f);
+
+            float dist = diff.magnitude;
+            if (dist >= minSep) continue;
+
+            Vector2 dir;
+            if (dist > 0.0001f)
+            {
+                dir = diff / dist;
+            }
+            else
+            {
+                // Deterministic tie-breaker so identical-position spawns cleanly split apart
+                float angle = ((_orderId * 73) % 360) * Mathf.Deg2Rad;
+                if (_orderId < other._orderId) angle += Mathf.PI;
+                dir = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+            }
+
+            float share = other.IsActivelyFollowing ? 0.5f : 1.0f;
+            push += dir * ((minSep - dist) * share);
+        }
+
+        // Also keep a small buffer from the player sprite when not attacking
+        if (!_isAttacking && playerTransform != null && playerTransform.parent == myParent)
+        {
+            Vector2 pPos = new Vector2(playerTransform.localPosition.x, playerTransform.localPosition.y);
+            Vector2 diffP = pos - pPos;
+            float minPlayerSep = Mathf.Max(0.58f, myScale * 1.15f);
+            float distP = diffP.magnitude;
+            if (distP < minPlayerSep)
+            {
+                Vector2 dirP = distP > 0.0001f ? diffP / distP : new Vector2(-1f, -0.25f).normalized;
+                push += dirP * (minPlayerSep - distP);
+            }
+        }
+
+        if (push.sqrMagnitude > 0.000001f)
+        {
+            // Respond immediately to deep overlaps while staying smooth during movement
+            float maxStep = dt > 0f ? Mathf.Max(push.magnitude * 0.55f, 3.0f * dt) : push.magnitude;
+            if (push.magnitude > maxStep) push = push.normalized * maxStep;
+            pos += push;
+            transform.localPosition = new Vector3(pos.x, pos.y, 0f);
+        }
     }
 
     public void UpdateDepthSort()

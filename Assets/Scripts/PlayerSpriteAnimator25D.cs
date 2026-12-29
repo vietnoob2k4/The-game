@@ -111,11 +111,18 @@ public class PlayerSpriteAnimator25D : MonoBehaviour
     private Texture2D _slashArcTex;
     private Texture2D _punchBurstTex;
 
+    // Runtime off-hand equipped Shield visual (auto-loaded from Resources/Equipment)
+    private SpriteRenderer _heldShieldRenderer;
+    private string _loadedShieldId = "";
+    private Sprite _loadedShieldSprite;
+
     public bool IsAttacking => _attackState != AttackState.None;
     public OutfitType CurrentOutfit => currentOutfit;
     public FacingDirection CurrentFacing => currentFacing;
 
     public string WardrobeOutfitId => !string.IsNullOrEmpty(_wardrobeOutfitId) ? _wardrobeOutfitId : EnumToOutfitId(currentOutfit);
+    public string ArmorOutfitOverrideId => _armorOutfitOverrideId ?? "";
+    public bool HasArmorOutfitOverride => !string.IsNullOrEmpty(_armorOutfitOverrideId);
 
     public string CurrentOutfitId
     {
@@ -197,16 +204,19 @@ public class PlayerSpriteAnimator25D : MonoBehaviour
         }
         EnsureBuiltins();
         EnsureSlashVfxRenderer();
+        EnsureHeldShieldRenderer();
         if (inventory != null)
         {
             inventory.OnWeaponChanged += HandleWeaponChanged;
             inventory.OnArmorOutfitChanged += SetArmorOutfitOverride;
+            inventory.OnShieldChanged += HandleShieldChanged;
             if (inventory.HasEquippedArmor)
             {
                 PlayerInventoryStatus25D.InventoryItem armor = inventory.FindItem(inventory.EquippedArmorId);
                 if (armor != null && !string.IsNullOrEmpty(armor.outfitId))
                     _armorOutfitOverrideId = armor.outfitId;
             }
+            HandleShieldChanged(inventory.EquippedShieldId);
         }
         ApplyCurrentFrame();
     }
@@ -217,6 +227,7 @@ public class PlayerSpriteAnimator25D : MonoBehaviour
         {
             inventory.OnWeaponChanged -= HandleWeaponChanged;
             inventory.OnArmorOutfitChanged -= SetArmorOutfitOverride;
+            inventory.OnShieldChanged -= HandleShieldChanged;
         }
         foreach (var kv in _builtinOutfits)
         {
@@ -232,11 +243,36 @@ public class PlayerSpriteAnimator25D : MonoBehaviour
         if (_punchBurstSprite != null) Destroy(_punchBurstSprite);
         if (_slashArcTex != null) Destroy(_slashArcTex);
         if (_punchBurstTex != null) Destroy(_punchBurstTex);
+        if (_loadedShieldSprite != null) Destroy(_loadedShieldSprite);
     }
 
     private void HandleWeaponChanged(string newWeaponId)
     {
         UpdateHeldWeaponVisual();
+    }
+
+    private void HandleShieldChanged(string newShieldId)
+    {
+        string target = newShieldId ?? "";
+        if (_loadedShieldId != target)
+        {
+            _loadedShieldId = target;
+            if (_loadedShieldSprite != null)
+            {
+                Destroy(_loadedShieldSprite);
+                _loadedShieldSprite = null;
+            }
+            if (!string.IsNullOrEmpty(target))
+            {
+                Texture2D tex = EquipmentCatalog25D.LoadIcon(target);
+                if (tex != null)
+                {
+                    _loadedShieldSprite = Sprite.Create(
+                        tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 64f);
+                }
+            }
+        }
+        UpdateHeldShieldVisual();
     }
 
     private void EnsureBuiltins()
@@ -249,16 +285,19 @@ public class PlayerSpriteAnimator25D : MonoBehaviour
             walkSE, walkSW, walkNE, walkNW,
             punchSE, punchSW, punchNE, punchNW,
             meleeSE, meleeSW, meleeNE, meleeNW);
+        _builtinOutfits[IdBlackTactical].description = "Trang phục mặc định gọn nhẹ, có đầy đủ hoạt ảnh đấm và chém.";
 
         // Brown Jacket & Code Hoodie intentionally have NO punch/melee sheets ->
         // procedural attack keeps them in their OWN outfit (never jumps back to Black Tactical!)
         _builtinOutfits[IdBrownJacket] = OutfitDefinition25D.CreateRuntime(
             IdBrownJacket, "Áo khoác nâu",
             brownWalkSE, brownWalkSW, brownWalkNE, brownWalkNW);
+        _builtinOutfits[IdBrownJacket].description = "Phong cách dạo phố ấm áp với áo khoác da nâu.";
 
         _builtinOutfits[IdCodeHoodie] = OutfitDefinition25D.CreateRuntime(
             IdCodeHoodie, "Áo hoodie I ♥ CODE",
             hoodieWalkSE, hoodieWalkSW, hoodieWalkNE, hoodieWalkNW);
+        _builtinOutfits[IdCodeHoodie].description = "Hoodie trắng năng động dành cho lập trình viên.";
 
         // Default built-in weapon definitions (overridden seamlessly if defined in EquipmentDatabase25D!)
         _builtinWeapons["knife"] = WeaponDefinition25D.CreateRuntime(
@@ -280,6 +319,34 @@ public class PlayerSpriteAnimator25D : MonoBehaviour
             "wolfking_greatsword", "Đại Kiếm Vua Sói", WeaponDefinition25D.WeaponKind.Greatsword, WeaponDefinition25D.AttackMotionStyle.HeavySwing2H,
             24, 1.95f, new Color(0.70f, 0.92f, 1.0f, 1f), new Color(0.45f, 0.86f, 1.0f, 0.95f), 2.00f, 0.86f,
             knifeSE, knifeSW, knifeNE, knifeNW, 1.24f);
+    }
+
+    public OutfitDefinition25D GetOutfitDefinition(string outfitId)
+    {
+        EnsureBuiltins();
+        return ResolveOutfit(outfitId);
+    }
+
+    public string GetOutfitDisplayName(string outfitId)
+    {
+        OutfitDefinition25D def = GetOutfitDefinition(outfitId);
+        if (def != null && !string.IsNullOrEmpty(def.displayName)) return def.displayName;
+        if (outfitId == IdBrownJacket) return "Áo khoác nâu";
+        if (outfitId == IdCodeHoodie) return "Áo hoodie I ♥ CODE";
+        if (outfitId == IdBlackTactical) return "Đồ chiến thuật đen";
+        return outfitId ?? "";
+    }
+
+    public Sprite GetOutfitPreviewSprite(string outfitId, FacingDirection dir = FacingDirection.SE, int frameIndex = 0)
+    {
+        OutfitDefinition25D def = GetOutfitDefinition(outfitId);
+        if (def == null) return null;
+        Sprite[] frames = def.GetWalkFrames(dir);
+        if (frames == null || frames.Length == 0)
+            frames = def.GetWalkFrames(FacingDirection.SE);
+        if (frames == null || frames.Length == 0) return null;
+        int idx = Mathf.Abs(frameIndex) % frames.Length;
+        return frames[idx] != null ? frames[idx] : frames[0];
     }
 
     private OutfitDefinition25D ResolveOutfit(string id)
@@ -601,7 +668,50 @@ public class PlayerSpriteAnimator25D : MonoBehaviour
         }
         spriteRenderer.flipX = false;
         UpdateHeldWeaponVisual();
+        UpdateHeldShieldVisual();
         UpdateSlashVfx();
+    }
+
+    private void EnsureHeldShieldRenderer()
+    {
+        if (_heldShieldRenderer != null) return;
+        GameObject sGo = new GameObject("HeldShieldVisual");
+        sGo.transform.SetParent(transform, false);
+        _heldShieldRenderer = sGo.AddComponent<SpriteRenderer>();
+        _heldShieldRenderer.enabled = false;
+        if (spriteRenderer != null && spriteRenderer.sharedMaterial != null)
+            _heldShieldRenderer.sharedMaterial = spriteRenderer.sharedMaterial;
+    }
+
+    private void UpdateHeldShieldVisual()
+    {
+        if (_heldShieldRenderer == null) return;
+        if (_weaponVisualHidden || _loadedShieldSprite == null || spriteRenderer == null)
+        {
+            _heldShieldRenderer.enabled = false;
+            return;
+        }
+
+        _heldShieldRenderer.enabled = true;
+        if (_heldShieldRenderer.sprite != _loadedShieldSprite)
+            _heldShieldRenderer.sprite = _loadedShieldSprite;
+
+        float bobY = _frameIndex > 0 ? ((_frameIndex % 2 == 0) ? 0.018f : -0.012f) : 0f;
+        Vector2 offset;
+        int orderDelta;
+        switch (currentFacing)
+        {
+            case FacingDirection.SW: offset = new Vector2( 0.24f, 0.56f + bobY); orderDelta =  2; break;
+            case FacingDirection.NE: offset = new Vector2(-0.24f, 0.62f + bobY); orderDelta = -1; break;
+            case FacingDirection.NW: offset = new Vector2( 0.22f, 0.62f + bobY); orderDelta = -1; break;
+            default:                 offset = new Vector2(-0.24f, 0.56f + bobY); orderDelta =  2; break;
+        }
+
+        PlayerSkillSystem25D sk = GetComponent<PlayerSkillSystem25D>();
+        float guardBoost = (sk != null && sk.IsAegisActive) ? 1.18f : 1.0f;
+        _heldShieldRenderer.transform.localPosition = new Vector3(offset.x, offset.y, 0f);
+        _heldShieldRenderer.transform.localScale = Vector3.one * (0.95f * guardBoost);
+        _heldShieldRenderer.sortingOrder = spriteRenderer.sortingOrder + orderDelta;
     }
 
     private void ApplyProceduralScalePulse()

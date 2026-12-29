@@ -8,7 +8,7 @@ using UnityEngine;
 /// flower urns, and the monumental entrance gate returning to Fantasia City.
 /// </summary>
 [DisallowMultipleComponent]
-public class FantasiaArenaMap25D : MonoBehaviour
+public class FantasiaArenaMap25D : MonoBehaviour, IWalkableMap25D
 {
     [Header("Arena Grid Size (Huge Colosseum)")]
     [SerializeField, Min(28)] private int mapWidth = 54;
@@ -27,6 +27,7 @@ public class FantasiaArenaMap25D : MonoBehaviour
     [SerializeField] private Sprite gateSprite;
     [SerializeField] private Sprite royalBoxSprite;
     [SerializeField] private Sprite wallSegmentSprite;
+    [SerializeField] private Sprite cornerTurretSprite;
     [SerializeField] private Sprite brazierSprite;
     [SerializeField] private Sprite lampSprite;
     [SerializeField] private Sprite benchSprite;
@@ -38,13 +39,18 @@ public class FantasiaArenaMap25D : MonoBehaviour
     [SerializeField] private Vector2Int spawnGrid = new Vector2Int(11, 27);
     [SerializeField] private Vector2Int desertGateGrid = new Vector2Int(47, 27);
     [SerializeField] private Sprite desertGateSprite;
+    [SerializeField] private Vector2Int amazonGateGrid = new Vector2Int(27, 49);
+    [SerializeField] private Sprite amazonGateSprite;
 
     private const string GeneratedContainerName = "GeneratedArena";
     private Transform _cachedDesertGate;
+    private Transform _cachedAmazonGate;
 
     public Vector2 SpawnLocalPosition => GridToLocal(spawnGrid.x, spawnGrid.y);
     public Vector2 ExitGateLocalPosition => GridToLocal(gateGrid.x + 0.8f, gateGrid.y);
     public Vector2 CenterLocalPosition => GridToLocal(mapWidth * 0.5f, mapHeight * 0.5f);
+    public Vector2 KeepDoorLocalPosition => GridToLocal(mapWidth * 0.5f - 0.6f, 6.2f);
+    public Vector2 KeepExitSpawnLocalPosition => GridToLocal(mapWidth * 0.5f - 0.6f, 8.2f);
 
     public Vector2 DesertGateLocalPosition
     {
@@ -60,6 +66,20 @@ public class FantasiaArenaMap25D : MonoBehaviour
 
     public Vector2 DesertExitSpawnLocalPosition => DesertGateLocalPosition + new Vector2(-1.45f, 0.72f);
 
+    public Vector2 AmazonGateLocalPosition
+    {
+        get
+        {
+            if (_cachedAmazonGate == null)
+                _cachedAmazonGate = transform.Find(GeneratedContainerName + "/StructuresAndProps/Arena_To_Amazon_Gate");
+            if (_cachedAmazonGate != null)
+                return new Vector2(_cachedAmazonGate.localPosition.x, _cachedAmazonGate.localPosition.y);
+            return GridToLocal(amazonGateGrid.x, mapHeight - 5.2f);
+        }
+    }
+
+    public Vector2 AmazonExitSpawnLocalPosition => GridToLocal(amazonGateGrid.x, mapHeight - 8.2f);
+
     private void EnsureGenerated()
     {
         if (transform.Find(GeneratedContainerName) == null)
@@ -72,6 +92,7 @@ public class FantasiaArenaMap25D : MonoBehaviour
     {
         EnsureGenerated();
         _cachedDesertGate = transform.Find(GeneratedContainerName + "/StructuresAndProps/Arena_To_Desert_Gate");
+        _cachedAmazonGate = transform.Find(GeneratedContainerName + "/StructuresAndProps/Arena_To_Amazon_Gate");
     }
 
     public Vector2 GridToLocal(float gx, float gy)
@@ -93,7 +114,7 @@ public class FantasiaArenaMap25D : MonoBehaviour
     public bool IsWalkableLocal(Vector2 localPos)
     {
         Vector2 g = LocalToGrid(localPos);
-        if (g.x < 4.5f || g.x > mapWidth - 5.5f || g.y < 6.0f || g.y > mapHeight - 5.5f) return false;
+        if (g.x < 7.6f || g.x > mapWidth - 7.6f || g.y < 6.0f || g.y > mapHeight - 6.0f) return false;
         // Royal viewing box keep on the north rim
         float cx = mapWidth * 0.5f;
         if (g.x > cx - 4.8f && g.x < cx + 4.8f && g.y > 2.2f && g.y < 7.6f) return false;
@@ -184,44 +205,84 @@ public class FantasiaArenaMap25D : MonoBehaviour
             }
         }
 
-        // 2. Monumental Imperial Crimson & Gold Royal Viewing Keep crowning the north side
+        // 2. Monumental Imperial Crimson & Gold Royal Viewing Keep crowning the north side (flipped SW,
+        //    set back to gy=3.2 so its front SW gatehouse facade aligns flush with Wall_N at gy=5.2).
+        int keepOrder = 0;
         if (royalBoxSprite != null)
         {
-            CreateDepthSortedObject("Arena_Royal_Viewing_Keep", propsGroup.transform, royalBoxSprite, GridToLocal(cx, 5.2f), 1.24f, false);
+            GameObject keepGo = CreateDepthSortedObject("Arena_Royal_Viewing_Keep", propsGroup.transform, royalBoxSprite, GridToLocal(cx, 3.2f), 1.24f, true);
+            keepOrder = keepGo.GetComponent<SpriteRenderer>().sortingOrder;
         }
 
-        // 3. Entrance Colosseum Gatehouse Arch on the NW side (exit back to Fantasia City SE road)
+        // 3. Entrance Colosseum Gatehouse Arch on the NW side (exit back to Fantasia City SE road).
+        //    Shift -0.22u in Y so its front wing plinth sits flush on Wall_W's front plinth (wall pivot.y=0.229 vs gate pivot.y=0.16).
         if (gateSprite != null)
         {
-            GameObject gateGo = CreateSpriteObject("Arena_Entrance_Gate", propsGroup.transform, gateSprite, GridToLocal(gateGrid.x, gateGrid.y), 1.12f, 0, true);
+            Vector2 wGatePos = GridToLocal(gateGrid.x, gateGrid.y) + new Vector2(0f, -0.22f);
+            GameObject gateGo = CreateSpriteObject("Arena_Entrance_Gate", propsGroup.transform, gateSprite, wGatePos, 1.12f, 0, true);
             GateArchSplit25D.Apply(gateGo, sortScale);
         }
 
-        // 3b. Desert Sandstone Gate Arch on the SE side (leads to Sa Mạc Hoàng Kim!)
+        // 3b. Desert Sandstone Gate Arch on the SE side (leads to Sa Mạc Hoàng Kim!).
+        //     Shift -0.38u in Y so its front wing plinth matches Wall_E & Entrance Gate
+        //     (desert_gate pivot.y=0.12 draws 0.04*3.6*1.12=0.161u higher than arena_gate_00 pivot.y=0.16).
         if (desertGateSprite != null)
         {
-            GameObject dGateGo = CreateSpriteObject("Arena_To_Desert_Gate", propsGroup.transform, desertGateSprite, GridToLocal(desertGateGrid.x, desertGateGrid.y), 1.12f, 0, false);
+            Vector2 dGatePos = GridToLocal(desertGateGrid.x, desertGateGrid.y) + new Vector2(0f, -0.38f);
+            GameObject dGateGo = CreateSpriteObject("Arena_To_Desert_Gate", propsGroup.transform, desertGateSprite, dGatePos, 1.12f, 0, true);
             GateArchSplit25D.Apply(dGateGo, sortScale);
         }
 
-        // 4. Sandstone Colosseum Perimeter Battlement Walls (framing outer oval cleanly)
+        // 3c. Amazon Jungle Temple Gate Arch on the SW side (Wall_S center, leads to Rừng Rậm Amazon!).
+        if (amazonGateSprite != null)
+        {
+            Vector2 aGatePos = GridToLocal(amazonGateGrid.x, mapHeight - 5.2f) + new Vector2(0f, -0.26f);
+            GameObject aGateGo = CreateSpriteObject("Arena_To_Amazon_Gate", propsGroup.transform, amazonGateSprite, aGatePos, 1.08f, 0, false);
+            GateArchSplit25D.Apply(aGateGo, sortScale);
+        }
+
+        // 4. Sandstone Colosseum Perimeter Battlement Walls & 4 Corner Watchtowers
+        float westX = gateGrid.x;
+        float eastX = desertGateGrid.x;
+        float northY = 5.2f;
+        float southY = mapHeight - 5.2f;
+
         if (wallSegmentSprite != null)
         {
-            // North & South edges (SW-NE / NW-SE walls matching exact isometric orientation)
-            for (int gx = 10; gx <= mapWidth - 10; gx += 4)
+            const float wallScale = 0.85f;
+            const float maxStep = 2.80f;
+
+            // North wall (joins NW corner -> Royal Keep -> NE corner; flush with keep front SW facade)
+            BuildWallSpanX(propsGroup.transform, "Wall_N_L", northY, westX + 0.7f, cx - 3.9f, wallScale, maxStep, false);
+            BuildWallSpanX(propsGroup.transform, "Wall_N_R", northY, cx + 2.6f, eastX - 0.7f, wallScale, maxStep, false, royalBoxSprite != null ? keepOrder - 10 : (int?)null);
+
+            // South-West wall (joins SW corner -> Amazon Gate -> SE corner)
+            if (amazonGateSprite != null)
             {
-                if (Mathf.Abs(gx - cx) <= 6) continue; // Keep royal keep clear
-                CreateDepthSortedObject($"Wall_N_{gx}", propsGroup.transform, wallSegmentSprite, GridToLocal(gx, 4.2f), 1.0f, false);
-                CreateDepthSortedObject($"Wall_S_{gx}", propsGroup.transform, wallSegmentSprite, GridToLocal(gx, mapHeight - 4.2f), 1.0f, false);
+                BuildWallSpanX(propsGroup.transform, "Wall_S_L", southY, westX + 0.7f, amazonGateGrid.x - 3.2f, wallScale, maxStep, false);
+                BuildWallSpanX(propsGroup.transform, "Wall_S_R", southY, amazonGateGrid.x + 3.2f, eastX - 0.7f, wallScale, maxStep, false);
             }
-            // West & East edges (skip entrance gate & SE desert gate openings!)
-            for (int gy = 9; gy <= mapHeight - 9; gy += 4)
+            else
             {
-                if (Mathf.Abs(gy - gateGrid.y) <= 4) continue; // Keep entrance gate open
-                CreateDepthSortedObject($"Wall_W_{gy}", propsGroup.transform, wallSegmentSprite, GridToLocal(4.8f, gy), 1.0f, true);
-                if (Mathf.Abs(gy - desertGateGrid.y) <= 4) continue; // Keep SE desert gate open
-                CreateDepthSortedObject($"Wall_E_{gy}", propsGroup.transform, wallSegmentSprite, GridToLocal(mapWidth - 4.8f, gy), 1.0f, true);
+                BuildWallSpanX(propsGroup.transform, "Wall_S", southY, westX + 0.7f, eastX - 0.7f, wallScale, maxStep, false);
             }
+
+            // West wall (joins NW corner -> Entrance Gate -> SW corner)
+            BuildWallSpanY(propsGroup.transform, "Wall_W_N", westX, northY + 0.7f, gateGrid.y - 2.9f, wallScale, maxStep, true);
+            BuildWallSpanY(propsGroup.transform, "Wall_W_S", westX, gateGrid.y + 3.45f, southY - 0.7f, wallScale, maxStep, true);
+
+            // East wall (joins NE corner -> Desert Gate -> SE corner)
+            BuildWallSpanY(propsGroup.transform, "Wall_E_N", eastX, northY + 0.7f, desertGateGrid.y - 2.9f, wallScale, maxStep, true);
+            BuildWallSpanY(propsGroup.transform, "Wall_E_S", eastX, desertGateGrid.y + 3.40f, southY - 0.7f, wallScale, maxStep, true);
+        }
+
+        if (cornerTurretSprite != null)
+        {
+            const float turretScale = 0.98f;
+            CreateCornerTurret("Arena_Corner_NW", propsGroup.transform, GridToLocal(westX, northY), turretScale, 85);
+            CreateCornerTurret("Arena_Corner_NE", propsGroup.transform, GridToLocal(eastX, northY), turretScale, 85);
+            CreateCornerTurret("Arena_Corner_SW", propsGroup.transform, GridToLocal(westX, southY), turretScale, 85);
+            CreateCornerTurret("Arena_Corner_SE", propsGroup.transform, GridToLocal(eastX, southY), turretScale, 85);
         }
 
         // 5. Dramatic ring of 16 Roaring Bronze Fire Braziers around the giant combat sand pit
@@ -305,5 +366,41 @@ public class FantasiaArenaMap25D : MonoBehaviour
     {
         int order = -Mathf.RoundToInt(localPos.y * sortScale);
         return CreateSpriteObject(objName, parent, sprite, localPos, scale, order, flipX);
+    }
+
+    private void BuildWallSpanX(Transform parent, string prefix, float gy, float xStart, float xEnd, float scale, float maxStep, bool flipX, int? firstSegMaxOrder = null)
+    {
+        float dist = xEnd - xStart;
+        if (dist <= 0.1f) return;
+        int count = Mathf.Max(1, Mathf.CeilToInt(dist / maxStep));
+        float step = dist / count;
+        for (int i = 0; i < count; i++)
+        {
+            float gx = xStart + (i + 0.5f) * step;
+            Vector2 localPos = GridToLocal(gx, gy);
+            int order = -Mathf.RoundToInt(localPos.y * sortScale);
+            if (i == 0 && firstSegMaxOrder.HasValue)
+                order = Mathf.Min(order, firstSegMaxOrder.Value);
+            CreateSpriteObject($"{prefix}_{i}", parent, wallSegmentSprite, localPos, scale, order, flipX);
+        }
+    }
+
+    private void BuildWallSpanY(Transform parent, string prefix, float gx, float yStart, float yEnd, float scale, float maxStep, bool flipX)
+    {
+        float dist = yEnd - yStart;
+        if (dist <= 0.1f) return;
+        int count = Mathf.Max(1, Mathf.CeilToInt(dist / maxStep));
+        float step = dist / count;
+        for (int i = 0; i < count; i++)
+        {
+            float gy = yStart + (i + 0.5f) * step;
+            CreateDepthSortedObject($"{prefix}_{i}", parent, wallSegmentSprite, GridToLocal(gx, gy), scale, flipX);
+        }
+    }
+
+    private void CreateCornerTurret(string objName, Transform parent, Vector2 localPos, float scale, int orderBias)
+    {
+        int order = -Mathf.RoundToInt(localPos.y * sortScale) + orderBias;
+        CreateSpriteObject(objName, parent, cornerTurretSprite, localPos, scale, order, false);
     }
 }

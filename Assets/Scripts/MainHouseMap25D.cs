@@ -8,7 +8,7 @@ using UnityEngine;
 /// furniture/props, and single-source-of-truth grid collision & interaction anchors.
 /// </summary>
 [DisallowMultipleComponent]
-public class MainHouseMap25D : MonoBehaviour
+public class MainHouseMap25D : MonoBehaviour, IWalkableMap25D
 {
     [Header("Map Size (Isometric Grid)")]
     [SerializeField, Min(8)] private int mapWidth = 16;
@@ -81,7 +81,9 @@ public class MainHouseMap25D : MonoBehaviour
     private bool _hasBalconyDoorOverride;
     private Vector2 _balconyDoorGrid;
     private Transform _cachedWardrobeTransform;
+    private Transform _cachedFridgeTransform;
     private Transform _cachedFrontDoorTransform;
+    private Transform _cachedCoffeeTableTransform;
 
     // Interaction anchors in local plane space (single source of truth, synced to live moved props!)
     public Vector2 FrontDoorLocalPosition
@@ -98,7 +100,7 @@ public class MainHouseMap25D : MonoBehaviour
             return GridToLocal(0.05f, 6.5f);
         }
     }
-    public Vector2 FrontDoorSpawnLocalPosition => GridToLocal(0.95f, 6.85f);
+    public Vector2 FrontDoorSpawnLocalPosition => GridToLocal(0.85f, 6.20f);
     public Vector2 WardrobeLocalPosition
     {
         get
@@ -107,10 +109,31 @@ public class MainHouseMap25D : MonoBehaviour
                 _cachedWardrobeTransform = transform.Find(GeneratedContainerName + "/Props/Wardrobe");
             if (_cachedWardrobeTransform != null)
                 return new Vector2(_cachedWardrobeTransform.localPosition.x, _cachedWardrobeTransform.localPosition.y);
-            return GridToLocal(10.0f, 1.35f);
+            return GridToLocal(10.05f, 0.50f);
         }
     }
-    public Vector2 KnifePickupLocalPosition => GridToLocal(3.2f, 6.9f) + new Vector2(0f, 0.34f);
+    public Vector2 FridgeLocalPosition
+    {
+        get
+        {
+            if (_cachedFridgeTransform == null)
+                _cachedFridgeTransform = transform.Find(GeneratedContainerName + "/Props/Fridge");
+            if (_cachedFridgeTransform != null)
+                return new Vector2(_cachedFridgeTransform.localPosition.x, _cachedFridgeTransform.localPosition.y);
+            return GridToLocal(0.55f, 0.45f);
+        }
+    }
+    public Vector2 KnifePickupLocalPosition
+    {
+        get
+        {
+            if (_cachedCoffeeTableTransform == null)
+                _cachedCoffeeTableTransform = transform.Find(GeneratedContainerName + "/Props/CoffeeTable");
+            if (_cachedCoffeeTableTransform != null)
+                return new Vector2(_cachedCoffeeTableTransform.localPosition.x, _cachedCoffeeTableTransform.localPosition.y) + new Vector2(0f, 0.30f);
+            return GridToLocal(3.25f, 7.95f) + new Vector2(0f, 0.30f);
+        }
+    }
 
     private void Awake()
     {
@@ -178,8 +201,8 @@ public class MainHouseMap25D : MonoBehaviour
         }
 
         // 2. Flat floor rugs / doormat (above floor tiles, well below player/furniture)
-        CreateSpriteObject("Decor_Doormat", decorGroup.transform, propDoormat, GridToLocal(0.2f, 6.5f), 0.88f, -15000, false);
-        CreateSpriteObject("Decor_LivingRug", decorGroup.transform, propRug, GridToLocal(3.2f, 6.9f), 1.0f, -14990, false);
+        CreateSpriteObject("Decor_Doormat", decorGroup.transform, propDoormat, GridToLocal(0.20f, 6.50f), 0.88f, -15000, false);
+        CreateSpriteObject("Decor_LivingRug", decorGroup.transform, propRug, GridToLocal(3.25f, 7.95f), 1.02f, -14990, false);
 
         // 3. Outer Back-Left Wall (gx = -0.5, facing SE, gy = -0.5..9.5)
         PlaceWall("Wall_BackL_0", wallsGroup.transform, wallPlainSE, -0.5f, 0.5f, -24);
@@ -214,8 +237,8 @@ public class MainHouseMap25D : MonoBehaviour
         // Center rooms <-> Bathroom & Balcony (gx = 11.5)
         PlaceWall("Wall_Bath_Div", wallsGroup.transform, wallBathSE, 11.5f, 0.5f, -18);
         PlaceWall("Div_Balc_0", wallsGroup.transform, wallLowSE, 11.5f, 5.5f, -5);
-        PlaceWall("Door_Balcony_Glass", wallsGroup.transform, wallGlassDoorSE, 11.5f, 7.5f, -8);
-        PlaceWall("Div_Balc_1", wallsGroup.transform, wallLowSE, 11.5f, 8.5f, -6);
+        PlaceWall("Div_Balc_1", wallsGroup.transform, wallLowSE, 11.5f, 6.5f, -5);
+        PlaceWall("Door_Balcony_Glass", wallsGroup.transform, wallGlassDoorSE, 11.5f, 8.5f, -8);
 
         // Bathroom <-> Balcony (gy = 4.5)
         PlaceWall("Div_BB_0", wallsGroup.transform, wallLowSW, 12.5f, 4.5f, -5);
@@ -223,48 +246,48 @@ public class MainHouseMap25D : MonoBehaviour
 
         // 6. Outer Balcony Railings (flush corner at 15.5, 9.5)
         PlaceWall("Rail_SE_0", wallsGroup.transform, railingSE, 15.5f, 5.5f, 10);
-        PlaceWall("Rail_SE_1", wallsGroup.transform, railingSE, 15.5f, 7.5f, 10);
+        PlaceWall("Rail_SE_1", wallsGroup.transform, railingSE, 15.5f, 6.5f, 10);
         PlaceWall("Rail_SE_2", wallsGroup.transform, railingSE, 15.5f, 8.5f, 10);
         PlaceWall("Rail_SW_0", wallsGroup.transform, railingSW, 12.5f, 9.5f, 10);
         PlaceWall("Rail_SW_1", wallsGroup.transform, railingSW, 14.5f, 9.5f, 10);
 
-        // 7. Furniture & Props (Y-depth-sorted!)
+        // 7. Furniture & Props (Y-depth-sorted, aligned flush to walls & railings!)
         // Kitchen & Dining
-        PlaceProp("Fridge", propsGroup.transform, propFridge, 0.55f, 0.72f, 0.90f, false);
-        PlaceProp("KitchenCounter", propsGroup.transform, propKitchenCounter, 2.65f, 0.72f, 0.96f, true);
-        PlaceProp("DiningTable", propsGroup.transform, propDiningTable, 3.55f, 2.35f, 0.94f, false);
-        PlaceProp("KitchenBoxes", propsGroup.transform, propBoxes, 0.35f, 2.75f, 0.78f, false);
+        PlaceProp("Fridge", propsGroup.transform, propFridge, 0.55f, 0.45f, 0.90f, false);
+        PlaceProp("KitchenCounter", propsGroup.transform, propKitchenCounter, 2.55f, 0.55f, 0.96f, true);
+        PlaceProp("DiningTable", propsGroup.transform, propDiningTable, 3.55f, 2.45f, 0.94f, false);
+        PlaceProp("KitchenBoxes", propsGroup.transform, propBoxes, 0.55f, 2.15f, 0.78f, false);
 
-        // Living Room & Entry
-        PlaceProp("ShoeRack", propsGroup.transform, propShoeRack, 0.15f, 8.25f, 0.94f, false);
-        PlaceProp("LivingPlant", propsGroup.transform, propPlantMonstera, 4.85f, 4.65f, 0.88f, false);
-        PlaceProp("Sofa", propsGroup.transform, propSofa, 2.15f, 6.05f, 0.96f, false);
-        PlaceProp("CoffeeTable", propsGroup.transform, propCoffeeTable, 3.2f, 6.9f, 0.95f, false);
-        PlaceProp("TVStand", propsGroup.transform, propTvStand, 4.45f, 7.85f, 0.96f, false);
-        PlaceProp("StandingFan", propsGroup.transform, propFan, 4.85f, 5.85f, 0.92f, false);
+        // Living Room & Entry (Sofa -> CoffeeTable -> TVStand aligned on gy = 7.95)
+        PlaceProp("ShoeRack", propsGroup.transform, propShoeRack, 0.15f, 8.50f, 0.90f, false);
+        PlaceProp("LivingPlant", propsGroup.transform, propPlantMonstera, 4.55f, 4.65f, 0.88f, false);
+        PlaceProp("StandingFan", propsGroup.transform, propFan, 1.15f, 4.65f, 0.92f, false);
+        PlaceProp("Sofa", propsGroup.transform, propSofa, 1.90f, 7.95f, 0.96f, false);
+        PlaceProp("CoffeeTable", propsGroup.transform, propCoffeeTable, 3.25f, 7.95f, 0.95f, false);
+        PlaceProp("TVStand", propsGroup.transform, propTvStand, 4.60f, 7.95f, 0.94f, false);
 
         // Bedroom
-        PlaceProp("Nightstand", propsGroup.transform, propNightstand, 6.45f, 1.15f, 0.92f, false);
-        PlaceProp("Bed", propsGroup.transform, propBed, 8.65f, 1.40f, 0.98f, false);
-        PlaceProp("Wardrobe", propsGroup.transform, propWardrobe, 10.45f, 0.65f, 0.96f, true);
-        PlaceProp("ClothesRack", propsGroup.transform, propClothesRack, 10.85f, 2.85f, 0.92f, true);
+        PlaceProp("Nightstand", propsGroup.transform, propNightstand, 6.65f, 1.05f, 0.90f, true);
+        PlaceProp("Bed", propsGroup.transform, propBed, 8.15f, 0.90f, 0.96f, true);
+        PlaceProp("Wardrobe", propsGroup.transform, propWardrobe, 10.05f, 0.50f, 0.94f, true);
+        PlaceProp("ClothesRack", propsGroup.transform, propClothesRack, 10.65f, 2.85f, 0.90f, false);
 
         // Study / Dev Room
-        PlaceProp("DevDesk", propsGroup.transform, propDevDesk, 8.2f, 6.45f, 1.00f, false);
-        PlaceProp("OfficeChair", propsGroup.transform, propOfficeChair, 8.6f, 7.55f, 0.94f, false);
-        PlaceProp("StudyBoxes", propsGroup.transform, propBoxes, 6.65f, 8.65f, 0.82f, false);
-        PlaceProp("StudyPlant", propsGroup.transform, propPlantMonstera, 10.65f, 6.05f, 0.86f, false);
+        PlaceProp("DevDesk", propsGroup.transform, propDevDesk, 8.20f, 6.45f, 0.98f, false);
+        PlaceProp("OfficeChair", propsGroup.transform, propOfficeChair, 8.65f, 7.50f, 0.92f, false);
+        PlaceProp("StudyBoxes", propsGroup.transform, propBoxes, 6.75f, 8.55f, 0.80f, false);
+        PlaceProp("StudyPlant", propsGroup.transform, propPlantMonstera, 10.50f, 5.55f, 0.86f, false);
 
-        // Bathroom
-        PlaceProp("Toilet", propsGroup.transform, propToilet, 12.55f, 0.65f, 0.92f, true);
-        PlaceProp("SinkMirror", propsGroup.transform, propSinkMirror, 14.45f, 0.72f, 0.90f, true);
-        PlaceProp("Shower", propsGroup.transform, propShower, 14.65f, 2.90f, 0.90f, false);
+        // Bathroom (Shower tucked into NW corner, Toilet & Sink lined along tiled back wall)
+        PlaceProp("Shower", propsGroup.transform, propShower, 12.20f, 0.45f, 0.92f, false);
+        PlaceProp("Toilet", propsGroup.transform, propToilet, 13.65f, 0.45f, 0.92f, true);
+        PlaceProp("SinkMirror", propsGroup.transform, propSinkMirror, 14.85f, 0.45f, 0.90f, true);
 
-        // Balcony
-        PlaceProp("WashingMachine", propsGroup.transform, propWashingMachine, 12.55f, 5.85f, 0.92f, true);
-        PlaceProp("DryingRack", propsGroup.transform, propDryingRack, 14.2f, 6.25f, 0.92f, false);
-        PlaceProp("PlanterBox_1", propsGroup.transform, propPlanterBox, 13.05f, 8.55f, 0.92f, false);
-        PlaceProp("PlanterBox_2", propsGroup.transform, propPlanterBox, 14.65f, 7.75f, 0.88f, true);
+        // Balcony (PlanterBoxes aligned parallel to railings)
+        PlaceProp("WashingMachine", propsGroup.transform, propWashingMachine, 12.55f, 5.55f, 0.92f, true);
+        PlaceProp("DryingRack", propsGroup.transform, propDryingRack, 14.20f, 6.00f, 0.90f, false);
+        PlaceProp("PlanterBox_1", propsGroup.transform, propPlanterBox, 13.80f, 8.95f, 0.90f, true);
+        PlaceProp("PlanterBox_2", propsGroup.transform, propPlanterBox, 14.95f, 7.45f, 0.88f, false);
 
         RefreshCollisionFromScene(true);
     }
@@ -275,7 +298,9 @@ public class MainHouseMap25D : MonoBehaviour
         _wallSegments.Clear();
         _hasBalconyDoorOverride = false;
         _cachedWardrobeTransform = transform.Find(GeneratedContainerName + "/Props/Wardrobe");
+        _cachedFridgeTransform = transform.Find(GeneratedContainerName + "/Props/Fridge");
         _cachedFrontDoorTransform = transform.Find(GeneratedContainerName + "/Walls/Wall_FrontDoor");
+        _cachedCoffeeTableTransform = transform.Find(GeneratedContainerName + "/Props/CoffeeTable");
 
         Transform propsRoot = transform.Find(GeneratedContainerName + "/Props");
         Transform wallsRoot = transform.Find(GeneratedContainerName + "/Walls");
@@ -331,8 +356,8 @@ public class MainHouseMap25D : MonoBehaviour
         if (baseName.StartsWith("Shower")) return TileMapLiveSync25D.PropSpec.Solid(0.65f, 0.62f, 0.90f);
         if (baseName.StartsWith("WashingMachine")) return TileMapLiveSync25D.PropSpec.Solid(0.48f, 0.50f, 0.92f);
         if (baseName.StartsWith("DryingRack")) return TileMapLiveSync25D.PropSpec.Solid(0.58f, 0.58f, 0.92f);
-        if (baseName.StartsWith("PlanterBox_1")) return TileMapLiveSync25D.PropSpec.Solid(0.68f, 0.44f, 0.92f);
-        if (baseName.StartsWith("PlanterBox")) return TileMapLiveSync25D.PropSpec.Solid(0.48f, 0.62f, 0.88f);
+        if (baseName.StartsWith("PlanterBox_1")) return TileMapLiveSync25D.PropSpec.Solid(0.46f, 0.66f, 0.90f);
+        if (baseName.StartsWith("PlanterBox")) return TileMapLiveSync25D.PropSpec.Solid(0.66f, 0.44f, 0.88f);
         return TileMapLiveSync25D.PropSpec.Solid(0.45f, 0.45f, 0.95f);
     }
 
@@ -355,36 +380,36 @@ public class MainHouseMap25D : MonoBehaviour
     private void AddFallbackObstacles()
     {
         // Kitchen & Dining
-        _obstacles.Add(new TileMapLiveSync25D.GridRect(-0.1f, 1.15f, -0.1f, 1.25f));
-        _obstacles.Add(new TileMapLiveSync25D.GridRect(1.55f, 3.65f, -0.1f, 1.35f));
-        _obstacles.Add(new TileMapLiveSync25D.GridRect(2.75f, 4.35f, 1.75f, 2.95f));
-        _obstacles.Add(new TileMapLiveSync25D.GridRect(-0.1f, 0.85f, 2.25f, 3.25f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(-0.05f, 1.15f, -0.10f, 1.05f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(1.50f, 3.60f, -0.10f, 1.20f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(2.75f, 4.35f, 1.85f, 3.05f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(0.05f, 1.05f, 1.65f, 2.65f));
         // Living Room & Entry
-        _obstacles.Add(new TileMapLiveSync25D.GridRect(-0.1f, 0.70f, 7.65f, 8.85f));
-        _obstacles.Add(new TileMapLiveSync25D.GridRect(4.40f, 5.30f, 4.15f, 5.10f));
-        _obstacles.Add(new TileMapLiveSync25D.GridRect(1.30f, 3.05f, 5.40f, 6.60f));
-        _obstacles.Add(new TileMapLiveSync25D.GridRect(2.60f, 3.80f, 6.45f, 7.35f));
-        _obstacles.Add(new TileMapLiveSync25D.GridRect(3.75f, 5.10f, 7.35f, 8.35f));
-        _obstacles.Add(new TileMapLiveSync25D.GridRect(4.50f, 5.20f, 5.50f, 6.20f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(-0.10f, 0.65f, 7.90f, 9.10f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(4.10f, 5.00f, 4.20f, 5.10f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(0.80f, 1.50f, 4.30f, 5.00f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(1.05f, 2.75f, 7.35f, 8.55f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(2.65f, 3.85f, 7.50f, 8.40f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(3.95f, 5.25f, 7.45f, 8.45f));
         // Bedroom
-        _obstacles.Add(new TileMapLiveSync25D.GridRect(6.05f, 6.90f, 0.65f, 1.60f));
-        _obstacles.Add(new TileMapLiveSync25D.GridRect(7.45f, 9.75f, 0.45f, 2.35f));
-        _obstacles.Add(new TileMapLiveSync25D.GridRect(9.85f, 11.10f, -0.1f, 1.25f));
-        _obstacles.Add(new TileMapLiveSync25D.GridRect(10.35f, 11.40f, 2.25f, 3.45f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(6.20f, 7.10f, 0.60f, 1.50f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(7.10f, 9.20f, 0.00f, 1.80f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(9.45f, 10.65f, -0.10f, 1.10f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(10.15f, 11.15f, 2.25f, 3.45f));
         // Study / Dev Room
-        _obstacles.Add(new TileMapLiveSync25D.GridRect(7.10f, 9.35f, 5.60f, 7.15f));
-        _obstacles.Add(new TileMapLiveSync25D.GridRect(8.15f, 9.05f, 7.15f, 7.95f));
-        _obstacles.Add(new TileMapLiveSync25D.GridRect(6.15f, 7.15f, 8.15f, 9.15f));
-        _obstacles.Add(new TileMapLiveSync25D.GridRect(10.20f, 11.15f, 5.55f, 6.50f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(7.15f, 9.25f, 5.75f, 7.15f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(8.20f, 9.10f, 7.10f, 7.90f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(6.25f, 7.25f, 8.05f, 9.05f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(10.05f, 10.95f, 5.10f, 6.00f));
         // Bathroom
-        _obstacles.Add(new TileMapLiveSync25D.GridRect(12.05f, 13.05f, 0.15f, 1.15f));
-        _obstacles.Add(new TileMapLiveSync25D.GridRect(13.95f, 14.95f, 0.15f, 1.25f));
-        _obstacles.Add(new TileMapLiveSync25D.GridRect(14.00f, 15.35f, 2.25f, 3.55f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(11.60f, 12.85f, -0.15f, 1.10f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(13.15f, 14.15f, -0.05f, 0.95f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(14.35f, 15.35f, -0.05f, 0.95f));
         // Balcony
-        _obstacles.Add(new TileMapLiveSync25D.GridRect(12.05f, 13.05f, 5.30f, 6.35f));
-        _obstacles.Add(new TileMapLiveSync25D.GridRect(13.60f, 14.80f, 5.65f, 6.85f));
-        _obstacles.Add(new TileMapLiveSync25D.GridRect(12.35f, 13.75f, 8.15f, 9.05f));
-        _obstacles.Add(new TileMapLiveSync25D.GridRect(14.15f, 15.15f, 7.10f, 8.40f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(12.05f, 13.05f, 5.05f, 6.05f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(13.60f, 14.80f, 5.40f, 6.60f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(13.30f, 14.30f, 8.25f, 9.45f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(14.25f, 15.65f, 7.00f, 7.90f));
     }
 
     public bool IsWalkableLocal(Vector2 localPos)
@@ -484,7 +509,7 @@ public class MainHouseMap25D : MonoBehaviour
         {
             float cy = LerpAtCross(a.y, b.y, a.x, b.x, 11.5f);
             bool inBathDoor = cy >= 1.55f && cy <= 4.35f;
-            bool inBalconyDoor = cy >= 6.55f && cy <= 8.35f;
+            bool inBalconyDoor = cy >= 7.55f && cy <= 9.35f;
             if (!inBathDoor && !inBalconyDoor) return false;
         }
 
@@ -552,6 +577,7 @@ public class MainHouseMap25D : MonoBehaviour
         TileMapLiveSync25D.DrawCollisionGizmos(transform, GridToLocal, _obstacles, _wallSegments);
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireSphere(transform.TransformPoint(WardrobeLocalPosition), 0.35f);
+        Gizmos.DrawWireSphere(transform.TransformPoint(FridgeLocalPosition), 0.35f);
         Gizmos.DrawWireSphere(transform.TransformPoint(FrontDoorLocalPosition), 0.35f);
     }
 #endif

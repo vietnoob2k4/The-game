@@ -89,6 +89,7 @@ public static class SetupMainHouse
         Sprite wallLowSE = ConfigureTile("wall_low_se.png", new Vector2(0.5454f, 0.2230f));
         Sprite wallLowSW = ConfigureTile("wall_low_sw.png", new Vector2(0.4546f, 0.2230f));
         Sprite wallGlassDoorSE = ConfigureTile("wall_glass_door_se.png", new Vector2(0.5296f, 0.1470f));
+        ConfigureTile("wall_glass_door_sw.png", new Vector2(0.4704f, 0.1470f));
         Sprite railingSE = ConfigureTile("railing_se.png", new Vector2(0.5352f, 0.2161f));
         Sprite railingSW = ConfigureTile("railing_sw.png", new Vector2(0.4648f, 0.2161f));
 
@@ -209,10 +210,25 @@ public static class SetupMainHouse
         {
             Vector2 kp = map.KnifePickupLocalPosition;
             knifeTf.localPosition = new Vector3(kp.x, kp.y, 0f);
+            knifeTf.localScale = Vector3.one * 0.24f;
             SpriteRenderer kSr = knifeTf.GetComponent<SpriteRenderer>();
             if (kSr != null)
             {
-                kSr.sortingOrder = -Mathf.RoundToInt((kp.y - 0.34f) * 100f) + 5;
+                kSr.sortingOrder = -Mathf.RoundToInt((kp.y - 0.30f) * 100f) + 40;
+            }
+        }
+
+        // 6b. Normalize TP_MainHouse Z & sortingOrder
+        Transform tpTf = houseRoot.transform.Find("TP_MainHouse");
+        if (tpTf != null)
+        {
+            Vector3 tpPos = tpTf.localPosition;
+            tpPos.z = 0f;
+            tpTf.localPosition = tpPos;
+            SpriteRenderer tpSr = tpTf.GetComponent<SpriteRenderer>();
+            if (tpSr != null)
+            {
+                tpSr.sortingOrder = -Mathf.RoundToInt(tpPos.y * 100f);
             }
         }
 
@@ -222,9 +238,14 @@ public static class SetupMainHouse
         {
             SerializedObject wSo = new SerializedObject(wardrobe);
             wSo.FindProperty("houseTileMap").objectReferenceValue = map;
-            wSo.FindProperty("interactRadius").floatValue = 1.05f;
+            wSo.FindProperty("interactRadius").floatValue = 1.15f;
             wSo.ApplyModifiedPropertiesWithoutUndo();
         }
+
+        // 7b. Attach & wire FridgeInteract25D on HouseRoot with existing food icons
+        FridgeInteract25D fridge = houseRoot.GetComponent<FridgeInteract25D>();
+        if (fridge == null) fridge = houseRoot.AddComponent<FridgeInteract25D>();
+        WireFridgeComponent(fridge, map, playerMover);
 
         // 8. Wire ZoneTransitionManager25D to MainHouseMap25D
         ZoneTransitionManager25D zm = Object.FindAnyObjectByType<ZoneTransitionManager25D>(FindObjectsInactive.Include);
@@ -256,6 +277,46 @@ public static class SetupMainHouse
         File.WriteAllText(MarkerPath, "ok");
 
         Debug.Log("[SetupMainHouse] Rebuilt HouseRoot with modular 16x10 2:1 isometric tilemap (Fantasia style).");
+    }
+
+    public static void WireFridgeComponent(FridgeInteract25D fridge, MainHouseMap25D map, PlayerMover25D playerMover)
+    {
+        if (fridge == null) return;
+        GameHUD25D hud = Object.FindAnyObjectByType<GameHUD25D>(FindObjectsInactive.Include);
+        PlayerInventoryStatus25D inv = playerMover != null ? playerMover.GetComponent<PlayerInventoryStatus25D>() : Object.FindAnyObjectByType<PlayerInventoryStatus25D>(FindObjectsInactive.Include);
+
+        SerializedObject fSo = new SerializedObject(fridge);
+        fSo.FindProperty("houseTileMap").objectReferenceValue = map;
+        fSo.FindProperty("playerTransform").objectReferenceValue = playerMover != null ? playerMover.transform : null;
+        fSo.FindProperty("inventory").objectReferenceValue = inv;
+        fSo.FindProperty("hud").objectReferenceValue = hud;
+        fSo.FindProperty("interactRadius").floatValue = 1.25f;
+
+        SerializedProperty arr = fSo.FindProperty("items");
+        var defs = new[]
+        {
+            ("banh_mi", "Bánh mì thịt", "Hồi 30 HP • 50 Đói", 2, 30, 0, 50, "Assets/Sprites/Items/BanhMi_Icon.png"),
+            ("cup_noodles", "Mì ly", "Hồi 25 HP • 35 Đói", 2, 25, 0, 35, "Assets/Sprites/Items/CupNoodles_Icon.png"),
+            ("noodle_pack", "Mì gói Hảo Hảo", "Hồi 20 Đói", 3, 0, 0, 20, "Assets/Sprites/Items/NoodlePack_Icon.png"),
+            ("coffee", "Cà phê sữa đá", "Hồi 40 TL • 10 Đói", 2, 0, 40, 10, "Assets/Sprites/Apartment/IcedCoffee.png"),
+            ("phin_coffee", "Cà phê phin", "Hồi 35 TL", 2, 0, 35, 0, "Assets/Sprites/Apartment/PhinCoffee.png"),
+            ("water_bottle", "Nước suối", "Hồi 20 HP • 25 TL", 4, 20, 25, 0, "Assets/Sprites/Items/WaterBottle_Icon.png"),
+        };
+        arr.arraySize = defs.Length;
+        for (int i = 0; i < defs.Length; i++)
+        {
+            SerializedProperty el = arr.GetArrayElementAtIndex(i);
+            el.FindPropertyRelative("id").stringValue = defs[i].Item1;
+            el.FindPropertyRelative("displayName").stringValue = defs[i].Item2;
+            el.FindPropertyRelative("description").stringValue = defs[i].Item3;
+            el.FindPropertyRelative("maxStock").intValue = defs[i].Item4;
+            el.FindPropertyRelative("stock").intValue = defs[i].Item4;
+            el.FindPropertyRelative("healHp").intValue = defs[i].Item5;
+            el.FindPropertyRelative("restoreStamina").intValue = defs[i].Item6;
+            el.FindPropertyRelative("restoreHunger").intValue = defs[i].Item7;
+            el.FindPropertyRelative("icon").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>(defs[i].Item8);
+        }
+        fSo.ApplyModifiedPropertiesWithoutUndo();
     }
 
     private static Sprite ConfigureTile(string fileName, Vector2 pivot)

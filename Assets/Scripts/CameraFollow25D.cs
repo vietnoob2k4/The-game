@@ -32,6 +32,7 @@ public class CameraFollow25D : MonoBehaviour
     [SerializeField, Min(0.5f)] private float keyZoomSpeed = 3.5f;
 
     private Camera _camera;
+    private GameHUD25D _hud;
     private Vector3 _velocity;
 
     public Transform Target
@@ -63,6 +64,7 @@ public class CameraFollow25D : MonoBehaviour
     private void Awake()
     {
         _camera = GetComponent<Camera>();
+        _hud = FindAnyObjectByType<GameHUD25D>(FindObjectsInactive.Include);
     }
 
     private void Start()
@@ -122,6 +124,11 @@ public class CameraFollow25D : MonoBehaviour
 
     private void HandleZoomInput()
     {
+        // Do not zoom the world camera while scrolling inside modals, the World Map, or the title overlay
+        if (GameTitleMenu25D.IsOverlayOpen || GameMiniMap25D.IsWorldMapOpen) return;
+        if (_hud == null) _hud = FindAnyObjectByType<GameHUD25D>(FindObjectsInactive.Include);
+        if (_hud != null && _hud.IsAnyPanelOpen) return;
+
         float delta = 0f;
 
         Mouse mouse = Mouse.current;

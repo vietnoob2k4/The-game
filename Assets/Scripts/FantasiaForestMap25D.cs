@@ -40,6 +40,16 @@ public class FantasiaForestMap25D : MonoBehaviour
     [SerializeField] private Sprite fieldWheatSprite;
     [SerializeField] private Sprite[] fieldWheatSwayFrames;
     [SerializeField] private Sprite caveEntranceSprite;
+    [Header("External Portal & Gate Sprites (Fallback when PreservedLandmarks absent)")]
+    [SerializeField] private Sprite cityGateSprite;
+    [SerializeField] private Sprite japanToriiSprite;
+    [SerializeField] private Sprite japanLanternSprite;
+    [SerializeField] private Sprite skeletonGateSprite;
+    [SerializeField] private Sprite skeletonBrazierSprite;
+    [SerializeField] private Sprite iceGateSprite;
+    [SerializeField] private Sprite iceLanternSprite;
+    [SerializeField] private Sprite vanXuanLanternSprite;
+    [SerializeField] private Sprite dragonCaveEntranceSprite;
 
     [Header("Spawn, Guide, Cottage, Village & Fields (Grid Coords)")]
     [SerializeField] private Vector2Int spawnGrid = new Vector2Int(20, 22);
@@ -49,6 +59,7 @@ public class FantasiaForestMap25D : MonoBehaviour
     [SerializeField] private Vector2Int fieldCenterGrid = new Vector2Int(74, 52);
     [SerializeField] private Vector2Int goblinCampGrid = new Vector2Int(8, 63);
     [SerializeField] private Vector2Int caveEntranceGrid = new Vector2Int(70, 9);
+    [SerializeField] private Vector2Int dragonCaveGrid = new Vector2Int(89, 5);
 
     private const string GeneratedContainerName = "GeneratedForest";
     private readonly List<Rect> _blockedRects = new List<Rect>();
@@ -60,7 +71,18 @@ public class FantasiaForestMap25D : MonoBehaviour
     public Vector2 CottageExitSpawnLocalPosition => GridToLocal(cottageGrid.x - 1.15f, cottageGrid.y + 1.45f);
     public Vector2 CaveEntranceDoorLocalPosition => GridToLocal(caveEntranceGrid.x - 0.3f, caveEntranceGrid.y + 1.2f);
     public Vector2 CaveExitSpawnLocalPosition => GridToLocal(caveEntranceGrid.x - 0.5f, caveEntranceGrid.y + 2.2f);
-    public Vector2 CityGateLocalPosition => GridToLocal(93.5f, 52.5f);
+    public Vector2 CityGateLocalPosition
+    {
+        get
+        {
+            if (_cachedCityGate == null)
+                _cachedCityGate = transform.Find("PreservedLandmarks/Field_To_City_Gate")
+                    ?? transform.Find(GeneratedContainerName + "/PropsAndTrees/Field_To_City_Gate");
+            if (_cachedCityGate != null)
+                return new Vector2(_cachedCityGate.localPosition.x, _cachedCityGate.localPosition.y);
+            return GridToLocal(93.5f, 52.5f);
+        }
+    }
     public Vector2 CityGateExitSpawnLocalPosition => GridToLocal(90.5f, 52.5f);
     public Vector2 FieldEntranceLocalPosition => GridToLocal(59f, 44f);
     public Vector2 FieldEastEdgeLocalPosition => GridToLocal(87f, 54f);
@@ -95,6 +117,10 @@ public class FantasiaForestMap25D : MonoBehaviour
         Transform iceGate = transform.Find("PreservedLandmarks/Forest_To_Ice_Gate")
             ?? transform.Find(GeneratedContainerName + "/PropsAndTrees/Forest_To_Ice_Gate");
         if (iceGate != null) GateArchSplit25D.Apply(iceGate.gameObject, sortScale);
+
+        Transform cityGate = transform.Find("PreservedLandmarks/Field_To_City_Gate")
+            ?? transform.Find(GeneratedContainerName + "/PropsAndTrees/Field_To_City_Gate");
+        if (cityGate != null) GateArchSplit25D.Apply(cityGate.gameObject, sortScale);
 
         Transform villageGate = transform.Find(GeneratedContainerName + "/PropsAndTrees/Village_Gate_W");
         if (villageGate != null) GateArchSplit25D.Apply(villageGate.gameObject, sortScale);
@@ -148,7 +174,8 @@ public class FantasiaForestMap25D : MonoBehaviour
     {
         EnsureBounds();
         Vector2 g = LocalToGrid(localPos);
-        if (g.x < 1.5f || g.x > mapWidth - 1.5f || g.y < 1.5f || g.y > mapHeight - 1.5f)
+        // Clamp east edge right in front of Field_To_City_Gate (93.5, 52.5) and keep all other edges inside border tiles/gates
+        if (g.x < 2.2f || g.x > mapWidth - 2.6f || g.y < 2.2f || g.y > mapHeight - 2.2f)
             return false;
         for (int i = 0; i < _blockedRects.Count; i++)
             if (_blockedRects[i].Contains(g)) return false;
@@ -166,6 +193,7 @@ public class FantasiaForestMap25D : MonoBehaviour
         return currentLocal;
     }
 
+    private Transform _cachedCityGate;
     private Transform _cachedJapanTorii;
     public Vector2 JapanToriiLocalPosition
     {
@@ -210,6 +238,36 @@ public class FantasiaForestMap25D : MonoBehaviour
         }
     }
     public Vector2 IceExitSpawnLocalPosition => IceGateLocalPosition + new Vector2(1.25f, -0.78f);
+
+    private Transform _cachedVanXuanGate;
+    public Vector2 VanXuanGateLocalPosition
+    {
+        get
+        {
+            if (_cachedVanXuanGate == null)
+                _cachedVanXuanGate = transform.Find("PreservedLandmarks/Forest_To_VanXuan_Gate")
+                    ?? transform.Find(GeneratedContainerName + "/PropsAndTrees/Forest_To_VanXuan_Gate");
+            if (_cachedVanXuanGate != null)
+                return new Vector2(_cachedVanXuanGate.localPosition.x, _cachedVanXuanGate.localPosition.y);
+            return GridToLocal(46.0f, 69.0f);
+        }
+    }
+    public Vector2 VanXuanExitSpawnLocalPosition => GridToLocal(46.0f, 65.5f);
+
+    private Transform _cachedDragonCave;
+    public Vector2 DragonCaveLocalPosition
+    {
+        get
+        {
+            if (_cachedDragonCave == null)
+                _cachedDragonCave = transform.Find("PreservedLandmarks/Forest_Dragon_Cave_Entrance")
+                    ?? transform.Find(GeneratedContainerName + "/PropsAndTrees/Forest_Dragon_Cave_Entrance");
+            if (_cachedDragonCave != null)
+                return new Vector2(_cachedDragonCave.localPosition.x, _cachedDragonCave.localPosition.y);
+            return GridToLocal(dragonCaveGrid.x, dragonCaveGrid.y);
+        }
+    }
+    public Vector2 DragonCaveExitSpawnLocalPosition => GridToLocal(dragonCaveGrid.x - 2.6f, dragonCaveGrid.y + 2.2f);
 
     public Vector2 GridToLocal(float gx, float gy)
     {
@@ -409,6 +467,39 @@ public class FantasiaForestMap25D : MonoBehaviour
                     isClearing[gx, gy] = true;
                     isWater[gx, gy] = false;
                     isBridge[gx, gy] = false;
+                }
+                Vector2 tileLocal = GridToLocal(gx, gy);
+                if (Vector2.Distance(tileLocal, GridToLocal(36f, 2.5f)) <= 3.15f ||
+                    Vector2.Distance(tileLocal, GridToLocal(3.0f, 56.5f)) <= 2.60f ||
+                    Vector2.Distance(tileLocal, GridToLocal(3.0f, 21.0f)) <= 2.45f ||
+                    Vector2.Distance(tileLocal, GridToLocal(4.5f, 4.5f)) <= 1.95f)
+                {
+                    isClearing[gx, gy] = true;
+                    isWater[gx, gy] = false;
+                    isBridge[gx, gy] = false;
+                }
+                // Clear path & plaza for Forest_To_VanXuan_Gate on SW rim (46, 69)
+                bool inVanXuanApproach = gx >= 42 && gx <= 50 && gy >= 62 && gy <= 71;
+                if (inVanXuanApproach || Vector2.Distance(new Vector2(gx, gy), new Vector2(46f, 69f)) <= 4.2f)
+                {
+                    isClearing[gx, gy] = true;
+                    isWater[gx, gy] = false;
+                    isBridge[gx, gy] = false;
+                    if (Mathf.Abs(gx - 46) <= 1 && gy >= 60 && gy <= 70) isPath[gx, gy] = true;
+                }
+                // Clear East corner for Dragon Cave entrance (89, 5) + trail west to Elf Cave trail (70, 9)
+                if (Vector2.Distance(new Vector2(gx, gy), new Vector2(dragonCaveGrid.x, dragonCaveGrid.y)) <= 4.4f)
+                {
+                    isClearing[gx, gy] = true;
+                    isWater[gx, gy] = false;
+                    isBridge[gx, gy] = false;
+                }
+                if (gx >= 71 && gx <= 89 && Mathf.Abs(gy - (9 - (gx - 70) * 0.21f)) <= 1.2f)
+                {
+                    isClearing[gx, gy] = true;
+                    isWater[gx, gy] = false;
+                    isBridge[gx, gy] = false;
+                    isPath[gx, gy] = true;
                 }
             }
         }
@@ -746,6 +837,34 @@ public class FantasiaForestMap25D : MonoBehaviour
         {
             CreateDepthSortedObject("Forest_Cave_Entrance", propsGroup.transform, caveEntranceSprite, GridToLocal(caveEntranceGrid.x, caveEntranceGrid.y), 0.96f);
         }
+        if (dragonCaveEntranceSprite != null)
+        {
+            EnsureFallbackLandmark("Forest_Dragon_Cave_Entrance", propsGroup.transform, dragonCaveEntranceSprite, GridToLocal(dragonCaveGrid.x, dragonCaveGrid.y), 1.06f, flipX: false, splitArch: false);
+        }
+
+        // 5e. Fallback creation of inter-region gates & lanterns if PreservedLandmarks are absent
+        Vector2 cityGatePos = GridToLocal(93.5f, 52.5f);
+        EnsureFallbackLandmark("Field_To_City_Gate", propsGroup.transform, cityGateSprite, cityGatePos, 1.05f, flipX: true, splitArch: true);
+
+        Vector2 japanToriiPos = GridToLocal(36f, 2.5f);
+        EnsureFallbackLandmark("Forest_To_Japan_Torii", propsGroup.transform, japanToriiSprite, japanToriiPos, 0.98f, flipX: false, splitArch: true);
+        EnsureFallbackLandmark("Forest_Japan_Lantern_L", propsGroup.transform, japanLanternSprite, japanToriiPos + new Vector2(-1.45f, -0.55f), 0.58f, flipX: false, splitArch: false);
+        EnsureFallbackLandmark("Forest_Japan_Lantern_R", propsGroup.transform, japanLanternSprite, japanToriiPos + new Vector2(1.45f, -0.55f), 0.58f, flipX: false, splitArch: false);
+
+        Vector2 skelGatePos = GridToLocal(3.0f, 56.5f);
+        EnsureFallbackLandmark("Forest_To_Skeleton_Gate", propsGroup.transform, skeletonGateSprite, skelGatePos, 1.08f, flipX: false, splitArch: true);
+        EnsureFallbackLandmark("Skeleton_Gate_Brazier_L", propsGroup.transform, skeletonBrazierSprite, skelGatePos + new Vector2(-1.60f, -0.52f), 0.72f, flipX: false, splitArch: false);
+        EnsureFallbackLandmark("Skeleton_Gate_Brazier_R", propsGroup.transform, skeletonBrazierSprite, skelGatePos + new Vector2(1.60f, -0.52f), 0.72f, flipX: false, splitArch: false);
+
+        Vector2 iceGatePos = GridToLocal(3.0f, 21.0f);
+        EnsureFallbackLandmark("Forest_To_Ice_Gate", propsGroup.transform, iceGateSprite, iceGatePos, 1.06f, flipX: true, splitArch: true);
+        EnsureFallbackLandmark("Ice_Gate_Lantern_L", propsGroup.transform, iceLanternSprite, iceGatePos + new Vector2(-1.60f, -0.58f), 0.72f, flipX: false, splitArch: false);
+        EnsureFallbackLandmark("Ice_Gate_Lantern_R", propsGroup.transform, iceLanternSprite, iceGatePos + new Vector2(1.60f, -0.58f), 0.72f, flipX: false, splitArch: false);
+
+        Vector2 vxGatePos = GridToLocal(46.0f, 69.0f);
+        EnsureFallbackLandmark("Forest_To_VanXuan_Gate", propsGroup.transform, villageGateSprite, vxGatePos, 1.12f, flipX: true, splitArch: true);
+        EnsureFallbackLandmark("VanXuan_Gate_Lantern_L", propsGroup.transform, vanXuanLanternSprite, vxGatePos + new Vector2(-2.10f, 1.05f), 0.68f, flipX: false, splitArch: false);
+        EnsureFallbackLandmark("VanXuan_Gate_Lantern_R", propsGroup.transform, vanXuanLanternSprite, vxGatePos + new Vector2(2.10f, -1.05f), 0.68f, flipX: false, splitArch: false);
 
         // 6. Scatter lush trees, bamboo groves, stumps, logs, rocks, flowers, ferns, and reeds
         bool[,] occupied = new bool[mapWidth, mapHeight];
@@ -860,5 +979,14 @@ public class FantasiaForestMap25D : MonoBehaviour
     {
         int order = -Mathf.RoundToInt(localPos.y * sortScale);
         return CreateSpriteObject(objName, parent, sprite, localPos, scale, order);
+    }
+
+    private void EnsureFallbackLandmark(string objName, Transform parent, Sprite sprite, Vector2 localPos, float scale, bool flipX, bool splitArch)
+    {
+        if (sprite == null || transform.Find("PreservedLandmarks/" + objName) != null) return;
+        GameObject go = CreateDepthSortedObject(objName, parent, sprite, localPos, scale);
+        SpriteRenderer sr = go.GetComponent<SpriteRenderer>();
+        if (sr != null) sr.flipX = flipX;
+        if (splitArch) GateArchSplit25D.Apply(go, sortScale);
     }
 }

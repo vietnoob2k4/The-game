@@ -1,5 +1,6 @@
 import os
 import re
+import sys
 import glob
 import shutil
 import tempfile
@@ -8,6 +9,10 @@ import openpyxl
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.drawing.image import Image as XLImage
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from map_thumb_builder import MAP_SPECS, build_map_thumbnail
+from item_thumb_builder import ITEM_CATALOG, build_item_thumbnail
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCENE_PATH = os.path.join(PROJECT_ROOT, 'Assets', 'Scenes', 'SampleScene.unity')
@@ -35,7 +40,12 @@ MAP_INFO = {
     'FantasiaHouseRoot':          ('Fantasia - Trong nhà gỗ',      'Fantasia',      'Mở sẵn',             None),
     'FantasiaCityRoot':           ('Fantasia - Kinh thành',        'Fantasia',      'Mở sẵn',             'FantasiaCityMap25D'),
     'FantasiaCastleInteriorRoot': ('Fantasia - Bên trong Lâu đài', 'Fantasia',      'Mở sẵn',             'FantasiaCastleInteriorMap25D'),
+    'FantasiaPrisonRoot':         ('Fantasia - Nhà tù Kinh thành', 'Fantasia',      'Mở sẵn',             'FantasiaPrisonMap25D'),
     'FantasiaArenaRoot':          ('Fantasia - Đấu trường',        'Fantasia',      'Mở sẵn',             'FantasiaArenaMap25D'),
+    'FantasiaArenaKeepRoot':      ('Fantasia - Đại điện Đấu trường','Fantasia',     'Mở sẵn',             'FantasiaArenaKeepMap25D'),
+    'FantasiaArenaBasementRoot':  ('Fantasia - Tầng hầm Đấu trường','Fantasia',     'Mở sẵn',             'FantasiaArenaBasementMap25D'),
+    'FantasiaVanXuanRoot':        ('Vạn Xuân Thành (Tết Cổ)',      'Fantasia',      'Mở sẵn',             'FantasiaVanXuanMap25D'),
+    'FantasiaDragonCaveRoot':     ('Hang Rồng (Hỏa Long Động)',    'Fantasia',      'Mở sẵn',             'FantasiaDragonCaveMap25D'),
     'FantasiaJapanRoot':          ('Nhật Bản - Xứ Hoa Anh Đào',    'Fantasia',      'Mở sẵn',             'FantasiaJapanMap25D'),
     'FantasiaMikoShrineRoot':     ('Đền Thờ Miko',                 'Fantasia',      'Mở sẵn',             'FantasiaMikoShrineMap25D'),
     'FantasiaCaveRoot':           ('Hang Làng Elf',                'Fantasia',      'Cần Allow Contents', 'FantasiaCaveMap25D'),
@@ -44,10 +54,14 @@ MAP_INFO = {
     'FantasiaSkeletonRealmRoot':  ('Lãnh địa Người Xương',         'Fantasia',      'Mở sẵn',             'FantasiaSkeletonRealmMap25D'),
     'FantasiaIceForestRoot':      ('Rừng Băng Giá',                'Fantasia',      'Mở sẵn',             'FantasiaIceForestMap25D'),
     'FantasiaIceCityRoot':        ('Thành phố Băng Giá',           'Fantasia',      'Mở sẵn',             'FantasiaIceCityMap25D'),
+    'FantasiaBrutalCityRoot':     ('Thành Phố Bê Tông (Brutalism)','Fantasia',      'Mở sẵn',             'FantasiaBrutalCityMap25D'),
     'FantasiaBeachRoot':          ('Bãi Biển Thiên Đường',         'Fantasia',      'Mở sẵn',             'FantasiaBeachMap25D'),
     'FantasiaChinaRoot':          ('Trung Nguyên Cổ Đại',          'Fantasia',      'Mở sẵn',             'FantasiaChinaMap25D'),
     'FantasiaDesertRoot':         ('Sa Mạc Hoàng Kim',             'Fantasia',      'Mở sẵn',             'FantasiaDesertMap25D'),
+    'FantasiaAmazonRoot':         ('Rừng Rậm Amazon',              'Fantasia',      'Mở sẵn',             'FantasiaAmazonMap25D'),
+    'FantasiaMinotaurCaveRoot':   ('Hang Minotaur',                'Fantasia',      'Mở sẵn',             'FantasiaMinotaurCaveMap25D'),
     'FantasiaReserveVaultRoot':   ('Điện Lưu Trữ (Kho Nhân Vật)',  'Fantasia',      'Mở sẵn',             'FantasiaReserveVaultMap25D'),
+    'FantasiaGardenRoot':         ('Vườn Cây (Nông trại)',         'Fantasia',      'Chỉ đến bằng TP',    'FantasiaGardenMap25D'),
 }
 
 MAP_ORDER = list(MAP_INFO.keys())
@@ -327,6 +341,8 @@ def build_workbook():
                 display_name, role, note = display_name or 'Chủ tiệm vàng', 'Thương nhân / Dịch vụ', 'Mua / bán vàng & đổi tiền Fantasia'
             elif sname == 'CaveExpMerchantNPC25D':
                 display_name, role, note = display_name or 'Nữ kiếm sĩ Elf', 'Thương nhân / Dịch vụ', 'Bán thuốc tăng XP'
+            elif sname == 'PotionMerchantNPC25D':
+                display_name, role, note = display_name or 'Thương nhân Thuốc', 'Thương nhân / Dịch vụ', 'Bán bình máu & thể lực (Vàng Fantasia), hỗ trợ gán nhanh [Z]'
             elif sname == 'ArenaLeaderRebeccaNPC25D':
                 display_name, role, note = 'Rebecca', 'Thủ lĩnh / Lãnh đạo', 'Sắp xếp trận đấu với các đấu sĩ trong Đấu trường'
             elif sname == 'CityGuardCaptainNPC25D':
@@ -997,6 +1013,49 @@ def build_workbook():
                 })
             pending_skeleton_count = len(sk_defs)
 
+        # If SetupDesertMonsters.cs has not been executed/saved into SampleScene.unity yet,
+        # append the 7 pending Sa Mạc Hoàng Kim Cactus Monsters so the Excel catalog stays complete.
+        # Once SampleScene.unity contains CactusMonster_01..06 / CactusKing_Boss, this block skips automatically.
+        pending_desert_count = 0
+        if not any(e['map_key'] == 'FantasiaDesertRoot' for e in enemies):
+            def ds_grid_to_local(gx, gy):
+                cx = gx - 84 * 0.5
+                cy = gy - 84 * 0.5
+                return ((cx - cy) * (0.94 * 0.5), -(cx + cy) * (0.47 * 0.5))
+
+            ds_walk = 'Assets/Sprites/FantasiaDesert/CactusMonsterWalkSheet.png'
+            ds_atk = 'Assets/Sprites/FantasiaDesert/CactusMonsterAttackSheet.png'
+            ds_defs = [
+                ('CactusKing_Boss', 'Vua Xương Rồng', 'Boss', 72.0, 36.0, 280, 22, 240),
+                ('CactusMonster_01', 'Quái Xương Rồng', 'Quái thường', 32.0, 22.0, 95, 15, 65),
+                ('CactusMonster_02', 'Quái Xương Rồng', 'Quái thường', 48.0, 24.0, 95, 15, 65),
+                ('CactusMonster_03', 'Quái Xương Rồng', 'Quái thường', 58.0, 52.0, 95, 15, 65),
+                ('CactusMonster_04', 'Quái Xương Rồng', 'Quái thường', 68.0, 62.0, 95, 15, 65),
+                ('CactusMonster_05', 'Quái Xương Rồng', 'Quái thường', 28.0, 70.0, 95, 15, 65),
+                ('CactusMonster_06', 'Quái Xương Rồng', 'Quái thường', 44.0, 72.0, 95, 15, 65),
+            ]
+            abs_ds_walk = os.path.join(PROJECT_ROOT, ds_walk.replace('/', os.sep))
+            for go_name, ename, etype, gx, gy, hp, atk, xp in ds_defs:
+                lx, ly = ds_grid_to_local(gx, gy)
+                thumb_p = make_thumbnail(abs_ds_walk, 'spriteMode: 2', '0', f'pending_{ename}') if os.path.exists(abs_ds_walk) else None
+                enemies.append({
+                    'go_name': f'{go_name} (chờ Unity lưu)',
+                    'name': ename,
+                    'type': etype,
+                    'map_key': 'FantasiaDesertRoot',
+                    'map': 'Sa Mạc Hoàng Kim',
+                    'world': 'Fantasia',
+                    'pos': f'Grid ({gx:.1f}, {gy:.1f})\nLocal ({lx:.2f}, {ly:.2f})',
+                    'hp': hp,
+                    'atk': atk,
+                    'xp': xp,
+                    'sprite': ds_walk,
+                    'walk_sprite': ds_walk,
+                    'attack_sprite': ds_atk,
+                    'thumb': thumb_p,
+                })
+            pending_desert_count = len(ds_defs)
+
         role_priority = {
             'Thủ lĩnh / Lãnh đạo': 0, 'Đội trưởng / Luyện tập': 1, 'Đồng hành chiến đấu': 2,
             'Thương nhân / Dịch vụ': 3, 'Lính gác / Vệ binh': 4, 'Người dân / Cư dân': 5, 'Khán giả': 6,
@@ -1054,14 +1113,18 @@ def build_workbook():
             pending_parts.append(f'{pending_club_count} NPC Quán Bar Vũ Trường từ SetupNightclub.cs')
         if pending_skeleton_count > 0:
             pending_parts.append(f'{pending_skeleton_count} quái Lãnh địa Người Xương từ SetupSkeletonRealm.cs')
+        if pending_desert_count > 0:
+            pending_parts.append(f'{pending_desert_count} quái Sa Mạc Hoàng Kim từ SetupDesertMonsters.cs')
         if pending_parts:
             sum_sub += ' — Bao gồm ' + ' & '.join(pending_parts) + ' (chờ Unity lưu scene)'
-        style_banner(ws_sum, 8, 'FANTASIA CHRONICLES — DANH MỤC NPC & QUÁI VẬT', sum_sub)
+        style_banner(ws_sum, 8, 'FANTASIA CHRONICLES — DANH MỤC MAP, NPC, QUÁI & VẬT PHẨM', sum_sub)
 
+        n_maps = len(MAP_ORDER)
+        n_items = len(ITEM_CATALOG)
         kpis = [
             (1, 2, 'TỔNG NPC THÂN THIỆN', f"=COUNTA('Danh Sách NPC'!A5:A{4+n_npc})", NAVY, GOLD),
             (3, 4, 'TỔNG QUÁI VẬT / BOSS', f"=COUNTA('Quái Vật'!A5:A{4+n_en})", '5B2C2C', 'FFD6D6'),
-            (5, 6, 'SỐ BẢN ĐỒ CÓ NPC', len({r['map_key'] for r in npcs}), '1F4E5F', 'C8F4F9'),
+            (5, 6, 'TỔNG SỐ BẢN ĐỒ', f"=COUNTA('Danh Sách Map'!A5:A{4+n_maps})", '1F4E5F', 'C8F4F9'),
             (7, 8, 'SPRITE NPC ĐỘC NHẤT', uniq_pngs, '2C4C3B', 'D4F5E2'),
         ]
         for cs, ce, lbl, val, bg, fg in kpis:
@@ -1077,12 +1140,38 @@ def build_workbook():
             cv.alignment = Alignment(horizontal='center', vertical='center')
         ws_sum.row_dimensions[4].height = 20
         ws_sum.row_dimensions[5].height = 34
-        ws_sum.row_dimensions[6].height = 10
+        ws_sum.row_dimensions[6].height = 6
+
+        item_rng = f"'Vật Phẩm & Vũ Khí'!D5:D{4+n_items}"
+        kpis_row2 = [
+            (1, 2, 'TỔNG VẬT PHẨM & VŨ KHÍ', f"=COUNTA('Vật Phẩm & Vũ Khí'!A5:A{4+n_items})", '3B2F54', 'E9D8FD'),
+            (3, 4, 'VŨ KHÍ', f'=COUNTIF({item_rng}, "Vũ khí")', '4A3728', 'FDEBD0'),
+            (5, 6, 'TIÊU HAO & THUỐC',
+             f'=COUNTIF({item_rng},"Thuốc (Fantasia)")+COUNTIF({item_rng},"Thuốc EXP (Dùng ngay)")'
+             f'+COUNTIF({item_rng},"Lương thực (Fantasia)")+COUNTIF({item_rng},"Đồ ăn / Thức uống")'
+             f'+COUNTIF({item_rng},"Dược phẩm / Đồ uống")',
+             '1F4B3F', 'D4F5E2'),
+            (7, 8, 'VẬT PHẨM QUAN TRỌNG', f'=COUNTIF({item_rng}, "Vật phẩm quan trọng")', '4A4024', GOLD),
+        ]
+        for cs, ce, lbl, val, bg, fg in kpis_row2:
+            ws_sum.merge_cells(start_row=7, start_column=cs, end_row=7, end_column=ce)
+            cl = ws_sum.cell(7, cs, lbl)
+            cl.font = Font(name='Segoe UI', size=9, bold=True, color='DCE4F5')
+            cl.fill = PatternFill('solid', fgColor=bg)
+            cl.alignment = Alignment(horizontal='center', vertical='center')
+            ws_sum.merge_cells(start_row=8, start_column=cs, end_row=8, end_column=ce)
+            cv = ws_sum.cell(8, cs, val)
+            cv.font = Font(name='Segoe UI', size=16, bold=True, color=fg)
+            cv.fill = PatternFill('solid', fgColor=bg)
+            cv.alignment = Alignment(horizontal='center', vertical='center')
+        ws_sum.row_dimensions[7].height = 19
+        ws_sum.row_dimensions[8].height = 30
+        ws_sum.row_dimensions[9].height = 10
 
         sum_headers = ['STT', 'Bản đồ (Map)', 'Thế giới', 'Mở khóa', 'Số NPC', 'Đồng hành', 'Thương nhân / DV', 'Quái vật']
-        ws_sum.row_dimensions[7].height = 28
+        ws_sum.row_dimensions[10].height = 28
         for ci, h in enumerate(sum_headers, 1):
-            c = ws_sum.cell(7, ci, h)
+            c = ws_sum.cell(10, ci, h)
             c.font = Font(name='Segoe UI', size=10, bold=True, color='FFFFFF')
             c.fill = PatternFill('solid', fgColor=SLATE_HDR)
             c.alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
@@ -1092,11 +1181,11 @@ def build_workbook():
         extra_maps = sorted({r['map_key'] for r in npcs}.union({e['map_key'] for e in enemies}) - set(present_maps))
         present_maps.extend(extra_maps)
 
-        for ri, mk in enumerate(present_maps, 8):
+        for ri, mk in enumerate(present_maps, 11):
             mlabel, wlabel, ulabel, _ = MAP_INFO.get(mk, (mk, 'Khác', 'Mở sẵn', None))
             fill_bg = LOCK_FILL if 'Allow' in ulabel else (REAL_FILL if wlabel == 'Thế giới thực' else FAN_FILL)
             row_vals = [
-                ri - 7, mlabel, wlabel, ulabel,
+                ri - 10, mlabel, wlabel, ulabel,
                 f"=COUNTIF('Danh Sách NPC'!E5:E{4+n_npc}, B{ri})",
                 f"=COUNTIFS('Danh Sách NPC'!E5:E{4+n_npc}, B{ri}, 'Danh Sách NPC'!D5:D{4+n_npc}, \"Đồng hành chiến đấu\")",
                 f"=COUNTIFS('Danh Sách NPC'!E5:E{4+n_npc}, B{ri}, 'Danh Sách NPC'!D5:D{4+n_npc}, \"Thương nhân / Dịch vụ\")",
@@ -1110,12 +1199,12 @@ def build_workbook():
                 c.fill = PatternFill('solid', fgColor=fill_bg if ci in (2, 3, 4) else ('FFFFFF' if ri % 2 == 0 else ROW_ALT))
                 c.alignment = Alignment(horizontal='left' if ci == 2 else 'center', vertical='center')
 
-        tot_row = 8 + len(present_maps)
+        tot_row = 11 + len(present_maps)
         ws_sum.row_dimensions[tot_row].height = 26
         ws_sum.cell(tot_row, 2, 'TỔNG CỘNG')
         for ci in range(5, 9):
             cl = get_column_letter(ci)
-            ws_sum.cell(tot_row, ci, f'=SUM({cl}8:{cl}{tot_row-1})')
+            ws_sum.cell(tot_row, ci, f'=SUM({cl}11:{cl}{tot_row-1})')
         for ci in range(1, 9):
             c = ws_sum.cell(tot_row, ci)
             c.font = Font(name='Segoe UI', size=10, bold=True, color=GOLD)
@@ -1124,6 +1213,62 @@ def build_workbook():
             c.alignment = Alignment(horizontal='left' if ci == 2 else 'center', vertical='center')
         for ci, w in enumerate([7, 32, 16, 20, 11, 13, 18, 11], 1):
             ws_sum.column_dimensions[get_column_letter(ci)].width = w
+
+        # New sheet: Danh Sách Map (all 33 maps with real isometric diorama preview thumbnails!)
+        ws_map = wb.create_sheet('Danh Sách Map')
+        style_banner(ws_map, 11, f'DANH SÁCH TOÀN BỘ BẢN ĐỒ ({n_maps} KHU VỰC)',
+                     'Ảnh minh hoạ isometric ghép trực tiếp từ tile nền & kiến trúc thực tế của từng bản đồ trong Assets/Sprites/')
+        map_headers = [
+            'STT', 'Hình ảnh Map', 'Tên bản đồ', 'Thế giới', 'Mở khóa', 'Kích thước',
+            'Số NPC', 'Số Quái / Boss', 'Mã Root (GameObject)', 'Script Map', 'Thư mục Sprite'
+        ]
+        ws_map.row_dimensions[4].height = 30
+        for ci, h in enumerate(map_headers, 1):
+            c = ws_map.cell(4, ci, h)
+            c.font = Font(name='Segoe UI', size=10, bold=True, color='FFFFFF')
+            c.fill = PatternFill('solid', fgColor='1F4E5F')
+            c.alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
+            c.border = border_hdr
+
+        map_thumb_count = 0
+        for i, mk in enumerate(MAP_ORDER, 1):
+            mr = 4 + i
+            mlabel, wlabel, ulabel, map_script = MAP_INFO[mk]
+            spec = MAP_SPECS.get(mk)
+            size_lbl = spec[0] if spec else '—'
+            sp_folder = spec[1] if spec else '—'
+            script_lbl = f'{map_script}.cs' if map_script else '—'
+            alt_bg = 'FFFFFF' if i % 2 == 1 else ROW_ALT
+            w_bg = LOCK_FILL if 'Allow' in ulabel else (REAL_FILL if wlabel == 'Thế giới thực' else FAN_FILL)
+
+            vals = [
+                i, '', mlabel, wlabel, ulabel, size_lbl,
+                f"=COUNTIF('Danh Sách NPC'!E5:E{4+n_npc}, C{mr})",
+                f"=COUNTIF('Quái Vật'!E5:E{4+n_en}, C{mr})",
+                mk, script_lbl, sp_folder
+            ]
+            ws_map.row_dimensions[mr].height = 108
+            for ci, v in enumerate(vals, 1):
+                c = ws_map.cell(mr, ci, v)
+                c.border = border_cell
+                c.fill = PatternFill('solid', fgColor=w_bg if ci in (3, 4, 5) else alt_bg)
+                c.font = Font(name='Segoe UI', size=10 if ci <= 8 else 9,
+                              bold=(ci in (1, 3, 7, 8)), color=TEXT_MUTED if ci >= 9 else TEXT_DARK)
+                c.alignment = Alignment(horizontal='center' if ci in (1, 2, 4, 5, 6, 7, 8) else 'left',
+                                        vertical='center', wrap_text=True)
+
+            out_map_png = os.path.join(thumb_dir, f'map_{mk}.png')
+            made = build_map_thumbnail(mk, SPRITES_DIR, out_map_png, size=(240, 135))
+            if made and os.path.exists(made):
+                mimg = XLImage(made)
+                mimg.width, mimg.height = 240, 135
+                ws_map.add_image(mimg, f'B{mr}')
+                map_thumb_count += 1
+
+        for ci, w in enumerate([6, 35, 29, 15, 20, 12, 10, 14, 28, 30, 36], 1):
+            ws_map.column_dimensions[get_column_letter(ci)].width = w
+        ws_map.freeze_panes = 'A5'
+        ws_map.auto_filter.ref = f'A4:K{4+n_maps}'
 
         ws_npc = wb.create_sheet('Danh Sách NPC')
         style_banner(ws_npc, 11, f'DANH SÁCH TOÀN BỘ NPC TRONG GAME ({n_npc} NHÂN VẬT)',
@@ -1170,8 +1315,13 @@ def build_workbook():
 
         ws_en = wb.create_sheet('Quái Vật')
         en_sub = 'Các thực thể WolfEnemy25D có thể chiến đấu trong game'
+        pending_notes = []
         if pending_skeleton_count > 0:
-            en_sub += f' ({pending_skeleton_count} quái Lãnh địa Người Xương mới thêm từ SetupSkeletonRealm.cs — chờ Unity lưu SampleScene.unity)'
+            pending_notes.append(f'{pending_skeleton_count} quái Lãnh địa Người Xương từ SetupSkeletonRealm.cs')
+        if pending_desert_count > 0:
+            pending_notes.append(f'{pending_desert_count} quái Sa Mạc Hoàng Kim từ SetupDesertMonsters.cs')
+        if pending_notes:
+            en_sub += ' (' + '; '.join(pending_notes) + ' — chờ Unity lưu SampleScene.unity)'
         style_banner(ws_en, 12, f'DANH SÁCH QUÁI VẬT & BOSS ({n_en} MỤC TIÊU)', en_sub)
         en_headers = ['STT', 'Hình ảnh', 'Tên quái', 'Loại', 'Bản đồ (Map)', 'Thế giới', 'Vị trí (Grid / Local)', 'HP', 'ATK / XP', 'Mã GameObject', 'Sprite Di Chuyển', 'Sprite Chiến Đấu']
         ws_en.row_dimensions[4].height = 28
@@ -1204,7 +1354,80 @@ def build_workbook():
         ws_en.freeze_panes = 'A5'
         ws_en.auto_filter.ref = f'A4:L{4+n_en}'
 
-        for ws in (ws_sum, ws_npc, ws_en):
+        # New sheet: Vật Phẩm & Vũ Khí (all verified weapons, potions, foods, services & key items)
+        ws_item = wb.create_sheet('Vật Phẩm & Vũ Khí')
+        style_banner(
+            ws_item, 12,
+            f'DANH SÁCH VẬT PHẨM & VŨ KHÍ ({n_items} MỤC)',
+            'Trích xuất từ code & SampleScene.unity • Icon gốc lấy từ Assets/Resources & Assets/Sprites; mục chưa có PNG dùng ảnh minh hoạ tạm'
+        )
+        item_headers = [
+            'STT', 'Hình ảnh', 'Tên vật phẩm', 'Phân loại', 'Độ hiếm / Ghi chú',
+            'Chỉ số / Hiệu ứng', 'Giá mua', 'Nguồn lấy / NPC bán', 'Bản đồ (Map)',
+            'Mô tả', 'Mã ID', 'Đường dẫn Sprite / Icon'
+        ]
+        ws_item.row_dimensions[4].height = 30
+        for ci, h in enumerate(item_headers, 1):
+            c = ws_item.cell(4, ci, h)
+            c.font = Font(name='Segoe UI', size=10, bold=True, color='FFFFFF')
+            c.fill = PatternFill('solid', fgColor='3B2F54')
+            c.alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
+            c.border = border_hdr
+
+        cat_fills = {
+            'Vũ khí': 'FDEBD0',
+            'Thuốc (Fantasia)': 'FADBD8',
+            'Thuốc EXP (Dùng ngay)': 'E8DAEF',
+            'Lương thực (Fantasia)': 'FEF9E7',
+            'Đồ ăn / Thức uống': 'EBF5FB',
+            'Dược phẩm / Đồ uống': 'E8F8F5',
+            'Vật phẩm quan trọng': 'FCF3CF',
+        }
+        item_real_icons = 0
+        for i, it in enumerate(ITEM_CATALOG, 1):
+            ir = 4 + i
+            ws_item.row_dimensions[ir].height = 66
+            alt_bg = 'FFFFFF' if i % 2 == 1 else ROW_ALT
+            c_bg = cat_fills.get(it['category'], alt_bg)
+            icon_out = os.path.join(thumb_dir, f'item_{i:02d}.png')
+            made_p, is_real = build_item_thumbnail(it, PROJECT_ROOT, icon_out, size=(76, 76))
+            if is_real:
+                item_real_icons += 1
+                sp_label = it['icon_path']
+            else:
+                sp_label = '— (chưa có PNG; ảnh minh hoạ tạm)'
+
+            vals = [
+                i, '', it['name'], it['category'], it['tag'],
+                it['stats'], it['price'], it['source'], it['map'],
+                it['desc'], it['id'], sp_label
+            ]
+            for ci, v in enumerate(vals, 1):
+                c = ws_item.cell(ir, ci, v)
+                c.border = border_cell
+                c.fill = PatternFill('solid', fgColor=c_bg if ci == 4 else alt_bg)
+                c.font = Font(
+                    name='Segoe UI',
+                    size=10 if ci <= 9 else 9,
+                    bold=(ci in (1, 3, 6)),
+                    color=TEXT_MUTED if ci in (11, 12) else TEXT_DARK
+                )
+                c.alignment = Alignment(
+                    horizontal='center' if ci in (1, 2, 4, 5, 6, 7, 11) else 'left',
+                    vertical='center',
+                    wrap_text=True
+                )
+            if os.path.exists(made_p):
+                iimg = XLImage(made_p)
+                iimg.width, iimg.height = 70, 70
+                ws_item.add_image(iimg, f'B{ir}')
+
+        for ci, w in enumerate([6, 13, 24, 22, 22, 25, 25, 31, 26, 40, 22, 40], 1):
+            ws_item.column_dimensions[get_column_letter(ci)].width = w
+        ws_item.freeze_panes = 'A5'
+        ws_item.auto_filter.ref = f'A4:L{4+n_items}'
+
+        for ws in (ws_sum, ws_map, ws_npc, ws_en, ws_item):
             ws.page_setup.orientation = ws.ORIENTATION_LANDSCAPE
             ws.page_setup.paperSize = ws.PAPERSIZE_A4
             ws.sheet_properties.pageSetUpPr.fitToPage = True
@@ -1212,7 +1435,7 @@ def build_workbook():
             ws.page_setup.fitToHeight = 0
 
         wb.save(OUT_XLSX)
-        print(f'SAVED: {OUT_XLSX} ({n_npc} NPCs, {n_en} enemies, {len(thumb_cache)} unique thumbs, {os.path.getsize(OUT_XLSX)/1024/1024:.2f} MB)')
+        print(f'SAVED: {OUT_XLSX} ({n_maps} maps [{map_thumb_count} thumbs], {n_npc} NPCs, {n_en} enemies, {n_items} items [{item_real_icons} real icons], {len(thumb_cache)} unique NPC thumbs, {os.path.getsize(OUT_XLSX)/1024/1024:.2f} MB)')
     finally:
         shutil.rmtree(thumb_dir, ignore_errors=True)
 

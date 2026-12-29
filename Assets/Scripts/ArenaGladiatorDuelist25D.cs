@@ -61,6 +61,27 @@ public class ArenaGladiatorDuelist25D : MonoBehaviour
 
     public string FighterName => _fighterName;
 
+    public bool TakeSkillDamage(int dmg, Vector2 knockDir, string skillLabel)
+    {
+        if (!_active || _hp <= 0) return false;
+        _hp = Mathf.Max(0, _hp - Mathf.Max(1, dmg));
+        _hitFlashTimer = 0.16f;
+        if (knockDir.sqrMagnitude > 0.0001f)
+        {
+            transform.localPosition = new Vector3(
+                transform.localPosition.x + knockDir.x,
+                transform.localPosition.y + knockDir.y,
+                0f);
+        }
+        if (_hp <= 0)
+        {
+            FinishMatch(won: true, notify: true);
+            return true;
+        }
+        if (_hud != null) _hud.ShowToast($"{skillLabel} trúng {_fighterName} (-{dmg} HP)");
+        return true;
+    }
+
     public void Initialize(
         string fighterId,
         string fighterName,
@@ -183,7 +204,7 @@ public class ArenaGladiatorDuelist25D : MonoBehaviour
                 if (hitDist <= _attackRange * 1.40f && _inventory != null && !_inventory.IsDead)
                 {
                     int dmg = _inventory.TakeDamage(_attackDamage);
-                    if (_hud != null) _hud.ShowToast($"{_fighterName} tấn công (-{dmg} HP)!");
+                    if (_hud != null) _hud.ShowToast($"{_fighterName} tấn công (-{dmg} HP){_inventory.FormatIncomingHitTag()}!");
                 }
             }
 

@@ -13,7 +13,7 @@ using UnityEngine;
 /// - Gentle continuous snowfall overlay (FrostSnowFall25D).
 /// </summary>
 [DisallowMultipleComponent]
-public class FantasiaIceCityMap25D : MonoBehaviour
+public class FantasiaIceCityMap25D : MonoBehaviour, IWalkableMap25D
 {
     [Header("Map Size")]
     [SerializeField, Min(40)] private int mapWidth = 72;
@@ -55,6 +55,7 @@ public class FantasiaIceCityMap25D : MonoBehaviour
     private const string GeneratedContainerName = "GeneratedIceCity";
     private Transform _cachedExitGate;
     private Transform _cachedBeachGate;
+    private Transform _cachedBrutalGate;
     private readonly List<Rect> _blockedRects = new List<Rect>();
     private bool _boundsBuilt;
 
@@ -78,6 +79,21 @@ public class FantasiaIceCityMap25D : MonoBehaviour
     }
 
     public Vector2 BeachExitSpawnLocalPosition => BeachGateLocalPosition + new Vector2(-1.10f, -0.88f);
+
+    public Vector2 BrutalGateLocalPosition
+    {
+        get
+        {
+            if (_cachedBrutalGate == null)
+                _cachedBrutalGate = transform.Find("PreservedLandmarks/IceCity_To_Brutal_Gate")
+                    ?? transform.Find(GeneratedContainerName + "/StructuresAndFlora/IceCity_To_Brutal_Gate");
+            if (_cachedBrutalGate != null)
+                return new Vector2(_cachedBrutalGate.localPosition.x, _cachedBrutalGate.localPosition.y);
+            return GridToLocal(8.5f, 8.5f);
+        }
+    }
+
+    public Vector2 BrutalExitSpawnLocalPosition => GridToLocal(11.8f, 9.5f);
 
     public Vector2 ExitGateLocalPosition
     {
@@ -106,6 +122,9 @@ public class FantasiaIceCityMap25D : MonoBehaviour
         _cachedBeachGate = transform.Find("PreservedLandmarks/IceCity_To_Beach_Gate")
             ?? transform.Find(GeneratedContainerName + "/StructuresAndFlora/IceCity_To_Beach_Gate");
         if (_cachedBeachGate != null) GateArchSplit25D.Apply(_cachedBeachGate.gameObject, sortScale);
+        _cachedBrutalGate = transform.Find("PreservedLandmarks/IceCity_To_Brutal_Gate")
+            ?? transform.Find(GeneratedContainerName + "/StructuresAndFlora/IceCity_To_Brutal_Gate");
+        if (_cachedBrutalGate != null) GateArchSplit25D.Apply(_cachedBrutalGate.gameObject, sortScale);
         if (GetComponent<FrostSnowFall25D>() == null)
             gameObject.AddComponent<FrostSnowFall25D>();
         EnsureBounds();
@@ -163,12 +182,7 @@ public class FantasiaIceCityMap25D : MonoBehaviour
 
                 bool isSouthCanal = gy >= 49 && gy <= 51;
                 bool isNorthCanal = gy >= 22 && gy <= 24;
-                bool onBridgeS = Mathf.Abs(gx - cx) <= 3 && isSouthCanal;
-                bool onBridgeNW = Mathf.Abs(gx - 18) <= 2 && isNorthCanal;
-                bool onBridgeNC = Mathf.Abs(gx - cx) <= 3 && isNorthCanal;
-                bool onBridgeNE = Mathf.Abs(gx - 54) <= 2 && isNorthCanal;
-                bool isWater = ((isSouthCanal && !onBridgeS) ||
-                                (isNorthCanal && !onBridgeNW && !onBridgeNC && !onBridgeNE)) && waterSprite != null;
+                bool isWater = (isSouthCanal || isNorthCanal) && waterSprite != null;
 
                 bool isGrandAvenue = Mathf.Abs(gx - cx) <= 3 && gy >= 14 && gy <= 66;
                 bool isCrossMid = Mathf.Abs(gy - 36) <= 2 && gx >= 10 && gx <= 62;
@@ -181,19 +195,25 @@ public class FantasiaIceCityMap25D : MonoBehaviour
                 bool isEastDistrict = gx >= 47 && gx <= 62 && gy >= 29 && gy <= 44;
                 bool isGateYard = Mathf.Abs(gx - cx) <= 7 && gy >= 56 && gy <= 66;
                 bool isBeachRoad = gx >= 53 && gx <= 64 && gy >= 9 && gy <= 16;
+                bool isBrutalPlaza = gx >= 6 && gx <= 12 && gy >= 6 && gy <= 12;
+                bool isBrutalRoad = gx >= 9 && gx <= 28 && gy >= 8 && gy <= 11;
 
                 Sprite tile;
                 if (isWater)
                 {
                     tile = waterSprite;
                 }
+                else if (isBrutalPlaza || isBrutalRoad)
+                {
+                    Sprite concTile = Resources.Load<Sprite>(isBrutalPlaza ? "FantasiaBrutalCity/brutal_plaza_00" : "FantasiaBrutalCity/brutal_path_00");
+                    tile = concTile != null ? concTile : (pathSprite != null ? pathSprite : plazaSprite);
+                }
                 else if ((isCastlePlaza || isCenterSquare || isGateYard) && plazaSprite != null)
                 {
                     tile = plazaSprite;
                 }
                 else if ((isGrandAvenue || isCrossMid || isWestSt || isEastSt || isBeachRoad ||
-                          isWestDistrict || isEastDistrict ||
-                          onBridgeS || onBridgeNW || onBridgeNC || onBridgeNE) && (pathSprite != null || plazaSprite != null))
+                          isWestDistrict || isEastDistrict) && (pathSprite != null || plazaSprite != null))
                 {
                     tile = pathSprite != null ? pathSprite : plazaSprite;
                 }
@@ -211,6 +231,25 @@ public class FantasiaIceCityMap25D : MonoBehaviour
         {
             GameObject gateGo = CreateSprite("IceCity_Exit_Gate", props, gateSprite, GridToLocal(entryGateGrid.x, entryGateGrid.y), 1.18f, 0);
             GateArchSplit25D.Apply(gateGo, sortScale);
+        }
+
+        // 2b. Brutalist Concrete Portal Gate at the North corner (gx=8.5, gy=8.5) leading to Thành Phố Bê Tông
+        Sprite brutalGateSp = Resources.Load<Sprite>("FantasiaBrutalCity/brutal_gate");
+        if (brutalGateSp != null)
+        {
+            Vector2 bgPos = GridToLocal(8.5f, 8.5f);
+            GameObject bgGo = CreateSprite("IceCity_To_Brutal_Gate", props, brutalGateSp, bgPos, 1.08f, -Mathf.RoundToInt(bgPos.y * sortScale));
+            if (bgGo != null && bgGo.TryGetComponent(out SpriteRenderer bgSr))
+                bgSr.flipX = true; // opens SE straight down the brutalist spur road toward Castle Plaza
+            GateArchSplit25D.Apply(bgGo, sortScale);
+            _cachedBrutalGate = bgGo != null ? bgGo.transform : null;
+
+            Sprite brutalLampSp = Resources.Load<Sprite>("FantasiaBrutalCity/brutal_lamp");
+            if (brutalLampSp != null)
+            {
+                CreateDepthSorted("Brutal_Gate_Lamp_L", props, brutalLampSp, GridToLocal(10.8f, 6.8f), 0.72f);
+                CreateDepthSorted("Brutal_Gate_Lamp_R", props, brutalLampSp, GridToLocal(7.0f, 11.4f), 0.72f);
+            }
         }
 
         // 3. Towering Glacier Ice Palace crowning the north terrace
@@ -338,6 +377,8 @@ public class FantasiaIceCityMap25D : MonoBehaviour
                                   (Mathf.Abs(gx - cx) <= 5 && gy >= 10 && gy <= 67) ||
                                   (gx >= 8 && gx <= 26 && gy >= 12 && gy <= 21) ||
                                   (gx >= 46 && gx <= 66 && gy >= 8 && gy <= 21) ||
+                                  (gx >= 4 && gx <= 14 && gy >= 4 && gy <= 14) ||
+                                  (gx >= 8 && gx <= 29 && gy >= 7 && gy <= 12) ||
                                   Vector2.Distance(new Vector2(gx, gy), new Vector2(26f, 57f)) <= 4.2f ||
                                   Vector2.Distance(new Vector2(gx, gy), new Vector2(46f, 57f)) <= 4.2f ||
                                   Vector2.Distance(new Vector2(gx, gy), new Vector2(13f, 56f)) <= 4.0f ||

@@ -14,7 +14,7 @@ using UnityEngine;
 /// - Drifting golden ginkgo & crimson blossom petals (ChinaPetalFall25D).
 /// </summary>
 [DisallowMultipleComponent]
-public class FantasiaChinaMap25D : MonoBehaviour
+public class FantasiaChinaMap25D : MonoBehaviour, IWalkableMap25D
 {
     [Header("Map Size")]
     [SerializeField, Min(44)] private int mapWidth = 80;
@@ -135,12 +135,7 @@ public class FantasiaChinaMap25D : MonoBehaviour
 
                 bool isSouthCanal = gy >= 55 && gy <= 58;
                 bool isNorthCanal = gy >= 24 && gy <= 27;
-                bool onBridgeS = Mathf.Abs(gx - cx) <= 3 && isSouthCanal;
-                bool onBridgeNW = Mathf.Abs(gx - 20) <= 2 && isNorthCanal;
-                bool onBridgeNC = Mathf.Abs(gx - cx) <= 3 && isNorthCanal;
-                bool onBridgeNE = Mathf.Abs(gx - 60) <= 2 && isNorthCanal;
-                bool isWater = ((isSouthCanal && !onBridgeS) ||
-                                (isNorthCanal && !onBridgeNW && !onBridgeNC && !onBridgeNE)) && waterSprite != null;
+                bool isWater = (isSouthCanal || isNorthCanal) && waterSprite != null;
 
                 bool isImperialWay = Mathf.Abs(gx - cx) <= 3 && gy >= 14 && gy <= 74;
                 bool isCrossMid = Mathf.Abs(gy - 42) <= 2 && gx >= 10 && gx <= 70;
@@ -157,8 +152,7 @@ public class FantasiaChinaMap25D : MonoBehaviour
                 if (isWater)
                     tile = waterSprite;
                 else if ((isImperialWay || isCrossMid || isWestLane || isEastLane ||
-                          isPalacePlaza || isCenterCourt || isWestGarden || isEastGarden || isGateSquare ||
-                          onBridgeS || onBridgeNW || onBridgeNC || onBridgeNE) && pathSprite != null)
+                          isPalacePlaza || isCenterCourt || isWestGarden || isEastGarden || isGateSquare) && pathSprite != null)
                     tile = pathSprite;
                 else
                     tile = groundSprites[rng.Next(groundSprites.Length)];

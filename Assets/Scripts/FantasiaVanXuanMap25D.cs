@@ -1,0 +1,535 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// Colossal 108x108 isometric Ancient Vietnamese Tet City ("Vạn Xuân Thành") — the largest
+/// map in Fantasia Chronicles! Accessed via the Tam Quan Gate on the SW rim of FantasiaForest
+/// (grid 46.0, 69.0). Year-round Lunar New Year spring celebration featuring:
+/// - Monumental Cổng Tam Quan Vạn Xuân (northeast entry gate returning to FantasiaForest's SW gate)
+/// - Endless Orchards of Đào Phai, Đào Bích (Peach Blossoms), Mai Vàng (Apricot Blossoms), and Cây Quất Tết (Kumquats)
+/// - Hồ Xuân Thủy (emerald lotus lake inspired by Hồ Gươm) with Tháp Đình island pavilion & crimson arched bridges
+/// - Grand Hội Hoa Xuân Plaza (Tết Flower Festival & Chợ Tết Cổ market stalls facing inward)
+/// - Hoàng Thành Vạn Xuân (NW Imperial Citadel crowned by Đại Đình Vạn Xuân facing SE across the lotus canal)
+/// - Historic Old Quarter streets (every house & artisan forge oriented cleanly toward the street it borders)
+/// - Gently drifting pink đào & golden mai blossom petals year-round!
+/// </summary>
+[DisallowMultipleComponent]
+public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
+{
+    [Header("Colossal Map Size (108x108 = Largest in Game)")]
+    [SerializeField, Min(64)] private int mapWidth = 108;
+    [SerializeField, Min(64)] private int mapHeight = 108;
+    [SerializeField] private int seed = 20260129;
+
+    [Header("Tile Spacing (2:1 Isometric)")]
+    [SerializeField] private float tileStepX = 0.94f;
+    [SerializeField] private float tileStepY = 0.47f;
+    [SerializeField] private float sortScale = 100f;
+
+    [Header("Terrain & Flora")]
+    [SerializeField] private Material spriteMaterial;
+    [SerializeField] private Sprite[] groundSprites;
+    [SerializeField] private Sprite pathSprite;
+    [SerializeField] private Sprite waterSprite;
+    [SerializeField] private Sprite[] decorSprites;
+
+    [Header("Signature Tet Trees (Đào, Quất, Mai)")]
+    [SerializeField] private Sprite daoPhaiTreeSprite;
+    [SerializeField] private Sprite daoBichTreeSprite;
+    [SerializeField] private Sprite daoPotSprite;
+    [SerializeField] private Sprite maiVangTreeSprite;
+    [SerializeField] private Sprite maiPotSprite;
+    [SerializeField] private Sprite quatPotSprite;
+
+    [Header("Ancient Vietnamese Architecture")]
+    [SerializeField] private Sprite gateSprite;
+    [SerializeField] private Sprite palaceSprite;
+    [SerializeField] private Sprite innSprite;
+    [SerializeField] private Sprite oldTownHouseSprite;
+    [SerializeField] private Sprite villageHouseTileSprite;
+    [SerializeField] private Sprite blacksmithSprite;
+    [SerializeField] private Sprite marketStallSprite;
+    [SerializeField] private Sprite wellSprite;
+    [SerializeField] private Sprite bridgeSprite;
+    [SerializeField] private Sprite lanternSprite;
+
+    [Header("Key Coordinates (Grid Coords)")]
+    [SerializeField] private Vector2 entryGateGrid = new Vector2(54f, 8.0f);
+    [SerializeField] private Vector2 spawnGrid = new Vector2(54f, 13.5f);
+    [SerializeField] private Vector2 palaceGrid = new Vector2(15.5f, 54f);
+
+    private const string GeneratedContainerName = "GeneratedVanXuan";
+    private Transform _cachedExitGate;
+    private readonly List<Rect> _blockedRects = new List<Rect>();
+    private bool _boundsBuilt;
+
+    public int MapWidth => mapWidth;
+    public int MapHeight => mapHeight;
+    public Vector2 SpawnLocalPosition => GridToLocal(spawnGrid.x, spawnGrid.y);
+    public Vector2 CenterLocalPosition => GridToLocal(mapWidth * 0.5f, mapHeight * 0.5f);
+
+    public Vector2 ExitGateLocalPosition
+    {
+        get
+        {
+            if (_cachedExitGate == null)
+                _cachedExitGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/VanXuan_Exit_Gate");
+            if (_cachedExitGate != null)
+                return new Vector2(_cachedExitGate.localPosition.x, _cachedExitGate.localPosition.y);
+            return GridToLocal(entryGateGrid.x, entryGateGrid.y);
+        }
+    }
+
+    private void EnsureGenerated()
+    {
+        if (transform.Find(GeneratedContainerName) == null)
+        {
+            BuildVanXuanMap();
+        }
+    }
+
+    private void Awake()
+    {
+        EnsureGenerated();
+        _cachedExitGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/VanXuan_Exit_Gate");
+        EnsureBounds();
+    }
+
+    public Vector2 GridToLocal(float gx, float gy)
+    {
+        float cx = gx - mapWidth * 0.5f;
+        float cy = gy - mapHeight * 0.5f;
+        return new Vector2((cx - cy) * (tileStepX * 0.5f), -(cx + cy) * (tileStepY * 0.5f));
+    }
+
+    public Vector2 LocalToGrid(Vector2 localPos)
+    {
+        float cx = (localPos.x / (tileStepX * 0.5f) - localPos.y / (tileStepY * 0.5f)) * 0.5f;
+        float cy = (-localPos.x / (tileStepX * 0.5f) - localPos.y / (tileStepY * 0.5f)) * 0.5f;
+        return new Vector2(cx + mapWidth * 0.5f, cy + mapHeight * 0.5f);
+    }
+
+    public void BuildVanXuanMap()
+    {
+        Transform existing = transform.Find(GeneratedContainerName);
+        if (existing != null)
+        {
+            if (Application.isPlaying) Destroy(existing.gameObject);
+            else DestroyImmediate(existing.gameObject);
+        }
+
+        if (groundSprites == null || groundSprites.Length == 0)
+        {
+            Debug.LogWarning("[FantasiaVanXuanMap25D] Missing groundSprites.");
+            return;
+        }
+
+        GameObject root = new GameObject(GeneratedContainerName);
+        root.transform.SetParent(transform, false);
+        Transform terrain = new GameObject("Terrain").transform;
+        terrain.SetParent(root.transform, false);
+        Transform props = new GameObject("StructuresAndFlora").transform;
+        props.SetParent(root.transform, false);
+
+        System.Random rng = new System.Random(seed);
+        int cx = mapWidth / 2;
+        bool[,] isWater = new bool[mapWidth, mapHeight];
+        bool[,] isPath = new bool[mapWidth, mapHeight];
+        bool[,] isReserved = new bool[mapWidth, mapHeight];
+
+        // 1. Lay colossal 108x108 spring lawns, warm brick avenues, Hồ Xuân Thủy lake & NW citadel canal
+        for (int sum = 0; sum <= (mapWidth - 1) + (mapHeight - 1); sum++)
+        {
+            int sx = Mathf.Max(0, sum - (mapHeight - 1));
+            int ex = Mathf.Min(mapWidth - 1, sum);
+            for (int gx = sx; gx <= ex; gx++)
+            {
+                int gy = sum - gx;
+                Vector2 pos = GridToLocal(gx, gy);
+                int order = -20000 + sum * 2;
+
+                // Hồ Xuân Thủy (NE-central oval lake greeting visitors walking SW from the NE gate!)
+                float ldx = (gx - cx) / 14.5f;
+                float ldy = (gy - 30f) / 7.5f;
+                float lakeDist = ldx * ldx + ldy * ldy;
+                bool inLake = lakeDist <= 1.0f;
+                bool onIsland = (gx - cx) * (gx - cx) / 24f + (gy - 30f) * (gy - 30f) / 10f <= 1.0f;
+                bool onLakeBridgeN = Mathf.Abs(gx - cx) <= 2 && gy >= 21 && gy <= 27;
+                bool onLakeBridgeS = Mathf.Abs(gx - cx) <= 2 && gy >= 33 && gy <= 39;
+
+                // NW Imperial Citadel lotus moat/canal running NE<->SW between Đại Đình and main city
+                bool inWestCanal = gx >= 28 && gx <= 31;
+                bool onBridgeCN = Mathf.Abs(gy - 24) <= 2 && inWestCanal;
+                bool onBridgeCC = Mathf.Abs(gy - cx) <= 3 && inWestCanal;
+                bool onBridgeCS = Mathf.Abs(gy - 84) <= 2 && inWestCanal;
+
+                bool water = ((inLake && !onIsland && !onLakeBridgeN && !onLakeBridgeS) ||
+                              (inWestCanal && !onBridgeCN && !onBridgeCC && !onBridgeCS)) && waterSprite != null;
+
+                // Brick avenues & grand plazas
+                bool mainAxisNS = Mathf.Abs(gx - cx) <= 3 && gy >= 6 && gy <= 99;
+                bool mainAxisEW = Mathf.Abs(gy - cx) <= 2 && gx >= 10 && gx <= 99;
+                bool northPromenade = Mathf.Abs(gy - 18) <= 2 && gx >= 18 && gx <= 94;
+                bool eastStreet = Mathf.Abs(gx - 82) <= 2 && gy >= 18 && gy <= 98;
+                bool southStreet = Mathf.Abs(gy - 84) <= 2 && gx >= 18 && gx <= 96;
+                bool citadelWalkway = Mathf.Abs(gx - 21) <= 1 && gy >= 22 && gy <= 86;
+
+                bool gatePlaza = Mathf.Abs(gx - cx) <= 9 && gy >= 6 && gy <= 19;
+                bool flowerPlaza = Mathf.Abs(gx - cx) <= 13 && gy >= 42 && gy <= 66;
+                bool citadelPlaza = gx >= 8 && gx <= 25 && Mathf.Abs(gy - cx) <= 16;
+                bool eastMarketCourt = gx >= 74 && gx <= 96 && gy >= 47 && gy <= 60;
+                bool swGardenCourt = Mathf.Abs(gx - cx) <= 8 && gy >= 89 && gy <= 98;
+                bool islandCourt = onIsland;
+
+                bool paved = !water && (mainAxisNS || mainAxisEW || northPromenade || eastStreet ||
+                    southStreet || citadelWalkway || gatePlaza || flowerPlaza ||
+                    citadelPlaza || eastMarketCourt || swGardenCourt || islandCourt ||
+                    onLakeBridgeN || onLakeBridgeS || onBridgeCN || onBridgeCC || onBridgeCS);
+
+                isWater[gx, gy] = water;
+                isPath[gx, gy] = paved;
+
+                Sprite tile;
+                if (water)
+                    tile = waterSprite;
+                else if (paved && pathSprite != null)
+                    tile = pathSprite;
+                else
+                    tile = groundSprites[(gx * 7 + gy * 13 + rng.Next(3)) % groundSprites.Length];
+
+                CreateSpriteObject($"VX_{gx}_{gy}", terrain, tile, pos, 1f, order, false);
+            }
+        }
+
+        // 2. Monumental Cổng Tam Quan Vạn Xuân (NE Entry Gate matching SW gate on FantasiaForest!)
+        if (gateSprite != null)
+        {
+            Vector2 gPos = GridToLocal(entryGateGrid.x, entryGateGrid.y);
+            GameObject gGo = CreateSpriteObject("VanXuan_Exit_Gate", props, gateSprite, gPos, 1.24f, 0, true);
+            GateArchSplit25D.Apply(gGo, sortScale);
+            MarkRect(isReserved, entryGateGrid.x - 7, entryGateGrid.y - 4, 14, 9);
+        }
+
+        // 3. Hoàng Thành Vạn Xuân — NW Imperial Vietnamese Hall facing SE straight down the royal axis
+        if (palaceSprite != null)
+        {
+            CreateDepthSortedObject("VanXuan_Imperial_Hall", props, palaceSprite, GridToLocal(palaceGrid.x, palaceGrid.y), 1.42f, false);
+            MarkRect(isReserved, palaceGrid.x - 6, palaceGrid.y - 8, 13, 16);
+        }
+        if (innSprite != null)
+        {
+            CreateDepthSortedObject("VanXuan_Citadel_Pavilion_N", props, innSprite, GridToLocal(17.5f, 39.0f), 0.96f, false);
+            CreateDepthSortedObject("VanXuan_Citadel_Pavilion_S", props, innSprite, GridToLocal(17.5f, 69.0f), 0.96f, false);
+            MarkRect(isReserved, 13, 35, 9, 8);
+            MarkRect(isReserved, 13, 65, 9, 8);
+
+            // Island Pavilion in Hồ Xuân Thủy facing SW toward the central flower plaza
+            CreateDepthSortedObject("VanXuan_Lake_Pavilion", props, innSprite, GridToLocal(cx, 29.8f), 0.88f, true);
+            MarkRect(isReserved, cx - 5, 26, 10, 7);
+        }
+
+        // 4. Crimson Arched Bridges (West canal runs NE<->SW so bridges flipX=true to span NW<->SE; Lake bridges span NE<->SW)
+        // Rendered at BridgeGroundOrder (-14000) so players & NPCs always walk ON TOP of every bridge deck!
+        if (bridgeSprite != null)
+        {
+            CreateSpriteObject("Bridge_Citadel_N", props, bridgeSprite, GridToLocal(29.5f, 24.0f), 1.15f, GateArchSplit25D.BridgeGroundOrder, true);
+            CreateSpriteObject("Bridge_Citadel_C", props, bridgeSprite, GridToLocal(29.5f, cx), 1.25f, GateArchSplit25D.BridgeGroundOrder, true);
+            CreateSpriteObject("Bridge_Citadel_S", props, bridgeSprite, GridToLocal(29.5f, 84.0f), 1.15f, GateArchSplit25D.BridgeGroundOrder, true);
+            CreateSpriteObject("Bridge_Lake_N", props, bridgeSprite, GridToLocal(cx, 24.5f), 1.18f, GateArchSplit25D.BridgeGroundOrder, false);
+            CreateSpriteObject("Bridge_Lake_S", props, bridgeSprite, GridToLocal(cx, 35.5f), 1.18f, GateArchSplit25D.BridgeGroundOrder, false);
+        }
+
+        // 5. Historic Old Quarter Streets — EVERY house & forge faces its adjacent street cleanly!
+        //    Native house/forge (flipX=false) faces SE -> placed on NW side of NE<->SW streets (gx < streetX).
+        //    Flipped house (flipX=true) faces SW -> placed on NE side of NW<->SE streets (gy < streetY).
+        Vector2[] housesFacingSE =
+        {
+            new Vector2(74.0f, 26.0f), new Vector2(74.0f, 36.0f), new Vector2(74.0f, 45.5f),
+            new Vector2(74.0f, 63.0f), new Vector2(74.0f, 73.0f), new Vector2(74.0f, 92.0f),
+        };
+        Vector2[] housesFacingSW =
+        {
+            // NE side of northPromenade (gy = 18)
+            new Vector2(38.0f, 10.5f), new Vector2(70.0f, 10.5f), new Vector2(81.5f, 10.5f),
+            // NE side of mainAxisEW (gy = 54)
+            new Vector2(37.5f, 45.0f), new Vector2(91.5f, 45.5f),
+            // NE side of southStreet (gy = 84)
+            new Vector2(38.0f, 76.0f), new Vector2(46.5f, 76.0f), new Vector2(62.0f, 76.0f), new Vector2(91.5f, 76.0f),
+        };
+        for (int i = 0; i < housesFacingSE.Length; i++)
+        {
+            Sprite hs = (i % 3 == 0 && villageHouseTileSprite != null)
+                ? villageHouseTileSprite
+                : (oldTownHouseSprite != null ? oldTownHouseSprite : villageHouseTileSprite);
+            if (hs != null)
+            {
+                float sc = hs == oldTownHouseSprite ? 0.90f : 0.96f;
+                CreateDepthSortedObject($"VX_House_E_{i + 1}", props, hs, GridToLocal(housesFacingSE[i].x, housesFacingSE[i].y), sc, false);
+                MarkRect(isReserved, housesFacingSE[i].x - 3.0f, housesFacingSE[i].y - 3.0f, 7.0f, 6.0f);
+            }
+        }
+        for (int i = 0; i < housesFacingSW.Length; i++)
+        {
+            Sprite hs = (i % 3 == 0 && villageHouseTileSprite != null)
+                ? villageHouseTileSprite
+                : (oldTownHouseSprite != null ? oldTownHouseSprite : villageHouseTileSprite);
+            if (hs != null)
+            {
+                float sc = hs == oldTownHouseSprite ? 0.90f : 0.96f;
+                CreateDepthSortedObject($"VX_House_S_{i + 1}", props, hs, GridToLocal(housesFacingSW[i].x, housesFacingSW[i].y), sc, true);
+                MarkRect(isReserved, housesFacingSW[i].x - 3.0f, housesFacingSW[i].y - 3.0f, 6.0f, 7.0f);
+            }
+        }
+        if (blacksmithSprite != null)
+        {
+            // NW side of mainAxisNS (gx = 54) -> flipX=false faces SE directly onto the avenue
+            CreateDepthSortedObject("VX_Artisan_Forge_SW", props, blacksmithSprite, GridToLocal(46.0f, 92.5f), 0.96f, false);
+            MarkRect(isReserved, 43.0f, 89.5f, 7.0f, 6.0f);
+        }
+        if (wellSprite != null)
+        {
+            CreateDepthSortedObject("VX_Well_E", props, wellSprite, GridToLocal(86.5f, 59.0f), 0.85f, false);
+            CreateDepthSortedObject("VX_Well_SW", props, wellSprite, GridToLocal(cx, 94.0f), 0.85f, false);
+        }
+
+        // 6. Chợ Tết Cổ — Stall native sprite (flipX=false) faces SW, flipped (flipX=true) faces SE.
+        //    Every stall faces inward toward Hội Hoa Xuân Plaza or onto mainAxisEW!
+        if (marketStallSprite != null)
+        {
+            (Vector2 pos, bool flipX)[] stalls =
+            {
+                (new Vector2(44.5f, 47.5f), true),  // NW side of plaza -> faces SE into plaza
+                (new Vector2(44.5f, 60.5f), true),  // NW side of plaza -> faces SE into plaza
+                (new Vector2(48.5f, 44.0f), false), // NE side of plaza -> faces SW into plaza
+                (new Vector2(59.5f, 44.0f), false), // NE side of plaza -> faces SW into plaza
+                (new Vector2(64.5f, 48.0f), false), // East-NE plaza rim -> faces SW into plaza
+                (new Vector2(86.5f, 49.5f), false), // NE edge of eastMarketCourt -> faces SW onto mainAxisEW
+                (new Vector2(93.0f, 49.5f), false), // NE edge of eastMarketCourt -> faces SW onto mainAxisEW
+            };
+            for (int i = 0; i < stalls.Length; i++)
+            {
+                CreateDepthSortedObject($"VX_TetStall_{i + 1}", props, marketStallSprite, GridToLocal(stalls[i].pos.x, stalls[i].pos.y), 0.86f, stalls[i].flipX);
+                MarkRect(isReserved, stalls[i].pos.x - 2.0f, stalls[i].pos.y - 2.0f, 4.0f, 4.0f);
+            }
+        }
+
+        // 7. Signature Tet Potted Trio Displays (Đào Nhật Tân, Mai Vàng, Quất Tết) framing NE gate, plaza & Đại Đình!
+        PlacePotDisplay(props, "Gate", entryGateGrid.x - 4.8f, entryGateGrid.y + 2.8f, quatPotSprite, 0.78f);
+        PlacePotDisplay(props, "Gate", entryGateGrid.x + 4.8f, entryGateGrid.y + 2.8f, quatPotSprite, 0.78f);
+        PlacePotDisplay(props, "Gate", entryGateGrid.x - 7.8f, entryGateGrid.y + 4.2f, maiPotSprite, 0.84f);
+        PlacePotDisplay(props, "Gate", entryGateGrid.x + 7.8f, entryGateGrid.y + 4.2f, daoPotSprite, 0.84f);
+
+        // Hội Hoa Xuân centerpiece showcase: ring of alternate Đào, Quất, Mai pots!
+        Sprite[] potRing = { daoPotSprite, quatPotSprite, maiPotSprite };
+        for (int i = 0; i < 12; i++)
+        {
+            float ang = (Mathf.PI * 2f * i) / 12f;
+            float px = cx + Mathf.Cos(ang) * 6.8f;
+            float py = cx + Mathf.Sin(ang) * 6.0f;
+            Sprite ps = potRing[i % potRing.Length];
+            if (ps != null) PlacePotDisplay(props, $"Plaza_{i}", px, py, ps, 0.72f);
+        }
+
+        // Imperial Hall ceremonial pairs (Đào – Quất – Mai) framing the SE courtyard entrance
+        PlacePotDisplay(props, "Palace", 19.5f, cx - 7.8f, maiPotSprite, 0.90f);
+        PlacePotDisplay(props, "Palace", 19.5f, cx + 7.8f, daoPotSprite, 0.90f);
+        PlacePotDisplay(props, "Palace", 22.8f, cx - 6.2f, quatPotSprite, 0.80f);
+        PlacePotDisplay(props, "Palace", 22.8f, cx + 6.2f, quatPotSprite, 0.80f);
+
+        // 8. Glowing Tet Red/Gold Lanterns lining avenues & bridges
+        if (lanternSprite != null)
+        {
+            for (int gy = 16; gy <= 94; gy += 8)
+            {
+                if ((gy >= 21 && gy <= 39) || (gy >= 42 && gy <= 66)) continue;
+                CreateDepthSortedObject($"VX_Lantern_CL_{gy}", props, lanternSprite, GridToLocal(cx - 4.2f, gy), 0.72f, false);
+                CreateDepthSortedObject($"VX_Lantern_CR_{gy}", props, lanternSprite, GridToLocal(cx + 4.2f, gy), 0.72f, false);
+            }
+            for (int gx = 20; gx <= 94; gx += 10)
+            {
+                if ((gx >= 26 && gx <= 34) || (gx >= 41 && gx <= 67)) continue;
+                CreateDepthSortedObject($"VX_Lantern_EWL_{gx}", props, lanternSprite, GridToLocal(gx, cx - 3.2f), 0.70f, false);
+                CreateDepthSortedObject($"VX_Lantern_EWR_{gx}", props, lanternSprite, GridToLocal(gx, cx + 3.2f), 0.70f, false);
+            }
+        }
+
+        // 9. Massive Surrounding Spring Orchards dominated by Đào (Phai & Bích), Mai Vàng, and Quất Tết!
+        Sprite[] treePool = BuildTreePool();
+        for (int gx = 2; gx < mapWidth - 2; gx += 2)
+        {
+            for (int gy = 2; gy < mapHeight - 2; gy += 2)
+            {
+                if (isWater[gx, gy] || isPath[gx, gy] || isReserved[gx, gy]) continue;
+                if (Mathf.Abs(gx - entryGateGrid.x) <= 8 && gy <= entryGateGrid.y + 8) continue;
+
+                // Keep lakeside scenic rim lightly spaced
+                float ldx = (gx - cx) / 16.5f;
+                float ldy = (gy - 30f) / 9.0f;
+                bool nearEdge = gx <= 7 || gy <= 7 || gx >= mapWidth - 8 || gy >= mapHeight - 8;
+                bool inOrchardBand = nearEdge || (gx <= 14 || gx >= 94 || gy <= 10 || gy >= 94);
+
+                int density = inOrchardBand ? 86 : (ldx * ldx + ldy * ldy <= 1.25f ? 28 : 42);
+                if (rng.Next(100) >= density) continue;
+
+                if (treePool.Length > 0)
+                {
+                    Sprite ts = PickTetTree(rng, gx, gy, cx);
+                    if (ts == null) continue;
+                    float jx = (float)(rng.NextDouble() - 0.5) * 0.7f;
+                    float jy = (float)(rng.NextDouble() - 0.5) * 0.4f;
+                    float sc = (ts == quatPotSprite || ts == daoPotSprite || ts == maiPotSprite)
+                        ? (0.62f + (float)rng.NextDouble() * 0.16f)
+                        : (0.82f + (float)rng.NextDouble() * 0.30f);
+                    CreateDepthSortedObject($"VX_Tree_{gx}_{gy}", props, ts, GridToLocal(gx + jx, gy + jy), sc, rng.Next(2) == 0);
+                }
+            }
+        }
+
+        // Small scattered decorative flowers
+        if (decorSprites != null && decorSprites.Length > 0)
+        {
+            for (int gx = 3; gx < mapWidth - 3; gx += 3)
+            {
+                for (int gy = 3; gy < mapHeight - 3; gy += 3)
+                {
+                    if (isWater[gx, gy] || isPath[gx, gy] || isReserved[gx, gy]) continue;
+                    if (rng.Next(100) >= 35) continue;
+                    Sprite ds = decorSprites[rng.Next(decorSprites.Length)];
+                    if (ds != null)
+                        CreateDepthSortedObject($"VX_Decor_{gx}_{gy}", props, ds, GridToLocal(gx, gy), 0.62f + (float)rng.NextDouble() * 0.24f, false);
+                }
+            }
+        }
+
+        // Build collision boxes cleanly after placing houses/stalls/palace
+        _boundsBuilt = false;
+        EnsureBounds();
+    }
+
+    private Sprite[] BuildTreePool()
+    {
+        var list = new List<Sprite>();
+        if (daoPhaiTreeSprite != null) list.Add(daoPhaiTreeSprite);
+        if (daoBichTreeSprite != null) list.Add(daoBichTreeSprite);
+        if (maiVangTreeSprite != null) list.Add(maiVangTreeSprite);
+        if (quatPotSprite != null) list.Add(quatPotSprite);
+        if (daoPotSprite != null) list.Add(daoPotSprite);
+        if (maiPotSprite != null) list.Add(maiPotSprite);
+        return list.ToArray();
+    }
+
+    private Sprite PickTetTree(System.Random rng, int gx, int gy, int cx)
+    {
+        // Regional harmony: West leans Đào Nhật Tân, East leans Mai Vàng Phương Nam, South/Center blooms with Quất Tết mix!
+        int r = rng.Next(100);
+        if (gy > 80)
+        {
+            if (r < 34 && quatPotSprite != null) return quatPotSprite;
+            if (r < 58 && daoBichTreeSprite != null) return daoBichTreeSprite;
+            if (r < 80 && maiVangTreeSprite != null) return maiVangTreeSprite;
+            return daoPhaiTreeSprite ?? maiVangTreeSprite ?? quatPotSprite;
+        }
+        if (gx < cx - 8)
+        {
+            if (r < 34 && daoPhaiTreeSprite != null) return daoPhaiTreeSprite;
+            if (r < 64 && daoBichTreeSprite != null) return daoBichTreeSprite;
+            if (r < 82 && quatPotSprite != null) return quatPotSprite;
+            return maiVangTreeSprite ?? daoPhaiTreeSprite;
+        }
+        if (gx > cx + 8)
+        {
+            if (r < 48 && maiVangTreeSprite != null) return maiVangTreeSprite;
+            if (r < 72 && quatPotSprite != null) return quatPotSprite;
+            if (r < 88 && daoPhaiTreeSprite != null) return daoPhaiTreeSprite;
+            return daoBichTreeSprite ?? maiVangTreeSprite;
+        }
+        // Central festival zone: balanced Đào – Quất – Mai!
+        if (r < 28 && daoPhaiTreeSprite != null) return daoPhaiTreeSprite;
+        if (r < 50 && daoBichTreeSprite != null) return daoBichTreeSprite;
+        if (r < 76 && maiVangTreeSprite != null) return maiVangTreeSprite;
+        return quatPotSprite ?? maiVangTreeSprite ?? daoPhaiTreeSprite;
+    }
+
+    private void PlacePotDisplay(Transform parent, string tag, float gx, float gy, Sprite sp, float scale)
+    {
+        if (sp == null) return;
+        CreateDepthSortedObject($"VX_Pot_{tag}_{gx:F0}_{gy:F0}", parent, sp, GridToLocal(gx, gy), scale, false);
+    }
+
+    private void MarkRect(bool[,] grid, float x, float y, float w, float h)
+    {
+        int x0 = Mathf.Max(0, Mathf.FloorToInt(x));
+        int y0 = Mathf.Max(0, Mathf.FloorToInt(y));
+        int x1 = Mathf.Min(mapWidth - 1, Mathf.CeilToInt(x + w));
+        int y1 = Mathf.Min(mapHeight - 1, Mathf.CeilToInt(y + h));
+        for (int gx = x0; gx <= x1; gx++)
+            for (int gy = y0; gy <= y1; gy++)
+                grid[gx, gy] = true;
+    }
+
+    private void EnsureBounds()
+    {
+        if (_boundsBuilt) return;
+        _blockedRects.Clear();
+        _blockedRects.Add(new Rect(palaceGrid.x - 4.0f, palaceGrid.y - 6.5f, 8.0f, 13.0f));
+        _boundsBuilt = true;
+    }
+
+    public bool IsWalkableLocal(Vector2 localPos)
+    {
+        EnsureBounds();
+        Vector2 g = LocalToGrid(localPos);
+        if (g.x < 3.0f || g.x > mapWidth - 3.0f || g.y < 3.0f || g.y > mapHeight - 3.0f) return false;
+
+        // Block deep water of Hồ Xuân Thủy (except island & bridges)
+        float cx = mapWidth * 0.5f;
+        float ldx = (g.x - cx) / 14.5f;
+        float ldy = (g.y - 30f) / 7.5f;
+        bool inLake = ldx * ldx + ldy * ldy <= 0.96f;
+        bool onIsland = (g.x - cx) * (g.x - cx) / 24f + (g.y - 30f) * (g.y - 30f) / 10f <= 1.0f;
+        bool onLakeBridge = Mathf.Abs(g.x - cx) <= 2.4f && g.y >= 20f && g.y <= 40f;
+        if (inLake && !onIsland && !onLakeBridge) return false;
+
+        // Block NW imperial citadel canal except the 3 arched bridges
+        if (g.x >= 28.2f && g.x <= 30.8f)
+        {
+            bool onBridge = Mathf.Abs(g.y - 24f) <= 2.4f || Mathf.Abs(g.y - cx) <= 3.4f || Mathf.Abs(g.y - 84f) <= 2.4f;
+            if (!onBridge) return false;
+        }
+
+        for (int i = 0; i < _blockedRects.Count; i++)
+            if (_blockedRects[i].Contains(g)) return false;
+        return true;
+    }
+
+    public Vector2 ClampMove(Vector2 currentLocal, Vector2 deltaLocal)
+    {
+        Vector2 tgt = currentLocal + deltaLocal;
+        if (IsWalkableLocal(tgt)) return tgt;
+        Vector2 sx = new Vector2(currentLocal.x + deltaLocal.x, currentLocal.y);
+        if (IsWalkableLocal(sx)) return sx;
+        Vector2 sy = new Vector2(currentLocal.x, currentLocal.y + deltaLocal.y);
+        if (IsWalkableLocal(sy)) return sy;
+        return currentLocal;
+    }
+
+    private GameObject CreateSpriteObject(string objName, Transform parent, Sprite sprite, Vector2 localPos, float scale, int sortingOrder, bool flipX)
+    {
+        GameObject go = new GameObject(objName);
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = new Vector3(localPos.x, localPos.y, 0f);
+        go.transform.localScale = Vector3.one * scale;
+        SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = sprite;
+        if (spriteMaterial != null) sr.sharedMaterial = spriteMaterial;
+        sr.sortingOrder = sortingOrder;
+        sr.flipX = flipX;
+        return go;
+    }
+
+    private void CreateDepthSortedObject(string objName, Transform parent, Sprite sprite, Vector2 localPos, float scale, bool flipX)
+    {
+        int order = -Mathf.RoundToInt(localPos.y * sortScale);
+        CreateSpriteObject(objName, parent, sprite, localPos, scale, order, flipX);
+    }
+}

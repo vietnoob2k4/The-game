@@ -12,7 +12,7 @@ using UnityEngine;
 ///  - 4 Corner Underground Mirror Lakes framed by custom cave-living trees and Elven houses
 /// </summary>
 [DisallowMultipleComponent]
-public class FantasiaCaveMap25D : MonoBehaviour
+public class FantasiaCaveMap25D : MonoBehaviour, IWalkableMap25D
 {
     [Header("Cave Grid Size (Massive Subterranean Elf City)")]
     [SerializeField, Min(24)] private int mapWidth = 64;

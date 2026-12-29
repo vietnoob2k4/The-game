@@ -14,7 +14,7 @@ using UnityEngine;
 /// - Deep twilight jade-pine, bamboo groves, and crimson autumn maple (momiji) trees.
 /// </summary>
 [DisallowMultipleComponent]
-public class FantasiaNinjaVillageMap25D : MonoBehaviour
+public class FantasiaNinjaVillageMap25D : MonoBehaviour, IWalkableMap25D
 {
     [Header("Massive Grid Size")]
     [SerializeField, Min(48)] private int mapWidth = 84;
@@ -132,15 +132,10 @@ public class FantasiaNinjaVillageMap25D : MonoBehaviour
                 Vector2 pos = GridToLocal(gx, gy);
                 int order = -20000 + sum * 2;
 
-                // Twin moody twilight gorge rivers cutting across the valley
+                // Twin moody twilight gorge rivers cutting across the valley (continuous under bridges!)
                 bool isSouthRiver = gy >= 59 && gy <= 62;
                 bool isNorthRiver = gy >= 25 && gy <= 28;
-                bool onCenterBridgeS = Mathf.Abs(gx - cx) <= 2 && isSouthRiver;
-                bool onWestBridgeN = Mathf.Abs(gx - 22) <= 2 && isNorthRiver;
-                bool onCenterBridgeN = Mathf.Abs(gx - cx) <= 2 && isNorthRiver;
-                bool onEastBridgeN = Mathf.Abs(gx - 62) <= 2 && isNorthRiver;
-                bool isWater = ((isSouthRiver && !onCenterBridgeS) ||
-                                (isNorthRiver && !onWestBridgeN && !onCenterBridgeN && !onEastBridgeN)) && waterSprite != null;
+                bool isWater = (isSouthRiver || isNorthRiver) && waterSprite != null;
 
                 // Districts & stone road network
                 bool isMainRoad = Mathf.Abs(gx - cx) <= 2 && gy >= 14 && gy <= 78;
@@ -160,8 +155,7 @@ public class FantasiaNinjaVillageMap25D : MonoBehaviour
                     tile = waterSprite;
                 }
                 else if ((isMainRoad || isCrossRoadMid || isCrossRoadUpper || isWestLane || isEastLane ||
-                          isKagePlaza || isMarketPlaza || isTrainingYard || isWestCourtyard ||
-                          onCenterBridgeS || onWestBridgeN || onCenterBridgeN || onEastBridgeN) && pathSprite != null)
+                          isKagePlaza || isMarketPlaza || isTrainingYard || isWestCourtyard) && pathSprite != null)
                 {
                     tile = pathSprite;
                 }

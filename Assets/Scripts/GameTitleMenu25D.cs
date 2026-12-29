@@ -2,10 +2,11 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// Full-screen cinematic JRPG Title Screen & In-Game Pause Menu:
-/// - Animated key-art background (Ken Burns drift + rising magic embers)
-/// - Title logo crest ("FANTASIA CHRONICLES — Giữa Thực Tại & Dị Giới")
-/// - Main options: Tiếp tục, Chơi mới, Tải game, Cài đặt, Thoát game
+/// Full-screen minimalist pixel-art parallax JRPG Title Screen & In-Game Pause Menu:
+/// - Horizontally scrolling multi-layer pixel-art world (sky, drifting stars, huge stepped moon, clouds,
+///   far mountains, Fantasia/Real-World landmark loop, foreground trees & grass)
+/// - Crisp chiseled pixel-serif title logo ("FANTASIA CHRONICLES — Giữa Thực Tại & Dị Giới")
+/// - Centered narrow stacked buttons: Tiếp tục, Chơi mới, Tải game, Cài đặt, Thoát game
 /// - Rich 6-slot Save/Load browser displaying real game progress bar, %, zone, Lv, wallet, companions, playtime
 /// - Live Settings panel (volume, zoom sensitivity, UI scale, camera smooth, fullscreen, hotkeys hint)
 /// </summary>
@@ -45,10 +46,28 @@ public class GameTitleMenu25D : MonoBehaviour
     [SerializeField] private GameHUD25D hud;
     [SerializeField] private CameraFollow25D cameraFollow;
 
-    [Header("Artwork")]
+    [Header("Legacy Artwork (Fallback)")]
     [SerializeField] private Texture2D titleBackground;
     [SerializeField] private Texture2D titleCrest;
     [SerializeField] private bool openTitleOnStart = true;
+
+    [Header("Pixel Parallax Title Artwork (Auto-loaded from Resources/TitlePixel if unassigned)")]
+    [SerializeField] private Texture2D pxSky;
+    [SerializeField] private Texture2D pxStars;
+    [SerializeField] private Texture2D pxMoon;
+    [SerializeField] private Texture2D pxClouds;
+    [SerializeField] private Texture2D pxFarRidge;
+    [SerializeField] private Texture2D pxMidWorld;
+    [SerializeField] private Texture2D pxFgTrees;
+    [SerializeField] private Texture2D pxLogoFantasia;
+    [SerializeField] private Texture2D pxLogoChronicles;
+
+    [Header("Pixel Parallax Scroll Speeds (UV/sec)")]
+    [SerializeField] private float scrollStarsSpeed = 0.0022f;
+    [SerializeField] private float scrollCloudsSpeed = 0.0085f;
+    [SerializeField] private float scrollFarRidgeSpeed = 0.0055f;
+    [SerializeField] private float scrollMidWorldSpeed = 0.0145f;
+    [SerializeField] private float scrollFgTreesSpeed = 0.0310f;
 
     private MenuState _state = MenuState.Closed;
     private MenuState _returnState = MenuState.Title;
@@ -77,6 +96,13 @@ public class GameTitleMenu25D : MonoBehaviour
     private Texture2D _texDimOverlay;
     private Texture2D _texBorderSlate;
     private Texture2D _texWhite;
+    private Texture2D _texCenterScrim;
+    private Texture2D _texPxBtnNormal;
+    private Texture2D _texPxBtnActive;
+    private Texture2D _texPxBtnBorder;
+    private Texture2D _texPxBarGold;
+    private Texture2D _texPxSakura;
+    private Texture2D _texPxGoldBright;
 
     // Styles
     private GUIStyle _eyebrowStyle;
@@ -86,6 +112,10 @@ public class GameTitleMenu25D : MonoBehaviour
     private GUIStyle _menuBtnStyle;
     private GUIStyle _menuBtnSelStyle;
     private GUIStyle _menuSubStyle;
+    private GUIStyle _pxBtnLabelStyle;
+    private GUIStyle _pxBtnLabelSelStyle;
+    private GUIStyle _pxHintCenterStyle;
+    private GUIStyle _pxHintLeftStyle;
     private GUIStyle _modalTitleStyle;
     private GUIStyle _cardTitleStyle;
     private GUIStyle _cardTextStyle;
@@ -108,6 +138,7 @@ public class GameTitleMenu25D : MonoBehaviour
         }
         Instance = this;
         ResolveReferences();
+        LoadParallaxTexturesIfNeeded();
         BuildTextures();
         BuildEmbers();
 
@@ -150,6 +181,44 @@ public class GameTitleMenu25D : MonoBehaviour
         DestroyTex(_texDimOverlay);
         DestroyTex(_texBorderSlate);
         DestroyTex(_texWhite);
+        DestroyTex(_texCenterScrim);
+        DestroyTex(_texPxBtnNormal);
+        DestroyTex(_texPxBtnActive);
+        DestroyTex(_texPxBtnBorder);
+        DestroyTex(_texPxBarGold);
+        DestroyTex(_texPxSakura);
+        DestroyTex(_texPxGoldBright);
+    }
+
+    private void LoadParallaxTexturesIfNeeded()
+    {
+        if (pxSky == null) pxSky = Resources.Load<Texture2D>("TitlePixel/title_px_sky");
+        if (pxStars == null) pxStars = Resources.Load<Texture2D>("TitlePixel/title_px_stars");
+        if (pxMoon == null) pxMoon = Resources.Load<Texture2D>("TitlePixel/title_px_moon");
+        if (pxClouds == null) pxClouds = Resources.Load<Texture2D>("TitlePixel/title_px_clouds");
+        if (pxFarRidge == null) pxFarRidge = Resources.Load<Texture2D>("TitlePixel/title_px_far_ridge");
+        if (pxMidWorld == null) pxMidWorld = Resources.Load<Texture2D>("TitlePixel/title_px_mid_world");
+        if (pxFgTrees == null) pxFgTrees = Resources.Load<Texture2D>("TitlePixel/title_px_fg_trees");
+        if (pxLogoFantasia == null) pxLogoFantasia = Resources.Load<Texture2D>("TitlePixel/title_logo_fantasia");
+        if (pxLogoChronicles == null) pxLogoChronicles = Resources.Load<Texture2D>("TitlePixel/title_logo_chronicles");
+
+        ConfigureRuntimeTexture(pxSky, repeatU: false);
+        ConfigureRuntimeTexture(pxMoon, repeatU: false);
+        ConfigureRuntimeTexture(pxLogoFantasia, repeatU: false);
+        ConfigureRuntimeTexture(pxLogoChronicles, repeatU: false);
+        ConfigureRuntimeTexture(pxStars, repeatU: true);
+        ConfigureRuntimeTexture(pxClouds, repeatU: true);
+        ConfigureRuntimeTexture(pxFarRidge, repeatU: true);
+        ConfigureRuntimeTexture(pxMidWorld, repeatU: true);
+        ConfigureRuntimeTexture(pxFgTrees, repeatU: true);
+    }
+
+    private static void ConfigureRuntimeTexture(Texture2D tex, bool repeatU)
+    {
+        if (tex == null) return;
+        tex.filterMode = FilterMode.Point;
+        tex.wrapModeU = repeatU ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+        tex.wrapModeV = TextureWrapMode.Clamp;
     }
 
     private void ResolveReferences()
@@ -180,6 +249,13 @@ public class GameTitleMenu25D : MonoBehaviour
         _texWhite = MakeTex(Color.white);
         _texSoftGlowGold = MakeRadialDot(new Color(1.0f, 0.87f, 0.48f, 1f));
         _texSoftGlowCyan = MakeRadialDot(new Color(0.50f, 0.90f, 1.0f, 1f));
+        _texCenterScrim = MakeCenterScrim(new Color(0.035f, 0.047f, 0.094f, 0.46f));
+        _texPxBtnNormal = MakeTex(new Color(0.063f, 0.082f, 0.149f, 0.88f));
+        _texPxBtnActive = MakeTex(new Color(0.173f, 0.141f, 0.086f, 0.94f));
+        _texPxBtnBorder = MakeTex(new Color(0.769f, 0.808f, 0.894f, 0.82f));
+        _texPxBarGold = MakeTex(new Color(0.957f, 0.847f, 0.525f, 0.98f));
+        _texPxSakura = MakeTex(new Color(0.949f, 0.698f, 0.792f, 1f));
+        _texPxGoldBright = MakeTex(new Color(1.0f, 0.871f, 0.361f, 1f));
     }
 
     private void BuildEmbers()
@@ -468,6 +544,28 @@ public class GameTitleMenu25D : MonoBehaviour
             fontStyle = FontStyle.Bold,
             normal = { textColor = new Color(0.92f, 0.94f, 0.98f) }
         };
+        _pxBtnLabelStyle = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = 18,
+            fontStyle = FontStyle.Bold,
+            alignment = TextAnchor.MiddleCenter,
+            normal = { textColor = new Color(0.957f, 0.965f, 0.988f, 1f) }
+        };
+        _pxBtnLabelSelStyle = new GUIStyle(_pxBtnLabelStyle)
+        {
+            normal = { textColor = new Color(1.0f, 0.871f, 0.361f, 1f) }
+        };
+        _pxHintCenterStyle = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = 11,
+            alignment = TextAnchor.MiddleCenter,
+            normal = { textColor = new Color(0.855f, 0.894f, 0.973f, 0.82f) }
+        };
+        _pxHintLeftStyle = new GUIStyle(_pxHintCenterStyle)
+        {
+            alignment = TextAnchor.MiddleLeft,
+            normal = { textColor = new Color(0.855f, 0.894f, 0.973f, 0.74f) }
+        };
     }
 
     private void OnGUI()
@@ -540,11 +638,87 @@ public class GameTitleMenu25D : MonoBehaviour
         GUI.depth = prevDepth;
     }
 
+    private bool HasPixelParallaxAssets =>
+        pxSky != null && pxMidWorld != null && pxLogoFantasia != null && pxLogoChronicles != null;
+
     private void DrawTitleBackdrop(float vw, float vh)
     {
+        if (HasPixelParallaxAssets)
+        {
+            // 1. Static deep twilight sky covering full screen
+            GUI.DrawTexture(new Rect(0f, 0f, vw, vh), pxSky, ScaleMode.StretchToFill);
+
+            // Preserve crisp square pixels at any aspect ratio (16:9 native = 480x270)
+            float screenAspect = vw / Mathf.Max(1f, vh);
+            const float nativeAspect = 480f / 270f;
+            float baseUvWidth = 480f / 1440f; // 1/3 of seamless 3-screen loop
+            float uvWidth = baseUvWidth * (screenAspect / nativeAspect);
+
+            // 2. Stars drifting slowly BEHIND the giant stepped moon
+            if (pxStars != null)
+            {
+                DrawSeamlessLayer(vw, vh, pxStars, Mathf.Repeat(_animTime * scrollStarsSpeed, 1f), uvWidth);
+            }
+
+            // 3. Giant stepped pixel moon anchored upper-right (true square aspect ratio)
+            if (pxMoon != null)
+            {
+                float moonW = vh * nativeAspect;
+                float moonX = vw - moonW;
+                GUI.DrawTexture(new Rect(moonX, 0f, moonW, vh), pxMoon, ScaleMode.StretchToFill, true);
+            }
+
+            // 4. Drifting blocky pixel clouds passing in front of stars & moon
+            if (pxClouds != null)
+            {
+                DrawSeamlessLayer(vw, vh, pxClouds, Mathf.Repeat(_animTime * scrollCloudsSpeed, 1f), uvWidth);
+            }
+
+            // 5. Distant mountain ridge silhouette
+            if (pxFarRidge != null)
+            {
+                DrawSeamlessLayer(vw, vh, pxFarRidge, Mathf.Repeat(_animTime * scrollFarRidgeSpeed, 1f), uvWidth);
+            }
+
+            // 6. Mid-world seamless landmark loop (Pillar + Hero, Castle, Torii, Sakura, City, Elf, Demon)
+            DrawSeamlessLayer(vw, vh, pxMidWorld, Mathf.Repeat(_animTime * scrollMidWorldSpeed, 1f), uvWidth);
+
+            // 7. Foreground tall silhouetted trees + grass blade floor
+            if (pxFgTrees != null)
+            {
+                DrawSeamlessLayer(vw, vh, pxFgTrees, Mathf.Repeat(_animTime * scrollFgTreesSpeed, 1f), uvWidth);
+            }
+
+            // 8. Crisp square drifting pixel embers / sakura petals / magic motes
+            if (_embers != null)
+            {
+                Color prev = GUI.color;
+                for (int i = 0; i < _embers.Length; i++)
+                {
+                    Ember e = _embers[i];
+                    float ex = Mathf.Repeat(e.x - _animTime * 0.012f + Mathf.Sin(_animTime * e.swayFreq + e.phase) * e.swayAmp, 1f) * vw;
+                    float ey = e.y * vh;
+                    float pulse = 0.45f + 0.50f * Mathf.Sin(_animTime * 1.9f + e.phase);
+                    float pxSz = e.size >= 9f ? 4f : 2.5f;
+                    int mod = i % 3;
+                    GUI.color = new Color(1f, 1f, 1f, pulse * 0.85f);
+                    Texture2D tex = mod == 0 ? _texCyan : (mod == 1 ? _texGold : _texPxSakura);
+                    GUI.DrawTexture(new Rect(ex, ey, pxSz, pxSz), tex);
+                }
+                GUI.color = prev;
+            }
+
+            // 9. Subtle elliptical dark scrim around center so logo & narrow buttons pop over the moon
+            if (_texCenterScrim != null)
+            {
+                GUI.DrawTexture(new Rect(0f, 0f, vw, vh), _texCenterScrim, ScaleMode.StretchToFill, true);
+            }
+            return;
+        }
+
+        // Legacy fallback if TitlePixel textures are unavailable
         if (titleBackground != null)
         {
-            // Subtle cinematic Ken Burns slow drift/zoom
             float zoom = 1.035f + 0.028f * Mathf.Sin(_animTime * 0.16f);
             float imgAspect = (float)titleBackground.width / Mathf.Max(1, titleBackground.height);
             float screenAspect = vw / Mathf.Max(1f, vh);
@@ -559,133 +733,180 @@ public class GameTitleMenu25D : MonoBehaviour
         {
             GUI.DrawTexture(new Rect(0f, 0f, vw, vh), _texObsidian);
         }
+    }
 
-        // Floating animated golden & cyan magic embers
-        if (_embers != null)
-        {
-            Color prev = GUI.color;
-            for (int i = 0; i < _embers.Length; i++)
-            {
-                Ember e = _embers[i];
-                float ex = (e.x + Mathf.Sin(_animTime * e.swayFreq + e.phase) * e.swayAmp) * vw;
-                float ey = e.y * vh;
-                float pulse = 0.42f + 0.50f * Mathf.Sin(_animTime * 1.9f + e.phase);
-                GUI.color = new Color(1f, 1f, 1f, pulse * 0.85f);
-                GUI.DrawTexture(new Rect(ex - e.size * 0.5f, ey - e.size * 0.5f, e.size, e.size),
-                    e.cyan ? _texSoftGlowCyan : _texSoftGlowGold);
-            }
-            GUI.color = prev;
-        }
+    private static void DrawSeamlessLayer(float vw, float vh, Texture2D tex, float uStart, float uvWidth)
+    {
+        if (tex == null) return;
+        GUI.DrawTextureWithTexCoords(new Rect(0f, 0f, vw, vh), tex, new Rect(uStart, 0f, uvWidth, 1f), true);
     }
 
     private void DrawTitleMenu(float vw, float vh)
     {
-        float leftX = Mathf.Max(42f, vw * 0.055f);
-        float topY = Mathf.Max(54f, vh * 0.13f);
+        float cx = vw * 0.5f;
+        float k = Mathf.Clamp(Mathf.Min(vw / 1280f, vh / 720f), 0.72f, 1.35f);
 
-        // Delicate top eyebrow
-        GUI.Label(new Rect(leftX + 4f, topY, 380f, 22f), "✦  BIÊN NIÊN SỬ HAI THẾ GIỚI", _eyebrowStyle);
+        // Centered horizontal pixel-aligned antique-gold bars with stepped cyan diamond end-caps
+        float barW = 586f * k;
+        float barH = Mathf.Max(4f, Mathf.Round(8f * k));
+        float barX = cx - barW * 0.5f;
+        float topBarY = vh * (188f / 1080f);
+        float botBarY = vh * (628f / 1080f);
 
-        // Shadowed metallic gold Title Logo
-        GUI.Label(new Rect(leftX + 3f, topY + 25f, 520f, 66f), "FANTASIA", _logoShadowStyle);
-        GUI.Label(new Rect(leftX, topY + 22f, 520f, 66f), "FANTASIA", _logoMainStyle);
-        GUI.Label(new Rect(leftX + 3f, topY + 79f, 520f, 66f), "CHRONICLES", _logoShadowStyle);
-        GUI.Label(new Rect(leftX, topY + 76f, 520f, 66f), "CHRONICLES", _logoMainStyle);
+        // Eyebrow above top bar
+        GUIStyle ey = _eyebrowStyle;
+        ey.alignment = TextAnchor.MiddleCenter;
+        ey.fontSize = Mathf.Max(9, Mathf.RoundToInt(10.5f * k));
+        GUI.Label(new Rect(cx - 260f * k, topBarY - 24f * k, 520f * k, 18f * k), "BIÊN NIÊN SỬ HAI THẾ GIỚI", ey);
 
-        // Ornate divider crest
-        if (titleCrest != null)
+        // Top & bottom rule bars + cyan pixel diamond end-caps
+        GUI.DrawTexture(new Rect(barX, topBarY, barW, barH), _texPxBarGold);
+        DrawPixelDiamond(barX, topBarY + barH * 0.5f, 3f * k);
+        DrawPixelDiamond(barX + barW, topBarY + barH * 0.5f, 3f * k);
+
+        GUI.DrawTexture(new Rect(barX, botBarY, barW, barH), _texPxBarGold);
+        DrawPixelDiamond(barX, botBarY + barH * 0.5f, 3f * k);
+        DrawPixelDiamond(barX + barW, botBarY + barH * 0.5f, 3f * k);
+
+        // Chiseled pixel-serif logo stack centered harmoniously between the two bars
+        float bandTop = topBarY + barH;
+        float bandBot = botBarY;
+        float bandH = bandBot - bandTop;
+
+        if (pxLogoFantasia != null && pxLogoChronicles != null)
         {
-            GUI.DrawTexture(new Rect(leftX - 8f, topY + 136f, 340f, 50f), titleCrest, ScaleMode.ScaleToFit);
+            float l1W = 630f * k;
+            float l1H = l1W * (pxLogoFantasia.height / Mathf.Max(1f, pxLogoFantasia.width));
+            float l2W = 531f * k;
+            float l2H = l2W * (pxLogoChronicles.height / Mathf.Max(1f, pxLogoChronicles.width));
+            float lineGap = 17f * k;
+            float stackH = l1H + lineGap + l2H;
+            float maxStack = bandH * 0.90f;
+            if (stackH > maxStack && stackH > 1f)
+            {
+                float shrink = maxStack / stackH;
+                l1W *= shrink; l1H *= shrink;
+                l2W *= shrink; l2H *= shrink;
+                lineGap *= shrink;
+                stackH = l1H + lineGap + l2H;
+            }
+            float y1 = bandTop + (bandH - stackH) * 0.5f + 2f * k;
+            float y2 = y1 + l1H + lineGap;
+            GUI.DrawTexture(new Rect(cx - l1W * 0.5f, y1, l1W, l1H), pxLogoFantasia, ScaleMode.StretchToFill, true);
+            GUI.DrawTexture(new Rect(cx - l2W * 0.5f, y2, l2W, l2H), pxLogoChronicles, ScaleMode.StretchToFill, true);
         }
         else
         {
-            GUI.DrawTexture(new Rect(leftX, topY + 150f, 300f, 2f), _texGold);
+            GUI.Label(new Rect(cx - 260f, bandTop + 18f, 520f, 66f), "FANTASIA", _logoMainStyle);
+            GUI.Label(new Rect(cx - 260f, bandTop + 76f, 520f, 66f), "CHRONICLES", _logoMainStyle);
         }
 
-        GUI.Label(new Rect(leftX + 4f, topY + 178f, 400f, 28f), "Giữa Thực Tại & Dị Giới", _subtitleStyle);
+        // Subtitle beneath bottom bar
+        GUIStyle sub = _subtitleStyle;
+        sub.alignment = TextAnchor.MiddleCenter;
+        sub.fontSize = Mathf.Max(12, Mathf.RoundToInt(15f * k));
+        GUI.Label(new Rect(cx - 240f * k, botBarY + barH + 8f * k, 480f * k, 24f * k), "Giữa Thực Tại & Dị Giới", sub);
 
-        // Main menu column
+        // Centered narrow stacked buttons (matching minimalist layout)
         int latestSlot = saveSystem != null ? saveSystem.GetMostRecentSlotIndex() : -1;
         bool hasSave = latestSlot >= 0;
         GameSaveSystem25D.SaveSlotData latestData = hasSave ? saveSystem.GetSlotSummary(latestSlot) : null;
         int occupied = saveSystem != null ? saveSystem.CountOccupiedSlots() : 0;
 
-        float btnX = leftX + 2f;
-        float btnW = 304f;
-        float btnH = 48f;
-        float gap = 11f;
-        float curY = topY + 226f;
+        float btnH = Mathf.Round(30f * k);
+        float gap = Mathf.Round(8f * k);
+        float curY = botBarY + barH + 40f * k;
+        float baseBtnW = 385f * k;
+        float activeBtnW = 410f * k;
 
-        if (hasSave && latestData != null)
-        {
-            string contSub = $"Lv.{latestData.stats?.level ?? 1}  •  {latestData.progressPercent}%  •  {latestData.zoneLabel}";
-            DrawTitleButton(new Rect(btnX, curY, btnW, btnH + 14f), 0, "TIẾP TỤC", contSub, primaryAccent: true);
-            curY += btnH + 14f + gap;
-        }
-        else if (_selectedTitleBtn == 0)
+        if (!hasSave && _selectedTitleBtn == 0)
         {
             _selectedTitleBtn = 1;
         }
 
-        DrawTitleButton(new Rect(btnX, curY, btnW, btnH), 1, "CHƠI MỚI", null, primaryAccent: !hasSave);
+        _pxBtnLabelStyle.fontSize = Mathf.Max(13, Mathf.RoundToInt(17.5f * k));
+        _pxBtnLabelSelStyle.fontSize = _pxBtnLabelStyle.fontSize;
+
+        if (hasSave && latestData != null)
+        {
+            DrawTitleButton(new Rect(cx - activeBtnW * 0.5f, curY, activeBtnW, btnH), 0, "TIẾP TỤC", k);
+            curY += btnH + gap;
+        }
+
+        float wNew = !hasSave ? activeBtnW : baseBtnW;
+        DrawTitleButton(new Rect(cx - wNew * 0.5f, curY, wNew, btnH), 1, "CHƠI MỚI", k);
         curY += btnH + gap;
 
-        string loadLabel = occupied > 0 ? $"TẢI GAME   ({occupied}/{GameSaveSystem25D.TotalSlots})" : "TẢI GAME";
-        DrawTitleButton(new Rect(btnX, curY, btnW, btnH), 2, loadLabel, null, primaryAccent: false);
+        string loadLabel = occupied > 0 ? $"TẢI GAME  ({occupied}/{GameSaveSystem25D.TotalSlots})" : "TẢI GAME";
+        DrawTitleButton(new Rect(cx - baseBtnW * 0.5f, curY, baseBtnW, btnH), 2, loadLabel, k);
         curY += btnH + gap;
 
-        DrawTitleButton(new Rect(btnX, curY, btnW, btnH), 3, "CÀI ĐẶT", null, primaryAccent: false);
+        DrawTitleButton(new Rect(cx - baseBtnW * 0.5f, curY, baseBtnW, btnH), 3, "CÀI ĐẶT", k);
         curY += btnH + gap;
 
-        DrawTitleButton(new Rect(btnX, curY, btnW, btnH), 4, "THOÁT GAME", null, primaryAccent: false);
+        DrawTitleButton(new Rect(cx - baseBtnW * 0.5f, curY, baseBtnW, btnH), 4, "THOÁT GAME", k);
+        curY += btnH;
 
-        // Footer version & controls hint
-        GUI.Label(new Rect(leftX + 2f, vh - 34f, 440f, 22f), "↑/↓ Chọn  •  Enter Xác nhận  •  Nhấn chuột để bắt đầu", _menuSubStyle);
-        GUI.Label(new Rect(vw - 320f, vh - 34f, 298f, 22f), "v1.0  •  © 2026 Fantasia Project", _versionStyle);
+        // Quiet save summary line right below buttons
+        if (hasSave && latestData != null)
+        {
+            _pxHintCenterStyle.fontSize = Mathf.Max(9, Mathf.RoundToInt(10.5f * k));
+            string sum = $"Bản lưu gần nhất: Lv.{latestData.stats?.level ?? 1}  •  {latestData.progressPercent}%  •  {latestData.zoneLabel}";
+            GUI.Label(new Rect(cx - 280f * k, curY + 5f * k, 560f * k, 18f * k), sum, _pxHintCenterStyle);
+        }
+
+        // Minimal footer corner hints
+        _pxHintLeftStyle.fontSize = Mathf.Max(9, Mathf.RoundToInt(10.5f * k));
+        _versionStyle.fontSize = _pxHintLeftStyle.fontSize;
+        GUI.Label(new Rect(28f, vh - 28f, 340f, 18f), "↑/↓ Chọn  •  Enter Xác nhận", _pxHintLeftStyle);
+        GUI.Label(new Rect(vw - 320f, vh - 28f, 292f, 18f), "v1.0  •  © 2026 Fantasia Project", _versionStyle);
     }
 
-    private void DrawTitleButton(Rect r, int idx, string label, string subLabel, bool primaryAccent)
+    private void DrawPixelDiamond(float cx, float cy, float unit)
     {
-        bool isMouseOver = r.Contains(Event.current.mousePosition);
-        if (isMouseOver) _selectedTitleBtn = idx;
+        float u = Mathf.Max(1.5f, Mathf.Round(unit));
+        // Stepped pixel cyan diamond matching the approved Twilight artwork
+        GUI.DrawTexture(new Rect(cx - u * 0.5f, cy - u * 3.5f, u, u * 7f), _texCyan);
+        GUI.DrawTexture(new Rect(cx - u * 1.5f, cy - u * 2.5f, u * 3f, u * 5f), _texCyan);
+        GUI.DrawTexture(new Rect(cx - u * 2.5f, cy - u * 1.5f, u * 5f, u * 3f), _texCyan);
+        GUI.DrawTexture(new Rect(cx - u * 3.5f, cy - u * 0.5f, u * 7f, u), _texCyan);
+        // Bright icy center highlight
+        GUI.DrawTexture(new Rect(cx - u * 0.7f, cy - u * 0.7f, u * 1.4f, u * 1.4f), _texWhite);
+    }
+
+    private void DrawTitleButton(Rect r, int idx, string label, float k)
+    {
+        if (Event.current != null && r.Contains(Event.current.mousePosition))
+        {
+            _selectedTitleBtn = idx;
+        }
         bool selected = (_selectedTitleBtn == idx);
 
-        // Left antique-gold ribbon indicator
-        Rect border = new Rect(r.x - 1f, r.y - 1f, r.width + 2f, r.height + 2f);
-        GUI.DrawTexture(border, selected ? _texGold : (primaryAccent ? _texGoldDim : _texBorderSlate));
-        GUI.DrawTexture(r, selected ? _texBtnHover : _texBtnNormal);
+        float border = Mathf.Max(1f, Mathf.Round(1.5f * k));
+        GUI.DrawTexture(r, selected ? _texPxGoldBright : _texPxBtnBorder);
+        GUI.DrawTexture(new Rect(r.x + border, r.y + border, r.width - border * 2f, r.height - border * 2f),
+            selected ? _texPxBtnActive : _texPxBtnNormal);
 
-        if (selected || primaryAccent)
+        if (selected)
         {
-            GUI.DrawTexture(new Rect(r.x, r.y, 5f, r.height), selected ? _texGold : _texGoldDim);
+            float dSz = Mathf.Max(2f, 2f * k);
+            float my = r.y + r.height * 0.5f;
+            float inset = 14f * k;
+            DrawSmallGoldDiamond(r.x + inset, my, dSz);
+            DrawSmallGoldDiamond(r.xMax - inset, my, dSz);
         }
 
-        string display = selected ? $"✦  {label}" : $"    {label}";
-        GUIStyle st = selected ? _menuBtnSelStyle : _menuBtnStyle;
-        if (!string.IsNullOrEmpty(subLabel))
+        if (GUI.Button(r, GUIContent.none, GUIStyle.none))
         {
-            if (GUI.Button(r, GUIContent.none, GUIStyle.none))
-            {
-                ActivateTitleOption(idx);
-            }
-            GUIStyle topLabel = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 18,
-                fontStyle = FontStyle.Bold,
-                alignment = TextAnchor.MiddleLeft,
-                padding = new RectOffset(22, 16, 0, 0),
-                normal = { textColor = selected ? new Color(1f, 0.92f, 0.60f) : new Color(0.92f, 0.93f, 0.97f) }
-            };
-            GUI.Label(new Rect(r.x, r.y + 4f, r.width, r.height * 0.54f), display, topLabel);
-            GUI.Label(new Rect(r.x + 26f, r.y + r.height * 0.55f, r.width - 34f, 20f), subLabel, _menuSubStyle);
+            ActivateTitleOption(idx);
         }
-        else
-        {
-            if (GUI.Button(r, display, st))
-            {
-                ActivateTitleOption(idx);
-            }
-        }
+        GUI.Label(r, label, selected ? _pxBtnLabelSelStyle : _pxBtnLabelStyle);
+    }
+
+    private void DrawSmallGoldDiamond(float cx, float cy, float u)
+    {
+        GUI.DrawTexture(new Rect(cx - u * 0.5f, cy - u * 1.5f, u, u * 3f), _texPxGoldBright);
+        GUI.DrawTexture(new Rect(cx - u * 1.5f, cy - u * 0.5f, u * 3f, u), _texPxGoldBright);
     }
 
     private void DrawPauseMenu(float vw, float vh)
@@ -999,6 +1220,27 @@ public class GameTitleMenu25D : MonoBehaviour
     {
         Texture2D t = new Texture2D(1, 1, TextureFormat.RGBA32, false);
         t.SetPixel(0, 0, c);
+        t.Apply();
+        return t;
+    }
+
+    private static Texture2D MakeCenterScrim(Color col)
+    {
+        const int sz = 128;
+        Texture2D t = new Texture2D(sz, sz, TextureFormat.RGBA32, false);
+        t.wrapMode = TextureWrapMode.Clamp;
+        for (int y = 0; y < sz; y++)
+        {
+            float yn = y / (float)(sz - 1);
+            for (int x = 0; x < sz; x++)
+            {
+                float xn = x / (float)(sz - 1);
+                float dx = (xn - 0.5f) / 0.28f;
+                float dy = (yn - 0.5f) / 0.42f;
+                float a = Mathf.Exp(-(dx * dx + dy * dy)) * col.a;
+                t.SetPixel(x, y, new Color(col.r, col.g, col.b, a));
+            }
+        }
         t.Apply();
         return t;
     }

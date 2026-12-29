@@ -11,7 +11,7 @@ using UnityEngine;
 ///   - South Bay (jade):    gx 28..60, gy 59..68
 /// </summary>
 [DisallowMultipleComponent]
-public class FantasiaReserveVaultMap25D : MonoBehaviour
+public class FantasiaReserveVaultMap25D : MonoBehaviour, IWalkableMap25D
 {
     [Header("Map Size")]
     [SerializeField, Min(40)] private int mapWidth = 88;

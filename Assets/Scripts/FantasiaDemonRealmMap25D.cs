@@ -12,7 +12,7 @@ using UnityEngine;
 ///  - 8 Demon Manors, 30 Crimson Ashwood & Void-Violet Demon Trees, 24 Hellfire Lamps & Braziers
 /// </summary>
 [DisallowMultipleComponent]
-public class FantasiaDemonRealmMap25D : MonoBehaviour
+public class FantasiaDemonRealmMap25D : MonoBehaviour, IWalkableMap25D
 {
     [Header("Grid Size (Massive Volcanic Realm)")]
     [SerializeField, Min(24)] private int mapWidth = 64;

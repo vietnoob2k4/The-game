@@ -113,6 +113,10 @@ public static class SetupTeleportPillars
         FantasiaBeachMap25D beachMap = beachRoot != null ? beachRoot.GetComponent<FantasiaBeachMap25D>() : null;
         FantasiaChinaMap25D chinaMap = chinaRoot != null ? chinaRoot.GetComponent<FantasiaChinaMap25D>() : null;
         FantasiaDesertMap25D desertMap = desertRoot != null ? desertRoot.GetComponent<FantasiaDesertMap25D>() : null;
+        GameObject amazonRoot = FindByNameInScene("FantasiaAmazonRoot");
+        FantasiaAmazonMap25D amazonMap = amazonRoot != null ? amazonRoot.GetComponent<FantasiaAmazonMap25D>() : null;
+        GameObject minotaurRoot = FindByNameInScene("FantasiaMinotaurCaveRoot");
+        FantasiaMinotaurCaveMap25D minotaurMap = minotaurRoot != null ? minotaurRoot.GetComponent<FantasiaMinotaurCaveMap25D>() : null;
         ModularCityMap25D streetMap = streetRoot != null ? streetRoot.GetComponent<ModularCityMap25D>() : null;
         MainHouseMap25D houseMap = houseRoot != null ? houseRoot.GetComponent<MainHouseMap25D>() : null;
         FantasiaReserveVaultMap25D vaultMap = vaultRoot != null ? vaultRoot.GetComponent<FantasiaReserveVaultMap25D>() : null;
@@ -137,8 +141,8 @@ public static class SetupTeleportPillars
         Vector2 aCave = forestMap.GridToLocal(67.5f, 12.9f);
         Vector2 pGoblin = forestMap.GridToLocal(13f, 56f);
         Vector2 aGoblin = forestMap.GridToLocal(13.5f, 57.2f);
-        Vector2 pCity = streetMap != null ? streetMap.GridToLocal(9.6f, 2.6f) : new Vector2(0.4f, -0.2f);
-        Vector2 aCity = streetMap != null ? streetMap.GridToLocal(9.6f, 3.5f) : new Vector2(0.4f, -0.8f);
+        Vector2 pCity = streetMap != null ? streetMap.GridToLocal(14.8f, 3.4f) : new Vector2(0.4f, -0.2f);
+        Vector2 aCity = streetMap != null ? streetMap.StreetFantasiaReturnLocal : new Vector2(0.4f, -0.8f);
         Vector2 pHouse = houseMap != null ? houseMap.GridToLocal(8.0f, 3.6f) : new Vector2(0.9f, -0.2f);
         Vector2 aHouse = houseMap != null ? houseMap.GridToLocal(8.0f, 4.6f) : new Vector2(0.27f, -0.515f);
         Vector2 pVault = vaultMap != null ? vaultMap.PillarLocalPosition : new Vector2(-8.46f, -4.23f);
@@ -176,6 +180,10 @@ public static class SetupTeleportPillars
             defList.Add(new PillarDef { id = "TP_Fantasia_China", label = "Trung Nguyên Cổ Đại", region = "Fantasia", root = chinaRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaChina, pos = chinaMap.GridToLocal(37.6f, 65.5f), arr = chinaMap.GridToLocal(37.6f, 67.5f), sc = 0.72f, ir = 1.2f });
         if (desertRoot != null && desertMap != null)
             defList.Add(new PillarDef { id = "TP_Fantasia_Desert", label = "Sa Mạc Hoàng Kim", region = "Fantasia", root = desertRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaDesert, pos = desertMap.GridToLocal(16.8f, 40.2f), arr = desertMap.GridToLocal(16.8f, 42.0f), sc = 0.72f, ir = 1.2f });
+        if (amazonRoot != null && amazonMap != null)
+            defList.Add(new PillarDef { id = "TP_Fantasia_Amazon", label = "Rừng Rậm Amazon", region = "Fantasia", root = amazonRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaAmazon, pos = amazonMap.TeleportPillarLocalPosition, arr = amazonMap.TeleportArrivalLocalPosition, sc = 0.72f, ir = 1.25f });
+        if (minotaurRoot != null && minotaurMap != null)
+            defList.Add(new PillarDef { id = "TP_Fantasia_MinotaurCave", label = "Hang Minotaur", region = "Fantasia", root = minotaurRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaMinotaurCave, pos = minotaurMap.TeleportPillarLocalPosition, arr = minotaurMap.TeleportArrivalLocalPosition, sc = 0.72f, ir = 1.25f });
 
         defList.Add(new PillarDef { id = "TP_City_Street", label = "Phố Chung Cư", region = "Thành phố", root = streetRoot, zone = ZoneTransitionManager25D.ActiveZone.Street, pos = pCity, arr = aCity, sc = 0.76f, ir = 1.0f });
         defList.Add(new PillarDef { id = "TP_MainHouse", label = "Phòng Của Tôi", region = "Thế giới thực", root = houseRoot, zone = ZoneTransitionManager25D.ActiveZone.MainHouse, pos = pHouse, arr = aHouse, sc = 0.72f, ir = 1.05f });

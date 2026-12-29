@@ -8,7 +8,7 @@ using UnityEngine;
 /// and pharmacy / handwash emergency wing.
 /// </summary>
 [DisallowMultipleComponent]
-public class HospitalInteriorMap25D : MonoBehaviour
+public class HospitalInteriorMap25D : MonoBehaviour, IWalkableMap25D
 {
     [Header("Map Size (Isometric Grid)")]
     [SerializeField, Min(16)] private int mapWidth = 22;

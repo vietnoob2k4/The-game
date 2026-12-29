@@ -90,6 +90,8 @@ public class SakuraPetalFall25D : MonoBehaviour
     private void OnGUI()
     {
         if (GameTitleMenu25D.IsOverlayOpen || _petals == null) return;
+        Event ev = Event.current;
+        if (ev != null && ev.type != EventType.Repaint) return;
         int prevDepth = GUI.depth;
         GUI.depth = 50;
 

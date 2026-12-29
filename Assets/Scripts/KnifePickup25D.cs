@@ -22,6 +22,8 @@ public class KnifePickup25D : MonoBehaviour
     private GUIStyle _pillStyle;
     private Texture2D _pillBg;
 
+    public static event System.Action OnAnyKnifeCollected;
+
     public Texture2D KnifeIconTexture => knifeIconTexture;
 
     private void Awake()
@@ -98,6 +100,7 @@ public class KnifePickup25D : MonoBehaviour
         {
             hud.ShowToast("Đã nhặt: Dao bếp (+12 ATK) — Nhấn [I] để trang bị!");
         }
+        OnAnyKnifeCollected?.Invoke();
         gameObject.SetActive(false);
     }
 

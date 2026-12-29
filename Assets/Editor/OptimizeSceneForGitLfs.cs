@@ -37,7 +37,13 @@ public static class OptimizeSceneForGitLfs
             generatedName = "GeneratedForest",
             componentType = typeof(FantasiaForestMap25D),
             buildMethodName = "BuildForest",
-            rescueNames = new[] { "Forest_To_Japan_Torii", "Forest_To_Skeleton_Gate", "Forest_To_Ice_Gate", "Forest_City_Gate" }
+            rescueNames = new[]
+            {
+                "Forest_To_Japan_Torii", "Forest_Japan_Lantern_L", "Forest_Japan_Lantern_R",
+                "Forest_To_Skeleton_Gate", "Skeleton_Gate_Brazier_L", "Skeleton_Gate_Brazier_R",
+                "Forest_To_Ice_Gate", "Ice_Gate_Lantern_L", "Ice_Gate_Lantern_R",
+                "Field_To_City_Gate"
+            }
         },
         new MapSpec
         {

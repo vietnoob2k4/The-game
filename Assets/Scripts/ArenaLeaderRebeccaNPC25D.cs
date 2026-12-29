@@ -126,6 +126,29 @@ public class ArenaLeaderRebeccaNPC25D : MonoBehaviour
     private GUIStyle _surrenderStyle;
 
     public bool IsRosterOpen => _rosterOpen;
+
+    public bool TakeSkillDamage(int dmg, Vector2 knockDir, string skillLabel)
+    {
+        if (!_inSelfDuel || _selfHp <= 0) return false;
+        _selfHp = Mathf.Max(0, _selfHp - Mathf.Max(1, dmg));
+        _hitFlashTimer = 0.16f;
+        if (knockDir.sqrMagnitude > 0.0001f)
+        {
+            transform.localPosition = new Vector3(
+                transform.localPosition.x + knockDir.x,
+                transform.localPosition.y + knockDir.y,
+                0f);
+        }
+        if (_selfHp <= 0)
+        {
+            ArenaFighterEntry wonEntry = _selfEntry ?? CreateFallbackSelfEntry();
+            ResetFromSelfDuel(notify: false);
+            GrantArenaVictoryReward(wonEntry);
+            return true;
+        }
+        if (hud != null) hud.ShowToast($"{skillLabel} trúng Rebecca (-{dmg} HP)");
+        return true;
+    }
     public bool IsMatchActive
     {
         get
@@ -302,6 +325,13 @@ public class ArenaLeaderRebeccaNPC25D : MonoBehaviour
                 if (self != null) StartMatch(self);
                 else StartSelfDuel(CreateFallbackSelfEntry());
             }),
+            new NPCDrawer25D.DrawerAction("Thách đấu Hổ", () =>
+            {
+                drawer.Close(this);
+                ArenaFighterEntry tiger = FindEntryById("arena_tiger");
+                if (tiger != null) StartMatch(tiger);
+                else if (hud != null) hud.ShowToast("Chưa tìm thấy dữ liệu Mãnh Hổ Đấu Trường!");
+            }),
             new NPCDrawer25D.DrawerAction("Nói chuyện", () => AdvanceLine(drawer)),
             new NPCDrawer25D.DrawerAction("Đóng", () => drawer.Close(this))
         };
@@ -342,6 +372,16 @@ public class ArenaLeaderRebeccaNPC25D : MonoBehaviour
         for (int i = 0; i < roster.Length; i++)
         {
             if (roster[i] != null && roster[i].isSelfRebecca) return roster[i];
+        }
+        return null;
+    }
+
+    private ArenaFighterEntry FindEntryById(string fighterId)
+    {
+        if (roster == null || string.IsNullOrEmpty(fighterId)) return null;
+        for (int i = 0; i < roster.Length; i++)
+        {
+            if (roster[i] != null && roster[i].fighterId == fighterId) return roster[i];
         }
         return null;
     }
@@ -580,7 +620,7 @@ public class ArenaLeaderRebeccaNPC25D : MonoBehaviour
                 if (hitDist <= atkRange * 1.40f && inventory != null && !inventory.IsDead)
                 {
                     int dmg = inventory.TakeDamage(atkDmg);
-                    if (hud != null) hud.ShowToast($"Rebecca chém trúng (-{dmg} HP)!");
+                    if (hud != null) hud.ShowToast($"Rebecca chém trúng (-{dmg} HP){inventory.FormatIncomingHitTag()}!");
                 }
             }
 

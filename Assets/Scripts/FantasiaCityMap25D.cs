@@ -7,7 +7,7 @@ using UnityEngine;
 /// 3-story townhouses/shops, market stalls, inns, royal gardens, trees, and flowerbeds.
 /// </summary>
 [DisallowMultipleComponent]
-public class FantasiaCityMap25D : MonoBehaviour
+public class FantasiaCityMap25D : MonoBehaviour, IWalkableMap25D
 {
     [Header("City Grid Size")]
     [SerializeField, Min(24)] private int mapWidth = 52;
@@ -47,6 +47,7 @@ public class FantasiaCityMap25D : MonoBehaviour
     private Transform _cachedWestGate;
     private Transform _cachedArenaGate;
     private Transform _cachedCastle;
+    private Transform _cachedPrison;
     private readonly System.Collections.Generic.List<Rect> _blockedRects = new System.Collections.Generic.List<Rect>();
     private bool _boundsBuilt;
 
@@ -70,11 +71,13 @@ public class FantasiaCityMap25D : MonoBehaviour
         _cachedArenaGate = transform.Find("PreservedLandmarks/City_To_Arena_Gate")
             ?? transform.Find(GeneratedContainerName + "/BuildingsAndDecor/City_To_Arena_Gate");
         _cachedCastle = transform.Find(GeneratedContainerName + "/BuildingsAndDecor/City_Royal_Castle");
+        _cachedPrison = transform.Find(GeneratedContainerName + "/BuildingsAndDecor/City_Royal_Prison");
         if (syncVisuals)
         {
             SyncGateSort(_cachedWestGate, true);
             SyncGateSort(_cachedArenaGate, true);
             SyncGateSort(_cachedCastle, false);
+            SyncGateSort(_cachedPrison, false);
         }
     }
 
@@ -149,8 +152,8 @@ public class FantasiaCityMap25D : MonoBehaviour
     }
 
     /// <summary>
-    /// Live local position of the Royal Castle portcullis archway (faces SE on city_castle_00.png).
-    /// Pivot of city_castle_00.png (464x520, PPU=100) is (0.5, 0.14); archway threshold center is px (322, 430).
+    /// Live local position of the Royal Castle portcullis archway (faces SW on flipped city_castle_00.png).
+    /// Pivot of city_castle_00.png (464x520, PPU=100) is (0.5, 0.14); archway threshold center is px (141, 430).
     /// </summary>
     public Vector2 CastleDoorLocalPosition
     {
@@ -163,9 +166,9 @@ public class FantasiaCityMap25D : MonoBehaviour
                 Vector2 basePos = new Vector2(_cachedCastle.localPosition.x, _cachedCastle.localPosition.y);
                 float sx = Mathf.Abs(_cachedCastle.localScale.x);
                 float sy = Mathf.Abs(_cachedCastle.localScale.y);
-                return basePos + new Vector2(0.90f * sx, 0.172f * sy);
+                return basePos + new Vector2(-0.91f * sx, 0.172f * sy);
             }
-            return GridToLocal(mapWidth * 0.5f, 9.0f) + new Vector2(0.90f * 1.38f, 0.172f * 1.38f);
+            return GridToLocal(mapWidth * 0.5f, 9.0f) + new Vector2(-0.91f * 1.38f, 0.172f * 1.38f);
         }
     }
 
@@ -173,7 +176,36 @@ public class FantasiaCityMap25D : MonoBehaviour
     {
         get
         {
-            return CastleDoorLocalPosition + new Vector2(0.894f, -0.447f) * 1.45f;
+            return CastleDoorLocalPosition + new Vector2(-0.894f, -0.447f) * 1.45f;
+        }
+    }
+
+    /// <summary>
+    /// Live local position of the City Prison iron portcullis door (NE corner grid 42.5, 10.5, faces SW).
+    /// Pivot of prison_exterior.png (360x470, PPU=100) is (0.5, 0.14); door center is px (114, 386) => (-0.66, 0.182).
+    /// </summary>
+    public Vector2 PrisonDoorLocalPosition
+    {
+        get
+        {
+            if (_cachedPrison == null)
+                _cachedPrison = transform.Find(GeneratedContainerName + "/BuildingsAndDecor/City_Royal_Prison");
+            if (_cachedPrison != null)
+            {
+                Vector2 basePos = new Vector2(_cachedPrison.localPosition.x, _cachedPrison.localPosition.y);
+                float sx = Mathf.Abs(_cachedPrison.localScale.x);
+                float sy = Mathf.Abs(_cachedPrison.localScale.y);
+                return basePos + new Vector2(-0.66f * sx, 0.182f * sy);
+            }
+            return GridToLocal(42.5f, 10.5f) + new Vector2(-0.66f * 1.18f, 0.182f * 1.18f);
+        }
+    }
+
+    public Vector2 PrisonExitSpawnLocalPosition
+    {
+        get
+        {
+            return PrisonDoorLocalPosition + new Vector2(-0.894f, -0.447f) * 1.50f;
         }
     }
 
@@ -202,10 +234,12 @@ public class FantasiaCityMap25D : MonoBehaviour
         float cx = mapWidth * 0.5f;
         float cy = mapHeight * 0.5f;
 
-        // Royal Castle footprint split around the SE portcullis archway so players can walk right to the door!
-        _blockedRects.Add(new Rect(cx - 4.6f, 5.2f, 4.3f, 4.4f)); // Left keep wing
-        _blockedRects.Add(new Rect(cx + 2.0f, 5.2f, 2.6f, 4.4f)); // Right keep wing
-        _blockedRects.Add(new Rect(cx - 0.3f, 5.0f, 2.3f, 1.5f)); // Back wall behind archway
+        // Royal Castle footprint split around the SW portcullis archway so players can walk right to the door!
+        _blockedRects.Add(new Rect(cx - 5.0f, 4.5f, 2.3f, 5.1f)); // Left (NW) corner tower & wall
+        _blockedRects.Add(new Rect(cx - 1.0f, 4.5f, 3.2f, 5.8f)); // Front corner tower & right keep wing
+        _blockedRects.Add(new Rect(cx - 2.7f, 4.5f, 1.7f, 3.8f)); // Back keep behind SW archway
+        // City Prison fortress at NE corner (grid 42.5, 10.5) — leave SW doorway yard clear!
+        _blockedRects.Add(new Rect(39.6f, 6.4f, 5.6f, 4.2f));
         // Grand Marble Plaza Fountain basin
         _blockedRects.Add(new Rect(cx - 1.9f, cy - 1.5f, 3.8f, 3.0f));
         // 10 Grand Townhouses footprint colliders
@@ -301,6 +335,7 @@ public class FantasiaCityMap25D : MonoBehaviour
                 bool isMainBoulevardY = Mathf.Abs(gx - cx) <= 2 && gy >= 10 && gy <= mapHeight - 6;
                 bool isRingRoad = (Mathf.Abs(gx - 15) <= 1 || Mathf.Abs(gx - (mapWidth - 15)) <= 1) && gy >= 14 && gy <= mapHeight - 10;
                 bool isRingCross = (Mathf.Abs(gy - 16) <= 1 || Mathf.Abs(gy - (mapHeight - 13)) <= 1) && gx >= 14 && gx <= mapWidth - 14;
+                bool isPrisonYard = gx >= 37 && gx <= 46 && gy >= 10 && gy <= 16;
                 bool isInnerCity = gx >= 8 && gx <= mapWidth - 7 && gy >= 6 && gy <= mapHeight - 7;
 
                 Sprite tile;
@@ -308,7 +343,7 @@ public class FantasiaCityMap25D : MonoBehaviour
                 {
                     tile = plazaMarbleSprite;
                 }
-                else if (dPlaza <= 6.8f || isMainBoulevardX || isMainBoulevardY || isRingRoad || isRingCross)
+                else if (dPlaza <= 6.8f || isMainBoulevardX || isMainBoulevardY || isRingRoad || isRingCross || isPrisonYard)
                 {
                     tile = cobbleSprite != null ? cobbleSprite : grassSprite;
                 }
@@ -334,6 +369,21 @@ public class FantasiaCityMap25D : MonoBehaviour
             CreateDepthSortedObject("City_Royal_Castle", buildingsGroup.transform, castleSprite, GridToLocal(cx, 9.0f), 1.38f);
         }
 
+        // 2b. Grim Medieval City Prison Keep at the NE corner (grid 42.5, 10.5)
+        Sprite prisonSprite = Resources.Load<Sprite>("FantasiaPrison/prison_exterior");
+        if (prisonSprite != null)
+        {
+            GameObject pGo = CreateDepthSortedObject("City_Royal_Prison", buildingsGroup.transform, prisonSprite, GridToLocal(42.5f, 10.5f), 1.18f);
+            _cachedPrison = pGo != null ? pGo.transform : null;
+
+            Sprite pTorch = Resources.Load<Sprite>("FantasiaPrison/prison_torch");
+            if (pTorch != null)
+            {
+                CreateDepthSortedObject("Prison_Torch_W", buildingsGroup.transform, pTorch, GridToLocal(39.4f, 12.6f), 0.72f);
+                CreateDepthSortedObject("Prison_Torch_E", buildingsGroup.transform, pTorch, GridToLocal(42.8f, 13.6f), 0.72f);
+            }
+        }
+
         // 3. Grand Marble Plaza Fountain right at the heart of the city
         if (fountainSprite != null)
         {
@@ -344,6 +394,8 @@ public class FantasiaCityMap25D : MonoBehaviour
         if (gateSprite != null)
         {
             GameObject gateGo = CreateSpriteObject("City_West_Gate", buildingsGroup.transform, gateSprite, GridToLocal(gateGrid.x, gateGrid.y), 1.08f, 0);
+            SpriteRenderer gateSr = gateGo.GetComponent<SpriteRenderer>();
+            if (gateSr != null) gateSr.flipX = true; // city_gate_00.png faces SW; flip so NW city gate opens SE down the boulevard
             GateArchSplit25D.Apply(gateGo, sortScale);
         }
 
@@ -399,6 +451,7 @@ public class FantasiaCityMap25D : MonoBehaviour
                     bool outerBorder = gx <= 4 || gx >= mapWidth - 5 || gy <= 4 || gy >= mapHeight - 5;
                     if (!outerBorder) continue;
                     if (Mathf.Abs(gy - gateGrid.y) <= 3 && gx <= 10) continue; // Keep gate approach clear
+                    if (gx >= 36 && gx <= 48 && gy >= 4 && gy <= 17) continue; // Keep NE Prison Keep & yard clear
                     Sprite t = treeSprites[rng.Next(treeSprites.Length)];
                     if (t != null)
                     {

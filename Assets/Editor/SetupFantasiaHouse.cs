@@ -139,12 +139,38 @@ public static class SetupFantasiaHouse
             zmSo.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        // Attach & wire WardrobeInteract25D so player can change outfits in the Fantasia cottage too
+        WardrobeInteract25D wardrobe = fhRoot.GetComponent<WardrobeInteract25D>();
+        if (wardrobe == null) wardrobe = fhRoot.AddComponent<WardrobeInteract25D>();
+        WireFantasiaWardrobe(wardrobe, map);
+
         EditorSceneManager.MarkSceneDirty(activeScene);
         EditorSceneManager.SaveScene(activeScene);
         Directory.CreateDirectory(Path.GetDirectoryName(MarkerPath));
         File.WriteAllText(MarkerPath, "ok");
 
         Debug.Log("[SetupFantasiaHouse] Rebuilt FantasiaHouseRoot with 14x10 authentic pixel-art rustic wooden cottage.");
+    }
+
+    public static void WireFantasiaWardrobe(WardrobeInteract25D wardrobe, FantasiaHouseMap25D map)
+    {
+        if (wardrobe == null || map == null) return;
+        PlayerMover25D mover = Object.FindAnyObjectByType<PlayerMover25D>(FindObjectsInactive.Include);
+        PlayerSpriteAnimator25D anim = Object.FindAnyObjectByType<PlayerSpriteAnimator25D>(FindObjectsInactive.Include);
+        GameHUD25D hud = Object.FindAnyObjectByType<GameHUD25D>(FindObjectsInactive.Include);
+        PlayerInventoryStatus25D inv = mover != null ? mover.GetComponent<PlayerInventoryStatus25D>() : Object.FindAnyObjectByType<PlayerInventoryStatus25D>(FindObjectsInactive.Include);
+
+        SerializedObject wSo = new SerializedObject(wardrobe);
+        wSo.FindProperty("houseBounds").objectReferenceValue = null;
+        wSo.FindProperty("houseTileMap").objectReferenceValue = null;
+        wSo.FindProperty("fantasiaHouseTileMap").objectReferenceValue = map;
+        wSo.FindProperty("playerTransform").objectReferenceValue = mover != null ? mover.transform : null;
+        wSo.FindProperty("playerAnimator").objectReferenceValue = anim;
+        wSo.FindProperty("hud").objectReferenceValue = hud;
+        wSo.FindProperty("inventory").objectReferenceValue = inv;
+        wSo.FindProperty("interactRadius").floatValue = 1.25f;
+        wSo.FindProperty("promptLabel").stringValue = "Mở tủ quần áo";
+        wSo.ApplyModifiedPropertiesWithoutUndo();
     }
 
     private static Sprite Cfg(string assetPath, Vector2 pivot)

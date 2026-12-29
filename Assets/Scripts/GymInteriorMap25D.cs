@@ -7,7 +7,7 @@ using UnityEngine;
 /// yoga stretching mats, and full locker & shower room.
 /// </summary>
 [DisallowMultipleComponent]
-public class GymInteriorMap25D : MonoBehaviour
+public class GymInteriorMap25D : MonoBehaviour, IWalkableMap25D
 {
     [Header("Map Size (Isometric Grid)")]
     [SerializeField, Min(16)] private int mapWidth = 22;

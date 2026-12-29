@@ -7,7 +7,7 @@ using UnityEngine;
 /// in Assets/Sprites/FantasiaHouseTiles/, GoldShopTiles/, and FantasiaForest/.
 /// </summary>
 [DisallowMultipleComponent]
-public class FantasiaHouseMap25D : MonoBehaviour
+public class FantasiaHouseMap25D : MonoBehaviour, IWalkableMap25D
 {
     [Header("Grid Size")]
     [SerializeField] private int mapWidth = 14;
@@ -56,9 +56,21 @@ public class FantasiaHouseMap25D : MonoBehaviour
 
     private readonly List<TileMapLiveSync25D.GridRect> _obstacles = new List<TileMapLiveSync25D.GridRect>();
     private bool _collisionBuilt;
+    private Transform _cachedWardrobeTransform;
 
     public Vector2 ExitTriggerLocal => GridToLocal(0.25f, 4.5f);
     public Vector2 ExitSpawnLocal => GridToLocal(1.55f, 4.5f);
+    public Vector2 WardrobeLocalPosition
+    {
+        get
+        {
+            if (_cachedWardrobeTransform == null)
+                _cachedWardrobeTransform = transform.Find(GeneratedContainerName + "/Props/Wardrobe");
+            if (_cachedWardrobeTransform != null)
+                return new Vector2(_cachedWardrobeTransform.localPosition.x, _cachedWardrobeTransform.localPosition.y);
+            return GridToLocal(5.5f, 1.05f);
+        }
+    }
 
     private void Awake() => RefreshCollisionFromScene(true);
 
@@ -167,6 +179,7 @@ public class FantasiaHouseMap25D : MonoBehaviour
     public void RefreshCollisionFromScene(bool syncVisuals = true)
     {
         _obstacles.Clear();
+        _cachedWardrobeTransform = transform.Find(GeneratedContainerName + "/Props/Wardrobe");
         Transform propsRoot = transform.Find(GeneratedContainerName + "/Props");
         bool synced = TileMapLiveSync25D.CollectLiveProps(
             propsRoot, LocalToGrid, ResolvePropSpec, _obstacles, sortScale, syncVisuals);

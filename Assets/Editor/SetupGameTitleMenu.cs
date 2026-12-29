@@ -17,6 +17,7 @@ public static class SetupGameTitleMenu
     private const string RootName = "GameSystemRoot";
     private const string BgPath = "Assets/Sprites/UI/title_bg_fantasia.png";
     private const string CrestPath = "Assets/Sprites/UI/title_crest.png";
+    private const string PixelDir = "Assets/Resources/TitlePixel/";
 
     static SetupGameTitleMenu()
     {
@@ -45,6 +46,16 @@ public static class SetupGameTitleMenu
 
         Texture2D bgTex = ConfigureUITexture(BgPath, isAlpha: false);
         Texture2D crestTex = ConfigureUITexture(CrestPath, isAlpha: true);
+
+        Texture2D pxSky = ConfigurePixelTexture(PixelDir + "title_px_sky.png", isAlpha: false, repeatU: false);
+        Texture2D pxStars = ConfigurePixelTexture(PixelDir + "title_px_stars.png", isAlpha: true, repeatU: true);
+        Texture2D pxMoon = ConfigurePixelTexture(PixelDir + "title_px_moon.png", isAlpha: true, repeatU: false);
+        Texture2D pxClouds = ConfigurePixelTexture(PixelDir + "title_px_clouds.png", isAlpha: true, repeatU: true);
+        Texture2D pxFarRidge = ConfigurePixelTexture(PixelDir + "title_px_far_ridge.png", isAlpha: true, repeatU: true);
+        Texture2D pxMidWorld = ConfigurePixelTexture(PixelDir + "title_px_mid_world.png", isAlpha: true, repeatU: true);
+        Texture2D pxFgTrees = ConfigurePixelTexture(PixelDir + "title_px_fg_trees.png", isAlpha: true, repeatU: true);
+        Texture2D pxLogoFantasia = ConfigurePixelTexture(PixelDir + "title_logo_fantasia.png", isAlpha: true, repeatU: false);
+        Texture2D pxLogoChronicles = ConfigurePixelTexture(PixelDir + "title_logo_chronicles.png", isAlpha: true, repeatU: false);
 
         ZoneTransitionManager25D zm = Object.FindAnyObjectByType<ZoneTransitionManager25D>(FindObjectsInactive.Include);
         PlayerMover25D player = Object.FindAnyObjectByType<PlayerMover25D>(FindObjectsInactive.Include);
@@ -81,6 +92,15 @@ public static class SetupGameTitleMenu
         tSo.FindProperty("cameraFollow").objectReferenceValue = camFollow;
         tSo.FindProperty("titleBackground").objectReferenceValue = bgTex;
         tSo.FindProperty("titleCrest").objectReferenceValue = crestTex;
+        tSo.FindProperty("pxSky").objectReferenceValue = pxSky;
+        tSo.FindProperty("pxStars").objectReferenceValue = pxStars;
+        tSo.FindProperty("pxMoon").objectReferenceValue = pxMoon;
+        tSo.FindProperty("pxClouds").objectReferenceValue = pxClouds;
+        tSo.FindProperty("pxFarRidge").objectReferenceValue = pxFarRidge;
+        tSo.FindProperty("pxMidWorld").objectReferenceValue = pxMidWorld;
+        tSo.FindProperty("pxFgTrees").objectReferenceValue = pxFgTrees;
+        tSo.FindProperty("pxLogoFantasia").objectReferenceValue = pxLogoFantasia;
+        tSo.FindProperty("pxLogoChronicles").objectReferenceValue = pxLogoChronicles;
         tSo.FindProperty("openTitleOnStart").boolValue = true;
         tSo.ApplyModifiedPropertiesWithoutUndo();
 
@@ -90,7 +110,27 @@ public static class SetupGameTitleMenu
         Directory.CreateDirectory(Path.GetDirectoryName(MarkerPath));
         File.WriteAllText(MarkerPath, "ok");
 
-        Debug.Log("[SetupGameTitleMenu] Created GameSystemRoot with animated Title Screen, 6-slot Save/Load system, and Settings panel.");
+        Debug.Log("[SetupGameTitleMenu] Created GameSystemRoot with Pixel Parallax Title Screen, pixel-serif logo, 6-slot Save/Load system, and Settings panel.");
+    }
+
+    private static Texture2D ConfigurePixelTexture(string assetPath, bool isAlpha, bool repeatU)
+    {
+        if (!File.Exists(assetPath)) return null;
+        TextureImporter imp = AssetImporter.GetAtPath(assetPath) as TextureImporter;
+        if (imp != null)
+        {
+            imp.textureType = TextureImporterType.Default;
+            imp.npotScale = TextureImporterNPOTScale.None;
+            imp.wrapModeU = repeatU ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+            imp.wrapModeV = TextureWrapMode.Clamp;
+            imp.filterMode = FilterMode.Point;
+            imp.mipmapEnabled = false;
+            imp.maxTextureSize = 2048;
+            imp.alphaIsTransparency = isAlpha;
+            imp.textureCompression = TextureImporterCompression.Uncompressed;
+            imp.SaveAndReimport();
+        }
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(assetPath);
     }
 
     private static Texture2D ConfigureUITexture(string assetPath, bool isAlpha)

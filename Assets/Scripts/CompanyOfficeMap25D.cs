@@ -7,7 +7,7 @@ using UnityEngine;
 /// 6 open-plan developer desk pods, and full pantry/cafe zone.
 /// </summary>
 [DisallowMultipleComponent]
-public class CompanyOfficeMap25D : MonoBehaviour
+public class CompanyOfficeMap25D : MonoBehaviour, IWalkableMap25D
 {
     [Header("Map Size (Isometric Grid)")]
     [SerializeField, Min(18)] private int mapWidth = 24;

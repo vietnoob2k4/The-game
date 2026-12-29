@@ -9,7 +9,7 @@ using UnityEngine;
 /// Supports live Scene edits via TileMapLiveSync25D.
 /// </summary>
 [DisallowMultipleComponent]
-public class FantasiaCastleInteriorMap25D : MonoBehaviour
+public class FantasiaCastleInteriorMap25D : MonoBehaviour, IWalkableMap25D
 {
     [Header("Grid Size")]
     [SerializeField] private int mapWidth = 20;

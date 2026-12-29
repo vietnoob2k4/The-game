@@ -9,6 +9,8 @@ using UnityEngine.InputSystem;
 [DisallowMultipleComponent]
 public class GoldShopNPC25D : MonoBehaviour
 {
+    public static event System.Action<int> OnAnyGoldPurchased;
+
     [Header("References")]
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField] private Transform playerTransform;
@@ -148,6 +150,7 @@ public class GoldShopNPC25D : MonoBehaviour
                     inventory.AddGold(buyGoldAmount);
                     drawer.SetMessage($"Đã mua {buyGoldAmount} G bằng {buyGoldCostVnd:N0}đ. Hiện có: {inventory.FantasiaGold:N0} G • {inventory.Money:N0}đ");
                     if (hud != null) hud.ShowToast($"Mua {buyGoldAmount} G • -{buyGoldCostVnd:N0}đ");
+                    OnAnyGoldPurchased?.Invoke(buyGoldAmount);
                 }
                 else
                 {

@@ -5,7 +5,7 @@ using UnityEngine;
 /// on MainHouse_Full.png and Hallway_Full.png (exact image-pixel polygons).
 /// </summary>
 [DisallowMultipleComponent]
-public class ApartmentWalkBounds25D : MonoBehaviour
+public class ApartmentWalkBounds25D : MonoBehaviour, IWalkableMap25D
 {
     public enum ZoneType
     {

@@ -7,7 +7,7 @@ using UnityEngine;
 /// stairwell EXIT door, mailboxes, waiting benches, shoe racks, fire box, and plants.
 /// </summary>
 [DisallowMultipleComponent]
-public class HallwayMap25D : MonoBehaviour
+public class HallwayMap25D : MonoBehaviour, IWalkableMap25D
 {
     [Header("Map Size (Isometric Grid)")]
     [SerializeField, Min(12)] private int mapWidth = 20;

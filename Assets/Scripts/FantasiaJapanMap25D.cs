@@ -11,7 +11,7 @@ using UnityEngine;
 /// - Live Torii Exit position lookup so user-moved gates remain synced automatically.
 /// </summary>
 [DisallowMultipleComponent]
-public class FantasiaJapanMap25D : MonoBehaviour
+public class FantasiaJapanMap25D : MonoBehaviour, IWalkableMap25D
 {
     [Header("Map Size")]
     [SerializeField, Min(28)] private int mapWidth = 56;
@@ -173,15 +173,14 @@ public class FantasiaJapanMap25D : MonoBehaviour
                 Vector2 pos = GridToLocal(gx, gy);
                 int order = -20000 + sum * 2;
 
-                // Winding cerulean koi pond across mid-south (gy 32..36) & quiet side lotus pools
-                bool isMainRiver = gy >= 31 && gy <= 35 && Mathf.Abs(gx - cx) > 2;
+                // Winding cerulean koi pond across mid-south (gy 31..35, continuous under bridge!) & quiet side lotus pools
+                bool isMainRiver = gy >= 31 && gy <= 35;
                 bool isWestPool = Vector2.Distance(new Vector2(gx, gy), new Vector2(14f, 20f)) <= 4.1f;
                 bool isEastPool = Vector2.Distance(new Vector2(gx, gy), new Vector2(42f, 20f)) <= 4.1f;
                 bool isWater = (isMainRiver || isWestPool || isEastPool) && waterSprite != null;
 
                 // Stone pilgrimage avenue (Senbon Torii path) straight north from entry to shrine!
                 bool isGrandAvenue = Mathf.Abs(gx - cx) <= 2 && gy >= 12 && gy <= 50;
-                bool isBridgeDeck = Mathf.Abs(gx - cx) <= 2 && gy >= 31 && gy <= 35;
                 bool isShrinePlaza = Mathf.Abs(gx - cx) <= 6 && gy >= 9 && gy <= 19;
                 bool isTeaVillageX = Mathf.Abs(gy - 24) <= 1 && gx >= 14 && gx <= 42;
                 bool isNinjaTrail = (gx >= 41 && gx <= 50 && gy >= 11 && gy <= 14) ||
@@ -192,7 +191,7 @@ public class FantasiaJapanMap25D : MonoBehaviour
                 bool isVillagePlazaE = Vector2.Distance(new Vector2(gx, gy), new Vector2(40f, 26f)) <= 3.6f;
 
                 Sprite tile;
-                if (isWater && !isBridgeDeck)
+                if (isWater)
                 {
                     tile = waterSprite;
                 }

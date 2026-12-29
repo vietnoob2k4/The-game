@@ -9,6 +9,8 @@ using UnityEngine.InputSystem;
 [DisallowMultipleComponent]
 public class ShopNPC25D : MonoBehaviour
 {
+    public static event Action<ShopItem> OnAnyItemPurchased;
+
     [Serializable]
     public class ShopItem
     {
@@ -43,6 +45,7 @@ public class ShopNPC25D : MonoBehaviour
     private bool _inRange;
     private bool _shopOpen;
     private int _greetIndex;
+    private Vector2 _shopScroll;
 
     private Texture2D _panelBg;
     private Texture2D _rowBg;
@@ -207,12 +210,12 @@ public class ShopNPC25D : MonoBehaviour
 
     private void DrawShopPanel(float vw, float vh)
     {
-        float pw = Mathf.Min(640f, vw - 24f);
-        float ph = Mathf.Min(430f, vh - 24f);
+        float pw = Mathf.Clamp(vw - 24f, 320f, 1080f);
+        float ph = Mathf.Clamp(vh - 24f, 320f, 520f);
         Rect panel = new Rect((vw - pw) * 0.5f, (vh - ph) * 0.5f, pw, ph);
         DrawBordered(panel, _panelBg, _goldBorder, 2f);
 
-        GUI.Label(new Rect(panel.x + 18f, panel.y + 12f, 260f, 26f), "TIỆM TẠP HOÁ", _titleStyle);
+        GUI.Label(new Rect(panel.x + 18f, panel.y + 12f, pw - 240f, 26f), "TIỆM TẠP HOÁ", _titleStyle);
         string moneyText = inventory != null ? $"Tiền: {inventory.Money:N0}đ" : "Tiền: 0đ";
         GUI.Label(new Rect(panel.xMax - 230f, panel.y + 14f, 145f, 22f), moneyText, _titleStyle);
         if (GUI.Button(new Rect(panel.xMax - 76f, panel.y + 12f, 60f, 24f), "Đóng", _btnStyle))
@@ -222,20 +225,25 @@ public class ShopNPC25D : MonoBehaviour
 
         if (catalog == null || catalog.Length == 0) return;
 
-        // 2-column responsive item grid
-        const int cols = 2;
+        // Responsive item grid: 3 cols on wide screens, 2 on standard, 1 on narrow screens
+        Rect scrollOuter = new Rect(panel.x + 18f, panel.y + 52f, pw - 36f, ph - 68f);
+        int cols = scrollOuter.width >= 820f ? 3 : (scrollOuter.width >= 490f ? 2 : 1);
         float gap = 10f;
-        float cardW = (pw - 36f - gap) / cols;
-        float cardH = Mathf.Clamp((ph - 76f - gap * 2f) / 3f, 78f, 108f);
-        float startX = panel.x + 18f;
-        float startY = panel.y + 52f;
+        int rows = Mathf.Max(1, Mathf.CeilToInt(catalog.Length / (float)cols));
+        float cardH = Mathf.Clamp((scrollOuter.height - gap * Mathf.Max(0, Mathf.Min(3, rows) - 1)) / Mathf.Min(3, rows), 82f, 108f);
+        float contentH = rows * cardH + Mathf.Max(0, rows - 1) * gap + 4f;
+        bool hasScroll = contentH > scrollOuter.height + 1f;
+        float innerW = scrollOuter.width - (hasScroll ? 18f : 0f);
+        float cardW = (innerW - gap * (cols - 1)) / cols;
+
+        _shopScroll = GUI.BeginScrollView(scrollOuter, _shopScroll, new Rect(0f, 0f, innerW, Mathf.Max(contentH, scrollOuter.height)));
 
         for (int i = 0; i < catalog.Length; i++)
         {
             ShopItem item = catalog[i];
             int r = i / cols;
             int c = i % cols;
-            Rect cr = new Rect(startX + c * (cardW + gap), startY + r * (cardH + gap), cardW, cardH);
+            Rect cr = new Rect(c * (cardW + gap), r * (cardH + gap), cardW, cardH);
             DrawBordered(cr, _rowBg, _borderCol, 1f);
 
             // Icon slot
@@ -258,6 +266,8 @@ public class ShopNPC25D : MonoBehaviour
                 BuyItem(item);
             }
         }
+
+        GUI.EndScrollView();
     }
 
     private void BuyItem(ShopItem item)
@@ -290,6 +300,7 @@ public class ShopNPC25D : MonoBehaviour
         }
 
         if (hud != null) hud.ShowToast($"Đã mua: {item.displayName} (-{item.price:N0}đ)");
+        OnAnyItemPurchased?.Invoke(item);
     }
 
     private void DrawBordered(Rect rect, Texture2D bg, Texture2D border, float thickness)

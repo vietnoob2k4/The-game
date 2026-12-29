@@ -48,9 +48,9 @@ public class WeatherRain25D : MonoBehaviour
     private float _phaseTimer;
     private float _intensity;
 
-    public bool IsRaining => _isRaining && _intensity > 0.05f && (zoneManager == null || (!zoneManager.IsSnowZone && !zoneManager.IsDesertZone));
+    public bool IsRaining => _isRaining && _intensity > 0.05f && (zoneManager == null || (!zoneManager.IsSnowZone && !zoneManager.IsDesertZone && !zoneManager.IsSakuraZone));
     public bool IsSnowingHeavy => _isRaining && _intensity > 0.05f && zoneManager != null && zoneManager.IsSnowZone;
-    public bool IsDesertWind => _isRaining && _intensity > 0.05f && zoneManager != null && zoneManager.IsDesertZone;
+    public bool IsDesertWind => _intensity > 0.05f && zoneManager != null && zoneManager.IsDesertZone;
 
     private void Awake()
     {
@@ -122,21 +122,26 @@ public class WeatherRain25D : MonoBehaviour
         bool outdoors = zoneManager == null || zoneManager.IsOutdoorZone;
         bool snowZone = zoneManager != null && zoneManager.IsSnowZone;
         bool desertZone = zoneManager != null && zoneManager.IsDesertZone;
-        float target = (_isRaining && outdoors) ? 1f : 0f;
-        if (!outdoors)
+        bool sakuraZone = zoneManager != null && zoneManager.IsSakuraZone;
+
+        // Indoors and Japan sakura zones never receive rain/overcast/puddles (only SakuraPetalFall25D drifts in Japan!)
+        if (!outdoors || sakuraZone)
         {
-            // Stop instantly when stepping indoors so rooms stay dry
             _intensity = 0f;
             return;
         }
+
+        // Desert always has a blowing sandstorm (calmer haze 0.65 -> heavy storm gusts 1.0)
+        // Ice zones never rain (FrostSnowFall25D provides continuous snow; WeatherRain25D adds heavy snow flurries)
+        float target = desertZone ? (_isRaining ? 1.0f : 0.65f) : (_isRaining ? 1f : 0f);
 
         _intensity = Mathf.MoveTowards(_intensity, target, fadeSpeed * dt);
         if (_intensity <= 0.005f) return;
 
         float sw = Mathf.Max(1f, Screen.width);
         float sh = Mathf.Max(1f, Screen.height);
-        float fallY = snowZone ? 95f : (desertZone ? 32f : rainSpeedY);
-        float windX = snowZone ? -58f : (desertZone ? -220f : rainWindX);
+        float fallY = snowZone ? 95f : (desertZone ? 48f : rainSpeedY);
+        float windX = snowZone ? -58f : (desertZone ? -320f : rainWindX);
         for (int i = 0; i < _drops.Length; i++)
         {
             _drops[i].x += (windX * _drops[i].speedMul * dt) / sw;
@@ -167,7 +172,7 @@ public class WeatherRain25D : MonoBehaviour
     private void OnGUI()
     {
         if (_intensity <= 0.005f || _pixelTex == null) return;
-        if (zoneManager != null && !zoneManager.IsOutdoorZone) return;
+        if (zoneManager != null && (!zoneManager.IsOutdoorZone || zoneManager.IsSakuraZone)) return;
 
         Event ev = Event.current;
         if (ev != null && ev.type != EventType.Repaint) return;
@@ -183,17 +188,36 @@ public class WeatherRain25D : MonoBehaviour
 
         if (desertZone)
         {
-            // Warm golden drifting sand motes instead of rainstorms in the desert!
-            GUI.color = new Color(0.95f, 0.78f, 0.44f, 0.07f * _intensity);
+            // Continuous swirling golden desert sandstorm (warm dust haze, blowing sand streaks & drifting sand motes)
+            float stormPulse = 0.90f + 0.10f * Mathf.Sin(Time.time * 1.15f);
+            float sInt = _intensity * stormPulse;
+            GUI.color = new Color(0.92f, 0.72f, 0.36f, 0.14f * sInt);
             GUI.DrawTexture(new Rect(0f, 0f, sw, sh), _pixelTex);
+
+            if (_streakTex != null)
+            {
+                float sandAngleDeg = Mathf.Atan2(320f, 48f) * Mathf.Rad2Deg;
+                Matrix4x4 prevSandMat = GUI.matrix;
+                for (int i = 0; i < _drops.Length; i += 3)
+                {
+                    float px = _drops[i].x * sw;
+                    float py = _drops[i].y * sh;
+                    float len = (24f + _drops[i].lenMul * 36f) * Mathf.Lerp(0.8f, 1.3f, _intensity);
+                    GUI.color = new Color(0.98f, 0.84f, 0.50f, _drops[i].alpha * 0.42f * sInt);
+                    GUIUtility.RotateAroundPivot(sandAngleDeg, new Vector2(px, py));
+                    GUI.DrawTexture(new Rect(px - 1f, py - len * 0.5f, 2.2f, len), _streakTex);
+                    GUI.matrix = prevSandMat;
+                }
+            }
+
             if (_snowTex != null)
             {
                 for (int i = 0; i < _drops.Length; i += 2)
                 {
                     float px = _drops[i].x * sw;
                     float py = _drops[i].y * sh;
-                    float sz = 4f + (_drops[i].lenMul * 4.5f);
-                    GUI.color = new Color(0.98f, 0.84f, 0.52f, _drops[i].alpha * 0.65f * _intensity);
+                    float sz = 4f + (_drops[i].lenMul * 5.2f);
+                    GUI.color = new Color(0.98f, 0.84f, 0.52f, _drops[i].alpha * 0.72f * sInt);
                     GUI.DrawTexture(new Rect(px, py, sz, sz * 0.65f), _snowTex);
                 }
             }

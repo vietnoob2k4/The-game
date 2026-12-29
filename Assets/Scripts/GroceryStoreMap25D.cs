@@ -8,7 +8,7 @@ using UnityEngine;
 /// wooden checkout counter with green dial scale, rice sacks, stools & Shopkeeper_NPC.
 /// </summary>
 [DisallowMultipleComponent]
-public class GroceryStoreMap25D : MonoBehaviour
+public class GroceryStoreMap25D : MonoBehaviour, IWalkableMap25D
 {
     [Header("Map Size (Isometric Grid)")]
     [SerializeField, Min(10)] private int mapWidth = 14;

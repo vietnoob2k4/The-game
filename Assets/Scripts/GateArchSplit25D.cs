@@ -139,8 +139,24 @@ public class GateArchSplit25D : MonoBehaviour
             };
         }
 
-        // Twin-pillar curved roof gates / torii (China, Japan, Miko Shrine)
-        if (n.Contains("china_gate") || n.Contains("torii") || n.Contains("miko_gate"))
+        // Ancient Chinese Imperial 4-pillar Paifang archway
+        if (n.Contains("china_gate"))
+        {
+            return new GateProfile
+            {
+                archSplitY = 0.51f,
+                pillarSplitX = 0.46f,
+                leftFootY = 0.20f,
+                rightFootY = 0.03f,
+                stepTopY = 0f,
+                stepMinX = 0.35f,
+                stepMaxX = 0.65f,
+                overheadFrontBias = 0.24f
+            };
+        }
+
+        // Twin-pillar curved roof gates / torii (Japan, Miko Shrine)
+        if (n.Contains("torii") || n.Contains("miko_gate"))
         {
             return new GateProfile
             {
@@ -152,6 +168,54 @@ public class GateArchSplit25D : MonoBehaviour
                 stepMinX = 0.35f,
                 stepMaxX = 0.65f,
                 overheadFrontBias = 0.24f
+            };
+        }
+
+        // Brutalist twin-pylon concrete portal gatehouse (cantilever overhang at v=0.50)
+        if (n.Contains("brutal_gate"))
+        {
+            return new GateProfile
+            {
+                archSplitY = 0.50f,
+                pillarSplitX = 0.50f,
+                leftFootY = 0.25f,
+                rightFootY = 0.12f,
+                stepTopY = 0f,
+                stepMinX = 0.35f,
+                stepMaxX = 0.65f,
+                overheadFrontBias = 0.24f
+            };
+        }
+
+        // Amazon mossy carved limestone temple archway
+        if (n.Contains("amazon_gate"))
+        {
+            return new GateProfile
+            {
+                archSplitY = 0.44f,
+                pillarSplitX = 0.50f,
+                leftFootY = 0.24f,
+                rightFootY = 0.04f,
+                stepTopY = 0f,
+                stepMinX = 0.35f,
+                stepMaxX = 0.65f,
+                overheadFrontBias = 0.26f
+            };
+        }
+
+        // Rocky cavern / tunnel entrances (Dragon Cave, Minotaur Cave)
+        if (n.Contains("cave_entrance"))
+        {
+            return new GateProfile
+            {
+                archSplitY = 0.44f,
+                pillarSplitX = 0.50f,
+                leftFootY = 0.16f,
+                rightFootY = 0.08f,
+                stepTopY = 0f,
+                stepMinX = 0.35f,
+                stepMaxX = 0.65f,
+                overheadFrontBias = 0.28f
             };
         }
 

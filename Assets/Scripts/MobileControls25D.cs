@@ -42,8 +42,7 @@ public class MobileControls25D : MonoBehaviour
 
     private bool _attackHeld;
     private bool _meleeHeld;
-    private bool _bagHeld;
-    private bool _statusHeld;
+    private bool _menuHeld;
 
     private float _vw = 1280f;
     private float _vh = 720f;
@@ -53,7 +52,7 @@ public class MobileControls25D : MonoBehaviour
     private Rect _btnAttackRect;
     private Rect _btnMeleeRect;
     private Rect _btnBagRect;
-    private Rect _btnStatusRect;
+    private Rect _btnQuickUseRect;
 
     private Texture2D _texJoyOuter;
     private Texture2D _texJoyKnob;
@@ -61,10 +60,13 @@ public class MobileControls25D : MonoBehaviour
     private Texture2D _texBtnAttackDown;
     private Texture2D _texBtnMelee;
     private Texture2D _texBtnSmall;
+    private Texture2D _texBtnQuickReady;
+    private Texture2D _texCooldownOverlay;
 
     private GUIStyle _lblBig;
     private GUIStyle _lblMed;
     private GUIStyle _lblSmall;
+    private GUIStyle _lblQty;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void EnsureOnLoad()
@@ -112,6 +114,8 @@ public class MobileControls25D : MonoBehaviour
         DestroyTex(_texBtnAttackDown);
         DestroyTex(_texBtnMelee);
         DestroyTex(_texBtnSmall);
+        DestroyTex(_texBtnQuickReady);
+        DestroyTex(_texCooldownOverlay);
     }
 
     private void ResolveRefs()
@@ -157,7 +161,7 @@ public class MobileControls25D : MonoBehaviour
             _joyTouchId = -1;
             _joyMouseActive = false;
             _joyKnobOffset = Vector2.zero;
-            _attackHeld = _meleeHeld = _bagHeld = _statusHeld = false;
+            _attackHeld = _meleeHeld = _menuHeld = false;
             IsPointerOverControl = false;
             return;
         }
@@ -181,8 +185,8 @@ public class MobileControls25D : MonoBehaviour
         // Clean right-thumb combat arc leaving upper/mid right completely clear for stacked interaction rows!
         _btnAttackRect = new Rect(_vw - 134f, _vh - 132f, 102f, 102f);
         _btnMeleeRect = new Rect(_vw - 224f, _vh - 118f, 78f, 78f);
-        _btnBagRect = new Rect(_vw - 104f, _vh - 210f, 58f, 58f);
-        _btnStatusRect = new Rect(_vw - 174f, _vh - 210f, 58f, 58f);
+        _btnBagRect = new Rect(_vw - 116f, _vh - 214f, 66f, 66f);
+        _btnQuickUseRect = new Rect(_vw - 196f, _vh - 214f, 66f, 66f);
     }
 
     private Vector2 ScreenToVirtual(Vector2 screenPos)
@@ -198,7 +202,7 @@ public class MobileControls25D : MonoBehaviour
     private void PollTouchAndMouse()
     {
         bool anyPointerOnUI = false;
-        _attackHeld = _meleeHeld = _bagHeld = _statusHeld = false;
+        _attackHeld = _meleeHeld = _menuHeld = false;
 
         Touchscreen ts = Touchscreen.current;
         bool joyTouchStillActive = false;
@@ -243,15 +247,14 @@ public class MobileControls25D : MonoBehaviour
                     if (_btnBagRect.Contains(vp))
                     {
                         anyPointerOnUI = true;
-                        _bagHeld = true;
-                        if (began && hud != null) hud.ToggleInventory();
+                        _menuHeld = true;
+                        if (began && hud != null) hud.ToggleCharacterMenu();
                         continue;
                     }
-                    if (_btnStatusRect.Contains(vp))
+                    if (_btnQuickUseRect.Contains(vp))
                     {
                         anyPointerOnUI = true;
-                        _statusHeld = true;
-                        if (began && hud != null) hud.ToggleStatus();
+                        if (began && hud != null) hud.TriggerQuickUse();
                         continue;
                     }
 
@@ -278,7 +281,7 @@ public class MobileControls25D : MonoBehaviour
 
             bool overJoy = _joyBaseRect.Contains(mvp) || _joyMouseActive;
             bool overAnyBtn = _btnAttackRect.Contains(mvp) || _btnMeleeRect.Contains(mvp) ||
-                              _btnBagRect.Contains(mvp) || _btnStatusRect.Contains(mvp) ||
+                              _btnBagRect.Contains(mvp) || _btnQuickUseRect.Contains(mvp) ||
                               IsOverInteractionRow(mvp);
 
             if (overJoy || overAnyBtn) anyPointerOnUI = true;
@@ -291,8 +294,8 @@ public class MobileControls25D : MonoBehaviour
                 if (down && _btnMeleeRect.Contains(mvp)) { MeleePressedThisFrame = true; _meleeHeld = true; }
                 else if (held && _btnMeleeRect.Contains(mvp)) _meleeHeld = true;
 
-                if (down && _btnBagRect.Contains(mvp)) { _bagHeld = true; if (hud != null) hud.ToggleInventory(); }
-                if (down && _btnStatusRect.Contains(mvp)) { _statusHeld = true; if (hud != null) hud.ToggleStatus(); }
+                if (down && _btnBagRect.Contains(mvp)) { _menuHeld = true; if (hud != null) hud.ToggleCharacterMenu(); }
+                if (down && _btnQuickUseRect.Contains(mvp) && hud != null) hud.TriggerQuickUse();
 
                 if (down && _joyBaseRect.Contains(mvp))
                 {
@@ -343,6 +346,7 @@ public class MobileControls25D : MonoBehaviour
         };
         _lblMed = new GUIStyle(_lblBig) { fontSize = 14 };
         _lblSmall = new GUIStyle(_lblBig) { fontSize = 12, normal = { textColor = new Color(0.90f, 0.92f, 0.98f, 0.95f) } };
+        _lblQty = new GUIStyle(_lblSmall) { fontSize = 11, alignment = TextAnchor.LowerRight };
     }
 
     private void OnGUI()
@@ -374,12 +378,41 @@ public class MobileControls25D : MonoBehaviour
         GUI.Label(_btnMeleeRect, "KIẾM", _lblMed);
         GUI.color = prevCol;
 
-        // 4. Compact Utility Pills (Inventory & Status)
+        // 4. Unified Status & Inventory Pill
         GUI.DrawTexture(_btnBagRect, _texBtnSmall);
-        GUI.Label(_btnBagRect, "TÚI", _lblSmall);
+        GUI.Label(_btnBagRect, "TÚI/TT", _lblSmall);
 
-        GUI.DrawTexture(_btnStatusRect, _texBtnSmall);
-        GUI.Label(_btnStatusRect, "TT", _lblSmall);
+        // 5. Genshin-style Quick-Use Item Button beside TÚI/TT
+        if (inventory == null) inventory = FindAnyObjectByType<PlayerInventoryStatus25D>(FindObjectsInactive.Include);
+        bool hasQuick = inventory != null && inventory.HasQuickUseItem;
+        int qty = hasQuick ? inventory.QuickUseQuantity : 0;
+        GUI.DrawTexture(_btnQuickUseRect, (hasQuick && qty > 0) ? _texBtnQuickReady : _texBtnSmall);
+        Texture2D qIcon = hasQuick ? inventory.QuickUseDisplayIcon : null;
+        if (qIcon != null)
+        {
+            Color oldCol = GUI.color;
+            GUI.color = qty > 0 ? Color.white : new Color(1f, 1f, 1f, 0.35f);
+            GUI.DrawTexture(new Rect(_btnQuickUseRect.x + 13f, _btnQuickUseRect.y + 11f, _btnQuickUseRect.width - 26f, _btnQuickUseRect.height - 24f),
+                qIcon, ScaleMode.ScaleToFit, true);
+            GUI.color = oldCol;
+        }
+        else
+        {
+            GUI.Label(_btnQuickUseRect, hasQuick ? "HẾT" : "DÙNG\n[Z]", _lblSmall);
+        }
+        if (hud != null && hud.QuickUseCooldownRatio > 0f)
+        {
+            float ch = (_btnQuickUseRect.height - 8f) * hud.QuickUseCooldownRatio;
+            GUI.DrawTexture(new Rect(_btnQuickUseRect.x + 4f, _btnQuickUseRect.yMax - 4f - ch, _btnQuickUseRect.width - 8f, ch), _texCooldownOverlay);
+        }
+        if (hasQuick)
+        {
+            Color prevQ = _lblQty.normal.textColor;
+            _lblQty.normal.textColor = qty > 0 ? new Color(1f, 0.96f, 0.80f) : new Color(1f, 0.44f, 0.44f);
+            GUI.Label(new Rect(_btnQuickUseRect.x, _btnQuickUseRect.y, _btnQuickUseRect.width - 8f, _btnQuickUseRect.height - 6f),
+                qty > 0 ? $"x{qty}" : "0", _lblQty);
+            _lblQty.normal.textColor = prevQ;
+        }
 
         ResponsiveGUI25D.End(prevMatrix);
         GUI.depth = prevDepth;
@@ -393,6 +426,8 @@ public class MobileControls25D : MonoBehaviour
         _texBtnAttackDown = MakeRingDisc(128, new Color(0.68f, 0.22f, 0.20f, 0.92f), new Color(1.0f, 0.90f, 0.56f, 1f), 5f, crossTicks: false);
         _texBtnMelee = MakeRingDisc(104, new Color(0.14f, 0.20f, 0.32f, 0.76f), new Color(0.76f, 0.82f, 0.92f, 0.82f), 3.5f, crossTicks: false);
         _texBtnSmall = MakeRingDisc(80, new Color(0.08f, 0.10f, 0.16f, 0.74f), new Color(0.72f, 0.62f, 0.36f, 0.75f), 2.5f, crossTicks: false);
+        _texBtnQuickReady = MakeRingDisc(80, new Color(0.10f, 0.20f, 0.28f, 0.82f), new Color(0.42f, 0.88f, 0.98f, 0.92f), 3.0f, crossTicks: false);
+        _texCooldownOverlay = MakeOrb(64, new Color(0.02f, 0.04f, 0.08f, 0.68f), new Color(0.02f, 0.04f, 0.08f, 0.68f));
     }
 
     private static Texture2D MakeRingDisc(int sz, Color fill, Color ring, float ringWidth, bool crossTicks)

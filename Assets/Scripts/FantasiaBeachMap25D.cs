@@ -12,7 +12,7 @@ using UnityEngine;
 /// - Arched driftwood lagoon bridge, coastal lanterns, and sunlit coral-ivory entry gate (south-west).
 /// </summary>
 [DisallowMultipleComponent]
-public class FantasiaBeachMap25D : MonoBehaviour
+public class FantasiaBeachMap25D : MonoBehaviour, IWalkableMap25D
 {
     [Header("Map Size")]
     [SerializeField, Min(40)] private int mapWidth = 76;
@@ -168,8 +168,8 @@ public class FantasiaBeachMap25D : MonoBehaviour
                 bool isEastPier = Mathf.Abs(gx - 56) <= 1 && gy >= 18 && gy <= 46;
                 bool isPierDeck = isMainPier || isWestPier || isEastPier;
 
-                // Side turquoise tidal cove on south-west terrace edge crossed by arched wooden bridge
-                bool isCove = gy >= 56 && gy <= 58 && gx >= 14 && gx <= 34 && !(Mathf.Abs(gx - 24) <= 2);
+                // Side turquoise tidal cove on south-west terrace edge crossed by arched wooden bridge (water continuous underneath!)
+                bool isCove = gy >= 56 && gy <= 58 && gx >= 14 && gx <= 34;
 
                 Sprite tile;
                 if (isCove && shallowWaterSprite != null)

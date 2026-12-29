@@ -12,7 +12,7 @@ using UnityEngine;
 /// - Side Kagura rest pavilions, Tsukubai stone water basins, sakura bamboo & blossom carpets.
 /// </summary>
 [DisallowMultipleComponent]
-public class FantasiaMikoShrineMap25D : MonoBehaviour
+public class FantasiaMikoShrineMap25D : MonoBehaviour, IWalkableMap25D
 {
     [Header("Map Size")]
     [SerializeField, Min(32)] private int mapWidth = 52;
@@ -131,19 +131,18 @@ public class FantasiaMikoShrineMap25D : MonoBehaviour
                 Vector2 pos = GridToLocal(gx, gy);
                 int order = -20000 + sum * 2;
 
-                bool isMoat = gy >= 28 && gy <= 31 && Mathf.Abs(gx - cx) > 2;
+                bool isMoat = gy >= 28 && gy <= 31;
                 bool isLotusW = Vector2.Distance(new Vector2(gx, gy), new Vector2(12f, 17f)) <= 3.6f;
                 bool isLotusE = Vector2.Distance(new Vector2(gx, gy), new Vector2(40f, 17f)) <= 3.6f;
                 bool isWater = (isMoat || isLotusW || isLotusE) && waterSprite != null;
 
                 bool isGrandWalk = Mathf.Abs(gx - cx) <= 2 && gy >= 13 && gy <= 46;
-                bool isBridgeDeck = Mathf.Abs(gx - cx) <= 2 && gy >= 28 && gy <= 31;
                 bool isInnerSanctum = Mathf.Abs(gx - cx) <= 8 && gy >= 9 && gy <= 21;
                 bool isOuterCourt = Mathf.Abs(gx - cx) <= 7 && gy >= 34 && gy <= 42;
                 bool isCrossWalk = Mathf.Abs(gy - 23) <= 1 && gx >= 11 && gx <= 41;
 
                 Sprite tile;
-                if (isWater && !isBridgeDeck)
+                if (isWater)
                     tile = waterSprite;
                 else if ((isGrandWalk || isInnerSanctum || isOuterCourt || isCrossWalk) && pathSprite != null)
                     tile = pathSprite;

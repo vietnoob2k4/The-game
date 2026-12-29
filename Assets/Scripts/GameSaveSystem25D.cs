@@ -49,6 +49,10 @@ public class GameSaveSystem25D : MonoBehaviour
         public List<CompanionSaveRecord> companions = new List<CompanionSaveRecord>();
         public int recruitedCount;
         public int defeatedDuelistsCount;
+        public StoryQuestManager25D.StoryQuestSaveData storyQuest;
+        public PlayerSkillSystem25D.SkillSaveData skills;
+        public FriendshipSystem25D.FriendshipSaveData friendship;
+        public FantasiaGardenMap25D.GardenSaveData garden;
     }
 
     [Serializable]
@@ -266,7 +270,8 @@ public class GameSaveSystem25D : MonoBehaviour
         float compRatio = Mathf.Clamp01(recruited / (float)CompanionNPC25D.MaxRecruitedCompanions);
         float duelRatio = Mathf.Clamp01(duelsWon / 3f);
 
-        float total = (zoneRatio * 45f) + (levelRatio * 20f) + (compRatio * 20f) + (duelRatio * 15f);
+        float questRatio = StoryQuestManager25D.Instance != null ? StoryQuestManager25D.Instance.MainStoryProgressRatio : 0f;
+        float total = (zoneRatio * 42f) + (levelRatio * 18f) + (compRatio * 18f) + (duelRatio * 12f) + (questRatio * 10f);
         return Mathf.Clamp(Mathf.RoundToInt(total), _sessionStarted ? 1 : 0, 100);
     }
 
@@ -279,6 +284,11 @@ public class GameSaveSystem25D : MonoBehaviour
         _visitedZones.Add(ZoneTransitionManager25D.ActiveZone.MainHouse.ToString());
 
         if (inventory != null) inventory.ResetForNewGame();
+        PlayerSkillSystem25D skillSys = playerMover != null ? playerMover.GetComponent<PlayerSkillSystem25D>() : null;
+        if (skillSys != null) skillSys.ResetForNewGame();
+        if (StoryQuestManager25D.Instance != null) StoryQuestManager25D.Instance.ResetForNewGame();
+        if (FriendshipSystem25D.Instance != null) FriendshipSystem25D.Instance.ResetForNewGame();
+        FantasiaGardenMap25D.ResetForNewGame();
         if (playerAnimator != null) playerAnimator.SetOutfit(PlayerSpriteAnimator25D.OutfitType.BlackTactical);
 
         for (int i = 0; i < _initialCompanions.Count; i++)
@@ -331,7 +341,13 @@ public class GameSaveSystem25D : MonoBehaviour
                 outfitType = playerAnimator != null ? (int)playerAnimator.CurrentOutfit : 0,
                 equippedOutfitId = playerAnimator != null ? playerAnimator.WardrobeOutfitId : "",
                 stats = inventory != null ? inventory.ExportSaveData() : new PlayerInventoryStatus25D.PlayerStatsSaveData(),
-                visitedZones = new List<string>(_visitedZones)
+                visitedZones = new List<string>(_visitedZones),
+                storyQuest = StoryQuestManager25D.Instance != null ? StoryQuestManager25D.Instance.ExportSaveData() : null,
+                skills = playerMover != null && playerMover.GetComponent<PlayerSkillSystem25D>() != null
+                    ? playerMover.GetComponent<PlayerSkillSystem25D>().ExportSaveData()
+                    : null,
+                friendship = FriendshipSystem25D.Instance != null ? FriendshipSystem25D.Instance.ExportSaveData() : null,
+                garden = FantasiaGardenMap25D.ExportSaveData()
             };
 
             int recruited = 0;
@@ -399,6 +415,20 @@ public class GameSaveSystem25D : MonoBehaviour
         {
             inventory.ImportSaveData(data.stats);
         }
+        PlayerSkillSystem25D loadedSkillSys = playerMover != null ? playerMover.GetComponent<PlayerSkillSystem25D>() : null;
+        if (loadedSkillSys != null)
+        {
+            loadedSkillSys.ImportSaveData(data.skills);
+        }
+        if (StoryQuestManager25D.Instance != null)
+        {
+            StoryQuestManager25D.Instance.ImportSaveData(data.storyQuest);
+        }
+        if (FriendshipSystem25D.Instance != null)
+        {
+            FriendshipSystem25D.Instance.ImportSaveData(data.friendship);
+        }
+        FantasiaGardenMap25D.ImportSaveData(data.garden);
         if (playerAnimator != null)
         {
             if (!string.IsNullOrEmpty(data.equippedOutfitId))

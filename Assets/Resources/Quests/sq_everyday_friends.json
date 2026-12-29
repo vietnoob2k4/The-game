@@ -1,0 +1,34 @@
+{
+  "id": "SQ_REAL_WORLD_CHAT",
+  "category": "Discovery",
+  "chapterLabel": "KHÁM PHÁ",
+  "title": "Hàng Xóm Đời Thường",
+  "description": "Trò chuyện với một trong những cư dân quen thuộc ở Thế giới thực (Yaya, Sagiri hoặc Hibari) để nhận thưởng khám phá nhỏ.",
+  "nextHintLabel": "",
+  "bannerEyebrow": "KHÁM PHÁ ĐỜI THƯỜNG",
+  "sortOrder": 50,
+  "autoUnlock": true,
+  "autoPinOnUnlock": false,
+  "hiddenInLog": true,
+  "isSequential": false,
+  "showBannerOnComplete": false,
+  "prereqQuestIds": [],
+  "prereqFlags": [],
+  "setFlagsOnComplete": [
+    "SQ_REAL_WORLD_CHAT_DONE"
+  ],
+  "objectives": [
+    {
+      "id": "chat_neighbor",
+      "type": "TalkNpc",
+      "targetId": "yaya|sagiri|hibari",
+      "targetCount": 1,
+      "label": "Trò chuyện với Yaya, Sagiri hoặc Hibari",
+      "hint": "Khám phá thêm khu phố đời thường"
+    }
+  ],
+  "rewards": {
+    "exp": 25,
+    "restoreStamina": 10
+  }
+}

@@ -15,7 +15,7 @@ using UnityEngine;
 /// - Haunted pale bone-bark trees, 12 ancient mausoleums, 32 glowing soul-fire braziers, 44 gravestone clusters.
 /// </summary>
 [DisallowMultipleComponent]
-public class FantasiaSkeletonRealmMap25D : MonoBehaviour
+public class FantasiaSkeletonRealmMap25D : MonoBehaviour, IWalkableMap25D
 {
     [Header("Massive Grid Size")]
     [SerializeField, Min(48)] private int mapWidth = 88;

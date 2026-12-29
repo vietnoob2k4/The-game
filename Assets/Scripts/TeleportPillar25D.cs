@@ -383,6 +383,24 @@ public class TeleportPillar25D : MonoBehaviour
         }
     }
 
+    public static bool TryGetArrivalForZone(ZoneTransitionManager25D.ActiveZone zone, out Vector2 arrivalLocal)
+    {
+        arrivalLocal = Vector2.zero;
+        TeleportPillar25D any = FindAnyObjectByType<TeleportPillar25D>(FindObjectsInactive.Include);
+        if (any == null) return false;
+        WaypointEntry[] list = any.GetEffectiveWaypoints();
+        if (list == null) return false;
+        for (int i = 0; i < list.Length; i++)
+        {
+            if (list[i].zone == zone)
+            {
+                arrivalLocal = list[i].arrivalLocalPos;
+                return true;
+            }
+        }
+        return false;
+    }
+
     private WaypointEntry[] GetEffectiveWaypoints()
     {
         // Always resolve built-in waypoints dynamically by ID + live ActiveZone enum symbols
@@ -391,6 +409,7 @@ public class TeleportPillar25D : MonoBehaviour
         FantasiaForestMap25D forestMap = FindAnyObjectByType<FantasiaForestMap25D>(FindObjectsInactive.Include);
         FantasiaCityMap25D cityMap = FindAnyObjectByType<FantasiaCityMap25D>(FindObjectsInactive.Include);
         FantasiaArenaMap25D arenaMap = FindAnyObjectByType<FantasiaArenaMap25D>(FindObjectsInactive.Include);
+        FantasiaPrisonMap25D prisonMap = FindAnyObjectByType<FantasiaPrisonMap25D>(FindObjectsInactive.Include);
         FantasiaDemonRealmMap25D demonMap = FindAnyObjectByType<FantasiaDemonRealmMap25D>(FindObjectsInactive.Include);
         FantasiaJapanMap25D japanMap = FindAnyObjectByType<FantasiaJapanMap25D>(FindObjectsInactive.Include);
         FantasiaMikoShrineMap25D mikoMap = FindAnyObjectByType<FantasiaMikoShrineMap25D>(FindObjectsInactive.Include);
@@ -398,9 +417,14 @@ public class TeleportPillar25D : MonoBehaviour
         FantasiaSkeletonRealmMap25D skeletonMap = FindAnyObjectByType<FantasiaSkeletonRealmMap25D>(FindObjectsInactive.Include);
         FantasiaIceForestMap25D iceForestMap = FindAnyObjectByType<FantasiaIceForestMap25D>(FindObjectsInactive.Include);
         FantasiaIceCityMap25D iceCityMap = FindAnyObjectByType<FantasiaIceCityMap25D>(FindObjectsInactive.Include);
+        FantasiaBrutalCityMap25D brutalCityMap = FindAnyObjectByType<FantasiaBrutalCityMap25D>(FindObjectsInactive.Include);
         FantasiaBeachMap25D beachMap = FindAnyObjectByType<FantasiaBeachMap25D>(FindObjectsInactive.Include);
         FantasiaChinaMap25D chinaMap = FindAnyObjectByType<FantasiaChinaMap25D>(FindObjectsInactive.Include);
         FantasiaDesertMap25D desertMap = FindAnyObjectByType<FantasiaDesertMap25D>(FindObjectsInactive.Include);
+        FantasiaAmazonMap25D amazonMap = FindAnyObjectByType<FantasiaAmazonMap25D>(FindObjectsInactive.Include);
+        FantasiaMinotaurCaveMap25D minotaurCaveMap = FindAnyObjectByType<FantasiaMinotaurCaveMap25D>(FindObjectsInactive.Include);
+        FantasiaVanXuanMap25D vanXuanMap = FindAnyObjectByType<FantasiaVanXuanMap25D>(FindObjectsInactive.Include);
+        FantasiaDragonCaveMap25D dragonCaveMap = FindAnyObjectByType<FantasiaDragonCaveMap25D>(FindObjectsInactive.Include);
         ModularCityMap25D streetMap = FindAnyObjectByType<ModularCityMap25D>(FindObjectsInactive.Include);
         if (streetMap != null && streetMap.gameObject.name != "StreetRoot")
         {
@@ -416,6 +440,7 @@ public class TeleportPillar25D : MonoBehaviour
         }
         MainHouseMap25D houseMap = FindAnyObjectByType<MainHouseMap25D>(FindObjectsInactive.Include);
         FantasiaReserveVaultMap25D vaultMap = FindAnyObjectByType<FantasiaReserveVaultMap25D>(FindObjectsInactive.Include);
+        FantasiaGardenMap25D gardenMap = FindAnyObjectByType<FantasiaGardenMap25D>(FindObjectsInactive.Include);
 
         var result = new System.Collections.Generic.List<WaypointEntry>(22);
         var seen = new System.Collections.Generic.HashSet<string>();
@@ -447,6 +472,7 @@ public class TeleportPillar25D : MonoBehaviour
 
         // 1b. Expanded Fantasia realms
         if (cityMap != null)          AddBuiltIn("TP_Fantasia_City",          "Kinh thành Fantasia",       "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaCity,          cityMap.GridToLocal(12.2f, 26.0f));
+        if (prisonMap != null)        AddBuiltIn("TP_Fantasia_Prison",        "Nhà tù Kinh thành",         "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaPrison,        prisonMap.ExitSpawnLocal);
         if (arenaMap != null)         AddBuiltIn("TP_Fantasia_Arena",         "Đấu Trường",                "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaArena,         arenaMap.GridToLocal(13.2f, 27.0f));
         if (demonMap != null)         AddBuiltIn("TP_Fantasia_DemonRealm",    "Quỷ Giới",                  "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaDemonRealm,    demonMap.GridToLocal(11.8f, 32.0f));
         if (japanMap != null)         AddBuiltIn("TP_Fantasia_Japan",         "Vùng Đất Nhật Bản",         "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaJapan,         japanMap.GridToLocal(25.6f, 45.2f));
@@ -455,13 +481,18 @@ public class TeleportPillar25D : MonoBehaviour
         if (skeletonMap != null)      AddBuiltIn("TP_Fantasia_SkeletonRealm", "Lãnh Địa Người Xương",      "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaSkeletonRealm, skeletonMap.GridToLocal(41.4f, 75.0f));
         if (iceForestMap != null)     AddBuiltIn("TP_Fantasia_IceForest",     "Rừng Băng Giá",             "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaIceForest,     iceForestMap.GridToLocal(35.6f, 64.5f));
         if (iceCityMap != null)       AddBuiltIn("TP_Fantasia_IceCity",       "Thành Phố Băng Giá",        "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaIceCity,       iceCityMap.GridToLocal(33.6f, 60.5f));
+        if (brutalCityMap != null)    AddBuiltIn("TP_Fantasia_BrutalCity",    "Thành Phố Bê Tông",         "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaBrutalCity,    brutalCityMap.SpawnLocalPosition);
         if (beachMap != null)         AddBuiltIn("TP_Fantasia_Beach",         "Bãi Biển Thiên Đường",      "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaBeach,         beachMap.GridToLocal(35.6f, 62.5f));
         if (chinaMap != null)         AddBuiltIn("TP_Fantasia_China",         "Trung Nguyên Cổ Đại",       "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaChina,         chinaMap.GridToLocal(37.6f, 67.5f));
         if (desertMap != null)        AddBuiltIn("TP_Fantasia_Desert",        "Sa Mạc Hoàng Kim",          "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaDesert,        desertMap.GridToLocal(16.8f, 42.0f));
+        if (amazonMap != null)        AddBuiltIn("TP_Fantasia_Amazon",        "Rừng Rậm Amazon",           "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaAmazon,        amazonMap.TeleportArrivalLocalPosition);
+        if (minotaurCaveMap != null)  AddBuiltIn("TP_Fantasia_MinotaurCave",  "Hang Minotaur",             "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaMinotaurCave,  minotaurCaveMap.TeleportArrivalLocalPosition);
+        if (vanXuanMap != null)       AddBuiltIn("TP_Fantasia_VanXuan",       "Vạn Xuân Thành (Tết Cổ)",   "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaVanXuan,       vanXuanMap.SpawnLocalPosition);
+        if (dragonCaveMap != null)    AddBuiltIn("TP_Fantasia_DragonCave",    "Hang Rồng (Hỏa Long Động)", "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaDragonCave,    dragonCaveMap.SpawnLocalPosition);
 
         if (streetMap != null)
         {
-            AddBuiltIn("TP_City_Street", "Phố Chung Cư", "Thành phố", ZoneTransitionManager25D.ActiveZone.Street, streetMap.GridToLocal(9.6f, 3.5f));
+            AddBuiltIn("TP_City_Street", "Phố Chung Cư", "Thành phố", ZoneTransitionManager25D.ActiveZone.Street, streetMap.StreetFantasiaReturnLocal);
         }
         else
         {
@@ -480,6 +511,11 @@ public class TeleportPillar25D : MonoBehaviour
         if (vaultMap != null)
         {
             AddBuiltIn("TP_Reserve_Vault", "Điện Lưu Trữ (Kho Nhân Vật)", "Chỉ đến bằng dịch chuyển", ZoneTransitionManager25D.ActiveZone.FantasiaReserveVault, vaultMap.SpawnLocalPosition);
+        }
+
+        if (gardenMap != null)
+        {
+            AddBuiltIn("TP_Fantasia_Garden", "Vườn Cây (Nông trại)", "Chỉ đến bằng dịch chuyển", ZoneTransitionManager25D.ActiveZone.FantasiaGarden, gardenMap.SpawnLocalPosition);
         }
 
         // 2. Append any extra custom waypoints added via Inspector (never overwrite canonical ones)

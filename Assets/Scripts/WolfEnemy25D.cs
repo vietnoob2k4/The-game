@@ -68,6 +68,7 @@ public class WolfEnemy25D : MonoBehaviour
 
     public bool IsAlive => !_dead && gameObject.activeInHierarchy;
     public string EnemyName => enemyName;
+    public static event System.Action<string, string, bool> OnAnyEnemyDefeated;
 
     public void TakeExternalDamage(int dmg, Vector2 knockDir, string attackerName = "Đồng hành", bool grantReward = true)
     {
@@ -89,6 +90,7 @@ public class WolfEnemy25D : MonoBehaviour
             _dead = true;
             _respawnTimer = GetRespawnDuration();
             if (spriteRenderer != null) spriteRenderer.enabled = false;
+            OnAnyEnemyDefeated?.Invoke(gameObject.name, enemyName, isBoss);
             if (grantReward)
             {
                 bool leveledUp = inventory != null && inventory.AddExpAndGold(expReward, goldReward);
@@ -153,14 +155,13 @@ public class WolfEnemy25D : MonoBehaviour
         Vector2 pos = new Vector2(transform.localPosition.x, transform.localPosition.y);
         Vector2 moveDir = Vector2.zero;
 
-        bool canSeePlayer = playerTransform != null &&
-                            playerTransform.parent == transform.parent &&
+        bool canSeePlayer = IsSameZoneAsPlayer() &&
                             playerTransform.gameObject.activeInHierarchy &&
                             (inventory == null || !inventory.IsDead);
 
         if (canSeePlayer)
         {
-            Vector2 pPos = new Vector2(playerTransform.localPosition.x, playerTransform.localPosition.y);
+            Vector2 pPos = GetPlayerPosInEnemyParentSpace();
             Vector2 toPlayer = pPos - pos;
             float distPlayer = toPlayer.magnitude;
             float distHome = Vector2.Distance(pos, _homePos);
@@ -194,7 +195,8 @@ public class WolfEnemy25D : MonoBehaviour
                         if (inventory != null)
                         {
                             int dmg = inventory.TakeDamage(attackDamage);
-                            if (hud != null) hud.ShowToast($"{enemyName} {attackVerb} bạn (-{dmg} HP)!");
+                            string tag = inventory.FormatIncomingHitTag();
+                            if (hud != null) hud.ShowToast($"{enemyName} {attackVerb} bạn (-{dmg} HP){tag}!");
                         }
                     }
                 }
@@ -275,6 +277,7 @@ public class WolfEnemy25D : MonoBehaviour
             _dead = true;
             _respawnTimer = GetRespawnDuration();
             if (spriteRenderer != null) spriteRenderer.enabled = false;
+            OnAnyEnemyDefeated?.Invoke(gameObject.name, enemyName, isBoss);
             bool leveledUp = inventory != null && inventory.AddExpAndGold(expReward, goldReward);
             if (hud != null)
             {
@@ -312,7 +315,7 @@ public class WolfEnemy25D : MonoBehaviour
             spriteRenderer.color = _baseColor;
         }
         UpdateDepthSort();
-        if (isBoss && hud != null && playerTransform != null && playerTransform.parent == transform.parent && playerTransform.gameObject.activeInHierarchy)
+        if (isBoss && hud != null && IsSameZoneAsPlayer() && playerTransform.gameObject.activeInHierarchy)
         {
             hud.ShowToast($"{enemyName} đã hồi sinh!");
         }
@@ -366,6 +369,25 @@ public class WolfEnemy25D : MonoBehaviour
         }
     }
 
+    private bool IsSameZoneAsPlayer()
+    {
+        if (playerTransform == null) return false;
+        return playerTransform.parent == transform.parent || playerTransform.root == transform.root;
+    }
+
+    private Vector2 GetPlayerPosInEnemyParentSpace()
+    {
+        if (playerTransform == null) return Vector2.zero;
+        if (playerTransform.parent == transform.parent)
+            return new Vector2(playerTransform.localPosition.x, playerTransform.localPosition.y);
+        if (transform.parent != null)
+        {
+            Vector3 local = transform.parent.InverseTransformPoint(playerTransform.position);
+            return new Vector2(local.x, local.y);
+        }
+        return new Vector2(playerTransform.position.x, playerTransform.position.y);
+    }
+
     public void UpdateDepthSort()
     {
         if (spriteRenderer != null)
@@ -383,11 +405,9 @@ public class WolfEnemy25D : MonoBehaviour
 
         if (isBoss)
         {
-            if (playerTransform == null || playerTransform.parent != transform.parent) return;
-            float dist = Vector2.Distance(
-                new Vector2(playerTransform.localPosition.x, playerTransform.localPosition.y),
-                new Vector2(transform.localPosition.x, transform.localPosition.y)
-            );
+            if (!IsSameZoneAsPlayer()) return;
+            Vector2 pPos = GetPlayerPosInEnemyParentSpace();
+            float dist = Vector2.Distance(pPos, new Vector2(transform.localPosition.x, transform.localPosition.y));
             if (dist > aggroRadius * 2.2f && _hp >= maxHp) return;
 
             float bwBoss = 360f;
