@@ -98,23 +98,24 @@ jobs:
               cleanup_license() {
                 echo "=== Cleanup: Deactivating temporary CI license ==="
                 if [ -x "$LIC_BIN" ]; then
-                  "$LIC_BIN" --deactivate-all --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" >/dev/null 2>&1 || true
-                  "$LIC_BIN" --return-ulf --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" >/dev/null 2>&1 || true
+                  "$LIC_BIN" --deactivate-all --username="$UNITY_EMAIL" --password="$UNITY_PASSWORD" >/dev/null 2>&1 || true
+                  "$LIC_BIN" --return-ulf --username="$UNITY_EMAIL" --password="$UNITY_PASSWORD" >/dev/null 2>&1 || true
                 fi
               }
               trap cleanup_license EXIT
 
               # Bước 1: Kích hoạt license Unity 6 Personal qua Licensing Client chính thức
+              # Dùng dấu "=" (--username=... --password=...) để tránh System.CommandLine hiểu nhầm mật khẩu bắt đầu bằng "@" là response file.
               echo "=== Step 1: Activate Unity License (--activate-all --include-personal) ==="
               set +e
-              "$LIC_BIN" --activate-all --include-personal --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD"
+              "$LIC_BIN" --activate-all --include-personal --username="$UNITY_EMAIL" --password="$UNITY_PASSWORD"
               ACT_EXIT=$?
               echo "activate-all exit code: $ACT_EXIT"
               "$LIC_BIN" --showEntitlements || true
 
               if [ "$ACT_EXIT" -ne 0 ]; then
                 echo "=== Fallback: Try --activate-ulf (Personal ULF) ==="
-                "$LIC_BIN" --activate-ulf --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD"
+                "$LIC_BIN" --activate-ulf --username="$UNITY_EMAIL" --password="$UNITY_PASSWORD"
                 ACT_EXIT=$?
                 echo "activate-ulf exit code: $ACT_EXIT"
                 "$LIC_BIN" --showEntitlements || true
