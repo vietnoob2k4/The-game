@@ -24,7 +24,8 @@ public class GameTitleMenu25D : MonoBehaviour
         Settings,
         ConfirmNewGame,
         ConfirmReturnTitle,
-        ConfirmDeleteSlot
+        ConfirmDeleteSlot,
+        Achievements
     }
 
     public enum TitleTheme
@@ -68,6 +69,14 @@ public class GameTitleMenu25D : MonoBehaviour
 
     public static GameTitleMenu25D Instance { get; private set; }
     public static bool IsOverlayOpen => Instance != null && Instance._state != MenuState.Closed;
+    public static TitleTheme ActiveTitleTheme => Instance != null ? Instance._activeTheme : TitleTheme.Default;
+    public static bool IsShowingTitleBackdrop => Instance != null && (
+        Instance._state == MenuState.Title ||
+        (Instance._returnState == MenuState.Title &&
+         (Instance._state == MenuState.LoadBrowser || Instance._state == MenuState.Archive ||
+          Instance._state == MenuState.Achievements ||
+          Instance._state == MenuState.Settings || Instance._state == MenuState.ConfirmNewGame ||
+          Instance._state == MenuState.ConfirmDeleteSlot)));
 
     [Header("System References")]
     [SerializeField] private GameSaveSystem25D saveSystem;
@@ -406,8 +415,15 @@ public class GameTitleMenu25D : MonoBehaviour
 
     private void SetState(MenuState next)
     {
+        MenuState prevState = _state;
         _state = next;
         bool open = next != MenuState.Closed;
+        if (prevState != next && Time.frameCount > 2)
+        {
+            if (prevState == MenuState.Closed && next == MenuState.Pause) GameAudioManager25D.PlayUiOpen();
+            else if (next == MenuState.Closed && prevState == MenuState.Pause) GameAudioManager25D.PlayUiClose();
+            else if (next != MenuState.Title) GameAudioManager25D.PlayUiClick();
+        }
 
         if (open)
         {
@@ -430,7 +446,7 @@ public class GameTitleMenu25D : MonoBehaviour
         if (hud != null)
         {
             hud.IsHiddenForTitle = (next == MenuState.Title) ||
-                ((next == MenuState.LoadBrowser || next == MenuState.Archive || next == MenuState.Settings || next == MenuState.ConfirmNewGame || next == MenuState.ConfirmDeleteSlot) &&
+                ((next == MenuState.LoadBrowser || next == MenuState.Archive || next == MenuState.Achievements || next == MenuState.Settings || next == MenuState.ConfirmNewGame || next == MenuState.ConfirmDeleteSlot) &&
                  (_returnState == MenuState.Title));
         }
         if (cameraFollow != null)
@@ -485,7 +501,7 @@ public class GameTitleMenu25D : MonoBehaviour
             {
                 SetState(MenuState.Closed);
             }
-            else if (_state == MenuState.SaveBrowser || _state == MenuState.LoadBrowser || _state == MenuState.Archive || _state == MenuState.Settings ||
+            else if (_state == MenuState.SaveBrowser || _state == MenuState.LoadBrowser || _state == MenuState.Archive || _state == MenuState.Achievements || _state == MenuState.Settings ||
                      _state == MenuState.ConfirmNewGame || _state == MenuState.ConfirmReturnTitle)
             {
                 SetState(_returnState);
@@ -736,7 +752,7 @@ public class GameTitleMenu25D : MonoBehaviour
         Matrix4x4 prevMatrix = ResponsiveGUI25D.Begin(out float vw, out float vh);
 
         bool onTitleBackdrop = _state == MenuState.Title || (_returnState == MenuState.Title &&
-            (_state == MenuState.LoadBrowser || _state == MenuState.Archive || _state == MenuState.Settings || _state == MenuState.ConfirmNewGame || _state == MenuState.ConfirmDeleteSlot));
+            (_state == MenuState.LoadBrowser || _state == MenuState.Archive || _state == MenuState.Achievements || _state == MenuState.Settings || _state == MenuState.ConfirmNewGame || _state == MenuState.ConfirmDeleteSlot));
 
         bool fullMapViewer = _state == MenuState.Archive && _archiveUI != null && _archiveUI.IsMapViewerOpen;
         if (!fullMapViewer)
@@ -768,6 +784,9 @@ public class GameTitleMenu25D : MonoBehaviour
             case MenuState.Archive:
                 if (_archiveUI == null) _archiveUI = new GameArchiveUI25D();
                 _archiveUI.Draw(vw, vh, saveSystem, () => SetState(_returnState));
+                break;
+            case MenuState.Achievements:
+                AchievementManager25D.EnsureInstance().DrawModalFromMenu(vw, vh, () => SetState(_returnState));
                 break;
             case MenuState.Settings:
                 DrawSettingsModal(vw, vh);
@@ -1103,6 +1122,7 @@ public class GameTitleMenu25D : MonoBehaviour
         if (GUI.Button(pill, GUIContent.none, GUIStyle.none))
         {
             _themePickerOpen = !_themePickerOpen;
+            GameAudioManager25D.PlayUiClick();
         }
 
         // Popup list directly above the toggle pill
@@ -1131,6 +1151,7 @@ public class GameTitleMenu25D : MonoBehaviour
             {
                 SetTitleTheme((TitleTheme)i);
                 _themePickerOpen = false;
+                GameAudioManager25D.PlayUiClick();
             }
         }
     }
@@ -1347,7 +1368,7 @@ public class GameTitleMenu25D : MonoBehaviour
     private void DrawPauseMenu(float vw, float vh)
     {
         Rect safe = ResponsiveGUI25D.GetSafeRect(vw, vh);
-        Rect panel = ResponsiveGUI25D.FitModal(safe, 400f, 472f, 14f);
+        Rect panel = ResponsiveGUI25D.FitModal(safe, 400f, 520f, 14f);
         float pw = panel.width;
         float ph = panel.height;
         DrawFrame(panel, _texPanel, _texGold, 2f);
@@ -1368,8 +1389,8 @@ public class GameTitleMenu25D : MonoBehaviour
         float bw = pw - 44f;
         float by = infoBox.yMax + 12f;
         float gap = ph < 430f ? 6f : 10f;
-        float availBtns = Mathf.Max(180f, panel.yMax - 14f - by);
-        float bh = Mathf.Clamp(Mathf.Floor((availBtns - gap * 5f) / 6f), 28f, 42f);
+        float availBtns = Mathf.Max(210f, panel.yMax - 14f - by);
+        float bh = Mathf.Clamp(Mathf.Floor((availBtns - gap * 6f) / 7f), 28f, 40f);
 
         if (GUI.Button(new Rect(bx, by, bw, bh), "✦   Tiếp tục chơi", _primaryBtnStyle)) SetState(MenuState.Closed);
         by += bh + gap;
@@ -1389,6 +1410,17 @@ public class GameTitleMenu25D : MonoBehaviour
         {
             _returnState = MenuState.Pause;
             SetState(MenuState.Archive);
+        }
+        by += bh + gap;
+        var achMgr = AchievementManager25D.EnsureInstance();
+        int achUnclaimed = achMgr.UnclaimedCount;
+        string achLbl = achUnclaimed > 0
+            ? $"★ Thành tựu ({achMgr.UnlockedCount}/{achMgr.TotalCount})  •  +{achUnclaimed} quà!"
+            : $"Thành tựu ({achMgr.UnlockedCount}/{achMgr.TotalCount}) [U]";
+        if (GUI.Button(new Rect(bx, by, bw, bh), achLbl, achUnclaimed > 0 ? _primaryBtnStyle : _actionBtnStyle))
+        {
+            _returnState = MenuState.Pause;
+            SetState(MenuState.Achievements);
         }
         by += bh + gap;
         if (GUI.Button(new Rect(bx, by, bw, bh), "Cài đặt", _actionBtnStyle))
@@ -1549,7 +1581,7 @@ public class GameTitleMenu25D : MonoBehaviour
         GUI.DrawTexture(new Rect(panel.x + 22f, panel.y + 48f, pw - 44f, 1.5f), _texGoldDim);
 
         Rect viewOuter = new Rect(panel.x + 18f, panel.y + 56f, pw - 36f, ph - 122f);
-        const float contentH = 446f;
+        const float contentH = 578f;
         bool needScroll = contentH > viewOuter.height + 1f;
         float cw = viewOuter.width - (needScroll ? 18f : 0f);
         if (needScroll)
@@ -1565,11 +1597,38 @@ public class GameTitleMenu25D : MonoBehaviour
         float y = 8f;
         float rowH = 44f;
 
-        // Volume
+        // Audio Volumes (live!)
         GUI.Label(new Rect(lx, y, lblW, 26f), "Âm lượng tổng", _settingLabelStyle);
-        s.masterVolume = GUI.HorizontalSlider(new Rect(sx, y + 6f, sw, 18f), s.masterVolume, 0f, 1f);
-        GUI.Label(new Rect(sx + sw + 8f, y, 52f, 24f), $"{Mathf.RoundToInt(s.masterVolume * 100f)}%", _cardTitleStyle);
+        float newMaster = GUI.HorizontalSlider(new Rect(sx, y + 6f, sw, 18f), s.masterVolume, 0f, 1f);
+        GUI.Label(new Rect(sx + sw + 8f, y, 52f, 24f), $"{Mathf.RoundToInt(newMaster * 100f)}%", _cardTitleStyle);
         y += rowH;
+
+        GUI.Label(new Rect(lx, y, lblW, 26f), "Nhạc nền (BGM)", _settingLabelStyle);
+        float newMusic = GUI.HorizontalSlider(new Rect(sx, y + 6f, sw, 18f), s.musicVolume, 0f, 1f);
+        GUI.Label(new Rect(sx + sw + 8f, y, 52f, 24f), $"{Mathf.RoundToInt(newMusic * 100f)}%", _cardTitleStyle);
+        y += rowH;
+
+        GUI.Label(new Rect(lx, y, lblW, 26f), "Hiệu ứng (SFX)", _settingLabelStyle);
+        float newSfx = GUI.HorizontalSlider(new Rect(sx, y + 6f, sw, 18f), s.sfxVolume, 0f, 1f);
+        GUI.Label(new Rect(sx + sw + 8f, y, 52f, 24f), $"{Mathf.RoundToInt(newSfx * 100f)}%", _cardTitleStyle);
+        y += rowH;
+
+        GUI.Label(new Rect(lx, y, lblW, 26f), "Âm thanh môi trường", _settingLabelStyle);
+        float newAmb = GUI.HorizontalSlider(new Rect(sx, y + 6f, sw, 18f), s.ambientVolume, 0f, 1f);
+        GUI.Label(new Rect(sx + sw + 8f, y, 52f, 24f), $"{Mathf.RoundToInt(newAmb * 100f)}%", _cardTitleStyle);
+        y += rowH;
+
+        if (Mathf.Abs(newMaster - s.masterVolume) > 0.002f ||
+            Mathf.Abs(newMusic - s.musicVolume) > 0.002f ||
+            Mathf.Abs(newSfx - s.sfxVolume) > 0.002f ||
+            Mathf.Abs(newAmb - s.ambientVolume) > 0.002f)
+        {
+            s.masterVolume = newMaster;
+            s.musicVolume = newMusic;
+            s.sfxVolume = newSfx;
+            s.ambientVolume = newAmb;
+            GameAudioManager25D.SetBusVolumes(s.masterVolume, s.musicVolume, s.sfxVolume, s.ambientVolume);
+        }
 
         // Camera zoom sensitivity
         GUI.Label(new Rect(lx, y, lblW, 26f), "Độ nhạy Zoom Camera", _settingLabelStyle);

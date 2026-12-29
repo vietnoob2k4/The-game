@@ -195,7 +195,8 @@ public class GameMiniMap25D : MonoBehaviour
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaPrison,        rootName = "FantasiaPrisonRoot",        shortName = "Nhà tù",          isFantasia = true, graphPos = new Vector2(1090f, 424f), sizeTag = "20×14", desc = "Nhà tù Kinh thành với 5 phòng giam song sắt, bàn cai ngục và đuốc sắt." },
 
         // Row 6: GrandPlains (SW of City), Castle (City interior), Arena (SE of City), ArenaKeep (Arena interior)
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaGrandPlains,   rootName = "FantasiaGrandPlainsRoot",   shortName = "Đại Đồng Bằng",   isFantasia = true, graphPos = new Vector2(658f,  520f), sizeTag = "128×128", desc = "Đồng bằng thảo nguyên siêu rộng phía tây nam Kinh thành Fantasia (khu vực quái sắp tới)." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaGrandPlains,   rootName = "FantasiaGrandPlainsRoot",   shortName = "Đại Đồng Bằng",   isFantasia = true, graphPos = new Vector2(658f,  520f), sizeTag = "128×128", desc = "Đồng bằng thảo nguyên siêu rộng phía tây nam Kinh thành Fantasia, nối Làng Nhân Mã (TN)." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaCentaurVillage, rootName = "FantasiaCentaurVillageRoot", shortName = "Làng Nhân Mã", isFantasia = true, graphPos = new Vector2(548f,  588f), sizeTag = "64×64", desc = "Ngôi làng thảo nguyên của bộ tộc Nhân Mã phía tây nam Đại Đồng Bằng (Tộc Trưởng Chiron, Thương Nhân & Lửa Thiêng)." },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaCastle,        rootName = "FantasiaCastleInteriorRoot",shortName = "Lâu đài",         isFantasia = true, graphPos = new Vector2(802f,  520f), sizeTag = "Nội thất", desc = "Đại sảnh hoàng gia tráng lệ bên trong Kinh thành Fantasia." },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaArena,         rootName = "FantasiaArenaRoot",         shortName = "Đấu trường",      isFantasia = true, graphPos = new Vector2(946f,  520f), sizeTag = "54×54", desc = "Đấu trường Hoàng gia (Rebecca, Darkness), nối Sa Mạc (ĐN) & Amazon (TN)." },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaArenaKeep,     rootName = "FantasiaArenaKeepRoot",     shortName = "Điện Đấu trường", isFantasia = true, graphPos = new Vector2(1090f, 520f), sizeTag = "Đại điện", desc = "Đại điện đỏ-vàng trong lâu đài Đấu trường Hoàng gia." },
@@ -256,6 +257,7 @@ public class GameMiniMap25D : MonoBehaviour
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaPrisonB4, b = ZoneTransitionManager25D.ActiveZone.FantasiaPrisonB5 },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaCity, b = ZoneTransitionManager25D.ActiveZone.FantasiaArena },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaCity, b = ZoneTransitionManager25D.ActiveZone.FantasiaGrandPlains, isPortal = true },
+        new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaGrandPlains, b = ZoneTransitionManager25D.ActiveZone.FantasiaCentaurVillage, isPortal = true },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaArena, b = ZoneTransitionManager25D.ActiveZone.FantasiaArenaKeep },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaArenaKeep, b = ZoneTransitionManager25D.ActiveZone.FantasiaArenaBasement },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaArena, b = ZoneTransitionManager25D.ActiveZone.FantasiaDesert, isPortal = true },
@@ -374,6 +376,7 @@ public class GameMiniMap25D : MonoBehaviour
                 hud.SetExternalPanelOpen(true);
                 _tookExternalLock = true;
             }
+            GameAudioManager25D.PlayUiOpen();
         }
         else
         {
@@ -402,12 +405,14 @@ public class GameMiniMap25D : MonoBehaviour
 
     public void CloseMap()
     {
+        bool wasOpen = _expanded;
         _expanded = false;
         _viewingRegionPreview = false;
         _isDraggingScroll = false;
         _isDraggingView = false;
         IsMapOpen = false;
         ReleaseExternalLock();
+        if (wasOpen) GameAudioManager25D.PlayUiClose();
     }
 
     private void ReleaseExternalLock()
@@ -1782,6 +1787,7 @@ public class GameMiniMap25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.FantasiaMinotaurCave: return new Color(0.32f, 0.28f, 0.26f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaGarden: return new Color(0.42f, 0.72f, 0.34f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaGrandPlains: return new Color(0.46f, 0.76f, 0.34f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaCentaurVillage: return new Color(0.44f, 0.68f, 0.32f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaChina: return new Color(0.38f, 0.60f, 0.32f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaVanXuan: return new Color(0.88f, 0.48f, 0.56f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaReserveVault: return new Color(0.70f, 0.76f, 0.90f, 1f);
@@ -1824,6 +1830,7 @@ public class GameMiniMap25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.FantasiaMinotaurCave: return new Color(0.56f, 0.50f, 0.44f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaGarden: return new Color(0.84f, 0.74f, 0.52f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaGrandPlains: return new Color(0.82f, 0.72f, 0.50f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaCentaurVillage: return new Color(0.76f, 0.60f, 0.38f, 1f);
             default: return new Color(0.72f, 0.68f, 0.58f, 1f);
         }
     }

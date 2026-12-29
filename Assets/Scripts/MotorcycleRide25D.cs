@@ -131,6 +131,12 @@ public class MotorcycleRide25D : MonoBehaviour
             return;
         }
 
+        if (CarRide25D.Instance != null && CarRide25D.Instance.IsDriving)
+        {
+            _inRange = false;
+            return;
+        }
+
         float dist = Vector2.Distance(
             new Vector2(playerTransform.localPosition.x, playerTransform.localPosition.y),
             new Vector2(transform.localPosition.x, transform.localPosition.y)
@@ -156,12 +162,14 @@ public class MotorcycleRide25D : MonoBehaviour
         playerTransform.localPosition = transform.localPosition;
         ApplyBikeSprite();
         UpdateDepthSort();
+        GameAudioManager25D.PlayVehicleMount();
         if (hud != null) hud.ShowToast("Đang lái xe máy — Nhấn [E] để xuống xe");
     }
 
     private void Dismount()
     {
         _isRiding = false;
+        GameAudioManager25D.PlayVehicleMount();
         UpdateBikeObstacle();
 
         // Pick a clean walkable dismount spot beside the motorcycle

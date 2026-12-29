@@ -93,6 +93,71 @@ public class FantasiaArenaMap25D : MonoBehaviour, IWalkableMap25D
         EnsureGenerated();
         _cachedDesertGate = transform.Find(GeneratedContainerName + "/StructuresAndProps/Arena_To_Desert_Gate");
         _cachedAmazonGate = transform.Find(GeneratedContainerName + "/StructuresAndProps/Arena_To_Amazon_Gate");
+        EnsureArenaPaladinCompanion();
+    }
+
+    private void EnsureArenaPaladinCompanion()
+    {
+        if (transform.Find("ArenaPaladin_NPC") != null) return;
+        Texture2D walkTex = Resources.Load<Texture2D>("FantasiaArena/ArenaPaladin_WalkSheet");
+        Texture2D atkTex = Resources.Load<Texture2D>("FantasiaArena/ArenaPaladin_AttackSheet");
+        if (walkTex == null || atkTex == null) return;
+
+        Sprite[][] walkRows = SliceSheet8x4(walkTex, 120f, new Vector2(0.5f, 0.08f));
+        Sprite[][] atkRows = SliceSheet8x4(atkTex, 120f, new Vector2(0.5f, 0.08f));
+
+        GameObject go = new GameObject("ArenaPaladin_NPC");
+        go.transform.SetParent(transform, false);
+        // Open golden sand flank mirroring Darkness (19.0, 24.2) on the east side of the central ring.
+        Vector2 lp = GridToLocal(35.0f, 24.2f);
+        go.transform.localPosition = new Vector3(lp.x, lp.y, 0f);
+        go.transform.localScale = Vector3.one * 0.46f;
+
+        SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = walkRows[1][0]; // SW facing toward the central dueling ring
+        if (spriteMaterial != null) sr.sharedMaterial = spriteMaterial;
+        sr.sortingOrder = -Mathf.RoundToInt(lp.y * sortScale);
+
+        PlayerMover25D mover = FindAnyObjectByType<PlayerMover25D>(FindObjectsInactive.Include);
+        PlayerInventoryStatus25D inv = FindAnyObjectByType<PlayerInventoryStatus25D>(FindObjectsInactive.Include);
+        GameHUD25D hud = FindAnyObjectByType<GameHUD25D>(FindObjectsInactive.Include);
+
+        CompanionNPC25D comp = go.AddComponent<CompanionNPC25D>();
+        comp.ConfigureCombatCompanion(
+            "Nữ Hiệp Sĩ Bạch Kim",
+            "[E] Nữ Hiệp Sĩ Bạch Kim",
+            walkRows[0], walkRows[1], walkRows[2], walkRows[3],
+            atkRows[0], atkRows[1], atkRows[2], atkRows[3],
+            mover != null ? mover.transform : null,
+            inv, hud,
+            customAttackDamage: 20,
+            customMoveSpeed: 2.10f,
+            customAttackRange: 1.15f,
+            customAttackCooldown: 1.05f,
+            customRecruitMsg: "Vinh hạnh của ta! Từ giờ thanh kiếm và tấm khiên bạch kim này sẽ sát cánh bảo vệ ngươi khắp Fantasia!",
+            customDialogue: new[]
+            {
+                "Nữ Hiệp Sĩ Bạch Kim: Chào lữ khách! Ta đang luyện kiếm bên võ đài Hoàng gia này để chuẩn bị cho những trận chiến lớn.",
+                "Nữ Hiệp Sĩ Bạch Kim: Đường kiếm của ta nhanh và chuẩn xác, còn tấm khiên này đủ sức che chắn giữa vòng vây quái vật.",
+                "Nữ Hiệp Sĩ Bạch Kim: Bất cứ lúc nào cần người đồng hành đáng tin cậy, cứ mời ta vào tổ đội nhé!"
+            });
+    }
+
+    private static Sprite[][] SliceSheet8x4(Texture2D tex, float ppu, Vector2 pivot)
+    {
+        int cw = tex.width / 8;
+        int ch = tex.height / 4;
+        Sprite[][] rows = new Sprite[4][];
+        for (int r = 0; r < 4; r++)
+        {
+            rows[r] = new Sprite[8];
+            int y = (3 - r) * ch;
+            for (int c = 0; c < 8; c++)
+            {
+                rows[r][c] = Sprite.Create(tex, new Rect(c * cw, y, cw, ch), pivot, ppu);
+            }
+        }
+        return rows;
     }
 
     public Vector2 GridToLocal(float gx, float gy)

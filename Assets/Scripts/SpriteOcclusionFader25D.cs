@@ -199,7 +199,8 @@ public class SpriteOcclusionFader25D : MonoBehaviour
             {
                 string typeName = mb.GetType().Name;
                 if (typeName.EndsWith("NPC25D") || typeName.EndsWith("Enemy25D") ||
-                    typeName.EndsWith("Duelist25D") || typeName == "MotorcycleRide25D")
+                    typeName.EndsWith("Duelist25D") || typeName == "MotorcycleRide25D" ||
+                    typeName == "CarRide25D")
                 {
                     ExcludeHierarchy(mb.transform);
                 }

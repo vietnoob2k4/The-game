@@ -188,15 +188,17 @@ public class GameHUD25D : MonoBehaviour
         {
             if (!_showCharacterMenu) _characterMenuTab = 0;
             _showCharacterMenu = !_showCharacterMenu;
+            if (_showCharacterMenu) GameAudioManager25D.PlayUiOpen(); else GameAudioManager25D.PlayUiClose();
         }
         else if (kb.vKey.wasPressedThisFrame)
         {
-            if (_showCharacterMenu && _characterMenuTab == 2) _showCharacterMenu = false;
-            else { _showCharacterMenu = true; _characterMenuTab = 2; }
+            if (_showCharacterMenu && _characterMenuTab == 2) { _showCharacterMenu = false; GameAudioManager25D.PlayUiClose(); }
+            else { _showCharacterMenu = true; _characterMenuTab = 2; GameAudioManager25D.PlayUiOpen(); }
         }
         else if (kb.escapeKey.wasPressedThisFrame && _showCharacterMenu)
         {
             _showCharacterMenu = false;
+            GameAudioManager25D.PlayUiClose();
         }
         else if (!_showCharacterMenu && kb.zKey.wasPressedThisFrame)
         {
@@ -360,10 +362,20 @@ public class GameHUD25D : MonoBehaviour
                 float menuW = safe.width < 680f ? 84f : 104f;
                 _menuButtonRect = new Rect(safe.xMax - menuW - 14f, safe.y + 14f, menuW, 34f);
                 LastMenuButtonRect = _menuButtonRect;
-                DrawBorderedPanel(_menuButtonRect, _panelBg, _goldBorder, 1.5f);
+                int unclaimedAch = AchievementManager25D.Instance != null ? AchievementManager25D.Instance.UnclaimedCount : 0;
+                DrawBorderedPanel(_menuButtonRect, _panelBg, unclaimedAch > 0 ? _cyanBorder : _goldBorder, 1.5f);
                 if (GUI.Button(_menuButtonRect, safe.width < 680f ? "≡ Menu" : "≡  Menu", _btnStyle))
                 {
                     OnMenuButtonPressed?.Invoke();
+                }
+                if (unclaimedAch > 0)
+                {
+                    Rect dotR = new Rect(_menuButtonRect.xMax - 18f, _menuButtonRect.y - 5f, 22f, 16f);
+                    DrawBorderedPanel(dotR, _btnGoldBg, _panelBg, 1f);
+                    Color prevBadgeCol = _quickBadgeStyle.normal.textColor;
+                    _quickBadgeStyle.normal.textColor = new Color(0.08f, 0.08f, 0.12f, 1f);
+                    GUI.Label(dotR, unclaimedAch > 9 ? "9+" : unclaimedAch.ToString(), _quickBadgeStyle);
+                    _quickBadgeStyle.normal.textColor = prevBadgeCol;
                 }
             }
             else
@@ -481,8 +493,8 @@ public class GameHUD25D : MonoBehaviour
         string skillHint = (sk != null && sk.HasVisitedFantasia) ? "[1-6] Skill  " : "";
         bool compact = w < 720f;
         string text = compact
-            ? $"[WASD] Đi  [E] Tương tác  [M] Bản đồ  [Q] Nhiệm vụ  [F] Bạn bè  [Z] Thuốc\n{skillHint}[I/C] Trang bị & Túi  [V] Kỹ năng  [J] Đấm  [K] Chém"
-            : $"[WASD] Đi  [E] Tương tác  [M] Bản đồ  [Q] Nhiệm vụ  [Z] Dùng nhanh  {skillHint}[V] Kỹ năng  [I/C] Trang bị & Túi  [J] Đấm  [K] Chém";
+            ? $"[WASD] Đi  [E] Tương tác  [M] Bản đồ  [Q] NV  [U] Thành tựu  [F] Bạn  [Z] Thuốc\n{skillHint}[I/C] Trang bị & Túi  [V] Kỹ năng  [J] Đấm  [K] Chém"
+            : $"[WASD] Đi  [E] Tương tác  [M] Bản đồ  [Q] Nhiệm vụ  [U] Thành tựu  [Z] Dùng nhanh  {skillHint}[V] Kỹ năng  [I/C] Túi  [J/K] Đánh";
         float h = Mathf.Max(compact ? 40f : 28f, _mutedStyle.CalcHeight(new GUIContent(text), w - 20f) + 10f);
         Rect r = new Rect(safe.x + 14f, safe.yMax - h - 10f, w, h);
         LastLegendBottomReserve = (vh - r.y) + 8f;
@@ -577,10 +589,24 @@ public class GameHUD25D : MonoBehaviour
         int sp = skillSys != null ? skillSys.SkillPoints : 0;
 
         float closeW = panel.width < 620f ? 78f : 96f;
-        GUI.Label(new Rect(panel.x + 16f, panel.y + 8f, panel.width - closeW - 36f, 26f),
+        float achW = panel.width < 620f ? 96f : 132f;
+        GUI.Label(new Rect(panel.x + 16f, panel.y + 8f, panel.width - closeW - achW - 50f, 26f),
             panel.width < 620f ? "TRANG BỊ • KHO ĐỒ • KỸ NĂNG" : "TRANG BỊ • ĐIỂM CỘNG • KHO ĐỒ • KỸ NĂNG", _headerTitleStyle);
-        string sub = $"{stats.CharacterName}  •  Lv.{stats.Level}  •  Túi: {stats.Items.Count}/{stats.MaxSlots}  •  ĐC: {stats.StatPoints}  •  SP: {sp}";
-        GUI.Label(new Rect(panel.x + 16f, panel.y + 34f, panel.width - closeW - 36f, 18f), sub, _mutedStyle);
+        string activeTitleHdr = AchievementManager25D.Instance != null ? AchievementManager25D.Instance.EquippedTitleLabel : "";
+        string titleHdrPart = string.IsNullOrEmpty(activeTitleHdr) ? "" : $"  •  Danh hiệu: [{activeTitleHdr}]";
+        string sub = $"{stats.CharacterName}  •  Lv.{stats.Level}  •  Túi: {stats.Items.Count}/{stats.MaxSlots}  •  ĐC: {stats.StatPoints}  •  SP: {sp}{titleHdrPart}";
+        GUI.Label(new Rect(panel.x + 16f, panel.y + 34f, panel.width - closeW - achW - 50f, 18f), sub, _mutedStyle);
+
+        int achUnclaimed = AchievementManager25D.Instance != null ? AchievementManager25D.Instance.UnclaimedCount : 0;
+        string achBtnLabel = achUnclaimed > 0 ? $"★ Thành tựu ({achUnclaimed})" : "★ Thành tựu [U]";
+        Rect achBtnR = new Rect(panel.xMax - closeW - achW - 22f, panel.y + 15f, achW, 28f);
+        DrawBorderedPanel(achBtnR, achUnclaimed > 0 ? _btnGoldBg : _btnBg, achUnclaimed > 0 ? _goldBorder : _borderCol, 1.2f);
+        if (GUI.Button(achBtnR, achBtnLabel, achUnclaimed > 0 ? _btnGoldStyle : _btnStyle))
+        {
+            _showCharacterMenu = false;
+            AchievementManager25D.EnsureInstance().OpenPanel();
+            return;
+        }
 
         if (GUI.Button(new Rect(panel.xMax - closeW - 14f, panel.y + 15f, closeW, 28f), panel.width < 620f ? "Đóng" : "Đóng (ESC)", _btnStyle))
         {
@@ -921,7 +947,9 @@ public class GameHUD25D : MonoBehaviour
 
         string outfitName = animator == null ? "Đồ chiến thuật đen" : animator.ActiveOutfitDisplayName;
         string zoneLabel = zoneManager != null ? zoneManager.CurrentZoneLabel : "Trong nhà";
-        GUI.Label(new Rect(infoX, topY + 21f, infoW, 16f), $"Trang phục: {outfitName}", _mutedStyle);
+        string eqTitle = AchievementManager25D.Instance != null ? AchievementManager25D.Instance.EquippedTitleLabel : "";
+        string outfitLine = string.IsNullOrEmpty(eqTitle) ? $"Trang phục: {outfitName}" : $"Danh hiệu: [{eqTitle}]";
+        GUI.Label(new Rect(infoX, topY + 21f, infoW, 16f), outfitLine, _mutedStyle);
         GUI.Label(new Rect(infoX, topY + 37f, infoW, 16f), $"Tiền mặt: {stats.Money:N0}đ", _mutedStyle);
         GUI.Label(new Rect(infoX, topY + 53f, infoW, 16f), $"Tốc chạy: {Mathf.RoundToInt(stats.MoveSpeedMultiplier * 100f)}% • {zoneLabel}", _mutedStyle);
 

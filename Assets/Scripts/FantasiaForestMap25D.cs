@@ -122,6 +122,7 @@ public class FantasiaForestMap25D : MonoBehaviour
         EnsureGenerated();
         SplitPreservedGates();
         EnsurePriestessHealer();
+        EnsureCaveElfGuard();
         _boundsBuilt = false;
         EnsureBounds();
     }
@@ -159,6 +160,41 @@ public class FantasiaForestMap25D : MonoBehaviour
             healRows[0], healRows[1], healRows[2], healRows[3],
             mover != null ? mover.transform : null,
             inv, hud);
+    }
+
+    private void EnsureCaveElfGuard()
+    {
+        if (transform.Find("ForestCaveElfGuard_NPC") != null) return;
+        Texture2D walkTex = Resources.Load<Texture2D>("FantasiaForest/ForestCaveElfGuard_WalkSheet");
+        Texture2D atkTex = Resources.Load<Texture2D>("FantasiaForest/ForestCaveElfGuard_AttackSheet");
+        if (walkTex == null || atkTex == null) return;
+
+        Sprite[][] walkRows = SliceSheet8x4(walkTex, 120f, new Vector2(0.5f, 0.08f));
+        Sprite[][] atkRows = SliceSheet8x4(atkTex, 120f, new Vector2(0.5f, 0.08f));
+
+        GameObject go = new GameObject("ForestCaveElfGuard_NPC");
+        go.transform.SetParent(transform, false);
+        // Front-left flank of the Elf Cave mouth (grid 70, 9): strictly in front of cave sortingOrder,
+        // clear of door trigger (dist 1.56m > 0.92m) and cave exit spawn (dist 0.99m), facing SW toward wolves.
+        Vector2 lp = GridToLocal(68.4f, 12.2f);
+        go.transform.localPosition = new Vector3(lp.x, lp.y, 0f);
+        go.transform.localScale = Vector3.one * 0.44f;
+
+        SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = walkRows[1][0];
+        if (spriteMaterial != null) sr.sharedMaterial = spriteMaterial;
+        sr.sortingOrder = -Mathf.RoundToInt(lp.y * sortScale);
+
+        PlayerMover25D mover = FindAnyObjectByType<PlayerMover25D>(FindObjectsInactive.Include);
+        PlayerInventoryStatus25D inv = FindAnyObjectByType<PlayerInventoryStatus25D>(FindObjectsInactive.Include);
+        GameHUD25D hud = FindAnyObjectByType<GameHUD25D>(FindObjectsInactive.Include);
+
+        ForestElfCaveGuardNPC25D guard = go.AddComponent<ForestElfCaveGuardNPC25D>();
+        guard.ConfigureRuntime(
+            walkRows[0], walkRows[1], walkRows[2], walkRows[3],
+            atkRows[0], atkRows[1], atkRows[2], atkRows[3],
+            mover != null ? mover.transform : null,
+            inv, hud, this);
     }
 
     private static Sprite[][] SliceSheet8x4(Texture2D tex, float ppu, Vector2 pivot)

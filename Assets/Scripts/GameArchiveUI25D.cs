@@ -21,7 +21,8 @@ public class GameArchiveUI25D
         Enemies = 2,
         Equipment = 3,
         Items = 4,
-        Skills = 5
+        Skills = 5,
+        Achievements = 6
     }
 
     private sealed class MapRecord
@@ -132,7 +133,8 @@ public class GameArchiveUI25D
         "Kẻ địch",
         "Vũ khí & Trang bị",
         "Vật phẩm",
-        "Kỹ năng"
+        "Kỹ năng",
+        "Thành tựu"
     };
 
     private static readonly string[] NpcScriptKeywords =
@@ -257,7 +259,8 @@ public class GameArchiveUI25D
         float titleMaxW = Mathf.Max(120f, pw - btnRefreshW - btnBackW - 58f);
         GUI.Label(new Rect(panel.x + 18f, panel.y + 12f, titleMaxW, 28f),
             pw < 560f ? "ARCHIVE" : "ARCHIVE  —  BÁCH KHOA TOÀN THƯ", _titleSt);
-        string summary = $"{_maps.Count} Bản đồ  •  {_npcs.Count} NPC  •  {_totalEnemyInstances} Kẻ địch ({_enemies.Count} loại)  •  {_equips.Count} Trang bị  •  {_items.Count} Vật phẩm  •  {PlayerSkillSystem25D.SkillDefs.Length} Kỹ năng";
+        var achMgr = AchievementManager25D.EnsureInstance();
+        string summary = $"{_maps.Count} Bản đồ  •  {_npcs.Count} NPC  •  {_totalEnemyInstances} Kẻ địch ({_enemies.Count} loại)  •  {_equips.Count} Trang bị  •  {_items.Count} Vật phẩm  •  {achMgr.UnlockedCount}/{achMgr.TotalCount} Thành tựu";
         GUI.Label(new Rect(panel.x + 18f, panel.y + 39f, titleMaxW, 18f), summary, _mutedSt);
 
         if (GUI.Button(new Rect(panel.xMax - 18f - btnBackW - 8f - btnRefreshW, panel.y + 14f, btnRefreshW, 28f), pw < 560f ? "↻" : "↻ Làm mới", _btnSt))
@@ -271,11 +274,12 @@ public class GameArchiveUI25D
         }
         GUI.DrawTexture(new Rect(panel.x + 18f, panel.y + 62f, pw - 36f, 1.5f), _texGoldDim);
 
-        // Responsive tabs row (wraps to 2 rows of 3 on narrow widths!)
+        // Responsive tabs row (wraps cleanly on narrow screens!)
         float tabY = panel.y + 70f;
         float tabGap = 6f;
-        bool wrapTabs = pw < 720f;
-        int tabCols = wrapTabs ? 3 : TabLabels.Length;
+        bool wrapTabs = pw < 820f;
+        int tabCols = wrapTabs ? 4 : TabLabels.Length;
+        int tabRows = Mathf.CeilToInt(TabLabels.Length / (float)tabCols);
         float tabW = (pw - 36f - tabGap * (tabCols - 1)) / tabCols;
         for (int i = 0; i < TabLabels.Length; i++)
         {
@@ -283,7 +287,8 @@ public class GameArchiveUI25D
                 : (i == 1 ? _npcs.Count
                 : (i == 2 ? _enemies.Count
                 : (i == 3 ? _equips.Count
-                : (i == 4 ? _items.Count : PlayerSkillSystem25D.SkillDefs.Length))));
+                : (i == 4 ? _items.Count
+                : (i == 5 ? PlayerSkillSystem25D.SkillDefs.Length : achMgr.TotalCount)))));
             int trRow = i / tabCols;
             int trCol = i % tabCols;
             Rect tr = new Rect(panel.x + 18f + trCol * (tabW + tabGap), tabY + trRow * 34f, tabW, 30f);
@@ -299,7 +304,7 @@ public class GameArchiveUI25D
         }
 
         // Search + sub-filter bar
-        float barY = tabY + (wrapTabs ? 72f : 38f);
+        float barY = tabY + tabRows * 34f + 4f;
         float searchW = Mathf.Min(250f, pw * 0.28f);
         GUI.Label(new Rect(panel.x + 18f, barY + 4f, 44f, 20f), "Tìm:", _mutedSt);
         string newSearch = GUI.TextField(new Rect(panel.x + 52f, barY, searchW, 26f), _search ?? "", _searchSt);
@@ -310,7 +315,8 @@ public class GameArchiveUI25D
             _listScroll = Vector2.zero;
         }
 
-        DrawFilterPills(new Rect(panel.x + 62f + searchW, barY, Mathf.Max(60f, panel.xMax - 18f - (panel.x + 62f + searchW) - (_tab == ArchiveTab.Maps ? 196f : 0f)), 26f));
+        if (_tab != ArchiveTab.Achievements)
+            DrawFilterPills(new Rect(panel.x + 62f + searchW, barY, Mathf.Max(60f, panel.xMax - 18f - (panel.x + 62f + searchW) - (_tab == ArchiveTab.Maps ? 196f : 0f)), 26f));
 
         // Right-aligned view toggle on Maps tab: Danh sách | Cây bản đồ
         if (_tab == ArchiveTab.Maps)
@@ -326,6 +332,12 @@ public class GameArchiveUI25D
         float bodyY = barY + 34f;
         float bodyH = panel.yMax - bodyY - 14f;
         string q = (_search ?? "").Trim().ToLowerInvariant();
+        if (_tab == ArchiveTab.Achievements)
+        {
+            Rect fullBody = new Rect(panel.x + 18f, bodyY, pw - 36f, bodyH);
+            achMgr.DrawEmbedded(fullBody, q);
+            return;
+        }
         if (_tab == ArchiveTab.Maps && _mapsSubMode == 1)
         {
             Rect fullBody = new Rect(panel.x + 18f, bodyY, pw - 36f, bodyH);

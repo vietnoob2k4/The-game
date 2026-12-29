@@ -53,12 +53,16 @@ public class GameSaveSystem25D : MonoBehaviour
         public PlayerSkillSystem25D.SkillSaveData skills;
         public FriendshipSystem25D.FriendshipSaveData friendship;
         public FantasiaGardenMap25D.GardenSaveData garden;
+        public AchievementSaveData achievements;
     }
 
     [Serializable]
     public class GameSettingsData
     {
         public float masterVolume = 0.85f;
+        public float musicVolume = 0.72f;
+        public float sfxVolume = 0.85f;
+        public float ambientVolume = 0.65f;
         public float zoomSensitivity = 0.45f;
         public float uiScale = 1.0f;
         public float cameraSmooth = 0.14f;
@@ -85,6 +89,9 @@ public class GameSaveSystem25D : MonoBehaviour
     [SerializeField] private GameHUD25D hud;
 
     private const string PrefMasterVol = "Fantasia_MasterVol";
+    private const string PrefMusicVol = "Fantasia_MusicVol";
+    private const string PrefSfxVol = "Fantasia_SfxVol";
+    private const string PrefAmbVol = "Fantasia_AmbVol";
     private const string PrefZoomSens = "Fantasia_ZoomSens";
     private const string PrefUiScale = "Fantasia_UiScale";
     private const string PrefCamSmooth = "Fantasia_CamSmooth";
@@ -328,6 +335,7 @@ public class GameSaveSystem25D : MonoBehaviour
         if (skillSys != null) skillSys.ResetForNewGame();
         if (StoryQuestManager25D.Instance != null) StoryQuestManager25D.Instance.ResetForNewGame();
         if (FriendshipSystem25D.Instance != null) FriendshipSystem25D.Instance.ResetForNewGame();
+        if (AchievementManager25D.Instance != null) AchievementManager25D.Instance.ResetForNewGame();
         FantasiaGardenMap25D.ResetForNewGame();
         if (playerAnimator != null) playerAnimator.SetOutfit(PlayerSpriteAnimator25D.OutfitType.BlackTactical);
 
@@ -387,7 +395,8 @@ public class GameSaveSystem25D : MonoBehaviour
                     ? playerMover.GetComponent<PlayerSkillSystem25D>().ExportSaveData()
                     : null,
                 friendship = FriendshipSystem25D.Instance != null ? FriendshipSystem25D.Instance.ExportSaveData() : null,
-                garden = FantasiaGardenMap25D.ExportSaveData()
+                garden = FantasiaGardenMap25D.ExportSaveData(),
+                achievements = AchievementManager25D.EnsureInstance().ExportSaveData()
             };
 
             int recruited = 0;
@@ -468,6 +477,7 @@ public class GameSaveSystem25D : MonoBehaviour
         {
             FriendshipSystem25D.Instance.ImportSaveData(data.friendship);
         }
+        AchievementManager25D.EnsureInstance().ImportSaveData(data.achievements);
         FantasiaGardenMap25D.ImportSaveData(data.garden);
         if (playerAnimator != null)
         {
@@ -598,6 +608,9 @@ public class GameSaveSystem25D : MonoBehaviour
         Settings = new GameSettingsData
         {
             masterVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(PrefMasterVol, 0.85f)),
+            musicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(PrefMusicVol, 0.72f)),
+            sfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(PrefSfxVol, 0.85f)),
+            ambientVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(PrefAmbVol, 0.65f)),
             zoomSensitivity = Mathf.Clamp(PlayerPrefs.GetFloat(PrefZoomSens, 0.45f), 0.15f, 1.25f),
             uiScale = Mathf.Clamp(PlayerPrefs.GetFloat(PrefUiScale, 1.0f), 0.85f, 1.20f),
             cameraSmooth = Mathf.Clamp(PlayerPrefs.GetFloat(PrefCamSmooth, 0.14f), 0f, 0.35f),
@@ -614,6 +627,9 @@ public class GameSaveSystem25D : MonoBehaviour
     public void SaveSettings()
     {
         PlayerPrefs.SetFloat(PrefMasterVol, Settings.masterVolume);
+        PlayerPrefs.SetFloat(PrefMusicVol, Settings.musicVolume);
+        PlayerPrefs.SetFloat(PrefSfxVol, Settings.sfxVolume);
+        PlayerPrefs.SetFloat(PrefAmbVol, Settings.ambientVolume);
         PlayerPrefs.SetFloat(PrefZoomSens, Settings.zoomSensitivity);
         PlayerPrefs.SetFloat(PrefUiScale, Settings.uiScale);
         PlayerPrefs.SetFloat(PrefCamSmooth, Settings.cameraSmooth);
@@ -637,6 +653,7 @@ public class GameSaveSystem25D : MonoBehaviour
         IsAllowContentsEnabled = Settings.allowContents;
         IsAutoSelectTargetEnabled = Settings.autoSelectTarget;
         AudioListener.volume = Mathf.Clamp01(Settings.masterVolume);
+        GameAudioManager25D.SetBusVolumes(Settings.masterVolume, Settings.musicVolume, Settings.sfxVolume, Settings.ambientVolume);
         ResponsiveGUI25D.UserScaleMultiplier = Mathf.Clamp(Settings.uiScale, 0.85f, 1.20f);
         if (cameraFollow != null)
         {

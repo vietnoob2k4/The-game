@@ -4,7 +4,8 @@ using UnityEngine;
 /// <summary>
 /// MASSIVE 128x128 open isometric grassland plain ("Đại Đồng Bằng Fantasia") accessed from
 /// the southwest gate (City_To_Plains_Gate) of Kinh thành Fantasia.
-/// Deliberately vast & wide open for future monster hunts (no monsters or NPCs placed yet).
+/// Vast open grassland plain ("Đại Đồng Bằng Fantasia") accessed from the southwest gate of Kinh thành Fantasia,
+/// featuring the SE Slime Colony, SW Centaur Village gate, and a recruitable Arcane Witch companion.
 /// Reuses existing sprites from FantasiaCityMap25D, FantasiaForestMap25D, Resources/FantasiaCity
 /// and Resources/FantasiaGarden — zero new art assets or manual scene wiring required.
 /// </summary>
@@ -24,9 +25,25 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
     [Header("Key Coordinates")]
     [SerializeField] private Vector2 entryGateGrid = new Vector2(64f, 8.0f);
     [SerializeField] private Vector2 spawnGrid = new Vector2(64f, 13.5f);
+    [SerializeField] private Vector2 centaurGateGrid = new Vector2(64f, 120.0f);
 
     private const string GeneratedContainerName = "GeneratedGrandPlains";
-    private const string LayoutVersionTag = "GrandPlains_v1";
+    private const string LayoutVersionTag = "GrandPlains_v3";
+    private const string SlimeContainerName = "SlimeColony";
+
+    // Dedicated Southeast corner ("Đầm Slime") — keeps the rest of the 128x128 plain wide open!
+    private static readonly Vector2[] BlueSlimeGridSpots =
+    {
+        new Vector2(90f, 92f),
+        new Vector2(96f, 89f),
+        new Vector2(104f, 88f),
+        new Vector2(111f, 93f),
+        new Vector2(89f, 101f),
+        new Vector2(112f, 102f),
+        new Vector2(94f, 109f),
+        new Vector2(106f, 110f),
+    };
+    private static readonly Vector2 RedSlimeBossGridSpot = new Vector2(101f, 100f);
 
     private struct PondDef
     {
@@ -79,6 +96,10 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
     private Material _spriteMaterial;
 
     private Transform _cachedExitGate;
+    private Transform _cachedCentaurGate;
+    private Sprite _centaurGateSprite;
+    private Sprite _centaurPalisadeSprite;
+    private Sprite _centaurBrazierSprite;
     private readonly List<Rect> _blockedRects = new List<Rect>();
     private readonly List<BlockedEllipse> _blockedEllipses = new List<BlockedEllipse>();
     private bool _boundsBuilt;
@@ -99,6 +120,20 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
             return GridToLocal(entryGateGrid.x, entryGateGrid.y);
         }
     }
+
+    public Vector2 CentaurGateLocalPosition
+    {
+        get
+        {
+            if (_cachedCentaurGate == null)
+                _cachedCentaurGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Plains_To_Centaur_Gate");
+            if (_cachedCentaurGate != null)
+                return new Vector2(_cachedCentaurGate.localPosition.x, _cachedCentaurGate.localPosition.y);
+            return GridToLocal(centaurGateGrid.x, centaurGateGrid.y);
+        }
+    }
+
+    public Vector2 CentaurExitSpawnLocalPosition => GridToLocal(centaurGateGrid.x, centaurGateGrid.y - 5.5f);
 
     public Vector2 GridToLocal(float gx, float gy)
     {
@@ -121,8 +156,270 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
         EnsureGenerated();
         _cachedExitGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Plains_To_City_Gate");
         if (_cachedExitGate != null) GateArchSplit25D.Apply(_cachedExitGate.gameObject, sortScale);
+        _cachedCentaurGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Plains_To_Centaur_Gate");
+        if (_cachedCentaurGate != null) GateArchSplit25D.Apply(_cachedCentaurGate.gameObject, sortScale);
         _boundsBuilt = false;
         EnsureBounds();
+        EnsureSlimeColony();
+        EnsureWitchCompanion();
+    }
+
+    private void EnsureWitchCompanion()
+    {
+        if (transform.Find("GrandPlainsWitch_NPC") != null) return;
+        Texture2D walkTex = Resources.Load<Texture2D>("FantasiaGrandPlains/GrandPlainsWitch_WalkSheet");
+        Texture2D atkTex = Resources.Load<Texture2D>("FantasiaGrandPlains/GrandPlainsWitch_AttackSheet");
+        if (walkTex == null || atkTex == null) return;
+
+        // CompanionNPC25D expects 8x4 row order: 0=SE, 1=SW, 2=NE, 3=NW (matches raw sheet layout).
+        Sprite[][] walkRows = SliceSheet8x4(walkTex, new Vector2(0.5f, 6f / 189f), 120f);
+        Sprite[][] atkRows = SliceSheet8x4(atkTex, new Vector2(0.5f, 6f / 189f), 120f);
+
+        GameObject go = new GameObject("GrandPlainsWitch_NPC");
+        go.transform.SetParent(transform, false);
+        // Open sunlit apron beside the NE entry road, fully clear of lamps, signs & trees.
+        Vector2 lp = GridToLocal(62.2f, 17.5f);
+        go.transform.localPosition = new Vector3(lp.x, lp.y, 0f);
+        go.transform.localScale = Vector3.one * 0.48f;
+
+        SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = walkRows[1][0]; // SW facing across the grand plain
+        if (_spriteMaterial == null)
+        {
+            FantasiaCityMap25D cityMap = FindAnyObjectByType<FantasiaCityMap25D>(FindObjectsInactive.Include);
+            if (cityMap != null)
+            {
+                SpriteRenderer csr = cityMap.GetComponentInChildren<SpriteRenderer>(true);
+                if (csr != null) _spriteMaterial = csr.sharedMaterial;
+            }
+        }
+        if (_spriteMaterial != null) sr.sharedMaterial = _spriteMaterial;
+        sr.sortingOrder = -Mathf.RoundToInt(lp.y * sortScale);
+
+        PlayerMover25D mover = FindAnyObjectByType<PlayerMover25D>(FindObjectsInactive.Include);
+        PlayerInventoryStatus25D inv = FindAnyObjectByType<PlayerInventoryStatus25D>(FindObjectsInactive.Include);
+        GameHUD25D hud = FindAnyObjectByType<GameHUD25D>(FindObjectsInactive.Include);
+
+        CompanionNPC25D comp = go.AddComponent<CompanionNPC25D>();
+        comp.ConfigureCombatCompanion(
+            "Nữ Phù Thủy Ánh Tím",
+            "[E] Nữ Phù Thủy Ánh Tím",
+            walkRows[0], walkRows[1], walkRows[2], walkRows[3],
+            atkRows[0], atkRows[1], atkRows[2], atkRows[3],
+            mover != null ? mover.transform : null,
+            inv, hud,
+            customAttackDamage: 24,
+            customMoveSpeed: 2.08f,
+            customAttackRange: 2.30f,
+            customAttackCooldown: 1.25f,
+            customRecruitMsg: "Thú vị đấy! Ta sẽ đồng hành cùng ngươi và dùng ma pháp ánh tím thiêu rụi lũ quái vật trên khắp Đại Đồng Bằng!",
+            customDialogue: new[]
+            {
+                "Nữ Phù Thủy Ánh Tím: Chào lữ khách! Ta đang thu thập ma lực thảo nguyên quanh con đường dẫn xuống Đầm Slime phía đông nam.",
+                "Nữ Phù Thủy Ánh Tím: Phép thuật tử tinh của ta có thể công kích từ tầm trung, rất hợp để dọn bầy Slime và hộ vệ ngươi.",
+                "Nữ Phù Thủy Ánh Tím: Nếu ngươi muốn mượn sức mạnh ma pháp trong hành trình này, cứ mời ta vào tổ đội nhé!"
+            });
+    }
+
+    private static Sprite[][] SliceSheet8x4(Texture2D tex, Vector2 pivot, float ppu)
+    {
+        int cw = tex.width / 8;
+        int ch = tex.height / 4;
+        Sprite[][] rows = new Sprite[4][];
+        for (int r = 0; r < 4; r++)
+        {
+            rows[r] = new Sprite[8];
+            int y = (3 - r) * ch;
+            for (int c = 0; c < 8; c++)
+                rows[r][c] = Sprite.Create(tex, new Rect(c * cw, y, cw, ch), pivot, ppu);
+        }
+        return rows;
+    }
+
+    private static Sprite[][] SliceSlimeSheet(string resourcePath)
+    {
+        Texture2D tex = Resources.Load<Texture2D>(resourcePath);
+        if (tex == null) return null;
+
+        int cw = tex.width / 8;
+        int ch = tex.height / 4;
+        // Row order normalized in PNG: 0=SW (top), 1=SE, 2=NE, 3=NW (bottom)
+        // Unity Texture2D rect.y starts from bottom: SW=3*ch, SE=2*ch, NE=1*ch, NW=0
+        int[] rowY = { 3 * ch, 2 * ch, ch, 0 };
+        Vector2 pivot = new Vector2(0.5f, 18f / 189f);
+
+        Sprite[][] result = new Sprite[4][];
+        for (int r = 0; r < 4; r++)
+        {
+            result[r] = new Sprite[8];
+            for (int c = 0; c < 8; c++)
+            {
+                Sprite s = Sprite.Create(
+                    tex,
+                    new Rect(c * cw, rowY[r], cw, ch),
+                    pivot,
+                    120f,
+                    0,
+                    SpriteMeshType.FullRect
+                );
+                s.name = $"{resourcePath}_r{r}_c{c}";
+                result[r][c] = s;
+            }
+        }
+        return result;
+    }
+
+    private void EnsureSlimeColony()
+    {
+        if (transform.Find(SlimeContainerName) != null) return;
+
+        Sprite[][] blueWalk = SliceSlimeSheet("FantasiaGrandPlains/SlimeBlueWalkSheet");
+        Sprite[][] blueAtk = SliceSlimeSheet("FantasiaGrandPlains/SlimeBlueAttackSheet");
+        Sprite[][] redWalk = SliceSlimeSheet("FantasiaGrandPlains/SlimeRedBossWalkSheet");
+        Sprite[][] redAtk = SliceSlimeSheet("FantasiaGrandPlains/SlimeRedBossAttackSheet");
+        if (blueWalk == null || redWalk == null)
+        {
+            Debug.LogWarning("[FantasiaGrandPlainsMap25D] Missing slime sprite sheets in Resources/FantasiaGrandPlains/.");
+            return;
+        }
+
+        PlayerMover25D player = FindAnyObjectByType<PlayerMover25D>(FindObjectsInactive.Include);
+        PlayerInventoryStatus25D inv = FindAnyObjectByType<PlayerInventoryStatus25D>(FindObjectsInactive.Include);
+        GameHUD25D hud = FindAnyObjectByType<GameHUD25D>(FindObjectsInactive.Include);
+        if (_spriteMaterial == null)
+        {
+            SpriteRenderer sr = GetComponentInChildren<SpriteRenderer>(true);
+            if (sr != null) _spriteMaterial = sr.sharedMaterial;
+        }
+
+        GameObject colony = new GameObject(SlimeContainerName);
+        colony.transform.SetParent(transform, false);
+
+        // 8 Blue Slimes (quái thường) clustered in the SE corner meadow
+        for (int i = 0; i < BlueSlimeGridSpots.Length; i++)
+        {
+            SpawnSlime(
+                colony.transform,
+                $"SlimeBlue_{i + 1:00}",
+                "Slime Xanh",
+                "húc nước",
+                isBoss: false,
+                gridPos: BlueSlimeGridSpots[i],
+                scale: 0.56f,
+                hp: 55,
+                damage: 9,
+                exp: 35,
+                gold: 60,
+                speed: 1.25f,
+                patrolRad: 2.0f,
+                aggroRad: 3.8f,
+                leashRad: 7.0f,
+                hitRad: 0.72f,
+                hitCd: 1.40f,
+                respawnMin: 18f,
+                respawnMax: 0f,
+                walk: blueWalk,
+                atk: blueAtk,
+                player: player,
+                inv: inv,
+                hud: hud
+            );
+        }
+
+        // 1 Crowned Red Slime Boss (Boss Slime) in the heart of the SE corner
+        SpawnSlime(
+            colony.transform,
+            "SlimeRed_Boss",
+            "Vua Slime Đỏ",
+            "đâm gai đỏ",
+            isBoss: true,
+            gridPos: RedSlimeBossGridSpot,
+            scale: 0.94f,
+            hp: 650,
+            damage: 28,
+            exp: 450,
+            gold: 800,
+            speed: 1.55f,
+            patrolRad: 2.6f,
+            aggroRad: 5.6f,
+            leashRad: 11.0f,
+            hitRad: 1.05f,
+            hitCd: 1.55f,
+            respawnMin: 180f,
+            respawnMax: 300f,
+            walk: redWalk,
+            atk: redAtk,
+            player: player,
+            inv: inv,
+            hud: hud
+        );
+    }
+
+    private void SpawnSlime(
+        Transform parent,
+        string objName,
+        string displayName,
+        string attackVerb,
+        bool isBoss,
+        Vector2 gridPos,
+        float scale,
+        int hp,
+        int damage,
+        int exp,
+        int gold,
+        float speed,
+        float patrolRad,
+        float aggroRad,
+        float leashRad,
+        float hitRad,
+        float hitCd,
+        float respawnMin,
+        float respawnMax,
+        Sprite[][] walk,
+        Sprite[][] atk,
+        PlayerMover25D player,
+        PlayerInventoryStatus25D inv,
+        GameHUD25D hud)
+    {
+        GameObject go = new GameObject(objName);
+        go.transform.SetParent(parent, false);
+        Vector2 lp = GridToLocal(gridPos.x, gridPos.y);
+        go.transform.localPosition = new Vector3(lp.x, lp.y, 0f);
+        go.transform.localScale = Vector3.one * scale;
+
+        SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+        if (_spriteMaterial != null) sr.sharedMaterial = _spriteMaterial;
+
+        // SliceSlimeSheet row order: 0=SW, 1=SE, 2=NE, 3=NW
+        WolfEnemy25D enemy = go.AddComponent<WolfEnemy25D>();
+        enemy.ConfigureRuntime(
+            displayName: displayName,
+            verb: attackVerb,
+            boss: isBoss,
+            hp: hp,
+            damage: damage,
+            exp: exp,
+            gold: gold,
+            speed: speed,
+            patrolRad: patrolRad,
+            aggroRad: aggroRad,
+            leashRad: leashRad,
+            hitRad: hitRad,
+            hitCooldown: hitCd,
+            respawnMin: respawnMin,
+            respawnMax: respawnMax,
+            walkSE: walk[1], walkSW: walk[0], walkNE: walk[2], walkNW: walk[3],
+            atkSE: atk != null ? atk[1] : null,
+            atkSW: atk != null ? atk[0] : null,
+            atkNE: atk != null ? atk[2] : null,
+            atkNW: atk != null ? atk[3] : null,
+            walkFps: 8.5f,
+            atkFps: 12f,
+            sr: sr,
+            player: player != null ? player.transform : null,
+            inv: inv,
+            gameHud: hud
+        );
     }
 
     private void EnsureGenerated()
@@ -151,6 +448,13 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
         _wallSW = Resources.Load<Sprite>("FantasiaCity/city_wall_sw");
         _wallBannerSW = Resources.Load<Sprite>("FantasiaCity/city_wall_banner_sw") ?? _wallSW;
         _towerSprite = Resources.Load<Sprite>("FantasiaCity/city_wall_tower");
+
+        Texture2D cgTex = Resources.Load<Texture2D>("FantasiaCentaur/centaur_gate_ne");
+        if (cgTex != null) _centaurGateSprite = Sprite.Create(cgTex, new Rect(0, 0, cgTex.width, cgTex.height), new Vector2(0.5f, 0.14f), 80f);
+        Texture2D cpTex = Resources.Load<Texture2D>("FantasiaCentaur/centaur_palisade_00");
+        if (cpTex != null) _centaurPalisadeSprite = Sprite.Create(cpTex, new Rect(0, 0, cpTex.width, cpTex.height), new Vector2(0.5f, 0.15f), 84f);
+        Texture2D cbTex = Resources.Load<Texture2D>("FantasiaCentaur/centaur_brazier_00");
+        if (cbTex != null) _centaurBrazierSprite = Sprite.Create(cbTex, new Rect(0, 0, cbTex.width, cbTex.height), new Vector2(0.5f, 0.11f), 96f);
 
         _grassA = gardenGrass0 ?? (cityMap != null ? cityMap.GrassSprite : null);
         _grassB = gardenGrass1 ?? (cityMap != null ? cityMap.GrassAltSprite : _grassA);
@@ -298,7 +602,8 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
                 int order = -20000 + sum * 2;
 
                 bool inGateApron = gx >= 60 && gx <= 68 && gy >= 7 && gy <= 14;
-                bool isMainRoadNS = Mathf.Abs(gx - cx) <= 2 && gy >= 10 && gy <= mapHeight - 8;
+                bool inCentaurApron = gx >= 60 && gx <= 68 && gy >= 114 && gy <= 121;
+                bool isMainRoadNS = Mathf.Abs(gx - cx) <= 2 && gy >= 10 && gy <= mapHeight - 6;
                 bool isMainRoadEW = Mathf.Abs(gy - cy) <= 2 && gx >= 10 && gx <= mapWidth - 10;
                 bool inCrossPlaza = Vector2.Distance(new Vector2(gx, gy), new Vector2(cx, cy)) <= 4.4f;
                 bool inPond = IsInPond(gx, gy, out _);
@@ -308,7 +613,7 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
                 {
                     tile = _waterTile;
                 }
-                else if (inGateApron && _cobbleTile != null)
+                else if ((inGateApron || inCentaurApron) && _cobbleTile != null)
                 {
                     tile = _cobbleTile;
                 }
@@ -357,6 +662,29 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
             CreateDepthSortedObject("Plains_Tower_R", propsGroup.transform, _towerSprite, GridToLocal(67.4f, entryGateGrid.y), 1.02f);
             CreateDepthSortedObject("Plains_Tower_EndL", propsGroup.transform, _towerSprite, GridToLocal(55.0f, entryGateGrid.y), 0.96f);
             CreateDepthSortedObject("Plains_Tower_EndR", propsGroup.transform, _towerSprite, GridToLocal(73.0f, entryGateGrid.y), 0.96f);
+        }
+
+        // 2b. SW Tribal Timber Gate leading to Làng Nhân Mã (Centaur Village)
+        if (_centaurGateSprite != null)
+        {
+            GameObject cGateGo = CreateSpriteObject("Plains_To_Centaur_Gate", propsGroup.transform, _centaurGateSprite, GridToLocal(centaurGateGrid.x, centaurGateGrid.y), 1.08f, 0);
+            GateArchSplit25D.Apply(cGateGo, sortScale);
+            _cachedCentaurGate = cGateGo.transform;
+        }
+        if (_centaurPalisadeSprite != null)
+        {
+            float[] palXs = { 56.5f, 59.0f, 69.0f, 71.5f };
+            for (int i = 0; i < palXs.Length; i++)
+                CreateDepthSortedObject($"Centaur_Palisade_{i}", propsGroup.transform, _centaurPalisadeSprite, GridToLocal(palXs[i], centaurGateGrid.y), 1.0f);
+        }
+        if (_centaurBrazierSprite != null)
+        {
+            CreateDepthSortedObject("Centaur_Gate_Brazier_L", propsGroup.transform, _centaurBrazierSprite, GridToLocal(61.0f, centaurGateGrid.y - 2.4f), 0.90f);
+            CreateDepthSortedObject("Centaur_Gate_Brazier_R", propsGroup.transform, _centaurBrazierSprite, GridToLocal(67.0f, centaurGateGrid.y - 2.4f), 0.90f);
+        }
+        if (_signSprite != null)
+        {
+            CreateDepthSortedObject("Plain_Sign_Centaur", propsGroup.transform, _signSprite, GridToLocal(67.2f, centaurGateGrid.y - 5.2f), 0.76f);
         }
 
         // Trail lanterns & guide signposts along the entrance & crossroads
@@ -410,6 +738,7 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
                     bool onBorder = gx <= 4 || gx >= mapWidth - 5 || gy <= 4 || gy >= mapHeight - 5;
                     if (!onBorder) continue;
                     if (gx >= 52 && gx <= 76 && gy <= 11) continue; // Keep NE City Gate wall apron clear
+                    if (gx >= 54 && gx <= 74 && gy >= 112) continue; // Keep SW Centaur Village gate apron clear
 
                     float jx = (float)(rng.NextDouble() - 0.5) * 0.7f;
                     float jy = (float)(rng.NextDouble() - 0.5) * 0.7f;
@@ -424,9 +753,11 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
         {
             for (int gy = 14; gy < mapHeight - 8; gy += 5)
             {
-                // Keep highways, central plaza, entry apron & ponds completely clear
+                // Keep highways, central plaza, entry/centaur aprons, ponds & SE Slime Corner clear
                 if (Mathf.Abs(gx - cx) <= 6 || Mathf.Abs(gy - cy) <= 6) continue;
                 if (gx >= 54 && gx <= 74 && gy <= 19) continue;
+                if (gx >= 54 && gx <= 74 && gy >= 110) continue;
+                if (gx >= 82 && gx <= 118 && gy >= 82 && gy <= 118) continue;
                 if (IsInPond(gx, gy, out _, margin: 2.2f)) continue;
 
                 float jx = (float)(rng.NextDouble() - 0.5) * 2.2f;
@@ -467,11 +798,16 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
         // Flanking NE return-gate fortress wings (leave central gate archway gx 61..67 open!)
         _blockedRects.Add(new Rect(53.8f, 6.2f, 7.6f, 3.0f));
         _blockedRects.Add(new Rect(66.6f, 6.2f, 7.6f, 3.0f));
+        // Flanking SW Centaur-gate palisade wings (leave gx 61..67 open!)
+        _blockedRects.Add(new Rect(55.0f, 118.8f, 6.2f, 2.8f));
+        _blockedRects.Add(new Rect(66.8f, 118.8f, 6.2f, 2.8f));
 
         List<Vector2> protectedPts = new List<Vector2>
         {
             SpawnLocalPosition,
             ExitGateLocalPosition,
+            CentaurGateLocalPosition,
+            CentaurExitSpawnLocalPosition,
             CenterLocalPosition
         };
 
@@ -522,8 +858,10 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
         EnsureBounds();
         Vector2 g = LocalToGrid(localPos);
         bool inGateCorridor = Mathf.Abs(g.x - entryGateGrid.x) <= 2.6f && g.y <= 14f;
+        bool inCentaurCorridor = Mathf.Abs(g.x - centaurGateGrid.x) <= 2.6f && g.y >= mapHeight - 14f;
         float minY = inGateCorridor ? 7.0f : 9.0f;
-        if (g.x < 5.0f || g.x > mapWidth - 5.0f || g.y < minY || g.y > mapHeight - 5.0f)
+        float maxY = inCentaurCorridor ? (mapHeight - 6.8f) : (mapHeight - 5.0f);
+        if (g.x < 5.0f || g.x > mapWidth - 5.0f || g.y < minY || g.y > maxY)
             return false;
         if (IsInPond(g.x, g.y, out _, margin: -0.2f))
             return false;

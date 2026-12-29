@@ -1,0 +1,101 @@
+#if UNITY_EDITOR
+using System.IO;
+using UnityEditor;
+using UnityEditor.Android;
+using UnityEditor.Build;
+using UnityEngine;
+
+/// <summary>
+/// Configures Concept 4 (Rune Frame &amp; Runic Notches) as the game icon across:
+/// - Default icon (Desktop / Editor / fallback)
+/// - Android Legacy, Round, and Adaptive icons (foreground scaled cleanly into safe zone)
+/// Runs once automatically on compile via InitializeOnLoad and can be re-run via Tools menu.
+/// </summary>
+[InitializeOnLoad]
+public static class SetupGameIcon
+{
+    private const string MarkerPath = "Library/SetupGameIcon_Concept4_v1.done";
+    private const string MainIconPath = "Assets/Sprites/UI/AppIcon_Fantasia.png";
+    private const string AdaptiveBgPath = "Assets/Sprites/UI/AppIcon_Fantasia_BG.png";
+    private const string AdaptiveFgPath = "Assets/Sprites/UI/AppIcon_Fantasia_FG.png";
+
+    static SetupGameIcon()
+    {
+        if (File.Exists(MarkerPath)) return;
+        EditorApplication.delayCall += () =>
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            if (Apply(silent: true))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(MarkerPath) ?? "Library");
+                File.WriteAllText(MarkerPath, "done");
+            }
+        };
+    }
+
+    [MenuItem("Tools/Apply Game Icon (Concept 4)")]
+    public static void ApplyMenu()
+    {
+        Apply(silent: false);
+    }
+
+    public static bool Apply(bool silent)
+    {
+        ConfigureTexture(MainIconPath, hasAlpha: false);
+        ConfigureTexture(AdaptiveBgPath, hasAlpha: false);
+        ConfigureTexture(AdaptiveFgPath, hasAlpha: true);
+
+        Texture2D mainIcon = AssetDatabase.LoadAssetAtPath<Texture2D>(MainIconPath);
+        Texture2D bgIcon = AssetDatabase.LoadAssetAtPath<Texture2D>(AdaptiveBgPath);
+        Texture2D fgIcon = AssetDatabase.LoadAssetAtPath<Texture2D>(AdaptiveFgPath);
+
+        if (mainIcon == null)
+        {
+            if (!silent) Debug.LogError($"[SetupGameIcon] Missing icon texture: {MainIconPath}");
+            return false;
+        }
+
+        // 1. Default icon (Standalone / fallback across platforms)
+        PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { mainIcon }, IconKind.Any);
+
+        // 2. Android icons (Adaptive — Round & Legacy were removed/obsoleted in Unity 6000.7+)
+        if (bgIcon != null && fgIcon != null)
+        {
+            PlatformIcon[] adaptive = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, AndroidPlatformIconKind.Adaptive);
+            if (adaptive != null && adaptive.Length > 0)
+            {
+                for (int i = 0; i < adaptive.Length; i++)
+                {
+                    adaptive[i].SetTextures(bgIcon, fgIcon);
+                }
+                PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, AndroidPlatformIconKind.Adaptive, adaptive);
+            }
+        }
+
+        AssetDatabase.SaveAssets();
+        Debug.Log("[SetupGameIcon] Applied Concept 4 (Rune Frame & Runic Notches) as game icon (Default + Android Adaptive).");
+        return true;
+    }
+
+    private static void ConfigureTexture(string assetPath, bool hasAlpha)
+    {
+        if (!File.Exists(assetPath)) return;
+        AssetDatabase.ImportAsset(assetPath, ImportAssetOptions.ForceSynchronousImport);
+        TextureImporter importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
+        if (importer == null) return;
+
+        bool changed = false;
+        if (importer.textureType != TextureImporterType.Default) { importer.textureType = TextureImporterType.Default; changed = true; }
+        if (importer.mipmapEnabled) { importer.mipmapEnabled = false; changed = true; }
+        if (importer.npotScale != TextureImporterNPOTScale.None) { importer.npotScale = TextureImporterNPOTScale.None; changed = true; }
+        if (importer.maxTextureSize < 1024) { importer.maxTextureSize = 1024; changed = true; }
+        if (importer.alphaIsTransparency != hasAlpha) { importer.alphaIsTransparency = hasAlpha; changed = true; }
+        if (importer.textureCompression != TextureImporterCompression.Uncompressed) { importer.textureCompression = TextureImporterCompression.Uncompressed; changed = true; }
+
+        if (changed)
+        {
+            importer.SaveAndReimport();
+        }
+    }
+}
+#endif

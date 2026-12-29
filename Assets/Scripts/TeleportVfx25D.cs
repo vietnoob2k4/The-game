@@ -127,6 +127,7 @@ public class TeleportVfx25D : MonoBehaviour
 
         // ---------- STAGE 1: DEPARTURE ----------
         _stage = 1;
+        GameAudioManager25D.PlayTeleport();
         _phaseDur = Mathf.Max(0.20f, departDuration);
         _phaseTime = 0f;
         _effectWorldPos = playerTransform != null ? playerTransform.position : Vector3.zero;

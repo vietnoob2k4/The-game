@@ -111,7 +111,8 @@ public static class BuildAndroidApk
         string dir = Path.GetDirectoryName(fullOutputPath);
         if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
 
-        // Save pending assets/settings first
+        // Save pending assets/settings first and ensure Concept 4 app icon is wired
+        SetupGameIcon.Apply(silent: true);
         AssetDatabase.SaveAssets();
 
         BuildPlayerOptions opts = new BuildPlayerOptions

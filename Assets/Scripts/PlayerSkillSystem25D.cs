@@ -328,16 +328,19 @@ public class PlayerSkillSystem25D : MonoBehaviour
             if (_inventory == null || !_inventory.SpendGold(def.unlockGoldCost))
             {
                 feedback = $"Không đủ {def.unlockGoldCost:N0} G để mở khóa {def.name}!";
+                GameAudioManager25D.PlayUiError();
                 return false;
             }
             _levels[skillId] = 1;
             feedback = $"Đã mở khóa [{def.hotkeyNum}] {def.name} (-{def.unlockGoldCost:N0} G)!";
+            GameAudioManager25D.PlayQuestProgress();
             return true;
         }
 
         if (_skillPoints <= 0)
         {
             feedback = $"Không đủ Điểm Kỹ Năng (SP)! Lên cấp để nhận thêm +{SkillPointsPerLevel} SP.";
+            GameAudioManager25D.PlayUiError();
             return false;
         }
         _skillPoints--;
@@ -345,6 +348,7 @@ public class PlayerSkillSystem25D : MonoBehaviour
         feedback = curLv == 0
             ? $"Đã mở khóa [{def.hotkeyNum}] {def.name} (Lv.1)!"
             : $"Đã nâng cấp [{def.hotkeyNum}] {def.name} lên Lv.{curLv + 1}!";
+        GameAudioManager25D.PlayQuestProgress();
         return true;
     }
 
@@ -454,11 +458,13 @@ public class PlayerSkillSystem25D : MonoBehaviour
         if (cd > 0f)
         {
             if (_hud != null) _hud.ShowToast($"[{d.name}] đang hồi chiêu ({cd:F1}s)!");
+            GameAudioManager25D.PlayUiError();
             return false;
         }
         if (!_inventory.SpendMp(d.mpCost))
         {
             if (_hud != null) _hud.ShowToast($"Không đủ MP! Cần {d.mpCost} MP (hiện có {_inventory.Mp}/{_inventory.MaxMp}).");
+            GameAudioManager25D.PlayUiError();
             return false;
         }
 
@@ -474,6 +480,7 @@ public class PlayerSkillSystem25D : MonoBehaviour
 
     private void ExecuteSkill(SkillDef d, int lv)
     {
+        GameAudioManager25D.PlaySkill(d.id);
         Vector2 playerPos = new Vector2(transform.localPosition.x, transform.localPosition.y);
         int atk = _inventory.TotalAttack;
 

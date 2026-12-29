@@ -65,6 +65,8 @@ MAP_INFO = {
     'FantasiaDesertRoot':         ('Sa Mạc Hoàng Kim',             'Fantasia',      'Mở sẵn',             'FantasiaDesertMap25D'),
     'FantasiaAmazonRoot':         ('Rừng Rậm Amazon',              'Fantasia',      'Mở sẵn',             'FantasiaAmazonMap25D'),
     'FantasiaMinotaurCaveRoot':   ('Hang Minotaur',                'Fantasia',      'Mở sẵn',             'FantasiaMinotaurCaveMap25D'),
+    'FantasiaGrandPlainsRoot':    ('Đại Đồng Bằng Fantasia',       'Fantasia',      'Mở sẵn',             'FantasiaGrandPlainsMap25D'),
+    'FantasiaCentaurVillageRoot': ('Làng Nhân Mã',                 'Fantasia',      'Mở sẵn',             'FantasiaCentaurVillageMap25D'),
     'FantasiaReserveVaultRoot':   ('Điện Lưu Trữ (Kho Nhân Vật)',  'Fantasia',      'Mở sẵn',             'FantasiaReserveVaultMap25D'),
     'FantasiaGardenRoot':         ('Vườn Cây (Nông trại)',         'Fantasia',      'Chỉ đến bằng TP',    'FantasiaGardenMap25D'),
 }
@@ -791,6 +793,140 @@ def build_workbook():
                 'thumb': thumb_p,
             })
             pending_forest_elf = 1
+
+        # Pending Forest Cave Elf Archer Guard (runtime-spawned by FantasiaForestMap25D.EnsureCaveElfGuard or baked via SetupForestCaveElfGuard.cs)
+        pending_forest_cave_guard = 0
+        if not any(r['go_name'] == 'ForestCaveElfGuard_NPC' for r in npcs):
+            rel_walk = 'Assets/Resources/FantasiaForest/ForestCaveElfGuard_WalkSheet.png'
+            rel_atk = 'Assets/Resources/FantasiaForest/ForestCaveElfGuard_AttackSheet.png'
+            abs_walk = os.path.join(PROJECT_ROOT, rel_walk.replace('/', os.sep))
+            cx, cy = 68.4 - 96 * 0.5, 12.2 - 72 * 0.5
+            lx, ly = (cx - cy) * (0.94 * 0.5), -(cx + cy) * (0.47 * 0.5)
+            thumb_p = make_thumbnail(abs_walk, 'spriteMode: 2', '0', 'pending_ForestCaveElfGuard') if os.path.exists(abs_walk) else None
+            npcs.append({
+                'go_name': 'ForestCaveElfGuard_NPC (runtime)',
+                'name': 'Thủ Vệ Cung Thủ Elf',
+                'role': 'Lính gác / Vệ binh',
+                'map_key': 'FantasiaForestRoot',
+                'map': 'Fantasia - Khu rừng & Làng',
+                'world': 'Fantasia',
+                'unlock': 'Mở sẵn',
+                'pos': f'Grid (68.4, 12.2)\nLocal ({lx:.2f}, {ly:.2f})',
+                'note': 'Canh gác trước cửa Hang Tiên (grid 70, 9), tự động bắn tên gió tấn công quái lại gần trong tầm 5.4m.',
+                'sprite': rel_walk,
+                'walk_sprite': rel_walk,
+                'attack_sprite': rel_atk,
+                'thumb': thumb_p,
+            })
+            pending_forest_cave_guard = 1
+
+        # Pending Arena Paladin Companion (runtime-spawned by FantasiaArenaMap25D.EnsureArenaPaladinCompanion or baked via SetupArenaPaladin.cs)
+        if not any(r['go_name'] == 'ArenaPaladin_NPC' for r in npcs):
+            rel_walk = 'Assets/Resources/FantasiaArena/ArenaPaladin_WalkSheet.png'
+            rel_atk = 'Assets/Resources/FantasiaArena/ArenaPaladin_AttackSheet.png'
+            abs_walk = os.path.join(PROJECT_ROOT, rel_walk.replace('/', os.sep))
+            cx, cy = 35.0 - 54 * 0.5, 24.2 - 54 * 0.5
+            lx, ly = (cx - cy) * (0.94 * 0.5), -(cx + cy) * (0.47 * 0.5)
+            thumb_p = make_thumbnail(abs_walk, 'spriteMode: 2', '0', 'pending_ArenaPaladin') if os.path.exists(abs_walk) else None
+            npcs.append({
+                'go_name': 'ArenaPaladin_NPC (runtime)',
+                'name': 'Nữ Hiệp Sĩ Bạch Kim',
+                'role': 'Đồng hành chiến đấu',
+                'map_key': 'FantasiaArenaRoot',
+                'map': 'Fantasia - Đấu trường',
+                'world': 'Fantasia',
+                'unlock': 'Mở sẵn',
+                'pos': f'Grid (35.0, 24.2)\nLocal ({lx:.2f}, {ly:.2f})',
+                'note': 'Có thể mời đồng hành trực tiếp (ATK 20, tối đa 4 đồng hành) — đứng đối xứng Darkness bên phải vòng đấu trường trung tâm.',
+                'sprite': rel_walk,
+                'walk_sprite': rel_walk,
+                'attack_sprite': rel_atk,
+                'thumb': thumb_p,
+            })
+
+        # Runtime-spawned Centaur Village NPCs (10 unique residents/travelers from FantasiaCentaurVillageMap25D.EnsureCentaurNPCs)
+        if not any(r['map_key'] == 'FantasiaCentaurVillageRoot' for r in npcs):
+            cv_defs = [
+                ('CentaurGateGuard_L',          'Vệ Binh Xích Giáp',       'Lính gác / Vệ binh',    28.5, 11.2, 'Centaur_06_RedSpear.png',        'Canh giữ cổng Đông Bắc Làng Nhân Mã.'),
+                ('CentaurGateGuard_R',          'Thủ Kỳ Nhân Mã',          'Lính gác / Vệ binh',    35.5, 11.2, 'Centaur_04_BannerKnight.png',    'Giương lá cờ xanh trấn giữ cổng Đông Bắc.'),
+                ('CentaurGoldCommander_NPC',    'Thống Lĩnh Kim Giáp',     'Thủ lĩnh / Lãnh đạo',   22.5, 25.5, 'Centaur_08_GoldCommander.png',   'Chỉ huy đội cận vệ thảo nguyên trước Đại điện Tộc Trưởng.'),
+                ('CentaurPrincess_NPC',         'Công Chúa Nhân Mã',       'Thủ lĩnh / Lãnh đạo',   25.8, 23.0, 'Centaur_02_RoyalPrincess.png',   'Hoàng tộc Nhân Mã cầm trường thương lam-đỏ.'),
+                ('CentaurMerchant_NPC',         'Sứ Giả Thảo Nguyên',      'Thương nhân / Dịch vụ', 40.6, 27.6, 'Centaur_05_RedCourier.png',      'Bán bình máu & dược thảo thảo nguyên bằng Vàng Fantasia (G).'),
+                ('CentaurJoustKnight_NPC',      'Kỵ Sĩ Giải Đấu',          'Lính gác / Vệ binh',    32.0, 38.5, 'Centaur_03_JoustKnight.png',     'Tuần tra phía Nam quảng trường, luyện thương giải đấu.'),
+                ('CentaurVeteran_NPC',          'Hiệp Sĩ Thiết Giáp',      'Lính gác / Vệ binh',    43.2, 34.8, 'Centaur_07_SteelVeteran.png',    'Chiến binh giáp bạc trấn giữ khu chợ Đông Nam.'),
+                ('CentaurSilverFlower_NPC',     'Tiểu Thư Hoa Tuyết',      'Người dân / Cư dân',    23.6, 35.0, 'Centaur_01_SilverFlower.png',    'Dạo quanh phía Tây quảng trường Lửa Thiêng.'),
+                ('CentaurNobleMaid_NPC',        'Quý Cô Thảo Nguyên',      'Người dân / Cư dân',    39.2, 21.0, 'Centaur_09_NobleMaid.png',       'Chăm lo lều khách & máng nước khu Đông Bắc.'),
+                ('CentaurBlueCapeTraveler_NPC', 'Lữ Khách Áo Choàng Lam',  'Người dân / Cư dân',    32.0, 34.4, 'Centaur_10_BlueCapeTraveler.png','Đi dạo 4 hướng quanh quảng trường bếp Lửa Thiêng.'),
+            ]
+            for go_n, d_name, role_lbl, gx, gy, sheet_fn, dlg in cv_defs:
+                rel_cv_walk = f'Assets/Resources/FantasiaCentaur/Residents/{sheet_fn}'
+                abs_cv_walk = os.path.join(PROJECT_ROOT, rel_cv_walk.replace('/', os.sep))
+                cv_thumb = make_thumbnail(abs_cv_walk, 'spriteMode: 2', '0', f'runtime_{go_n}') if os.path.exists(abs_cv_walk) else None
+                cx, cy = gx - 64 * 0.5, gy - 64 * 0.5
+                lx, ly = (cx - cy) * (0.94 * 0.5), -(cx + cy) * (0.47 * 0.5)
+                npcs.append({
+                    'go_name': f'{go_n} (runtime)',
+                    'name': d_name,
+                    'role': role_lbl,
+                    'map_key': 'FantasiaCentaurVillageRoot',
+                    'map': 'Làng Nhân Mã',
+                    'world': 'Fantasia',
+                    'unlock': 'Mở sẵn',
+                    'pos': f'Grid ({gx:.1f}, {gy:.1f})\nLocal ({lx:.2f}, {ly:.2f})',
+                    'note': dlg,
+                    'sprite': rel_cv_walk,
+                    'walk_sprite': rel_cv_walk,
+                    'attack_sprite': '—',
+                    'thumb': cv_thumb,
+                })
+
+        # Runtime-spawned recruitable Centaur Companion (FantasiaCentaurVillageMap25D.EnsureCentaurCompanion)
+        if not any(r['go_name'].startswith('CentaurCompanion_NPC') for r in npcs):
+            rel_cc_walk = 'Assets/Resources/FantasiaCentaur/CentaurCompanion_WalkSheet.png'
+            rel_cc_atk = 'Assets/Resources/FantasiaCentaur/CentaurCompanion_AttackSheet.png'
+            abs_cc_walk = os.path.join(PROJECT_ROOT, rel_cc_walk.replace('/', os.sep))
+            cx, cy = 34.0 - 64 * 0.5, 17.5 - 64 * 0.5
+            lx, ly = (cx - cy) * (0.94 * 0.5), -(cx + cy) * (0.47 * 0.5)
+            cc_thumb = make_thumbnail(abs_cc_walk, 'spriteMode: 2', '0', 'runtime_CentaurCompanion_NPC') if os.path.exists(abs_cc_walk) else None
+            npcs.append({
+                'go_name': 'CentaurCompanion_NPC (runtime)',
+                'name': 'Nữ Kiếm Khách Nhân Mã',
+                'role': 'Đồng hành chiến đấu',
+                'map_key': 'FantasiaCentaurVillageRoot',
+                'map': 'Làng Nhân Mã',
+                'world': 'Fantasia',
+                'unlock': 'Mở sẵn',
+                'pos': f'Grid (34.0, 17.5)\nLocal ({lx:.2f}, {ly:.2f})',
+                'note': 'Có thể mời đồng hành trực tiếp (ATK 22, SPD 2.25, tối đa 4 đồng hành) — đứng trên trục đường chính nối Cổng Đông Bắc với quảng trường Lửa Thiêng.',
+                'sprite': rel_cc_walk,
+                'walk_sprite': rel_cc_walk,
+                'attack_sprite': rel_cc_atk,
+                'thumb': cc_thumb,
+            })
+
+        # Runtime-spawned recruitable Grand Plains Witch Companion (FantasiaGrandPlainsMap25D.EnsureWitchCompanion)
+        if not any(r['go_name'].startswith('GrandPlainsWitch_NPC') for r in npcs):
+            rel_gw_walk = 'Assets/Resources/FantasiaGrandPlains/GrandPlainsWitch_WalkSheet.png'
+            rel_gw_atk = 'Assets/Resources/FantasiaGrandPlains/GrandPlainsWitch_AttackSheet.png'
+            abs_gw_walk = os.path.join(PROJECT_ROOT, rel_gw_walk.replace('/', os.sep))
+            cx, cy = 62.2 - 128 * 0.5, 17.5 - 128 * 0.5
+            lx, ly = (cx - cy) * (0.94 * 0.5), -(cx + cy) * (0.47 * 0.5)
+            gw_thumb = make_thumbnail(abs_gw_walk, 'spriteMode: 2', '0', 'runtime_GrandPlainsWitch_NPC') if os.path.exists(abs_gw_walk) else None
+            npcs.append({
+                'go_name': 'GrandPlainsWitch_NPC (runtime)',
+                'name': 'Nữ Phù Thủy Ánh Tím',
+                'role': 'Đồng hành chiến đấu',
+                'map_key': 'FantasiaGrandPlainsRoot',
+                'map': 'Đại Đồng Bằng Fantasia',
+                'world': 'Fantasia',
+                'unlock': 'Mở sẵn',
+                'pos': f'Grid (62.2, 17.5)\nLocal ({lx:.2f}, {ly:.2f})',
+                'note': 'Có thể mời đồng hành trực tiếp (ATK 24, tầm phép 2.30, tối đa 4 đồng hành) — đứng thoáng cạnh trục đường chính ngay sau cổng từ Kinh thành.',
+                'sprite': rel_gw_walk,
+                'walk_sprite': rel_gw_walk,
+                'attack_sprite': rel_gw_atk,
+                'thumb': gw_thumb,
+            })
 
         # Pending Miko Shrine Guardian (skipped automatically once Unity saves FantasiaMikoShrineRoot into SampleScene.unity)
         pending_miko_count = 0

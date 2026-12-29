@@ -74,11 +74,77 @@ public class WolfEnemy25D : MonoBehaviour
     public SpriteRenderer SpriteRenderer => spriteRenderer;
     public static event System.Action<string, string, bool> OnAnyEnemyDefeated;
 
+    /// <summary>
+    /// Configures a procedurally spawned WolfEnemy25D instance (normal monster or boss)
+    /// without requiring Editor-only SerializedObject wiring.
+    /// </summary>
+    public void ConfigureRuntime(
+        string displayName,
+        string verb,
+        bool boss,
+        int hp,
+        int damage,
+        int exp,
+        int gold,
+        float speed,
+        float patrolRad,
+        float aggroRad,
+        float leashRad,
+        float hitRad,
+        float hitCooldown,
+        float respawnMin,
+        float respawnMax,
+        Sprite[] walkSE, Sprite[] walkSW, Sprite[] walkNE, Sprite[] walkNW,
+        Sprite[] atkSE, Sprite[] atkSW, Sprite[] atkNE, Sprite[] atkNW,
+        float walkFps = 9f,
+        float atkFps = 13f,
+        SpriteRenderer sr = null,
+        Transform player = null,
+        PlayerInventoryStatus25D inv = null,
+        GameHUD25D gameHud = null)
+    {
+        enemyName = displayName;
+        attackVerb = verb;
+        isBoss = boss;
+        maxHp = Mathf.Max(1, hp);
+        _hp = maxHp;
+        attackDamage = Mathf.Max(1, damage);
+        expReward = Mathf.Max(0, exp);
+        goldReward = Mathf.Max(0, gold);
+        moveSpeed = speed;
+        patrolRadius = patrolRad;
+        aggroRadius = aggroRad;
+        leashRadius = leashRad;
+        biteRadius = hitRad;
+        biteCooldown = hitCooldown;
+        respawnSeconds = respawnMin;
+        respawnMaxSeconds = respawnMax;
+
+        framesSE = walkSE; framesSW = walkSW; framesNE = walkNE; framesNW = walkNW;
+        attackSE = atkSE; attackSW = atkSW; attackNE = atkNE; attackNW = atkNW;
+        fps = walkFps;
+        attackFps = atkFps;
+
+        if (sr != null) spriteRenderer = sr;
+        if (player != null) playerTransform = player;
+        if (inv != null) inventory = inv;
+        if (gameHud != null) hud = gameHud;
+
+        _homePos = new Vector2(transform.localPosition.x, transform.localPosition.y);
+        _patrolTarget = _homePos;
+        if (spriteRenderer != null && framesSW != null && framesSW.Length > 0)
+        {
+            spriteRenderer.sprite = framesSW[0];
+        }
+        UpdateDepthSort();
+    }
+
     public void TakeExternalDamage(int dmg, Vector2 knockDir, string attackerName = "Đồng hành", bool grantReward = true)
     {
         if (_dead) return;
         _hp -= Mathf.Max(1, dmg);
         _hitFlashTimer = 0.16f;
+        GameAudioManager25D.PlayHit(false);
         if (knockDir.sqrMagnitude > 0.0001f)
         {
             Vector2 knock = knockDir.normalized * 0.24f;
@@ -198,6 +264,7 @@ public class WolfEnemy25D : MonoBehaviour
                         }
                         if (inventory != null)
                         {
+                            GameAudioManager25D.PlayEnemyAttack();
                             int dmg = inventory.TakeDamage(attackDamage);
                             string tag = inventory.FormatIncomingHitTag();
                             if (hud != null) hud.ShowToast($"{enemyName} {attackVerb} bạn (-{dmg} HP){tag}!");
@@ -268,6 +335,7 @@ public class WolfEnemy25D : MonoBehaviour
         int dmg = isMeleeHit ? atk + 4 : atk;
         _hp -= dmg;
         _hitFlashTimer = 0.16f;
+        GameAudioManager25D.PlayHit(isMeleeHit);
 
         // Small knockback away from player
         Vector2 knock = -toPlayer.normalized * 0.28f;

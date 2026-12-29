@@ -173,6 +173,11 @@ MAP_SPECS = {
         'FantasiaGarden/garden_grass_00.png', 'FantasiaGarden/garden_path_00.png',
         [('FantasiaCity/city_wall_tower.png', 0.74, 0.40, 82), ('FantasiaGarden/garden_tree_oak.png', 0.26, 0.46, 78), ('FantasiaGarden/garden_lantern.png', 0.52, 0.66, 48)],
     ),
+    'FantasiaCentaurVillageRoot': (
+        '64×64', 'Assets/Resources/FantasiaCentaur', (110, 166, 80), (206, 178, 134),
+        'FantasiaCentaur/centaur_grass_00.png', 'FantasiaCentaur/centaur_path_00.png',
+        [('FantasiaCentaur/centaur_chief_hall.png', 0.44, 0.36, 92), ('FantasiaCentaur/centaur_yurt_00.png', 0.75, 0.56, 68), ('FantasiaCentaur/centaur_totem_00.png', 0.22, 0.56, 66), ('FantasiaCentaur/centaur_campfire_00.png', 0.50, 0.66, 46)],
+    ),
     'FantasiaJapanRoot': (
         '56×56', 'Assets/Sprites/FantasiaJapan', (216, 174, 194), (246, 224, 228),
         'FantasiaJapan/japan_ground_00.png', 'FantasiaJapan/japan_path_00.png',

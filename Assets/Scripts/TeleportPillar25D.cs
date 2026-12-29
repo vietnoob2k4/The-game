@@ -436,6 +436,7 @@ public class TeleportPillar25D : MonoBehaviour
         FantasiaIceCityMap25D iceCityMap = FindAnyObjectByType<FantasiaIceCityMap25D>(FindObjectsInactive.Include);
         FantasiaBrutalCityMap25D brutalCityMap = FindAnyObjectByType<FantasiaBrutalCityMap25D>(FindObjectsInactive.Include);
         FantasiaGrandPlainsMap25D grandPlainsMap = FindAnyObjectByType<FantasiaGrandPlainsMap25D>(FindObjectsInactive.Include);
+        FantasiaCentaurVillageMap25D centaurMap = FindAnyObjectByType<FantasiaCentaurVillageMap25D>(FindObjectsInactive.Include);
         FantasiaBeachMap25D beachMap = FindAnyObjectByType<FantasiaBeachMap25D>(FindObjectsInactive.Include);
         FantasiaChinaMap25D chinaMap = FindAnyObjectByType<FantasiaChinaMap25D>(FindObjectsInactive.Include);
         FantasiaDesertMap25D desertMap = FindAnyObjectByType<FantasiaDesertMap25D>(FindObjectsInactive.Include);
@@ -488,6 +489,7 @@ public class TeleportPillar25D : MonoBehaviour
         if (iceCityMap != null)       AddBuiltIn("TP_Fantasia_IceCity",       "Thành Phố Băng Giá",        "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaIceCity,       iceCityMap.GridToLocal(33.6f, 60.5f));
         if (brutalCityMap != null)    AddBuiltIn("TP_Fantasia_BrutalCity",    "Thành Phố Bê Tông",         "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaBrutalCity,    brutalCityMap.SpawnLocalPosition);
         if (grandPlainsMap != null)   AddBuiltIn("TP_Fantasia_GrandPlains",   "Đại Đồng Bằng Fantasia",    "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaGrandPlains,   grandPlainsMap.SpawnLocalPosition);
+        if (centaurMap != null)       AddBuiltIn("TP_Fantasia_CentaurVillage","Làng Nhân Mã",              "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaCentaurVillage, centaurMap.GridToLocal(27.5f, 32.5f));
         if (beachMap != null)         AddBuiltIn("TP_Fantasia_Beach",         "Bãi Biển Thiên Đường",      "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaBeach,         beachMap.GridToLocal(35.6f, 62.5f));
         if (chinaMap != null)         AddBuiltIn("TP_Fantasia_China",         "Trung Nguyên Cổ Đại",       "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaChina,         chinaMap.GridToLocal(37.6f, 67.5f));
         if (desertMap != null)        AddBuiltIn("TP_Fantasia_Desert",        "Sa Mạc Hoàng Kim",          "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaDesert,        desertMap.GridToLocal(16.8f, 42.0f));

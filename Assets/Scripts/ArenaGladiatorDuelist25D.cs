@@ -64,12 +64,14 @@ public class ArenaGladiatorDuelist25D : MonoBehaviour
     public int MaxHp => _maxHp;
     public bool IsActiveDuel => _active && _hp > 0;
     public SpriteRenderer SpriteRenderer => _sr;
+    public static event Action<string, string> OnAnyArenaVictory;
 
     public bool TakeSkillDamage(int dmg, Vector2 knockDir, string skillLabel)
     {
         if (!_active || _hp <= 0) return false;
         _hp = Mathf.Max(0, _hp - Mathf.Max(1, dmg));
         _hitFlashTimer = 0.16f;
+        GameAudioManager25D.PlayHit(true);
         if (knockDir.sqrMagnitude > 0.0001f)
         {
             transform.localPosition = new Vector3(
@@ -207,6 +209,7 @@ public class ArenaGladiatorDuelist25D : MonoBehaviour
                 );
                 if (hitDist <= _attackRange * 1.40f && _inventory != null && !_inventory.IsDead)
                 {
+                    GameAudioManager25D.PlayEnemyAttack();
                     int dmg = _inventory.TakeDamage(_attackDamage);
                     if (_hud != null) _hud.ShowToast($"{_fighterName} tấn công (-{dmg} HP){_inventory.FormatIncomingHitTag()}!");
                 }
@@ -280,6 +283,7 @@ public class ArenaGladiatorDuelist25D : MonoBehaviour
         int dmg = isMeleeHit ? atk + 4 : atk;
         _hp = Mathf.Max(0, _hp - dmg);
         _hitFlashTimer = 0.16f;
+        GameAudioManager25D.PlayHit(isMeleeHit);
 
         if (toPlayer.sqrMagnitude > 0.0001f)
         {
@@ -312,7 +316,9 @@ public class ArenaGladiatorDuelist25D : MonoBehaviour
         {
             if (won)
             {
+                GameAudioManager25D.PlayQuestProgress();
                 _hud.ShowToast($"Chiến thắng {_fighterName} trên võ đài!");
+                OnAnyArenaVictory?.Invoke(_fighterId, _fighterName);
             }
             else
             {

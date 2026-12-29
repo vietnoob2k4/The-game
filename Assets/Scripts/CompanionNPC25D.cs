@@ -207,6 +207,50 @@ public class CompanionNPC25D : MonoBehaviour
         ApplyWalkFrame(0);
         UpdateDepthSort();
     }
+
+    public void ConfigureCombatCompanion(
+        string displayName, string prompt,
+        Sprite[] wSE, Sprite[] wSW, Sprite[] wNE, Sprite[] wNW,
+        Sprite[] aSE, Sprite[] aSW, Sprite[] aNE, Sprite[] aNW,
+        Transform playerTf, PlayerInventoryStatus25D inv, GameHUD25D gameHud,
+        int customAttackDamage = 20, float customMoveSpeed = 2.10f,
+        float customAttackRange = 1.15f, float customAttackCooldown = 1.05f,
+        string customRecruitMsg = null, string[] customDialogue = null)
+    {
+        npcName = displayName;
+        promptLabel = prompt;
+        walkSE = wSE; walkSW = wSW; walkNE = wNE; walkNW = wNW;
+        attackSE = aSE; attackSW = aSW; attackNE = aNE; attackNW = aNW;
+        playerTransform = playerTf;
+        inventory = inv;
+        hud = gameHud;
+        isHealerOnly = false;
+        attackDamage = customAttackDamage;
+        combatSearchRadius = 4.5f;
+        attackRange = customAttackRange;
+        attackCooldown = customAttackCooldown;
+        followDistance = 0.88f;
+        moveSpeed = customMoveSpeed;
+        walkFps = 9.5f;
+        attackFps = 13.5f;
+        interactRadius = 1.25f;
+        fightBeforeRecruit = false;
+        requireDuelToRecruit = false;
+        recruitMessage = !string.IsNullOrEmpty(customRecruitMsg)
+            ? customRecruitMsg
+            : "Vinh hạnh của ta! Thanh kiếm và tấm khiên bạch kim này sẽ sát cánh bảo vệ ngươi trên mọi nẻo đường Fantasia!";
+        dialogueLines = (customDialogue != null && customDialogue.Length > 0)
+            ? customDialogue
+            : new[]
+            {
+                $"{displayName}: Chào lữ khách! Ta là hiệp sĩ tự do đang rèn luyện kiếm khiên tại Đấu trường Hoàng gia.",
+                $"{displayName}: Nếu ngươi cần một người đồng hành vững chắc ở tiền tuyến, cứ lên tiếng mời ta nhé!"
+            };
+        if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
+        _facing = 1;
+        ApplyWalkFrame(0);
+        UpdateDepthSort();
+    }
     public Sprite GetPortraitSprite()
     {
         if (walkSE != null && walkSE.Length > 0 && walkSE[0] != null) return walkSE[0];

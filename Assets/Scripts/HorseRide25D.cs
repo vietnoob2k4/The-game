@@ -325,6 +325,7 @@ public class HorseRide25D : MonoBehaviour
 
         ApplyHorseAndRiderVisual(false);
         UpdateDepthSort();
+        GameAudioManager25D.PlayVehicleMount();
         if (hud != null)
         {
             hud.ShowToast(trial
@@ -338,6 +339,7 @@ public class HorseRide25D : MonoBehaviour
         if (!_isRiding || playerTransform == null || playerMover == null) return;
         _isRiding = false;
         _isTrialRide = false;
+        GameAudioManager25D.PlayVehicleMount();
 
         Vector2[] offsets =
         {

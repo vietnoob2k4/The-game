@@ -303,6 +303,7 @@ public class SailboatRide25D : MonoBehaviour
         playerMover.SetSailingMode(true, sailSpeed, beachMap);
         ApplyBoatSprite();
         UpdateDepthSort();
+        GameAudioManager25D.PlayVehicleMount();
 
         if (hud != null) hud.ShowToast("Đang giương buồm ra khơi! Lái lại gần cầu gỗ / bờ cát để cập bến.", 3.0f);
     }
@@ -326,6 +327,7 @@ public class SailboatRide25D : MonoBehaviour
         }
         playerMover.SetSailingMode(false, 2.6f, null);
         playerMover.UpdatePlaneDepthSort();
+        GameAudioManager25D.PlayVehicleMount();
 
         ApplyBoatSprite();
         UpdateDepthSort();

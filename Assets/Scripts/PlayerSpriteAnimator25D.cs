@@ -482,6 +482,7 @@ public class PlayerSpriteAnimator25D : MonoBehaviour
             _hasScalePulse = true;
         }
         ApplyCurrentFrame();
+        GameAudioManager25D.PlayPunchSwing();
     }
 
     public void PlayMelee()
@@ -501,6 +502,7 @@ public class PlayerSpriteAnimator25D : MonoBehaviour
             _hasScalePulse = true;
         }
         ApplyCurrentFrame();
+        GameAudioManager25D.PlayMeleeSwing();
     }
 
     public void UpdateAnimation(Vector2 screenInput, float deltaTime)

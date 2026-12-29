@@ -42,6 +42,7 @@ public class PlayerMover25D : MonoBehaviour
     [SerializeField] private FantasiaForestMap25D fantasiaForestTileMap;
     [SerializeField] private FantasiaCityMap25D fantasiaCityTileMap;
     [SerializeField] private FantasiaGrandPlainsMap25D grandPlainsTileMap;
+    [SerializeField] private FantasiaCentaurVillageMap25D centaurVillageTileMap;
     [SerializeField] private FantasiaArenaMap25D fantasiaArenaTileMap;
     [SerializeField] private FantasiaArenaKeepMap25D arenaKeepTileMap;
     [SerializeField] private FantasiaArenaBasementMap25D arenaBasementTileMap;
@@ -194,7 +195,7 @@ public class PlayerMover25D : MonoBehaviour
             castleTileMap, japanTileMap, mikoShrineTileMap, ninjaTileMap, skeletonTileMap,
             iceForestTileMap, iceCityTileMap, brutalCityTileMap, beachTileMap, chinaTileMap,
             desertTileMap, amazonTileMap, minotaurCaveTileMap, reserveVaultTileMap, caveTileMap,
-            demonRealmTileMap, fantasiaCityTileMap, grandPlainsTileMap, fantasiaArenaTileMap, arenaKeepTileMap,
+            demonRealmTileMap, fantasiaCityTileMap, grandPlainsTileMap, centaurVillageTileMap, fantasiaArenaTileMap, arenaKeepTileMap,
             arenaBasementTileMap, prisonTileMap, prisonBasementTileMap, vanXuanTileMap, dragonCaveTileMap, gardenTileMap,
         };
         _activeWalkableMap = null;
@@ -250,6 +251,7 @@ public class PlayerMover25D : MonoBehaviour
     }
     public void SetFantasiaCityTileMap(FantasiaCityMap25D tileMap) => AssignMap(ref fantasiaCityTileMap, tileMap);
     public void SetGrandPlainsTileMap(FantasiaGrandPlainsMap25D tileMap) => AssignMap(ref grandPlainsTileMap, tileMap);
+    public void SetCentaurVillageTileMap(FantasiaCentaurVillageMap25D tileMap) => AssignMap(ref centaurVillageTileMap, tileMap);
     public void SetFantasiaArenaTileMap(FantasiaArenaMap25D tileMap) => AssignMap(ref fantasiaArenaTileMap, tileMap);
     public void SetArenaKeepTileMap(FantasiaArenaKeepMap25D tileMap) => AssignMap(ref arenaKeepTileMap, tileMap);
     public void SetArenaBasementTileMap(FantasiaArenaBasementMap25D tileMap) => AssignMap(ref arenaBasementTileMap, tileMap);

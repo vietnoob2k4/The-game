@@ -744,6 +744,7 @@ public class FantasiaGardenMap25D : MonoBehaviour, IWalkableMap25D
         ps.elapsed = 0f;
         ps.watered = false;
         CropDef def = GetCropDef(kind);
+        GameAudioManager25D.PlayGardenPlant();
         if (_hud != null) _hud.ShowToast($"Đã gieo {def.displayName}! Tưới nước để lớn nhanh gấp đôi.");
         CloseModals();
         SyncPlotVisuals();
@@ -755,6 +756,7 @@ public class FantasiaGardenMap25D : MonoBehaviour, IWalkableMap25D
         PlotState ps = s_state.plots[plotIdx];
         ps.watered = true;
         CropDef def = GetCropDef((CropKind)ps.cropKind);
+        GameAudioManager25D.PlayGardenWater();
         if (_hud != null) _hud.ShowToast($"Đã tưới nước cho {def.displayName}! (Tốc độ lớn x2)");
         SyncPlotVisuals();
     }

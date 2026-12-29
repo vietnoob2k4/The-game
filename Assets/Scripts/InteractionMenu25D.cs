@@ -132,6 +132,7 @@ public class InteractionMenu25D : MonoBehaviour
         if (_lastTriggerFrame == frame) return;
         _selectedIndex = Mathf.Clamp(_selectedIndex, 0, _entries.Count - 1);
         _lastTriggerFrame = frame;
+        GameAudioManager25D.PlayUiClick();
         Action act = _entries[_selectedIndex].onActivate;
         act?.Invoke();
     }

@@ -364,6 +364,7 @@ public class DayNightSystem25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.FantasiaMinotaurCave: return "FantasiaMinotaurCaveRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaReserveVault: return "FantasiaReserveVaultRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaGrandPlains: return "FantasiaGrandPlainsRoot";
+            case ZoneTransitionManager25D.ActiveZone.FantasiaCentaurVillage: return "FantasiaCentaurVillageRoot";
             default: return null;
         }
     }

@@ -82,6 +82,7 @@ public class QuestNavigation25D : MonoBehaviour
         (ZoneTransitionManager25D.ActiveZone.FantasiaCity, ZoneTransitionManager25D.ActiveZone.FantasiaPrison),
         (ZoneTransitionManager25D.ActiveZone.FantasiaCity, ZoneTransitionManager25D.ActiveZone.FantasiaArena),
         (ZoneTransitionManager25D.ActiveZone.FantasiaCity, ZoneTransitionManager25D.ActiveZone.FantasiaGrandPlains),
+        (ZoneTransitionManager25D.ActiveZone.FantasiaGrandPlains, ZoneTransitionManager25D.ActiveZone.FantasiaCentaurVillage),
         (ZoneTransitionManager25D.ActiveZone.FantasiaArena, ZoneTransitionManager25D.ActiveZone.FantasiaArenaKeep),
         (ZoneTransitionManager25D.ActiveZone.FantasiaArenaKeep, ZoneTransitionManager25D.ActiveZone.FantasiaArenaBasement),
         (ZoneTransitionManager25D.ActiveZone.FantasiaArena, ZoneTransitionManager25D.ActiveZone.FantasiaDesert),

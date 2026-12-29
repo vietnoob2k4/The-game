@@ -106,6 +106,7 @@ public class StoryQuestManager25D : MonoBehaviour
 
     public IReadOnlyList<QuestDef> AllQuests => _catalog;
     public bool IsLogOpen => _logOpen;
+    public bool IsBannerVisible => _bannerTimer > 0f;
     public string TrackedQuestId => _trackedQuestId;
     public bool IsChapter1Completed => IsQuestCompleted(QuestIdChapter1);
 

@@ -462,6 +462,7 @@ public class FriendshipSystem25D : MonoBehaviour
         FriendRecord f = FindFriend(npcId);
         if (f == null) return;
         f.affection = Mathf.Clamp(f.affection + amount, 0, 100);
+        if (amount > 0) GameAudioManager25D.PlayFriendHeart();
         OnAnyAffectionChanged?.Invoke(npcId, f.affection);
     }
 

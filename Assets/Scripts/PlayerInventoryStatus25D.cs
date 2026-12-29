@@ -103,14 +103,24 @@ public class PlayerInventoryStatus25D : MonoBehaviour
     private float _skillAttackMult = 1f;
     private bool _skillInvulnerable;
 
+    // Equippable achievement title passive bonuses
+    private int _titleAtkBonus;
+    private int _titleDefBonus;
+    private int _titleMaxHpBonus;
+    private int _titleMaxMpBonus;
+    private int _titleBlockBonus;
+    private int _titleCritBonus;
+    private int _titleDodgeBonus;
+    private int _titleSpeedBonus;
+
     public string CharacterName => characterName;
     public int Level => level;
     public int Exp => exp;
     public int ExpToNext => expToNext;
     public int Hp => hp;
-    public int MaxHp => maxHp + allocatedHp * HpPerStatPoint + SumEquippedStat(it => it.maxHpBonus);
+    public int MaxHp => maxHp + allocatedHp * HpPerStatPoint + SumEquippedStat(it => it.maxHpBonus) + _titleMaxHpBonus;
     public int Mp => mp;
-    public int MaxMp => maxMp + allocatedMp * MpPerStatPoint + SumEquippedStat(it => it.maxMpBonus);
+    public int MaxMp => maxMp + allocatedMp * MpPerStatPoint + SumEquippedStat(it => it.maxMpBonus) + _titleMaxMpBonus;
     public int StatPoints => statPoints;
     public int AllocatedAtk => allocatedAtk;
     public int AllocatedHp => allocatedHp;
@@ -229,12 +239,26 @@ public class PlayerInventoryStatus25D : MonoBehaviour
                item.id == equippedAccessoryId;
     }
 
-    public int TotalAttack => Mathf.RoundToInt((baseAttack + allocatedAtk * AtkPerStatPoint + SumEquippedStat(it => it.attackBonus)) * Mathf.Max(0.5f, _skillAttackMult));
-    public int TotalDefense => baseDefense + SumEquippedStat(it => it.defenseBonus);
-    public int TotalBlockChance => Mathf.Clamp(SumEquippedStat(it => it.blockChanceBonus) + Mathf.RoundToInt(_skillBlockBonus), 0, 85);
-    public int TotalCritChance => Mathf.Clamp(5 + allocatedDex * CritPerDexPoint + SumEquippedStat(it => it.critChanceBonus), 0, 80);
-    public int TotalDodgeChance => Mathf.Clamp(allocatedDex * DodgePerDexPoint, 0, 60);
-    public float MoveSpeedMultiplier => 1f + Mathf.Clamp(SumEquippedStat(it => it.moveSpeedBonus), 0, 60) / 100f;
+    public int TotalAttack => Mathf.RoundToInt((baseAttack + allocatedAtk * AtkPerStatPoint + SumEquippedStat(it => it.attackBonus) + _titleAtkBonus) * Mathf.Max(0.5f, _skillAttackMult));
+    public int TotalDefense => baseDefense + SumEquippedStat(it => it.defenseBonus) + _titleDefBonus;
+    public int TotalBlockChance => Mathf.Clamp(SumEquippedStat(it => it.blockChanceBonus) + _titleBlockBonus + Mathf.RoundToInt(_skillBlockBonus), 0, 85);
+    public int TotalCritChance => Mathf.Clamp(5 + allocatedDex * CritPerDexPoint + SumEquippedStat(it => it.critChanceBonus) + _titleCritBonus, 0, 80);
+    public int TotalDodgeChance => Mathf.Clamp(allocatedDex * DodgePerDexPoint + _titleDodgeBonus, 0, 60);
+    public float MoveSpeedMultiplier => 1f + Mathf.Clamp(SumEquippedStat(it => it.moveSpeedBonus) + _titleSpeedBonus, 0, 60) / 100f;
+
+    public void SetTitleBonuses(int atk, int def, int maxHpBonus, int maxMpBonus, int blockPct, int critPct, int dodgePct, int speedPct)
+    {
+        _titleAtkBonus = Mathf.Max(0, atk);
+        _titleDefBonus = Mathf.Max(0, def);
+        _titleMaxHpBonus = Mathf.Max(0, maxHpBonus);
+        _titleMaxMpBonus = Mathf.Max(0, maxMpBonus);
+        _titleBlockBonus = Mathf.Max(0, blockPct);
+        _titleCritBonus = Mathf.Max(0, critPct);
+        _titleDodgeBonus = Mathf.Max(0, dodgePct);
+        _titleSpeedBonus = Mathf.Max(0, speedPct);
+        hp = Mathf.Clamp(hp, 1, MaxHp);
+        mp = Mathf.Clamp(mp, 0, MaxMp);
+    }
 
     public string FormatIncomingHitTag()
     {
@@ -396,6 +420,7 @@ public class PlayerInventoryStatus25D : MonoBehaviour
     {
         if (amount < 0 || money < amount) return false;
         money -= amount;
+        if (amount > 0) GameAudioManager25D.PlayCoin();
         return true;
     }
 
@@ -408,6 +433,7 @@ public class PlayerInventoryStatus25D : MonoBehaviour
     {
         if (amount < 0 || fantasiaGold < amount) return false;
         fantasiaGold -= amount;
+        if (amount > 0) GameAudioManager25D.PlayCoin();
         return true;
     }
 
@@ -450,12 +476,14 @@ public class PlayerInventoryStatus25D : MonoBehaviour
         if (_skillInvulnerable)
         {
             LastDamageBlocked = true;
+            GameAudioManager25D.PlayShieldBlock();
             return 0;
         }
         int dodgePct = TotalDodgeChance;
         if (dodgePct > 0 && UnityEngine.Random.Range(0, 100) < dodgePct)
         {
             LastDamageDodged = true;
+            GameAudioManager25D.PlayDodge();
             return 0;
         }
         float afterDef = Mathf.Max(1, rawDamage - TotalDefense);
@@ -471,6 +499,8 @@ public class PlayerInventoryStatus25D : MonoBehaviour
         }
         int dmg = Mathf.Max(1, Mathf.RoundToInt(afterDef));
         hp = Mathf.Clamp(hp - dmg, 0, MaxHp);
+        if (LastDamageBlocked) GameAudioManager25D.PlayShieldBlock();
+        else GameAudioManager25D.PlayPlayerHurt();
         if (hp <= 0)
         {
             OnPlayerDied?.Invoke();
@@ -820,6 +850,9 @@ public class PlayerInventoryStatus25D : MonoBehaviour
         if (item.category == ItemCategory.Consumable)
         {
             RestoreVitals(item.healHp, item.restoreStamina, item.restoreHunger);
+            bool isDrink = item.id != null && (item.id.Contains("potion") || item.id.Contains("coffee") || item.id.Contains("water") || item.id.Contains("drink") || item.id.Contains("dew") || item.id.Contains("cocktail"));
+            if (isDrink) GameAudioManager25D.PlayDrinkPotion();
+            else GameAudioManager25D.PlayEatFood();
             item.quantity--;
             string msg = $"Đã dùng: {item.displayName}";
             if (item.quantity <= 0)
@@ -1088,6 +1121,14 @@ public class PlayerInventoryStatus25D : MonoBehaviour
         _skillBlockBonus = 0f;
         _skillAttackMult = 1f;
         _skillInvulnerable = false;
+        _titleAtkBonus = 0;
+        _titleDefBonus = 0;
+        _titleMaxHpBonus = 0;
+        _titleMaxMpBonus = 0;
+        _titleBlockBonus = 0;
+        _titleCritBonus = 0;
+        _titleDodgeBonus = 0;
+        _titleSpeedBonus = 0;
         OnWeaponChanged?.Invoke("");
         OnArmorOutfitChanged?.Invoke("");
         OnShieldChanged?.Invoke("");
