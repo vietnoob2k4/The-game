@@ -431,15 +431,19 @@ public class AmazonCentaurGuardNPC25D : MonoBehaviour
         Camera cam = Camera.main;
         if (cam == null) return;
 
+        Matrix4x4 prevMatrix = ResponsiveGUI25D.Begin(out float vw, out float vh);
         Vector3 worldTop = transform.position + transform.up * 1.15f;
-        Vector3 screen = cam.WorldToScreenPoint(worldTop);
-        if (screen.z <= 0f) return;
+        if (!ResponsiveGUI25D.WorldToVirtual(cam, worldTop, vw, vh, out Vector2 vPos))
+        {
+            ResponsiveGUI25D.End(prevMatrix);
+            return;
+        }
 
         string tag = _inCombat ? "! BẢO VỆ CỔNG !" : "! NGUY HIỂM !";
         float bw = _inCombat ? 126f : 104f;
         float bh = 22f;
-        float sx = screen.x - bw * 0.5f;
-        float sy = Screen.height - screen.y - 24f;
+        float sx = vPos.x - bw * 0.5f;
+        float sy = vPos.y - 24f;
 
         GUI.DrawTexture(new Rect(sx - 1f, sy - 1f, bw + 2f, bh + 2f), _badgeBorderTex);
         GUI.DrawTexture(new Rect(sx, sy, bw, bh), _badgeBgTex);
@@ -452,6 +456,7 @@ public class AmazonCentaurGuardNPC25D : MonoBehaviour
             normal = { textColor = new Color(1.0f, 0.94f, 0.72f) }
         };
         GUI.Label(new Rect(sx, sy, bw, bh), tag, st);
+        ResponsiveGUI25D.End(prevMatrix);
     }
 
     private static Texture2D MakeTex(Color c)

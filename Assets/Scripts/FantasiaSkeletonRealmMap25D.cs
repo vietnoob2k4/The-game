@@ -42,11 +42,14 @@ public class FantasiaSkeletonRealmMap25D : MonoBehaviour, IWalkableMap25D
     [SerializeField] private Sprite gravestoneSprite;
 
     [Header("Key Coordinates")]
-    [SerializeField] private Vector2 entryGateGrid = new Vector2(44f, 79.5f);
-    [SerializeField] private Vector2 spawnGrid = new Vector2(44f, 75.0f);
+    [SerializeField] private Vector2 entryGateGrid = new Vector2(78.5f, 35.0f);
+    [SerializeField] private Vector2 spawnGrid = new Vector2(74.5f, 35.0f);
     [SerializeField] private Vector2 citadelGrid = new Vector2(44f, 14.0f);
 
     private const string GeneratedContainerName = "GeneratedSkeletonRealm";
+    private const string LayoutVersionMarker = "__SyncGate_v1";
+    private static readonly Vector2 SyncedEntryGateGrid = new Vector2(78.5f, 35.0f);
+    private static readonly Vector2 SyncedSpawnGrid = new Vector2(74.5f, 35.0f);
     private Transform _cachedExitGate;
     private readonly List<Rect> _blockedRects = new List<Rect>();
     private bool _boundsBuilt;
@@ -68,9 +71,18 @@ public class FantasiaSkeletonRealmMap25D : MonoBehaviour, IWalkableMap25D
         }
     }
 
+    private void SyncGateCoordinates()
+    {
+        // Enforce compass-synced East return gate (opposite FantasiaForest West exit gate)
+        entryGateGrid = SyncedEntryGateGrid;
+        spawnGrid = SyncedSpawnGrid;
+    }
+
     private void EnsureGenerated()
     {
-        if (transform.Find(GeneratedContainerName) == null)
+        SyncGateCoordinates();
+        Transform gen = transform.Find(GeneratedContainerName);
+        if (gen == null || gen.Find(LayoutVersionMarker) == null)
         {
             BuildRealm();
         }
@@ -99,6 +111,7 @@ public class FantasiaSkeletonRealmMap25D : MonoBehaviour, IWalkableMap25D
 
     public void BuildRealm()
     {
+        SyncGateCoordinates();
         Transform existing = transform.Find(GeneratedContainerName);
         if (existing != null)
         {
@@ -114,6 +127,7 @@ public class FantasiaSkeletonRealmMap25D : MonoBehaviour, IWalkableMap25D
 
         GameObject root = new GameObject(GeneratedContainerName);
         root.transform.SetParent(transform, false);
+        new GameObject(LayoutVersionMarker).transform.SetParent(root.transform, false);
         Transform terrain = new GameObject("Terrain").transform; terrain.SetParent(root.transform, false);
         Transform props = new GameObject("StructuresAndFlora").transform; props.SetParent(root.transform, false);
 
@@ -144,7 +158,7 @@ public class FantasiaSkeletonRealmMap25D : MonoBehaviour, IWalkableMap25D
                 // Ancient bone-flagstone avenue network & plazas
                 bool isMainRoad = Mathf.Abs(gx - cx) <= 3 && gy >= 14 && gy <= 81;
                 bool isCrossMid = Mathf.Abs(gy - 47) <= 2 && gx >= 10 && gx <= 78;
-                bool isCrossUpper = Mathf.Abs(gy - 35) <= 1 && gx >= 14 && gx <= 74;
+                bool isCrossUpper = Mathf.Abs(gy - 35) <= 2 && gx >= 14 && gx <= 81;
                 bool isWestLane = Mathf.Abs(gx - 22) <= 1 && gy >= 18 && gy <= 56;
                 bool isEastLane = Mathf.Abs(gx - 66) <= 1 && gy >= 18 && gy <= 56;
 
@@ -152,7 +166,8 @@ public class FantasiaSkeletonRealmMap25D : MonoBehaviour, IWalkableMap25D
                 bool isCenterCourt = Mathf.Abs(gx - cx) <= 10 && gy >= 40 && gy <= 54;
                 bool isWestCemetery = gx >= 10 && gx <= 28 && gy >= 37 && gy <= 56;
                 bool isEastGarrison = gx >= 60 && gx <= 78 && gy >= 37 && gy <= 56;
-                bool isEntryYard = Mathf.Abs(gx - cx) <= 7 && gy >= 70 && gy <= 81;
+                bool isEntryYard = (Mathf.Abs(gx - cx) <= 7 && gy >= 70 && gy <= 81) ||
+                                   (gx >= 74 && gx <= 82 && gy >= 32 && gy <= 38);
 
                 Sprite tile;
                 if (isWater)
@@ -176,10 +191,13 @@ public class FantasiaSkeletonRealmMap25D : MonoBehaviour, IWalkableMap25D
             }
         }
 
-        // 2. Monumental South Crypt Exit Gate (returns to Goblin Camp NW!)
+        // 2. Monumental East Crypt Exit Gate (flipped to face SE/NW across upper crossroad back to Goblin Camp W!)
         if (gateSprite != null)
         {
-            GameObject gateGo = CreateSprite("Skeleton_Exit_Gate", props, gateSprite, GridToLocal(entryGateGrid.x, entryGateGrid.y), 1.18f, 0);
+            Vector2 gPos = GridToLocal(entryGateGrid.x, entryGateGrid.y);
+            GameObject gateGo = CreateSprite("Skeleton_Exit_Gate", props, gateSprite, gPos, 1.18f, -Mathf.RoundToInt(gPos.y * sortScale));
+            if (gateGo != null && gateGo.TryGetComponent(out SpriteRenderer gateSr))
+                gateSr.flipX = true;
             GateArchSplit25D.Apply(gateGo, sortScale);
         }
 
@@ -254,7 +272,7 @@ public class FantasiaSkeletonRealmMap25D : MonoBehaviour, IWalkableMap25D
                 new Vector2(36f, 42f), new Vector2(52f, 42f), new Vector2(36f, 52f), new Vector2(52f, 52f),
                 new Vector2(34f, 67f), new Vector2(54f, 67f), new Vector2(34f, 76f), new Vector2(54f, 76f),
                 new Vector2(24f, 19f), new Vector2(64f, 19f), new Vector2(30f, 22f), new Vector2(58f, 22f),
-                new Vector2(15f, 34f), new Vector2(27f, 34f), new Vector2(61f, 34f), new Vector2(73f, 34f),
+                new Vector2(15f, 34f), new Vector2(27f, 34f), new Vector2(61f, 34f), new Vector2(73f, 31.5f),
                 new Vector2(12f, 55f), new Vector2(25f, 55f), new Vector2(63f, 55f), new Vector2(76f, 55f),
             };
             graves.AddRange(scatterGraves);
@@ -276,7 +294,8 @@ public class FantasiaSkeletonRealmMap25D : MonoBehaviour, IWalkableMap25D
                     bool isRiver = (gy >= 60 && gy <= 65) || (gy >= 25 && gy <= 30);
                     bool onRoad = (Mathf.Abs(gx - cx) <= 5 && gy >= 10 && gy <= 82) ||
                                   (Mathf.Abs(gy - 47) <= 4 && gx >= 8 && gx <= 80) ||
-                                  (Mathf.Abs(gy - 35) <= 3 && gx >= 12 && gx <= 76) ||
+                                  (Mathf.Abs(gy - 35) <= 3 && gx >= 12 && gx <= 83) ||
+                                  (gx >= 72 && gx <= 84 && gy >= 31 && gy <= 39) ||
                                   (Mathf.Abs(gx - 22) <= 3 && gy >= 16 && gy <= 58) ||
                                   (Mathf.Abs(gx - 66) <= 3 && gy >= 16 && gy <= 58);
                     bool inDistrict = (Mathf.Abs(gx - cx) <= 15 && gy >= 6 && gy <= 25) ||
@@ -326,7 +345,7 @@ public class FantasiaSkeletonRealmMap25D : MonoBehaviour, IWalkableMap25D
             new Vector2(30f, 71f), new Vector2(58f, 71f),
         };
         for (int i = 0; i < tombs.Length; i++)
-            _blockedRects.Add(new Rect(tombs[i].x - 1.9f, tombs[i].y - 1.5f, 3.8f, 2.7f));
+            _blockedRects.Add(new Rect(tombs[i].x - 2.05f, tombs[i].y - 2.05f, 2.55f, 3.00f));
         _boundsBuilt = true;
     }
 

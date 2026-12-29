@@ -20,11 +20,39 @@ public class GameTitleMenu25D : MonoBehaviour
         Pause,
         SaveBrowser,
         LoadBrowser,
+        Archive,
         Settings,
         ConfirmNewGame,
         ConfirmReturnTitle,
         ConfirmDeleteSlot
     }
+
+    public enum TitleTheme
+    {
+        Default = 0,
+        Tet = 1,
+        Christmas = 2,
+        Halloween = 3,
+        NewYear = 4
+    }
+
+    private struct ThemeAssets
+    {
+        public string key;
+        public string label;
+        public Color swatch;
+        public Color barColor;
+        public Color diamondColor;
+        public Color ridgeTint;
+        public float starAlpha;
+        public Texture2D sky;
+        public Texture2D moon;
+        public Texture2D clouds;
+        public Texture2D midWorld;
+        public Texture2D fgFrame;
+    }
+
+    private const string ThemePrefsKey = "Fantasia_TitleTheme";
 
     private struct Ember
     {
@@ -73,9 +101,13 @@ public class GameTitleMenu25D : MonoBehaviour
     private MenuState _returnState = MenuState.Title;
     private int _selectedTitleBtn;
     private int _pendingDeleteSlot = -1;
+    private TitleTheme _activeTheme = TitleTheme.Default;
+    private bool _themePickerOpen;
+    private ThemeAssets[] _themes;
     private Ember[] _embers;
     private float _animTime;
     private float _savedTimeScale = 1f;
+    private GameArchiveUI25D _archiveUI;
 
     // Reusable textures
     private Texture2D _texObsidian;
@@ -116,6 +148,9 @@ public class GameTitleMenu25D : MonoBehaviour
     private GUIStyle _pxBtnLabelSelStyle;
     private GUIStyle _pxHintCenterStyle;
     private GUIStyle _pxHintLeftStyle;
+    private GUIStyle _themeBtnStyle;
+    private GUIStyle _themeItemStyle;
+    private GUIStyle _themeItemSelStyle;
     private GUIStyle _modalTitleStyle;
     private GUIStyle _cardTitleStyle;
     private GUIStyle _cardTextStyle;
@@ -139,6 +174,8 @@ public class GameTitleMenu25D : MonoBehaviour
         Instance = this;
         ResolveReferences();
         LoadParallaxTexturesIfNeeded();
+        LoadThemeAssets();
+        _activeTheme = (TitleTheme)Mathf.Clamp(PlayerPrefs.GetInt(ThemePrefsKey, 0), 0, 4);
         BuildTextures();
         BuildEmbers();
 
@@ -188,6 +225,8 @@ public class GameTitleMenu25D : MonoBehaviour
         DestroyTex(_texPxBarGold);
         DestroyTex(_texPxSakura);
         DestroyTex(_texPxGoldBright);
+        _archiveUI?.Dispose();
+        _archiveUI = null;
     }
 
     private void LoadParallaxTexturesIfNeeded()
@@ -211,6 +250,87 @@ public class GameTitleMenu25D : MonoBehaviour
         ConfigureRuntimeTexture(pxFarRidge, repeatU: true);
         ConfigureRuntimeTexture(pxMidWorld, repeatU: true);
         ConfigureRuntimeTexture(pxFgTrees, repeatU: true);
+    }
+
+    private void LoadThemeAssets()
+    {
+        _themes = new ThemeAssets[5];
+        _themes[0] = new ThemeAssets
+        {
+            key = "default",
+            label = "Mặc định",
+            swatch = new Color(0.38f, 0.84f, 0.94f, 1f),
+            barColor = new Color(0.957f, 0.847f, 0.525f, 0.98f),
+            diamondColor = new Color(0.38f, 0.84f, 0.94f, 1f),
+            ridgeTint = Color.white,
+            starAlpha = 1f
+        };
+        _themes[1] = CreateThemePack("tet", "Tết",
+            new Color(0.90f, 0.24f, 0.24f, 1f),
+            new Color(0.98f, 0.82f, 0.30f, 0.98f),
+            new Color(0.96f, 0.28f, 0.28f, 1f),
+            new Color(0.76f, 0.42f, 0.44f, 0.55f),
+            0.35f);
+        _themes[2] = CreateThemePack("christmas", "Giáng Sinh",
+            new Color(0.88f, 0.28f, 0.30f, 1f),
+            new Color(0.92f, 0.30f, 0.32f, 0.98f),
+            new Color(0.72f, 0.94f, 1.00f, 1f),
+            new Color(0.62f, 0.78f, 0.94f, 0.55f),
+            0.78f);
+        _themes[3] = CreateThemePack("halloween", "Halloween",
+            new Color(1.00f, 0.56f, 0.16f, 1f),
+            new Color(1.00f, 0.58f, 0.18f, 0.98f),
+            new Color(0.66f, 0.96f, 0.38f, 1f),
+            new Color(0.58f, 0.36f, 0.62f, 0.60f),
+            0.48f);
+        _themes[4] = CreateThemePack("newyear", "Năm Mới",
+            new Color(1.00f, 0.88f, 0.36f, 1f),
+            new Color(1.00f, 0.88f, 0.38f, 0.98f),
+            new Color(0.36f, 0.88f, 1.00f, 1f),
+            new Color(0.58f, 0.66f, 0.92f, 0.42f),
+            0.95f);
+    }
+
+    private static ThemeAssets CreateThemePack(string key, string label, Color swatch, Color bar, Color diamond, Color ridgeTint, float starAlpha)
+    {
+        string p = $"TitlePixel/Themes/{key}/";
+        ThemeAssets t = new ThemeAssets
+        {
+            key = key,
+            label = label,
+            swatch = swatch,
+            barColor = bar,
+            diamondColor = diamond,
+            ridgeTint = ridgeTint,
+            starAlpha = starAlpha,
+            sky = Resources.Load<Texture2D>(p + "sky"),
+            moon = Resources.Load<Texture2D>(p + "moon"),
+            clouds = Resources.Load<Texture2D>(p + "clouds"),
+            midWorld = Resources.Load<Texture2D>(p + "mid_world"),
+            fgFrame = Resources.Load<Texture2D>(p + "fg_frame"),
+        };
+        ConfigureRuntimeTexture(t.sky, repeatU: false);
+        ConfigureRuntimeTexture(t.moon, repeatU: false);
+        ConfigureRuntimeTexture(t.clouds, repeatU: true);
+        ConfigureRuntimeTexture(t.midWorld, repeatU: true);
+        ConfigureRuntimeTexture(t.fgFrame, repeatU: false);
+        return t;
+    }
+
+    public void SetTitleTheme(TitleTheme theme)
+    {
+        _activeTheme = theme;
+        PlayerPrefs.SetInt(ThemePrefsKey, (int)theme);
+        PlayerPrefs.Save();
+    }
+
+    private ThemeAssets CurrentThemeAssets
+    {
+        get
+        {
+            int idx = Mathf.Clamp((int)_activeTheme, 0, (_themes != null ? _themes.Length - 1 : 0));
+            return _themes != null && _themes.Length > idx ? _themes[idx] : default;
+        }
     }
 
     private static void ConfigureRuntimeTexture(Texture2D tex, bool repeatU)
@@ -310,7 +430,7 @@ public class GameTitleMenu25D : MonoBehaviour
         if (hud != null)
         {
             hud.IsHiddenForTitle = (next == MenuState.Title) ||
-                ((next == MenuState.LoadBrowser || next == MenuState.Settings || next == MenuState.ConfirmNewGame || next == MenuState.ConfirmDeleteSlot) &&
+                ((next == MenuState.LoadBrowser || next == MenuState.Archive || next == MenuState.Settings || next == MenuState.ConfirmNewGame || next == MenuState.ConfirmDeleteSlot) &&
                  (_returnState == MenuState.Title));
         }
         if (cameraFollow != null)
@@ -352,11 +472,20 @@ public class GameTitleMenu25D : MonoBehaviour
 
         if (kb.escapeKey.wasPressedThisFrame)
         {
+            if (_state == MenuState.Title && _themePickerOpen)
+            {
+                _themePickerOpen = false;
+                return;
+            }
+            if (_state == MenuState.Archive && _archiveUI != null && _archiveUI.TryCloseMapViewer())
+            {
+                return;
+            }
             if (_state == MenuState.Pause)
             {
                 SetState(MenuState.Closed);
             }
-            else if (_state == MenuState.SaveBrowser || _state == MenuState.LoadBrowser || _state == MenuState.Settings ||
+            else if (_state == MenuState.SaveBrowser || _state == MenuState.LoadBrowser || _state == MenuState.Archive || _state == MenuState.Settings ||
                      _state == MenuState.ConfirmNewGame || _state == MenuState.ConfirmReturnTitle)
             {
                 SetState(_returnState);
@@ -370,17 +499,22 @@ public class GameTitleMenu25D : MonoBehaviour
 
         if (_state == MenuState.Title)
         {
+            if (_themePickerOpen)
+            {
+                if (kb.escapeKey.wasPressedThisFrame) { _themePickerOpen = false; }
+                return;
+            }
             bool hasSave = saveSystem != null && saveSystem.GetMostRecentSlotIndex() >= 0;
             int minIdx = hasSave ? 0 : 1;
             if (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame)
             {
                 _selectedTitleBtn--;
-                if (_selectedTitleBtn < minIdx) _selectedTitleBtn = 4;
+                if (_selectedTitleBtn < minIdx) _selectedTitleBtn = 5;
             }
             else if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame)
             {
                 _selectedTitleBtn++;
-                if (_selectedTitleBtn > 4) _selectedTitleBtn = minIdx;
+                if (_selectedTitleBtn > 5) _selectedTitleBtn = minIdx;
             }
             else if (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)
             {
@@ -420,9 +554,14 @@ public class GameTitleMenu25D : MonoBehaviour
         else if (idx == 3)
         {
             _returnState = MenuState.Title;
-            SetState(MenuState.Settings);
+            SetState(MenuState.Archive);
         }
         else if (idx == 4)
+        {
+            _returnState = MenuState.Title;
+            SetState(MenuState.Settings);
+        }
+        else if (idx == 5)
         {
             QuitGame();
         }
@@ -566,6 +705,24 @@ public class GameTitleMenu25D : MonoBehaviour
             alignment = TextAnchor.MiddleLeft,
             normal = { textColor = new Color(0.855f, 0.894f, 0.973f, 0.74f) }
         };
+        _themeBtnStyle = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = 11,
+            fontStyle = FontStyle.Bold,
+            alignment = TextAnchor.MiddleLeft,
+            normal = { textColor = new Color(0.98f, 0.94f, 0.80f, 1f) }
+        };
+        _themeItemStyle = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = 12,
+            alignment = TextAnchor.MiddleLeft,
+            normal = { textColor = new Color(0.90f, 0.92f, 0.97f, 1f) }
+        };
+        _themeItemSelStyle = new GUIStyle(_themeItemStyle)
+        {
+            fontStyle = FontStyle.Bold,
+            normal = { textColor = new Color(1.0f, 0.871f, 0.361f, 1f) }
+        };
     }
 
     private void OnGUI()
@@ -579,15 +736,19 @@ public class GameTitleMenu25D : MonoBehaviour
         Matrix4x4 prevMatrix = ResponsiveGUI25D.Begin(out float vw, out float vh);
 
         bool onTitleBackdrop = _state == MenuState.Title || (_returnState == MenuState.Title &&
-            (_state == MenuState.LoadBrowser || _state == MenuState.Settings || _state == MenuState.ConfirmNewGame || _state == MenuState.ConfirmDeleteSlot));
+            (_state == MenuState.LoadBrowser || _state == MenuState.Archive || _state == MenuState.Settings || _state == MenuState.ConfirmNewGame || _state == MenuState.ConfirmDeleteSlot));
 
-        if (onTitleBackdrop)
+        bool fullMapViewer = _state == MenuState.Archive && _archiveUI != null && _archiveUI.IsMapViewerOpen;
+        if (!fullMapViewer)
         {
-            DrawTitleBackdrop(vw, vh);
-        }
-        else
-        {
-            GUI.DrawTexture(new Rect(0f, 0f, vw, vh), _texDimOverlay);
+            if (onTitleBackdrop)
+            {
+                DrawTitleBackdrop(vw, vh);
+            }
+            else
+            {
+                GUI.DrawTexture(new Rect(0f, 0f, vw, vh), _texDimOverlay);
+            }
         }
 
         switch (_state)
@@ -603,6 +764,10 @@ public class GameTitleMenu25D : MonoBehaviour
                 break;
             case MenuState.LoadBrowser:
                 DrawSlotBrowser(vw, vh, saveMode: false);
+                break;
+            case MenuState.Archive:
+                if (_archiveUI == null) _archiveUI = new GameArchiveUI25D();
+                _archiveUI.Draw(vw, vh, saveSystem, () => SetState(_returnState));
                 break;
             case MenuState.Settings:
                 DrawSettingsModal(vw, vh);
@@ -641,12 +806,19 @@ public class GameTitleMenu25D : MonoBehaviour
     private bool HasPixelParallaxAssets =>
         pxSky != null && pxMidWorld != null && pxLogoFantasia != null && pxLogoChronicles != null;
 
+    private bool HasActiveThemeAssets()
+    {
+        if (_activeTheme == TitleTheme.Default) return false;
+        ThemeAssets t = CurrentThemeAssets;
+        return t.sky != null && t.midWorld != null;
+    }
+
     private void DrawTitleBackdrop(float vw, float vh)
     {
         if (HasPixelParallaxAssets)
         {
-            // 1. Static deep twilight sky covering full screen
-            GUI.DrawTexture(new Rect(0f, 0f, vw, vh), pxSky, ScaleMode.StretchToFill);
+            bool useCustomTheme = HasActiveThemeAssets();
+            ThemeAssets t = CurrentThemeAssets;
 
             // Preserve crisp square pixels at any aspect ratio (16:9 native = 480x270)
             float screenAspect = vw / Mathf.Max(1f, vh);
@@ -654,61 +826,70 @@ public class GameTitleMenu25D : MonoBehaviour
             float baseUvWidth = 480f / 1440f; // 1/3 of seamless 3-screen loop
             float uvWidth = baseUvWidth * (screenAspect / nativeAspect);
 
-            // 2. Stars drifting slowly BEHIND the giant stepped moon
+            // 1. Sky
+            GUI.DrawTexture(new Rect(0f, 0f, vw, vh), useCustomTheme ? t.sky : pxSky, ScaleMode.StretchToFill);
+
+            // 2. Stars drifting slowly BEHIND moon
             if (pxStars != null)
             {
+                Color prev = GUI.color;
+                GUI.color = new Color(1f, 1f, 1f, useCustomTheme ? t.starAlpha : 1f);
                 DrawSeamlessLayer(vw, vh, pxStars, Mathf.Repeat(_animTime * scrollStarsSpeed, 1f), uvWidth);
+                GUI.color = prev;
             }
 
-            // 3. Giant stepped pixel moon anchored upper-right (true square aspect ratio)
-            if (pxMoon != null)
+            // 3. Celestial centerpiece (NewYear stretches full screen for left+right firework bursts)
+            Texture2D moonTex = useCustomTheme && t.moon != null ? t.moon : pxMoon;
+            if (moonTex != null)
             {
-                float moonW = vh * nativeAspect;
-                float moonX = vw - moonW;
-                GUI.DrawTexture(new Rect(moonX, 0f, moonW, vh), pxMoon, ScaleMode.StretchToFill, true);
+                if (useCustomTheme && _activeTheme == TitleTheme.NewYear)
+                {
+                    GUI.DrawTexture(new Rect(0f, 0f, vw, vh), moonTex, ScaleMode.StretchToFill, true);
+                }
+                else
+                {
+                    float moonW = vh * nativeAspect;
+                    float moonX = vw - moonW;
+                    GUI.DrawTexture(new Rect(moonX, 0f, moonW, vh), moonTex, ScaleMode.StretchToFill, true);
+                }
             }
 
-            // 4. Drifting blocky pixel clouds passing in front of stars & moon
-            if (pxClouds != null)
+            // 4. Drifting pixel clouds
+            Texture2D cloudTex = useCustomTheme && t.clouds != null ? t.clouds : pxClouds;
+            if (cloudTex != null)
             {
-                DrawSeamlessLayer(vw, vh, pxClouds, Mathf.Repeat(_animTime * scrollCloudsSpeed, 1f), uvWidth);
+                DrawSeamlessLayer(vw, vh, cloudTex, Mathf.Repeat(_animTime * scrollCloudsSpeed, 1f), uvWidth);
             }
 
-            // 5. Distant mountain ridge silhouette
+            // 5. Distant mountain ridge silhouette (theme-tinted)
             if (pxFarRidge != null)
             {
+                Color prev = GUI.color;
+                GUI.color = useCustomTheme ? t.ridgeTint : Color.white;
                 DrawSeamlessLayer(vw, vh, pxFarRidge, Mathf.Repeat(_animTime * scrollFarRidgeSpeed, 1f), uvWidth);
+                GUI.color = prev;
             }
 
-            // 6. Mid-world seamless landmark loop (Pillar + Hero, Castle, Torii, Sakura, City, Elf, Demon)
-            DrawSeamlessLayer(vw, vh, pxMidWorld, Mathf.Repeat(_animTime * scrollMidWorldSpeed, 1f), uvWidth);
+            // 6. Mid-world seamless landmark loop
+            DrawSeamlessLayer(vw, vh, useCustomTheme ? t.midWorld : pxMidWorld, Mathf.Repeat(_animTime * scrollMidWorldSpeed, 1f), uvWidth);
 
-            // 7. Foreground tall silhouetted trees + grass blade floor
-            if (pxFgTrees != null)
+            // 7. Foreground silhouetted trees (Default Twilight only — holiday themes use custom edge decorations!)
+            if (!useCustomTheme && pxFgTrees != null)
             {
                 DrawSeamlessLayer(vw, vh, pxFgTrees, Mathf.Repeat(_animTime * scrollFgTreesSpeed, 1f), uvWidth);
             }
 
-            // 8. Crisp square drifting pixel embers / sakura petals / magic motes
-            if (_embers != null)
+            // 8. Live theme-specific animated particles & effects
+            DrawThemeParticles(vw, vh);
+
+            // 9. Static corner/edge holiday decorations (drawn behind logo & buttons)
+            if (useCustomTheme && t.fgFrame != null)
             {
-                Color prev = GUI.color;
-                for (int i = 0; i < _embers.Length; i++)
-                {
-                    Ember e = _embers[i];
-                    float ex = Mathf.Repeat(e.x - _animTime * 0.012f + Mathf.Sin(_animTime * e.swayFreq + e.phase) * e.swayAmp, 1f) * vw;
-                    float ey = e.y * vh;
-                    float pulse = 0.45f + 0.50f * Mathf.Sin(_animTime * 1.9f + e.phase);
-                    float pxSz = e.size >= 9f ? 4f : 2.5f;
-                    int mod = i % 3;
-                    GUI.color = new Color(1f, 1f, 1f, pulse * 0.85f);
-                    Texture2D tex = mod == 0 ? _texCyan : (mod == 1 ? _texGold : _texPxSakura);
-                    GUI.DrawTexture(new Rect(ex, ey, pxSz, pxSz), tex);
-                }
-                GUI.color = prev;
+                GUI.DrawTexture(new Rect(0f, 0f, vw, vh), t.fgFrame, ScaleMode.StretchToFill, true);
+                DrawThemeFrameLights(vw, vh);
             }
 
-            // 9. Subtle elliptical dark scrim around center so logo & narrow buttons pop over the moon
+            // 10. Subtle elliptical dark scrim around center so logo & narrow buttons stay crisp
             if (_texCenterScrim != null)
             {
                 GUI.DrawTexture(new Rect(0f, 0f, vw, vh), _texCenterScrim, ScaleMode.StretchToFill, true);
@@ -743,15 +924,16 @@ public class GameTitleMenu25D : MonoBehaviour
 
     private void DrawTitleMenu(float vw, float vh)
     {
-        float cx = vw * 0.5f;
-        float k = Mathf.Clamp(Mathf.Min(vw / 1280f, vh / 720f), 0.72f, 1.35f);
+        Rect safe = ResponsiveGUI25D.GetSafeRect(vw, vh);
+        float cx = safe.center.x;
+        float k = Mathf.Clamp(Mathf.Min(safe.width / 1280f, safe.height / 720f), 0.56f, 1.35f);
 
         // Centered horizontal pixel-aligned antique-gold bars with stepped cyan diamond end-caps
-        float barW = 586f * k;
+        float barW = Mathf.Min(586f * k, safe.width - 44f);
         float barH = Mathf.Max(4f, Mathf.Round(8f * k));
         float barX = cx - barW * 0.5f;
-        float topBarY = vh * (188f / 1080f);
-        float botBarY = vh * (628f / 1080f);
+        float topBarY = safe.y + safe.height * (160f / 1080f);
+        float botBarY = safe.y + safe.height * (565f / 1080f);
 
         // Eyebrow above top bar
         GUIStyle ey = _eyebrowStyle;
@@ -759,14 +941,20 @@ public class GameTitleMenu25D : MonoBehaviour
         ey.fontSize = Mathf.Max(9, Mathf.RoundToInt(10.5f * k));
         GUI.Label(new Rect(cx - 260f * k, topBarY - 24f * k, 520f * k, 18f * k), "BIÊN NIÊN SỬ HAI THẾ GIỚI", ey);
 
-        // Top & bottom rule bars + cyan pixel diamond end-caps
-        GUI.DrawTexture(new Rect(barX, topBarY, barW, barH), _texPxBarGold);
-        DrawPixelDiamond(barX, topBarY + barH * 0.5f, 3f * k);
-        DrawPixelDiamond(barX + barW, topBarY + barH * 0.5f, 3f * k);
+        // Top & bottom rule bars + theme-matched pixel diamond end-caps
+        ThemeAssets theme = CurrentThemeAssets;
+        Color prevBarCol = GUI.color;
+        GUI.color = theme.barColor;
+        GUI.DrawTexture(new Rect(barX, topBarY, barW, barH), _texWhite);
+        GUI.color = prevBarCol;
+        DrawPixelDiamond(barX, topBarY + barH * 0.5f, 3f * k, theme.diamondColor);
+        DrawPixelDiamond(barX + barW, topBarY + barH * 0.5f, 3f * k, theme.diamondColor);
 
-        GUI.DrawTexture(new Rect(barX, botBarY, barW, barH), _texPxBarGold);
-        DrawPixelDiamond(barX, botBarY + barH * 0.5f, 3f * k);
-        DrawPixelDiamond(barX + barW, botBarY + barH * 0.5f, 3f * k);
+        GUI.color = theme.barColor;
+        GUI.DrawTexture(new Rect(barX, botBarY, barW, barH), _texWhite);
+        GUI.color = prevBarCol;
+        DrawPixelDiamond(barX, botBarY + barH * 0.5f, 3f * k, theme.diamondColor);
+        DrawPixelDiamond(barX + barW, botBarY + barH * 0.5f, 3f * k, theme.diamondColor);
 
         // Chiseled pixel-serif logo stack centered harmoniously between the two bars
         float bandTop = topBarY + barH;
@@ -813,18 +1001,20 @@ public class GameTitleMenu25D : MonoBehaviour
         GameSaveSystem25D.SaveSlotData latestData = hasSave ? saveSystem.GetSlotSummary(latestSlot) : null;
         int occupied = saveSystem != null ? saveSystem.CountOccupiedSlots() : 0;
 
-        float btnH = Mathf.Round(30f * k);
-        float gap = Mathf.Round(8f * k);
-        float curY = botBarY + barH + 40f * k;
-        float baseBtnW = 385f * k;
-        float activeBtnW = 410f * k;
+        float maxBtnAreaH = Mathf.Max(140f, (safe.yMax - 54f) - (botBarY + barH + 34f * k));
+        int totalBtnCount = (hasSave && latestData != null) ? 6 : 5;
+        float gap = Mathf.Max(4f, Mathf.Round(6f * k));
+        float btnH = Mathf.Clamp(Mathf.Floor((maxBtnAreaH - gap * (totalBtnCount - 1)) / totalBtnCount), 22f, Mathf.Max(26f, Mathf.Round(30f * k)));
+        float curY = botBarY + barH + 32f * k;
+        float baseBtnW = Mathf.Min(385f * k, safe.width - 48f);
+        float activeBtnW = Mathf.Min(410f * k, safe.width - 36f);
 
         if (!hasSave && _selectedTitleBtn == 0)
         {
             _selectedTitleBtn = 1;
         }
 
-        _pxBtnLabelStyle.fontSize = Mathf.Max(13, Mathf.RoundToInt(17.5f * k));
+        _pxBtnLabelStyle.fontSize = Mathf.Max(13, Mathf.RoundToInt(16.5f * k));
         _pxBtnLabelSelStyle.fontSize = _pxBtnLabelStyle.fontSize;
 
         if (hasSave && latestData != null)
@@ -841,10 +1031,13 @@ public class GameTitleMenu25D : MonoBehaviour
         DrawTitleButton(new Rect(cx - baseBtnW * 0.5f, curY, baseBtnW, btnH), 2, loadLabel, k);
         curY += btnH + gap;
 
-        DrawTitleButton(new Rect(cx - baseBtnW * 0.5f, curY, baseBtnW, btnH), 3, "CÀI ĐẶT", k);
+        DrawTitleButton(new Rect(cx - baseBtnW * 0.5f, curY, baseBtnW, btnH), 3, "ARCHIVE  (BÁCH KHOA)", k);
         curY += btnH + gap;
 
-        DrawTitleButton(new Rect(cx - baseBtnW * 0.5f, curY, baseBtnW, btnH), 4, "THOÁT GAME", k);
+        DrawTitleButton(new Rect(cx - baseBtnW * 0.5f, curY, baseBtnW, btnH), 4, "CÀI ĐẶT", k);
+        curY += btnH + gap;
+
+        DrawTitleButton(new Rect(cx - baseBtnW * 0.5f, curY, baseBtnW, btnH), 5, "THOÁT GAME", k);
         curY += btnH;
 
         // Quiet save summary line right below buttons
@@ -855,22 +1048,264 @@ public class GameTitleMenu25D : MonoBehaviour
             GUI.Label(new Rect(cx - 280f * k, curY + 5f * k, 560f * k, 18f * k), sum, _pxHintCenterStyle);
         }
 
-        // Minimal footer corner hints
+        // Minimal footer corner hints + bottom-right theme switcher (strictly inside safe area!)
         _pxHintLeftStyle.fontSize = Mathf.Max(9, Mathf.RoundToInt(10.5f * k));
         _versionStyle.fontSize = _pxHintLeftStyle.fontSize;
-        GUI.Label(new Rect(28f, vh - 28f, 340f, 18f), "↑/↓ Chọn  •  Enter Xác nhận", _pxHintLeftStyle);
-        GUI.Label(new Rect(vw - 320f, vh - 28f, 292f, 18f), "v1.0  •  © 2026 Fantasia Project", _versionStyle);
+        if (safe.width >= 600f)
+            GUI.Label(new Rect(safe.x + 24f, safe.yMax - 26f, Mathf.Min(320f, safe.width * 0.45f), 18f), "↑/↓ Chọn  •  Enter Xác nhận", _pxHintLeftStyle);
+        GUI.Label(new Rect(safe.xMax - 248f, safe.yMax - 26f, 224f, 18f), "v1.0  •  © 2026 Fantasia Project", _versionStyle);
+
+        DrawThemeSelector(safe, k);
     }
 
-    private void DrawPixelDiamond(float cx, float cy, float unit)
+    private void DrawThemeSelector(Rect safe, float k)
+    {
+        if (_themes == null || _themes.Length == 0) return;
+
+        float btnW = Mathf.Round(186f * Mathf.Clamp(k, 0.78f, 1.15f));
+        float btnH = Mathf.Round(28f * Mathf.Clamp(k, 0.80f, 1.15f));
+        Rect pill = new Rect(safe.xMax - 24f - btnW, safe.yMax - 32f - btnH, btnW, btnH);
+        ThemeAssets cur = CurrentThemeAssets;
+
+        // Close popup if clicking outside both pill and popup
+        float itemH = 26f;
+        float popH = _themes.Length * itemH + 10f;
+        Rect popup = new Rect(pill.x, pill.y - popH - 6f, btnW, popH);
+        if (_themePickerOpen && Event.current != null && Event.current.type == EventType.MouseDown)
+        {
+            if (!pill.Contains(Event.current.mousePosition) && !popup.Contains(Event.current.mousePosition))
+            {
+                _themePickerOpen = false;
+                Event.current.Use();
+            }
+        }
+
+        // Toggle pill button
+        bool hoverPill = Event.current != null && pill.Contains(Event.current.mousePosition);
+        Color prev = GUI.color;
+        GUI.color = (_themePickerOpen || hoverPill) ? cur.barColor : new Color(0.769f, 0.808f, 0.894f, 0.82f);
+        GUI.DrawTexture(pill, _texWhite);
+        GUI.color = prev;
+        GUI.DrawTexture(new Rect(pill.x + 1.5f, pill.y + 1.5f, pill.width - 3f, pill.height - 3f),
+            _themePickerOpen ? _texPxBtnActive : _texPxBtnNormal);
+
+        // Color swatch dot
+        float sw = 10f;
+        GUI.color = cur.swatch;
+        GUI.DrawTexture(new Rect(pill.x + 9f, pill.y + (pill.height - sw) * 0.5f, sw, sw), _texWhite);
+        GUI.color = prev;
+
+        string arrow = _themePickerOpen ? "▼" : "▲";
+        GUI.Label(new Rect(pill.x + 25f, pill.y, pill.width - 42f, pill.height), $"Chủ đề: {cur.label}", _themeBtnStyle);
+        _pxHintCenterStyle.fontSize = 10;
+        GUI.Label(new Rect(pill.xMax - 20f, pill.y, 16f, pill.height), arrow, _pxHintCenterStyle);
+
+        if (GUI.Button(pill, GUIContent.none, GUIStyle.none))
+        {
+            _themePickerOpen = !_themePickerOpen;
+        }
+
+        // Popup list directly above the toggle pill
+        if (!_themePickerOpen) return;
+
+        DrawFrame(popup, _texPanel, _texGold, 1.5f);
+        for (int i = 0; i < _themes.Length; i++)
+        {
+            ThemeAssets opt = _themes[i];
+            Rect ir = new Rect(popup.x + 5f, popup.y + 5f + i * itemH, popup.width - 10f, itemH - 2f);
+            bool isSel = (int)_activeTheme == i;
+            bool isHov = Event.current != null && ir.Contains(Event.current.mousePosition);
+            if (isSel || isHov)
+            {
+                GUI.DrawTexture(ir, isSel ? _texPxBtnActive : _texBtnHover);
+            }
+
+            GUI.color = opt.swatch;
+            GUI.DrawTexture(new Rect(ir.x + 7f, ir.y + (ir.height - 10f) * 0.5f, 10f, 10f), _texWhite);
+            GUI.color = prev;
+
+            string lbl = isSel ? $"• {opt.label}" : opt.label;
+            GUI.Label(new Rect(ir.x + 24f, ir.y, ir.width - 28f, ir.height), lbl, isSel ? _themeItemSelStyle : _themeItemStyle);
+
+            if (GUI.Button(ir, GUIContent.none, GUIStyle.none))
+            {
+                SetTitleTheme((TitleTheme)i);
+                _themePickerOpen = false;
+            }
+        }
+    }
+
+    private void DrawThemeParticles(float vw, float vh)
+    {
+        if (_embers == null) return;
+        Color prev = GUI.color;
+
+        if (_activeTheme == TitleTheme.Default)
+        {
+            for (int i = 0; i < _embers.Length; i++)
+            {
+                Ember e = _embers[i];
+                float ex = Mathf.Repeat(e.x - _animTime * 0.012f + Mathf.Sin(_animTime * e.swayFreq + e.phase) * e.swayAmp, 1f) * vw;
+                float ey = e.y * vh;
+                float pulse = 0.45f + 0.50f * Mathf.Sin(_animTime * 1.9f + e.phase);
+                float pxSz = e.size >= 9f ? 4f : 2.5f;
+                int mod = i % 3;
+                GUI.color = new Color(1f, 1f, 1f, pulse * 0.85f);
+                Texture2D tex = mod == 0 ? _texCyan : (mod == 1 ? _texGold : _texPxSakura);
+                GUI.DrawTexture(new Rect(ex, ey, pxSz, pxSz), tex);
+            }
+        }
+        else if (_activeTheme == TitleTheme.Tet)
+        {
+            // Falling pink hoa đào & golden hoa mai petals
+            for (int i = 0; i < _embers.Length; i++)
+            {
+                Ember e = _embers[i];
+                float ex = Mathf.Repeat(e.x - _animTime * 0.022f + Mathf.Sin(_animTime * e.swayFreq * 1.4f + e.phase) * 0.028f, 1f) * vw;
+                float ey = Mathf.Repeat(1f - e.y + _animTime * (e.speedY * 1.35f), 1f) * vh;
+                float sz = e.size >= 9f ? 5f : 3.5f;
+                bool isMai = (i % 2 == 0);
+                GUI.color = isMai ? new Color(1f, 0.86f, 0.24f, 0.92f) : new Color(1f, 0.56f, 0.72f, 0.92f);
+                GUI.DrawTexture(new Rect(ex, ey, sz, sz), _texWhite);
+            }
+            // 4 softly rising glowing sky lanterns (đèn trời)
+            for (int l = 0; l < 4; l++)
+            {
+                float lx = (0.14f + l * 0.24f + Mathf.Sin(_animTime * 0.5f + l * 2.1f) * 0.03f) * vw;
+                float ly = Mathf.Repeat(0.92f - _animTime * (0.025f + l * 0.005f) - l * 0.25f, 1f) * vh;
+                GUI.color = new Color(1f, 0.52f, 0.16f, 0.28f);
+                GUI.DrawTexture(new Rect(lx - 10f, ly - 10f, 20f, 20f), _texSoftGlowGold);
+                GUI.color = new Color(0.94f, 0.24f, 0.22f, 0.90f);
+                GUI.DrawTexture(new Rect(lx - 4f, ly - 5f, 8f, 10f), _texWhite);
+                GUI.color = new Color(1f, 0.88f, 0.42f, 0.95f);
+                GUI.DrawTexture(new Rect(lx - 2f, ly - 2f, 4f, 5f), _texWhite);
+            }
+        }
+        else if (_activeTheme == TitleTheme.Christmas)
+        {
+            // Softly drifting crisp pixel snowflakes across full sky
+            for (int i = 0; i < _embers.Length; i++)
+            {
+                Ember e = _embers[i];
+                float ex = Mathf.Repeat(e.x - _animTime * 0.015f + Mathf.Sin(_animTime * e.swayFreq + e.phase) * 0.020f, 1f) * vw;
+                float ey = Mathf.Repeat((1f - e.y) + _animTime * (e.speedY * 1.45f), 1f) * vh;
+                float sz = e.size >= 9.5f ? 5f : (e.size >= 6.5f ? 3.5f : 2.5f);
+                float alpha = 0.60f + 0.35f * Mathf.Sin(_animTime * 1.5f + e.phase);
+                GUI.color = new Color(0.92f, 0.97f, 1f, alpha);
+                GUI.DrawTexture(new Rect(ex, ey, sz, sz), _texWhite);
+            }
+        }
+        else if (_activeTheme == TitleTheme.Halloween)
+        {
+            // Rising eerie spectral green & pumpkin-amber ember wisps
+            for (int i = 0; i < 28; i++)
+            {
+                Ember e = _embers[i];
+                float ex = Mathf.Repeat(e.x + Mathf.Sin(_animTime * e.swayFreq + e.phase) * 0.022f, 1f) * vw;
+                float ey = e.y * vh;
+                float pulse = 0.38f + 0.52f * Mathf.Sin(_animTime * 2.2f + e.phase);
+                float sz = e.size >= 8.5f ? 4.5f : 3f;
+                GUI.color = (i % 3 == 0) ? new Color(0.56f, 0.98f, 0.38f, pulse * 0.80f) : new Color(1f, 0.58f, 0.16f, pulse * 0.85f);
+                GUI.DrawTexture(new Rect(ex, ey, sz, sz), _texWhite);
+            }
+            // 5 animated tiny pixel bats flapping across the sky
+            GUI.color = new Color(0.08f, 0.04f, 0.12f, 0.94f);
+            for (int b = 0; b < 5; b++)
+            {
+                float bx = Mathf.Repeat(0.10f + b * 0.21f + _animTime * (0.045f + b * 0.008f), 1.16f) * vw - 0.08f * vw;
+                float by = (0.16f + (b % 3) * 0.11f + Mathf.Sin(_animTime * 2.6f + b * 1.9f) * 0.025f) * vh;
+                float flap = Mathf.Sin(_animTime * 11f + b * 2.3f) > 0f ? -4f : 3f;
+                GUI.DrawTexture(new Rect(bx - 3f, by - 2f, 6f, 4f), _texWhite);
+                GUI.DrawTexture(new Rect(bx - 10f, by + flap, 8f, 3f), _texWhite);
+                GUI.DrawTexture(new Rect(bx + 2f, by + flap, 8f, 3f), _texWhite);
+            }
+        }
+        else if (_activeTheme == TitleTheme.NewYear)
+        {
+            // 4 looping live pixel firework bursts
+            Color[] fwColors = {
+                new Color(1f, 0.86f, 0.32f, 1f),
+                new Color(0.36f, 0.90f, 1f, 1f),
+                new Color(1f, 0.44f, 0.80f, 1f),
+                new Color(1f, 0.54f, 0.32f, 1f),
+            };
+            float[] fwX = { 0.14f, 0.86f, 0.22f, 0.78f };
+            float[] fwY = { 0.26f, 0.34f, 0.44f, 0.22f };
+            for (int f = 0; f < 4; f++)
+            {
+                float phase = Mathf.Repeat(_animTime * 0.45f + f * 0.27f, 1f);
+                float cx = fwX[f] * vw;
+                float cy = fwY[f] * vh;
+                if (phase < 0.72f)
+                {
+                    float t = phase / 0.72f;
+                    float rad = (10f + t * 58f) * (vh / 720f);
+                    float a = Mathf.Clamp01(1f - t * t);
+                    Color c = fwColors[f];
+                    GUI.color = new Color(c.r, c.g, c.b, a);
+                    const int rays = 12;
+                    for (int r = 0; r < rays; r++)
+                    {
+                        float ang = r * (Mathf.PI * 2f / rays);
+                        float px = cx + Mathf.Cos(ang) * rad;
+                        float py = cy + Mathf.Sin(ang) * rad + t * t * 14f;
+                        GUI.DrawTexture(new Rect(px - 2f, py - 2f, 4f, 4f), _texWhite);
+                        GUI.DrawTexture(new Rect(cx + Mathf.Cos(ang) * rad * 0.62f - 1.5f, cy + Mathf.Sin(ang) * rad * 0.62f + t * t * 8f - 1.5f, 3f, 3f), _texWhite);
+                    }
+                }
+            }
+            // Falling metallic celebration confetti
+            for (int i = 0; i < 30; i++)
+            {
+                Ember e = _embers[i];
+                float ex = Mathf.Repeat(e.x + Mathf.Sin(_animTime * e.swayFreq * 1.5f + e.phase) * 0.02f, 1f) * vw;
+                float ey = Mathf.Repeat((1f - e.y) + _animTime * (e.speedY * 1.6f), 1f) * vh;
+                Color c = fwColors[i % fwColors.Length];
+                GUI.color = new Color(c.r, c.g, c.b, 0.85f);
+                GUI.DrawTexture(new Rect(ex, ey, 3.5f, 2.5f), _texWhite);
+            }
+        }
+
+        GUI.color = prev;
+    }
+
+    private void DrawThemeFrameLights(float vw, float vh)
+    {
+        if (_activeTheme != TitleTheme.Christmas) return;
+        // Twinkling multi-color fairy lights along top pine garlands (outer left & right edges)
+        Color prev = GUI.color;
+        Color[] bulbs = {
+            new Color(1f, 0.30f, 0.32f, 1f),
+            new Color(1f, 0.88f, 0.28f, 1f),
+            new Color(0.36f, 0.90f, 1f, 1f),
+            new Color(0.46f, 1f, 0.56f, 1f),
+        };
+        float[] xs = { 0.04f, 0.09f, 0.14f, 0.19f, 0.24f, 0.76f, 0.81f, 0.86f, 0.91f, 0.96f };
+        for (int i = 0; i < xs.Length; i++)
+        {
+            float bx = xs[i] * vw;
+            float by = (0.048f + Mathf.Abs(Mathf.Sin(i * 1.4f)) * 0.032f) * vh;
+            float tw = 0.50f + 0.50f * Mathf.Sin(_animTime * 3.8f + i * 1.3f);
+            Color c = bulbs[i % bulbs.Length];
+            GUI.color = new Color(c.r, c.g, c.b, tw * 0.45f);
+            GUI.DrawTexture(new Rect(bx - 9f, by - 9f, 18f, 18f), _texSoftGlowGold);
+            GUI.color = new Color(c.r, c.g, c.b, 0.65f + tw * 0.35f);
+            GUI.DrawTexture(new Rect(bx - 3f, by - 3f, 6f, 6f), _texWhite);
+        }
+        GUI.color = prev;
+    }
+
+    private void DrawPixelDiamond(float cx, float cy, float unit, Color color)
     {
         float u = Mathf.Max(1.5f, Mathf.Round(unit));
-        // Stepped pixel cyan diamond matching the approved Twilight artwork
-        GUI.DrawTexture(new Rect(cx - u * 0.5f, cy - u * 3.5f, u, u * 7f), _texCyan);
-        GUI.DrawTexture(new Rect(cx - u * 1.5f, cy - u * 2.5f, u * 3f, u * 5f), _texCyan);
-        GUI.DrawTexture(new Rect(cx - u * 2.5f, cy - u * 1.5f, u * 5f, u * 3f), _texCyan);
-        GUI.DrawTexture(new Rect(cx - u * 3.5f, cy - u * 0.5f, u * 7f, u), _texCyan);
-        // Bright icy center highlight
+        Color prev = GUI.color;
+        GUI.color = color;
+        GUI.DrawTexture(new Rect(cx - u * 0.5f, cy - u * 3.5f, u, u * 7f), _texWhite);
+        GUI.DrawTexture(new Rect(cx - u * 1.5f, cy - u * 2.5f, u * 3f, u * 5f), _texWhite);
+        GUI.DrawTexture(new Rect(cx - u * 2.5f, cy - u * 1.5f, u * 5f, u * 3f), _texWhite);
+        GUI.DrawTexture(new Rect(cx - u * 3.5f, cy - u * 0.5f, u * 7f, u), _texWhite);
+        GUI.color = prev;
+        // Bright highlight center
         GUI.DrawTexture(new Rect(cx - u * 0.7f, cy - u * 0.7f, u * 1.4f, u * 1.4f), _texWhite);
     }
 
@@ -911,27 +1346,30 @@ public class GameTitleMenu25D : MonoBehaviour
 
     private void DrawPauseMenu(float vw, float vh)
     {
-        float pw = 400f;
-        float ph = 420f;
-        Rect panel = new Rect((vw - pw) * 0.5f, (vh - ph) * 0.5f, pw, ph);
+        Rect safe = ResponsiveGUI25D.GetSafeRect(vw, vh);
+        Rect panel = ResponsiveGUI25D.FitModal(safe, 400f, 472f, 14f);
+        float pw = panel.width;
+        float ph = panel.height;
         DrawFrame(panel, _texPanel, _texGold, 2f);
 
-        GUI.Label(new Rect(panel.x + 26f, panel.y + 20f, pw - 52f, 32f), "TẠM DỪNG", _modalTitleStyle);
-        GUI.DrawTexture(new Rect(panel.x + 26f, panel.y + 56f, pw - 52f, 1.5f), _texGoldDim);
+        GUI.Label(new Rect(panel.x + 22f, panel.y + 14f, pw - 44f, 30f), "TẠM DỪNG", _modalTitleStyle);
+        GUI.DrawTexture(new Rect(panel.x + 22f, panel.y + 48f, pw - 44f, 1.5f), _texGoldDim);
 
         // Live session progress mini-card
-        Rect infoBox = new Rect(panel.x + 26f, panel.y + 68f, pw - 52f, 68f);
+        float infoH = ph < 430f ? 56f : 68f;
+        Rect infoBox = new Rect(panel.x + 22f, panel.y + 56f, pw - 44f, infoH);
         DrawFrame(infoBox, _texCard, _texBorderSlate, 1f);
         int pct = saveSystem != null ? saveSystem.CalculateLiveProgressPercent() : 0;
         string playStr = saveSystem != null ? GameSaveSystem25D.FormatPlaytime(saveSystem.PlaytimeSeconds) : "00:00:00";
-        GUI.Label(new Rect(infoBox.x + 12f, infoBox.y + 8f, infoBox.width - 24f, 20f), $"Tiến độ hiện tại: {pct}%  •  Chơi: {playStr}", _cardTitleStyle);
-        DrawProgressBar(new Rect(infoBox.x + 12f, infoBox.y + 34f, infoBox.width - 24f, 20f), pct, $"{pct}% hoàn thành");
+        GUI.Label(new Rect(infoBox.x + 10f, infoBox.y + 6f, infoBox.width - 20f, 20f), $"Tiến độ hiện tại: {pct}%  •  Chơi: {playStr}", _cardTitleStyle);
+        DrawProgressBar(new Rect(infoBox.x + 10f, infoBox.yMax - 24f, infoBox.width - 20f, 18f), pct, $"{pct}% hoàn thành");
 
-        float bx = panel.x + 26f;
-        float bw = pw - 52f;
-        float bh = 42f;
-        float by = panel.y + 154f;
-        float gap = 10f;
+        float bx = panel.x + 22f;
+        float bw = pw - 44f;
+        float by = infoBox.yMax + 12f;
+        float gap = ph < 430f ? 6f : 10f;
+        float availBtns = Mathf.Max(180f, panel.yMax - 14f - by);
+        float bh = Mathf.Clamp(Mathf.Floor((availBtns - gap * 5f) / 6f), 28f, 42f);
 
         if (GUI.Button(new Rect(bx, by, bw, bh), "✦   Tiếp tục chơi", _primaryBtnStyle)) SetState(MenuState.Closed);
         by += bh + gap;
@@ -947,6 +1385,12 @@ public class GameTitleMenu25D : MonoBehaviour
             SetState(MenuState.LoadBrowser);
         }
         by += bh + gap;
+        if (GUI.Button(new Rect(bx, by, bw, bh), "Archive (Bách khoa)", _actionBtnStyle))
+        {
+            _returnState = MenuState.Pause;
+            SetState(MenuState.Archive);
+        }
+        by += bh + gap;
         if (GUI.Button(new Rect(bx, by, bw, bh), "Cài đặt", _actionBtnStyle))
         {
             _returnState = MenuState.Pause;
@@ -960,41 +1404,58 @@ public class GameTitleMenu25D : MonoBehaviour
         }
     }
 
+    private Vector2 _slotBrowserScroll;
+    private Vector2 _settingsScroll;
+
     private void DrawSlotBrowser(float vw, float vh, bool saveMode)
     {
-        float pw = Mathf.Min(960f, vw - 40f);
-        float ph = Mathf.Min(600f, vh - 40f);
-        Rect panel = new Rect((vw - pw) * 0.5f, (vh - ph) * 0.5f, pw, ph);
+        Rect safe = ResponsiveGUI25D.GetSafeRect(vw, vh);
+        Rect panel = ResponsiveGUI25D.FitModal(safe, 960f, 600f, safe.width < 680f ? 8f : 18f);
+        float pw = panel.width;
+        float ph = panel.height;
         DrawFrame(panel, _texPanel, _texGold, 2f);
 
         string header = saveMode ? "LƯU GAME  —  CHỌN Ô LƯU" : "TẢI GAME  —  TIẾN ĐỘ ĐÃ LƯU";
-        GUI.Label(new Rect(panel.x + 24f, panel.y + 16f, 520f, 32f), header, _modalTitleStyle);
+        GUI.Label(new Rect(panel.x + 20f, panel.y + 14f, Mathf.Max(140f, pw - 134f), 32f), header, _modalTitleStyle);
 
-        if (GUI.Button(new Rect(panel.xMax - 110f, panel.y + 18f, 86f, 30f), "Quay lại", _actionBtnStyle))
+        if (GUI.Button(new Rect(panel.xMax - 104f, panel.y + 16f, 84f, 30f), "Quay lại", _actionBtnStyle))
         {
             SetState(_returnState);
             return;
         }
-        GUI.DrawTexture(new Rect(panel.x + 24f, panel.y + 56f, pw - 48f, 1.5f), _texGoldDim);
+        GUI.DrawTexture(new Rect(panel.x + 20f, panel.y + 54f, pw - 40f, 1.5f), _texGoldDim);
 
-        // 2 cols x 3 rows grid of 6 rich save cards
-        const int cols = 2;
-        const int rows = 3;
-        float padX = 24f;
-        float padTop = 72f;
-        float padBot = 24f;
-        float gap = 14f;
-        float cardW = (pw - padX * 2f - gap * (cols - 1)) / cols;
-        float cardH = (ph - padTop - padBot - gap * (rows - 1)) / rows;
+        int cols = pw >= 680f ? 2 : 1;
+        int rows = Mathf.CeilToInt(GameSaveSystem25D.TotalSlots / (float)cols);
+        float padX = 18f;
+        float padTop = 64f;
+        float padBot = 16f;
+        float gap = 12f;
+        Rect outer = new Rect(panel.x + padX, panel.y + padTop, pw - padX * 2f, ph - padTop - padBot);
+        float minCardH = 152f;
+        float fitCardH = (outer.height - gap * (rows - 1)) / rows;
+        float cardH = Mathf.Max(minCardH, fitCardH);
+        float contentH = rows * cardH + Mathf.Max(0, rows - 1) * gap;
+        bool needScroll = contentH > outer.height + 1f;
+        float innerW = outer.width - (needScroll ? 18f : 0f);
+        float cardW = (innerW - gap * (cols - 1)) / cols;
+
+        if (needScroll)
+            _slotBrowserScroll = GUI.BeginScrollView(outer, _slotBrowserScroll, new Rect(0f, 0f, innerW, contentH));
+        else
+            GUI.BeginGroup(outer);
 
         for (int i = 0; i < GameSaveSystem25D.TotalSlots; i++)
         {
             int r = i / cols;
             int c = i % cols;
-            Rect cr = new Rect(panel.x + padX + c * (cardW + gap), panel.y + padTop + r * (cardH + gap), cardW, cardH);
+            Rect cr = new Rect(c * (cardW + gap), r * (cardH + gap), cardW, cardH);
             GameSaveSystem25D.SaveSlotData data = saveSystem != null ? saveSystem.GetSlotSummary(i) : null;
             DrawSaveSlotCard(cr, i, data, saveMode);
         }
+
+        if (needScroll) GUI.EndScrollView();
+        else GUI.EndGroup();
     }
 
     private void DrawSaveSlotCard(Rect r, int slotIndex, GameSaveSystem25D.SaveSlotData data, bool saveMode)
@@ -1078,91 +1539,120 @@ public class GameTitleMenu25D : MonoBehaviour
         if (saveSystem == null) return;
         GameSaveSystem25D.GameSettingsData s = saveSystem.Settings;
 
-        float pw = Mathf.Min(590f, vw - 36f);
-        float ph = Mathf.Min(552f, vh - 36f);
-        Rect panel = new Rect((vw - pw) * 0.5f, (vh - ph) * 0.5f, pw, ph);
+        Rect safe = ResponsiveGUI25D.GetSafeRect(vw, vh);
+        Rect panel = ResponsiveGUI25D.FitModal(safe, 590f, 616f, 12f);
+        float pw = panel.width;
+        float ph = panel.height;
         DrawFrame(panel, _texPanel, _texGold, 2f);
 
-        GUI.Label(new Rect(panel.x + 26f, panel.y + 18f, 360f, 32f), "CÀI ĐẶT  (SETTINGS)", _modalTitleStyle);
-        GUI.DrawTexture(new Rect(panel.x + 26f, panel.y + 56f, pw - 52f, 1.5f), _texGoldDim);
+        GUI.Label(new Rect(panel.x + 22f, panel.y + 14f, pw - 44f, 30f), "CÀI ĐẶT  (SETTINGS)", _modalTitleStyle);
+        GUI.DrawTexture(new Rect(panel.x + 22f, panel.y + 48f, pw - 44f, 1.5f), _texGoldDim);
 
-        float lx = panel.x + 28f;
-        float sx = panel.x + 250f;
-        float sw = pw - 332f;
-        float y = panel.y + 76f;
-        float rowH = 48f;
+        Rect viewOuter = new Rect(panel.x + 18f, panel.y + 56f, pw - 36f, ph - 122f);
+        const float contentH = 446f;
+        bool needScroll = contentH > viewOuter.height + 1f;
+        float cw = viewOuter.width - (needScroll ? 18f : 0f);
+        if (needScroll)
+            _settingsScroll = GUI.BeginScrollView(viewOuter, _settingsScroll, new Rect(0f, 0f, cw, contentH));
+        else
+            GUI.BeginGroup(viewOuter);
+
+        float lx = 6f;
+        float lblW = cw < 460f ? Mathf.Floor(cw * 0.44f) : 206f;
+        float sx = lx + lblW + 10f;
+        float sw = Mathf.Max(80f, cw - sx - 64f);
+        float btnCtrlW = Mathf.Clamp(cw - sx - 6f, 110f, 210f);
+        float y = 8f;
+        float rowH = 44f;
 
         // Volume
-        GUI.Label(new Rect(lx, y, 210f, 26f), "Âm lượng tổng", _settingLabelStyle);
+        GUI.Label(new Rect(lx, y, lblW, 26f), "Âm lượng tổng", _settingLabelStyle);
         s.masterVolume = GUI.HorizontalSlider(new Rect(sx, y + 6f, sw, 18f), s.masterVolume, 0f, 1f);
-        GUI.Label(new Rect(sx + sw + 10f, y, 60f, 24f), $"{Mathf.RoundToInt(s.masterVolume * 100f)}%", _cardTitleStyle);
+        GUI.Label(new Rect(sx + sw + 8f, y, 52f, 24f), $"{Mathf.RoundToInt(s.masterVolume * 100f)}%", _cardTitleStyle);
         y += rowH;
 
         // Camera zoom sensitivity
-        GUI.Label(new Rect(lx, y, 210f, 26f), "Độ nhạy Zoom Camera", _settingLabelStyle);
+        GUI.Label(new Rect(lx, y, lblW, 26f), "Độ nhạy Zoom Camera", _settingLabelStyle);
         s.zoomSensitivity = GUI.HorizontalSlider(new Rect(sx, y + 6f, sw, 18f), s.zoomSensitivity, 0.15f, 1.25f);
-        GUI.Label(new Rect(sx + sw + 10f, y, 60f, 24f), $"{s.zoomSensitivity:0.00}", _cardTitleStyle);
+        GUI.Label(new Rect(sx + sw + 8f, y, 52f, 24f), $"{s.zoomSensitivity:0.00}", _cardTitleStyle);
         y += rowH;
 
         // UI Scale (live!)
-        GUI.Label(new Rect(lx, y, 210f, 26f), "Tỉ lệ giao diện (HUD)", _settingLabelStyle);
+        GUI.Label(new Rect(lx, y, lblW, 26f), "Tỉ lệ giao diện (HUD)", _settingLabelStyle);
         float newScale = GUI.HorizontalSlider(new Rect(sx, y + 6f, sw, 18f), s.uiScale, 0.85f, 1.20f);
         if (Mathf.Abs(newScale - s.uiScale) > 0.005f)
         {
             s.uiScale = newScale;
             ResponsiveGUI25D.UserScaleMultiplier = s.uiScale;
         }
-        GUI.Label(new Rect(sx + sw + 10f, y, 60f, 24f), $"{Mathf.RoundToInt(s.uiScale * 100f)}%", _cardTitleStyle);
+        GUI.Label(new Rect(sx + sw + 8f, y, 52f, 24f), $"{Mathf.RoundToInt(s.uiScale * 100f)}%", _cardTitleStyle);
         y += rowH;
 
         // Camera Smoothness
-        GUI.Label(new Rect(lx, y, 210f, 26f), "Độ mượt Camera", _settingLabelStyle);
+        GUI.Label(new Rect(lx, y, lblW, 26f), "Độ mượt Camera", _settingLabelStyle);
         s.cameraSmooth = GUI.HorizontalSlider(new Rect(sx, y + 6f, sw, 18f), s.cameraSmooth, 0f, 0.35f);
-        GUI.Label(new Rect(sx + sw + 10f, y, 60f, 24f), $"{s.cameraSmooth:0.00}s", _cardTitleStyle);
+        GUI.Label(new Rect(sx + sw + 8f, y, 52f, 24f), $"{s.cameraSmooth:0.00}s", _cardTitleStyle);
         y += rowH;
 
         // Fullscreen toggle
-        GUI.Label(new Rect(lx, y, 210f, 26f), "Chế độ màn hình", _settingLabelStyle);
-        if (GUI.Button(new Rect(sx, y - 2f, 180f, 30f), s.fullscreen ? "Toàn màn hình" : "Cửa sổ", _actionBtnStyle))
+        GUI.Label(new Rect(lx, y, lblW, 26f), "Chế độ màn hình", _settingLabelStyle);
+        if (GUI.Button(new Rect(sx, y - 2f, btnCtrlW, 30f), s.fullscreen ? "Toàn màn hình" : "Cửa sổ", _actionBtnStyle))
         {
             s.fullscreen = !s.fullscreen;
         }
         y += rowH;
 
         // Hotkeys toggle
-        GUI.Label(new Rect(lx, y, 210f, 26f), "Hiện gợi ý phím tắt", _settingLabelStyle);
-        if (GUI.Button(new Rect(sx, y - 2f, 180f, 30f), s.showHotkeys ? "Đang bật" : "Đang tắt", _actionBtnStyle))
+        GUI.Label(new Rect(lx, y, lblW, 26f), "Hiện gợi ý phím tắt", _settingLabelStyle);
+        if (GUI.Button(new Rect(sx, y - 2f, btnCtrlW, 30f), s.showHotkeys ? "Đang bật" : "Đang tắt", _actionBtnStyle))
         {
             s.showHotkeys = !s.showHotkeys;
         }
         y += rowH;
 
         // Touch controls mode (Auto / Always On / Off)
-        GUI.Label(new Rect(lx, y, 210f, 26f), "Điều khiển cảm ứng", _settingLabelStyle);
+        GUI.Label(new Rect(lx, y, lblW, 26f), "Điều khiển cảm ứng", _settingLabelStyle);
         string touchLabel = s.touchControlMode == 1 ? "Luôn bật (Test PC)" : (s.touchControlMode == 2 ? "Tắt" : "Tự động (Di động)");
-        if (GUI.Button(new Rect(sx, y - 2f, 210f, 30f), touchLabel, _actionBtnStyle))
+        if (GUI.Button(new Rect(sx, y - 2f, btnCtrlW, 30f), touchLabel, _actionBtnStyle))
         {
             s.touchControlMode = (s.touchControlMode + 1) % 3;
             MobileControls25D.CurrentMode = (MobileControls25D.TouchMode)s.touchControlMode;
         }
         y += rowH;
 
+        // Auto-select nearest target on attack/skill
+        GUI.Label(new Rect(lx, y, lblW, 26f), "Tự động chọn mục tiêu", _settingLabelStyle);
+        string autoTgtLabel = s.autoSelectTarget ? "Đang bật" : "Đang tắt";
+        if (GUI.Button(new Rect(sx, y - 2f, btnCtrlW, 30f), autoTgtLabel, s.autoSelectTarget ? _primaryBtnStyle : _actionBtnStyle))
+        {
+            s.autoSelectTarget = !s.autoSelectTarget;
+            saveSystem.SaveSettings();
+        }
+        GUI.Label(new Rect(lx, y + 27f, cw - 12f, 20f), "Bật: đánh/dùng skill tự chọn quái gần nhất (ưu tiên mục tiêu đã khoá)", _cardMutedStyle);
+        y += rowH + 14f;
+
         // Allow Contents gate (Elf Cave, Demon Realm, Ninja Village)
-        GUI.Label(new Rect(lx, y, 210f, 26f), "Allow Contents", _settingLabelStyle);
+        GUI.Label(new Rect(lx, y, lblW, 26f), "Allow Contents", _settingLabelStyle);
         string acLabel = s.allowContents ? "Đã bật (Mở khóa)" : "Đang tắt (Khóa)";
-        if (GUI.Button(new Rect(sx, y - 2f, 210f, 30f), acLabel, s.allowContents ? _primaryBtnStyle : _actionBtnStyle))
+        if (GUI.Button(new Rect(sx, y - 2f, btnCtrlW, 30f), acLabel, s.allowContents ? _primaryBtnStyle : _actionBtnStyle))
         {
             s.allowContents = !s.allowContents;
             saveSystem.SaveSettings();
         }
-        GUI.Label(new Rect(lx, y + 29f, pw - 56f, 20f), "Mở khóa: Hang Làng Elf, Quỷ Giới và Làng Ninja", _cardMutedStyle);
+        GUI.Label(new Rect(lx, y + 27f, cw - 12f, 20f), "Mở khóa: Hang Làng Elf, Quỷ Giới và Làng Ninja", _cardMutedStyle);
 
-        // Action row
-        if (GUI.Button(new Rect(panel.x + 28f, panel.yMax - 54f, 176f, 34f), "Khôi phục mặc định", _actionBtnStyle))
+        if (needScroll) GUI.EndScrollView();
+        else GUI.EndGroup();
+
+        // Action row (always visible & anchored at bottom of modal!)
+        float actGap = 10f;
+        float resetW = Mathf.Min(176f, (pw - 44f - actGap) * 0.52f);
+        float saveW = Mathf.Min(150f, (pw - 44f - actGap) * 0.48f);
+        if (GUI.Button(new Rect(panel.x + 22f, panel.yMax - 50f, resetW, 34f), "Khôi phục mặc định", _actionBtnStyle))
         {
             saveSystem.ResetSettingsDefaults();
         }
-        if (GUI.Button(new Rect(panel.xMax - 178f, panel.yMax - 54f, 150f, 34f), "✦  Lưu & Đóng", _primaryBtnStyle))
+        if (GUI.Button(new Rect(panel.xMax - 22f - saveW, panel.yMax - 50f, saveW, 34f), "✦  Lưu & Đóng", _primaryBtnStyle))
         {
             saveSystem.SaveSettings();
             SetState(_returnState);
@@ -1171,19 +1661,20 @@ public class GameTitleMenu25D : MonoBehaviour
 
     private void DrawConfirmModal(float vw, float vh, string title, string body, string confirmLabel, System.Action onYes, System.Action onNo)
     {
-        float pw = Mathf.Min(480f, vw - 40f);
-        float ph = 220f;
-        Rect panel = new Rect((vw - pw) * 0.5f, (vh - ph) * 0.5f, pw, ph);
+        Rect safe = ResponsiveGUI25D.GetSafeRect(vw, vh);
+        Rect panel = ResponsiveGUI25D.FitModal(safe, 480f, 220f, 16f);
+        float pw = panel.width;
         DrawFrame(panel, _texPanel, _texGold, 2f);
 
-        GUI.Label(new Rect(panel.x + 24f, panel.y + 20f, pw - 48f, 30f), title, _modalTitleStyle);
-        GUI.Label(new Rect(panel.x + 24f, panel.y + 62f, pw - 48f, 76f), body, _cardMutedStyle);
+        GUI.Label(new Rect(panel.x + 22f, panel.y + 18f, pw - 44f, 30f), title, _modalTitleStyle);
+        GUI.Label(new Rect(panel.x + 22f, panel.y + 56f, pw - 44f, panel.height - 118f), body, _cardMutedStyle);
 
-        if (GUI.Button(new Rect(panel.x + 24f, panel.yMax - 52f, 130f, 34f), "Huỷ", _actionBtnStyle))
+        float bw = Mathf.Min(140f, (pw - 56f) * 0.48f);
+        if (GUI.Button(new Rect(panel.x + 22f, panel.yMax - 48f, bw, 34f), "Huỷ", _actionBtnStyle))
         {
             onNo?.Invoke();
         }
-        if (GUI.Button(new Rect(panel.xMax - 174f, panel.yMax - 52f, 150f, 34f), confirmLabel, _primaryBtnStyle))
+        if (GUI.Button(new Rect(panel.xMax - 22f - bw, panel.yMax - 48f, bw, 34f), confirmLabel, _primaryBtnStyle))
         {
             onYes?.Invoke();
         }

@@ -126,6 +126,10 @@ public class ArenaLeaderRebeccaNPC25D : MonoBehaviour
     private GUIStyle _surrenderStyle;
 
     public bool IsRosterOpen => _rosterOpen;
+    public bool IsInSelfDuel => _inSelfDuel && _selfHp > 0;
+    public int SelfHp => _selfHp;
+    public int SelfMaxHp => _selfMaxHp;
+    public SpriteRenderer SpriteRenderer => spriteRenderer;
 
     public bool TakeSkillDamage(int dmg, Vector2 knockDir, string skillLabel)
     {
@@ -668,6 +672,7 @@ public class ArenaLeaderRebeccaNPC25D : MonoBehaviour
     {
         if (_playerAttackCooldown > 0f || dist > 1.52f) return false;
         if (hud != null && hud.IsAnyPanelOpen) return false;
+        if (TargetLockSystem25D.ConsumedWorldClickThisFrame || TargetLockSystem25D.ShouldIgnoreManualHitFor(this)) return false;
 
         Keyboard kb = Keyboard.current;
         Mouse mouse = Mouse.current;
@@ -853,9 +858,10 @@ public class ArenaLeaderRebeccaNPC25D : MonoBehaviour
         Matrix4x4 prev = ResponsiveGUI25D.Begin(out float vw, out float vh);
         GUI.DrawTexture(new Rect(0f, 0f, vw, vh), _overlayTex);
 
-        float panelW = Mathf.Min(760f, vw - 36f);
-        float panelH = Mathf.Min(560f, vh - 44f);
-        Rect panel = new Rect((vw - panelW) * 0.5f, (vh - panelH) * 0.5f, panelW, panelH);
+        Rect safe = ResponsiveGUI25D.GetSafeRect(vw, vh);
+        Rect panel = ResponsiveGUI25D.FitModal(safe, 760f, 560f, safe.width < 680f ? 8f : 18f);
+        float panelW = panel.width;
+        float panelH = panel.height;
 
         DrawBox(panel, _panelTex, _goldTex, 2f);
 

@@ -508,9 +508,8 @@ public class FridgeInteract25D : MonoBehaviour
     {
         GUI.DrawTexture(new Rect(0f, 0f, vw, vh), _backdropTex);
 
-        float pw = Mathf.Clamp(vw - 36f, 320f, 1120f);
-        float ph = Mathf.Clamp(vh - 36f, 360f, 620f);
-        Rect panel = new Rect((vw - pw) * 0.5f, (vh - ph) * 0.5f, pw, ph);
+        Rect safe = ResponsiveGUI25D.GetSafeRect(vw, vh);
+        Rect panel = ResponsiveGUI25D.FitModal(safe, 1120f, 620f, safe.width < 680f ? 8f : 18f);
         DrawBorderedPanel(panel, _panelBg, _borderIce, 2f);
 
         // Header

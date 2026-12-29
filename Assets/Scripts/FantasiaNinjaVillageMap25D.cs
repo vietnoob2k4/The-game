@@ -46,11 +46,14 @@ public class FantasiaNinjaVillageMap25D : MonoBehaviour, IWalkableMap25D
     [SerializeField] private Sprite bridgeSprite;
 
     [Header("Key Coordinates")]
-    [SerializeField] private Vector2 entryGateGrid = new Vector2(42f, 75.5f);
-    [SerializeField] private Vector2 spawnGrid = new Vector2(42f, 71.5f);
+    [SerializeField] private Vector2 entryGateGrid = new Vector2(8.0f, 49.0f);
+    [SerializeField] private Vector2 spawnGrid = new Vector2(12.0f, 49.0f);
     [SerializeField] private Vector2 dojoGrid = new Vector2(42f, 14.0f);
 
     private const string GeneratedContainerName = "GeneratedNinjaVillage";
+    private const string LayoutVersionMarker = "__SyncGate_v1";
+    private static readonly Vector2 SyncedEntryGateGrid = new Vector2(8.0f, 49.0f);
+    private static readonly Vector2 SyncedSpawnGrid = new Vector2(12.0f, 49.0f);
     private Transform _cachedExitGate;
     private readonly List<Rect> _blockedRects = new List<Rect>();
     private bool _boundsBuilt;
@@ -69,9 +72,18 @@ public class FantasiaNinjaVillageMap25D : MonoBehaviour, IWalkableMap25D
         }
     }
 
+    private void SyncGateCoordinates()
+    {
+        // Enforce compass-synced West return gate (opposite Sakura Japan East exit gate)
+        entryGateGrid = SyncedEntryGateGrid;
+        spawnGrid = SyncedSpawnGrid;
+    }
+
     private void EnsureGenerated()
     {
-        if (transform.Find(GeneratedContainerName) == null)
+        SyncGateCoordinates();
+        Transform gen = transform.Find(GeneratedContainerName);
+        if (gen == null || gen.Find(LayoutVersionMarker) == null)
         {
             BuildVillage();
         }
@@ -100,6 +112,7 @@ public class FantasiaNinjaVillageMap25D : MonoBehaviour, IWalkableMap25D
 
     public void BuildVillage()
     {
+        SyncGateCoordinates();
         Transform existing = transform.Find(GeneratedContainerName);
         if (existing != null)
         {
@@ -115,6 +128,7 @@ public class FantasiaNinjaVillageMap25D : MonoBehaviour, IWalkableMap25D
 
         GameObject root = new GameObject(GeneratedContainerName);
         root.transform.SetParent(transform, false);
+        new GameObject(LayoutVersionMarker).transform.SetParent(root.transform, false);
         Transform terrain = new GameObject("Terrain").transform; terrain.SetParent(root.transform, false);
         Transform props = new GameObject("StructuresAndFlora").transform; props.SetParent(root.transform, false);
 
@@ -139,7 +153,7 @@ public class FantasiaNinjaVillageMap25D : MonoBehaviour, IWalkableMap25D
 
                 // Districts & stone road network
                 bool isMainRoad = Mathf.Abs(gx - cx) <= 2 && gy >= 14 && gy <= 78;
-                bool isCrossRoadMid = Mathf.Abs(gy - 49) <= 2 && gx >= 12 && gx <= 72;
+                bool isCrossRoadMid = Mathf.Abs(gy - 49) <= 2 && gx >= 5 && gx <= 72;
                 bool isCrossRoadUpper = Mathf.Abs(gy - 35) <= 1 && gx >= 12 && gx <= 72;
                 bool isWestLane = Mathf.Abs(gx - 22) <= 1 && gy >= 18 && gy <= 52;
                 bool isEastLane = Mathf.Abs(gx - 62) <= 1 && gy >= 18 && gy <= 52;
@@ -147,7 +161,8 @@ public class FantasiaNinjaVillageMap25D : MonoBehaviour, IWalkableMap25D
                 bool isKagePlaza = Mathf.Abs(gx - cx) <= 11 && gy >= 9 && gy <= 23;
                 bool isMarketPlaza = Mathf.Abs(gx - cx) <= 10 && gy >= 44 && gy <= 55;
                 bool isTrainingYard = gx >= 54 && gx <= 74 && gy >= 33 && gy <= 47;
-                bool isWestCourtyard = gx >= 11 && gx <= 29 && gy >= 37 && gy <= 48;
+                bool isWestCourtyard = (gx >= 11 && gx <= 29 && gy >= 37 && gy <= 48) ||
+                                       (gx >= 5 && gx <= 12 && gy >= 46 && gy <= 52);
 
                 Sprite tile;
                 if (isWater)
@@ -168,12 +183,13 @@ public class FantasiaNinjaVillageMap25D : MonoBehaviour, IWalkableMap25D
             }
         }
 
-        // 2. Fortified Village Entry Gate (faces SW across the SW-NE stone avenue, returning to Sakura Japan!)
+        // 2. Fortified Village Entry Gate at West road (ninja_gate natively faces SE/NW across crossroad back to Japan E!)
         if (gateSprite != null)
         {
-            GameObject gateGo = CreateSprite("Ninja_Entry_Gate", props, gateSprite, GridToLocal(entryGateGrid.x, entryGateGrid.y), 1.18f, 0);
+            Vector2 gPos = GridToLocal(entryGateGrid.x, entryGateGrid.y);
+            GameObject gateGo = CreateSprite("Ninja_Entry_Gate", props, gateSprite, gPos, 1.18f, -Mathf.RoundToInt(gPos.y * sortScale));
             if (gateGo != null && gateGo.TryGetComponent(out SpriteRenderer gateSr))
-                gateSr.flipX = true;
+                gateSr.flipX = false;
             GateArchSplit25D.Apply(gateGo, sortScale);
         }
 
@@ -285,7 +301,8 @@ public class FantasiaNinjaVillageMap25D : MonoBehaviour, IWalkableMap25D
                 bool outerRing = gx <= 6 || gy <= 5 || gx >= mapWidth - 7 || gy >= mapHeight - 6;
                 bool isRiver = (gy >= 58 && gy <= 63) || (gy >= 24 && gy <= 29);
                 bool isRoad = (Mathf.Abs(gx - cx) <= 4 && gy >= 10 && gy <= 79) ||
-                              (Mathf.Abs(gy - 49) <= 4 && gx >= 10 && gx <= 74) ||
+                              (Mathf.Abs(gy - 49) <= 4 && gx >= 4 && gx <= 74) ||
+                              (gx >= 4 && gx <= 13 && gy >= 45 && gy <= 53) ||
                               (Mathf.Abs(gy - 35) <= 3 && gx >= 10 && gx <= 74) ||
                               (Mathf.Abs(gx - 22) <= 3 && gy >= 16 && gy <= 54) ||
                               (Mathf.Abs(gx - 62) <= 3 && gy >= 16 && gy <= 54);
@@ -330,8 +347,8 @@ public class FantasiaNinjaVillageMap25D : MonoBehaviour, IWalkableMap25D
     {
         if (_boundsBuilt) return;
         _blockedRects.Clear();
-        // Kage Dojo footprint
-        _blockedRects.Add(new Rect(dojoGrid.x - 4.8f, dojoGrid.y - 3.6f, 9.6f, 5.8f));
+        // Kage Dojo footprint (bottom-pivot isometric foundation)
+        _blockedRects.Add(new Rect(dojoGrid.x - 4.35f, dojoGrid.y - 4.35f, 5.75f, 5.75f));
         // South river banks (open across center bridge cx +/- 2.4)
         _blockedRects.Add(new Rect(0f, 59.2f, 39.4f, 3.6f));
         _blockedRects.Add(new Rect(44.6f, 59.2f, 40.0f, 3.6f));
@@ -348,7 +365,7 @@ public class FantasiaNinjaVillageMap25D : MonoBehaviour, IWalkableMap25D
             new Vector2(73.5f, 32.5f), new Vector2(10.5f, 34.0f)
         };
         for (int i = 0; i < towers.Length; i++)
-            _blockedRects.Add(new Rect(towers[i].x - 1.4f, towers[i].y - 1.2f, 2.8f, 2.2f));
+            _blockedRects.Add(new Rect(towers[i].x - 1.80f, towers[i].y - 1.80f, 2.40f, 2.50f));
         // 14 Shinobi Houses footprint colliders
         Vector2[] houses =
         {
@@ -360,7 +377,7 @@ public class FantasiaNinjaVillageMap25D : MonoBehaviour, IWalkableMap25D
             new Vector2(58f, 54f), new Vector2(67f, 54f)
         };
         for (int i = 0; i < houses.Length; i++)
-            _blockedRects.Add(new Rect(houses[i].x - 1.9f, houses[i].y - 1.4f, 3.8f, 2.5f));
+            _blockedRects.Add(new Rect(houses[i].x - 2.15f, houses[i].y - 2.15f, 2.85f, 3.00f));
         // 8 Market Bazaar Stalls footprint colliders
         Vector2[] stalls =
         {
@@ -370,7 +387,7 @@ public class FantasiaNinjaVillageMap25D : MonoBehaviour, IWalkableMap25D
             new Vector2(57.5f, 46.5f), new Vector2(69.5f, 46.5f)
         };
         for (int i = 0; i < stalls.Length; i++)
-            _blockedRects.Add(new Rect(stalls[i].x - 1.1f, stalls[i].y - 0.85f, 2.2f, 1.6f));
+            _blockedRects.Add(new Rect(stalls[i].x - 1.50f, stalls[i].y - 1.50f, 2.50f, 1.85f));
         // 3 Village Wells footprint colliders
         _blockedRects.Add(new Rect(mapWidth * 0.5f - 6.9f, 48.1f, 1.8f, 1.8f));
         _blockedRects.Add(new Rect(19.1f, 41.1f, 1.8f, 1.8f));

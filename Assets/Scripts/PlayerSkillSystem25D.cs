@@ -27,6 +27,7 @@ public class PlayerSkillSystem25D : MonoBehaviour
     public class SkillSaveData
     {
         public int skillPoints;
+        public bool hasVisitedFantasia;
         public List<SkillStateRecord> skills = new List<SkillStateRecord>();
     }
 
@@ -107,6 +108,10 @@ public class PlayerSkillSystem25D : MonoBehaviour
     private PlayerSpriteAnimator25D _animator;
     private PlayerMover25D _mover;
     private GameHUD25D _hud;
+    private ZoneTransitionManager25D _zoneManager;
+    private GameSaveSystem25D _saveSystem;
+    private bool _subscribedZone;
+    private bool _hasVisitedFantasia;
 
     private readonly Dictionary<string, int> _levels = new Dictionary<string, int>();
     private readonly Dictionary<string, float> _cooldowns = new Dictionary<string, float>();
@@ -152,6 +157,24 @@ public class PlayerSkillSystem25D : MonoBehaviour
     private readonly List<BurstFx> _bursts = new List<BurstFx>();
 
     public int SkillPoints => _skillPoints;
+    public bool HasVisitedFantasia
+    {
+        get
+        {
+            if (_hasVisitedFantasia) return true;
+            if (_zoneManager != null && _zoneManager.IsInFantasia)
+            {
+                _hasVisitedFantasia = true;
+                return true;
+            }
+            if (_saveSystem != null && _saveSystem.HasVisitedFantasia)
+            {
+                _hasVisitedFantasia = true;
+                return true;
+            }
+            return false;
+        }
+    }
     public bool IsAegisActive => _aegisTimer > 0f;
     public bool IsWarCryActive => _warCryTimer > 0f;
     public float AegisRemaining => Mathf.Max(0f, _aegisTimer);
@@ -164,6 +187,7 @@ public class PlayerSkillSystem25D : MonoBehaviour
         _animator = GetComponent<PlayerSpriteAnimator25D>();
         _mover = GetComponent<PlayerMover25D>();
         _hud = FindAnyObjectByType<GameHUD25D>(FindObjectsInactive.Include);
+        EnsureExternalReferences();
 
         InitDefaults();
         LoadIcons();
@@ -190,6 +214,8 @@ public class PlayerSkillSystem25D : MonoBehaviour
     private void OnDestroy()
     {
         if (_inventory != null) _inventory.OnLevelUp -= HandleLevelUp;
+        if (_subscribedZone && _zoneManager != null) _zoneManager.OnZoneEntered -= HandleZoneEntered;
+        _subscribedZone = false;
         DestroyTex(_barBg); DestroyTex(_slotBg); DestroyTex(_borderCol);
         DestroyTex(_goldBorder); DestroyTex(_cyanBorder); DestroyTex(_cdOverlay);
         DestroyTex(_lockedOverlay); DestroyTex(_keyBg);
@@ -330,9 +356,36 @@ public class PlayerSkillSystem25D : MonoBehaviour
         return _skillBarBounds.Contains(vp);
     }
 
+    private void EnsureExternalReferences()
+    {
+        if (_zoneManager == null) _zoneManager = FindAnyObjectByType<ZoneTransitionManager25D>(FindObjectsInactive.Include);
+        if (_saveSystem == null) _saveSystem = FindAnyObjectByType<GameSaveSystem25D>(FindObjectsInactive.Include);
+        if (!_subscribedZone && _zoneManager != null)
+        {
+            _zoneManager.OnZoneEntered += HandleZoneEntered;
+            _subscribedZone = true;
+        }
+    }
+
+    private void HandleZoneEntered(ZoneTransitionManager25D.ActiveZone zone)
+    {
+        if (!ZoneTransitionManager25D.IsFantasiaZone(zone)) return;
+        if (_hasVisitedFantasia) return;
+        _hasVisitedFantasia = true;
+        if (!GameTitleMenu25D.IsOverlayOpen && _hud != null && (_saveSystem == null || !_saveSystem.IsSuppressingAutoSave))
+        {
+            _hud.ShowToast("✨ Linh khí Fantasia đánh thức! Đã mở khóa kỹ năng [1]–[6]!", 4.0f);
+        }
+    }
+
     private void Update()
     {
         if (_hud == null) _hud = FindAnyObjectByType<GameHUD25D>(FindObjectsInactive.Include);
+        EnsureExternalReferences();
+        if (!_hasVisitedFantasia && _zoneManager != null && _zoneManager.IsInFantasia)
+        {
+            HandleZoneEntered(_zoneManager.CurrentZone);
+        }
 
         // Tick cooldowns & buffs even while menu isn't blocking gameplay
         if (!GameTitleMenu25D.IsOverlayOpen)
@@ -379,6 +432,12 @@ public class PlayerSkillSystem25D : MonoBehaviour
     public bool CastSkillByIndex(int idx)
     {
         if (idx < 0 || idx >= SkillDefs.Length) return false;
+        EnsureExternalReferences();
+        if (!HasVisitedFantasia)
+        {
+            if (_hud != null) _hud.ShowToast("Hãy đến vùng đất Fantasia ít nhất 1 lần để đánh thức kỹ năng!", 3.2f);
+            return false;
+        }
         SkillDef d = SkillDefs[idx];
         if (_inventory == null || _inventory.IsDead)
         {
@@ -404,6 +463,11 @@ public class PlayerSkillSystem25D : MonoBehaviour
         }
 
         _cooldowns[d.id] = d.cooldown;
+        bool isOffensiveSkill = d.id == "whirlwind" || d.id == "dash_strike" || d.id == "dragon_cleave";
+        if (TargetLockSystem25D.Instance != null)
+        {
+            TargetLockSystem25D.Instance.EnsureTargetForAttackOrSkill(startFocus: isOffensiveSkill, faceTarget: isOffensiveSkill);
+        }
         ExecuteSkill(d, lv);
         return true;
     }
@@ -441,9 +505,16 @@ public class PlayerSkillSystem25D : MonoBehaviour
             case "dash_strike":
             {
                 Vector2 dir = GetFacingVector();
-                Vector2 dest = playerPos + dir * 2.15f;
+                float dashDist = 2.15f;
+                if (TargetLockSystem25D.Instance != null &&
+                    TargetLockSystem25D.Instance.TryGetLockedVector(out Vector2 toTarget, out float targetDist))
+                {
+                    dir = toTarget.normalized;
+                    dashDist = Mathf.Clamp(targetDist - 0.55f, 0.45f, 2.15f);
+                }
+                Vector2 dest = playerPos + dir * dashDist;
                 // Clamp gracefully via transform delta by checking PlayerMover map clamp indirectly (keep inside small step)
-                Vector2 mid = playerPos + dir * 1.1f;
+                Vector2 mid = playerPos + dir * (dashDist * 0.52f);
                 float mult = 1.60f + (lv - 1) * 0.20f;
                 _invulnTimer = Mathf.Max(_invulnTimer, 0.45f);
                 SpawnRingBurst(playerPos, 0.35f, 1.25f, 0.28f, d.accentColor);
@@ -647,26 +718,34 @@ public class PlayerSkillSystem25D : MonoBehaviour
     {
         if (_inventory == null || GameTitleMenu25D.IsOverlayOpen) return;
         if (_hud != null && (_hud.IsAnyPanelOpen || _hud.IsHiddenForTitle)) return;
-        if (MobileControls25D.IsVisible) { _skillBarBounds = Rect.zero; return; }
+        if (!HasVisitedFantasia || MobileControls25D.IsVisible) { _skillBarBounds = Rect.zero; return; }
 
         if (_keyStyle == null)
         {
             _keyStyle = new GUIStyle(GUI.skin.label) { fontSize = 10, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, normal = { textColor = new Color(0.54f, 0.90f, 1f) } };
             _cdStyle = new GUIStyle(GUI.skin.label) { fontSize = 13, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, normal = { textColor = Color.white } };
             _lvStyle = new GUIStyle(GUI.skin.label) { fontSize = 9, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleRight, normal = { textColor = new Color(1f, 0.88f, 0.44f) } };
-            _tipStyle = new GUIStyle(GUI.skin.label) { fontSize = 11, alignment = TextAnchor.MiddleCenter, normal = { textColor = new Color(0.95f, 0.96f, 0.99f) } };
+            _tipStyle = new GUIStyle(GUI.skin.label) { fontSize = 11, alignment = TextAnchor.MiddleCenter, wordWrap = true, normal = { textColor = new Color(0.95f, 0.96f, 0.99f) } };
         }
 
         Matrix4x4 prev = ResponsiveGUI25D.Begin(out float vw, out float vh);
-        _lastGuiScale = vw > 0f ? Screen.width / vw : 1f;
+        _lastGuiScale = ResponsiveGUI25D.LastScale;
+        Rect safe = ResponsiveGUI25D.GetSafeRect(vw, vh);
 
-        float slotSz = 48f;
-        float gap = 6f;
         int n = SkillDefs.Length;
+        float gap = safe.width < 600f ? 4f : 6f;
+        float leftOccupied = GameHUD25D.LastQuickSlotRightX > 0f ? (GameHUD25D.LastQuickSlotRightX - safe.x + 10f) : 84f;
+        float rightOccupied = safe.width >= 820f ? 296f : 14f;
+        float maxBarW = Mathf.Max(216f, safe.width - (safe.width >= 640f ? Mathf.Max(leftOccupied, rightOccupied) * 2f : 24f));
+        float slotSz = Mathf.Clamp(Mathf.Floor((maxBarW - 12f - (n - 1) * gap) / n), 34f, 48f);
         float barW = n * slotSz + (n - 1) * gap + 12f;
         float barH = slotSz + 12f;
-        float legendOffset = (_hud != null && _hud.ShowHotkeysHint) ? 44f : 12f;
-        Rect bar = new Rect((vw - barW) * 0.5f, vh - barH - legendOffset, barW, barH);
+        float legendReserve = GameHUD25D.LastLegendBottomReserve > 0f
+            ? GameHUD25D.LastLegendBottomReserve
+            : ((vh - safe.yMax) + ((_hud != null && _hud.ShowHotkeysHint) ? 44f : 12f));
+        float barX = Mathf.Clamp(safe.x + (safe.width - barW) * 0.5f, safe.x + 8f, safe.xMax - barW - 8f);
+        float barY = Mathf.Min(safe.yMax - barH - 8f, vh - barH - legendReserve);
+        Rect bar = new Rect(barX, barY, barW, barH);
         _skillBarBounds = bar;
 
         DrawBordered(bar, _barBg, _goldBorder, 1.5f);
@@ -731,9 +810,12 @@ public class PlayerSkillSystem25D : MonoBehaviour
             string tip = hlv > 0
                 ? $"[{hd.hotkeyNum}] {hd.name} Lv.{hlv}  •  {hd.mpCost} MP  •  {hd.cooldown:F1}s  —  {GetScaledEffectLabel(hd, hlv)}"
                 : $"[{hd.hotkeyNum}] {hd.name} (Khóa — mở bằng 1 SP hoặc {hd.unlockGoldCost} G trong [I])";
-            Rect tr = new Rect((vw - 440f) * 0.5f, bar.y - 30f, 440f, 24f);
+            float tipW = Mathf.Min(440f, safe.width - 24f);
+            float tipH = Mathf.Max(24f, _tipStyle.CalcHeight(new GUIContent(tip), tipW - 12f) + 8f);
+            float tipX = Mathf.Clamp(bar.center.x - tipW * 0.5f, safe.x + 12f, safe.xMax - tipW - 12f);
+            Rect tr = new Rect(tipX, bar.y - tipH - 6f, tipW, tipH);
             DrawBordered(tr, _barBg, _cyanBorder, 1f);
-            GUI.Label(tr, tip, _tipStyle);
+            GUI.Label(new Rect(tr.x + 6f, tr.y + 2f, tr.width - 12f, tr.height - 4f), tip, _tipStyle);
         }
 
         ResponsiveGUI25D.End(prev);
@@ -741,7 +823,11 @@ public class PlayerSkillSystem25D : MonoBehaviour
 
     public SkillSaveData ExportSaveData()
     {
-        SkillSaveData data = new SkillSaveData { skillPoints = _skillPoints };
+        SkillSaveData data = new SkillSaveData
+        {
+            skillPoints = _skillPoints,
+            hasVisitedFantasia = HasVisitedFantasia
+        };
         for (int i = 0; i < SkillDefs.Length; i++)
         {
             string id = SkillDefs[i].id;
@@ -752,14 +838,18 @@ public class PlayerSkillSystem25D : MonoBehaviour
 
     public void ImportSaveData(SkillSaveData data)
     {
+        EnsureExternalReferences();
         InitDefaults();
+        bool visitedFromSaveSys = _saveSystem != null && _saveSystem.HasVisitedFantasia;
         if (data == null)
         {
             int lv = _inventory != null ? _inventory.Level : 1;
             _skillPoints = 1 + Mathf.Max(0, lv - 1) * SkillPointsPerLevel;
+            _hasVisitedFantasia = visitedFromSaveSys;
             return;
         }
         _skillPoints = Mathf.Max(0, data.skillPoints);
+        _hasVisitedFantasia = data.hasVisitedFantasia || visitedFromSaveSys;
         if (data.skills != null)
         {
             for (int i = 0; i < data.skills.Count; i++)
@@ -776,6 +866,7 @@ public class PlayerSkillSystem25D : MonoBehaviour
     public void ResetForNewGame()
     {
         InitDefaults();
+        _hasVisitedFantasia = false;
         _aegisTimer = 0f;
         _warCryTimer = 0f;
         _invulnTimer = 0f;

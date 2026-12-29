@@ -72,6 +72,14 @@ public class CompanionNPC25D : MonoBehaviour
     [SerializeField] private float idlePatrolPauseMin = 0.8f;
     [SerializeField] private float idlePatrolPauseMax = 1.8f;
 
+    [Header("Healer Support Mode (Does NOT attack monsters)")]
+    [SerializeField] private bool isHealerOnly;
+    [SerializeField] private int healAmount = 28;
+    [SerializeField] private int healStaminaAmount = 12;
+    [SerializeField] private float healCooldown = 6.5f;
+    [SerializeField] private float healHpThresholdRatio = 0.85f;
+    [SerializeField] private float healFps = 10f;
+
     private Vector2 _homePos;
     private Transform _originalParent;
     private Vector2 _originalHomePos;
@@ -85,7 +93,21 @@ public class CompanionNPC25D : MonoBehaviour
     private float _attackAnimTime;
     private float _attackCooldownTimer;
     private bool _hitAppliedThisSwing;
+    private bool _isCastingHeal;
+    private float _healAnimTime;
+    private float _healCooldownTimer;
+    private bool _healAppliedThisCast;
     private WolfEnemy25D _currentTarget;
+    private Sprite _holyRingSprite;
+    private Texture2D _holyRingTex;
+    private sealed class HealRingFx
+    {
+        public GameObject go;
+        public SpriteRenderer sr;
+        public float age;
+        public float life;
+    }
+    private readonly List<HealRingFx> _activeHealRings = new List<HealRingFx>();
     private float _walkAnimTime;
     private int _facing; // 0=SE, 1=SW, 2=NE, 3=NW
     private int _lineIndex;
@@ -133,6 +155,118 @@ public class CompanionNPC25D : MonoBehaviour
     public bool IsRecruited => _recruited;
     public bool IsWaiting => _waiting;
     public bool IsInDuel => _inDuel;
+    public int DuelHp => _duelHp;
+    public int DuelMaxHp => duelMaxHp;
+    public SpriteRenderer SpriteRenderer => spriteRenderer;
+    public string NpcName => npcName;
+    public string GameObjectName => gameObject.name;
+    public int AttackDamage => isHealerOnly ? 0 : attackDamage;
+    public bool IsHealerOnly => isHealerOnly;
+    public int HealAmount => healAmount;
+    public bool RequiresDuelBeforeRecruit => requireDuelToRecruit && !_duelWon;
+
+    public void ConfigureHealerCompanion(
+        string displayName, string prompt,
+        Sprite[] wSE, Sprite[] wSW, Sprite[] wNE, Sprite[] wNW,
+        Sprite[] hSE, Sprite[] hSW, Sprite[] hNE, Sprite[] hNW,
+        Transform playerTf, PlayerInventoryStatus25D inv, GameHUD25D gameHud,
+        int customHealAmount = 28, int customHealStamina = 12, float customHealCooldown = 6.5f,
+        string customRecruitMsg = null, string[] customDialogue = null)
+    {
+        npcName = displayName;
+        promptLabel = prompt;
+        walkSE = wSE; walkSW = wSW; walkNE = wNE; walkNW = wNW;
+        attackSE = hSE; attackSW = hSW; attackNE = hNE; attackNW = hNW;
+        playerTransform = playerTf;
+        inventory = inv;
+        hud = gameHud;
+        isHealerOnly = true;
+        attackDamage = 0;
+        fightBeforeRecruit = false;
+        requireDuelToRecruit = false;
+        healAmount = customHealAmount;
+        healStaminaAmount = customHealStamina;
+        healCooldown = customHealCooldown;
+        healHpThresholdRatio = 0.85f;
+        healFps = 10f;
+        followDistance = 0.90f;
+        moveSpeed = 2.00f;
+        interactRadius = 1.05f;
+        recruitMessage = !string.IsNullOrEmpty(customRecruitMsg)
+            ? customRecruitMsg
+            : "Được thôi! Em sẽ đi cùng và dùng Thánh Quang hồi máu bảo vệ anh, nhưng em không biết đánh quái đâu nhé.";
+        dialogueLines = (customDialogue != null && customDialogue.Length > 0)
+            ? customDialogue
+            : new[]
+            {
+                $"{displayName}: Xin chào! Em là tu sĩ mới đến Làng Khởi Đầu để chữa lành cho mọi người.",
+                $"{displayName}: Nếu anh sắp vào rừng săn quái, em có thể đi cùng để hồi máu bằng Thánh Quang!",
+                $"{displayName}: Em không thể tấn công quái, nhưng cứ để việc hồi phục HP và Thể lực cho em lo nhé."
+            };
+        if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
+        ApplyWalkFrame(0);
+        UpdateDepthSort();
+    }
+    public Sprite GetPortraitSprite()
+    {
+        if (walkSE != null && walkSE.Length > 0 && walkSE[0] != null) return walkSE[0];
+        if (walkSW != null && walkSW.Length > 0 && walkSW[0] != null) return walkSW[0];
+        return spriteRenderer != null ? spriteRenderer.sprite : null;
+    }
+
+    public static Vector2 GetFormationOffset(int slotIndex)
+    {
+        if (slotIndex < 0) slotIndex = 0;
+        return FormationSlots[slotIndex % FormationSlots.Length];
+    }
+
+    public bool TryJoinParty(Transform zoneParent, Vector2 spawnLocalPos, bool relocateNow, out string failReason)
+    {
+        failReason = null;
+        if (RequiresDuelBeforeRecruit)
+        {
+            failReason = $"Phải thách đấu thắng {npcName} trước khi lập tổ đội!";
+            return false;
+        }
+        if (_recruited)
+        {
+            _waiting = false;
+            if (relocateNow && zoneParent != null)
+            {
+                RelocateToZone(zoneParent, spawnLocalPos);
+            }
+            return true;
+        }
+        if (CountRecruitedCompanions() >= MaxRecruitedCompanions)
+        {
+            failReason = $"Tổ đội đã đầy ({MaxRecruitedCompanions}/{MaxRecruitedCompanions})! Hãy cho 1 đồng hành rời đội trước.";
+            return false;
+        }
+
+        EnsureOriginalHomeCaptured();
+        _recruited = true;
+        _waiting = false;
+        if (relocateNow && zoneParent != null)
+        {
+            RelocateToZone(zoneParent, spawnLocalPos);
+        }
+        OnAnyCompanionRecruited?.Invoke(gameObject.name, npcName);
+        return true;
+    }
+
+    public void SetWaitingState(bool waiting)
+    {
+        if (!_recruited) return;
+        _waiting = waiting;
+        if (waiting)
+        {
+            _currentTarget = null;
+            _isAttacking = false;
+            _attackAnimTime = 0f;
+            _walkAnimTime = 0f;
+            ApplyWalkFrame(0);
+        }
+    }
 
     public bool TakeSkillDamage(int dmg, Vector2 knockDir, string skillLabel)
     {
@@ -197,6 +331,8 @@ public class CompanionNPC25D : MonoBehaviour
         _currentTarget = null;
         _isAttacking = false;
         _attackAnimTime = 0f;
+        _isCastingHeal = false;
+        _healAnimTime = 0f;
         _walkAnimTime = 0f;
         _patrolIndex = 0;
         _patrolPauseTimer = 0f;
@@ -227,6 +363,9 @@ public class CompanionNPC25D : MonoBehaviour
         _currentTarget = null;
         _isAttacking = false;
         _attackAnimTime = 0f;
+        _isCastingHeal = false;
+        _healAnimTime = 0f;
+        _healCooldownTimer = 0f;
         _walkAnimTime = 0f;
         _duelHp = duelMaxHp;
         _patrolIndex = 0;
@@ -252,6 +391,7 @@ public class CompanionNPC25D : MonoBehaviour
         if (newParent == null) return;
         transform.SetParent(newParent, false);
         transform.localPosition = new Vector3(newLocalPos.x, newLocalPos.y, 0f);
+        transform.localRotation = Quaternion.identity;
         _homePos = newLocalPos;
         _currentTarget = null;
         _isAttacking = false;
@@ -284,6 +424,13 @@ public class CompanionNPC25D : MonoBehaviour
         if (_duelBarBgTex != null) Destroy(_duelBarBgTex);
         if (_duelBarFillTex != null) Destroy(_duelBarFillTex);
         if (_duelBarBorderTex != null) Destroy(_duelBarBorderTex);
+        if (_holyRingSprite != null) Destroy(_holyRingSprite);
+        if (_holyRingTex != null) Destroy(_holyRingTex);
+        for (int i = 0; i < _activeHealRings.Count; i++)
+        {
+            if (_activeHealRings[i].go != null) Destroy(_activeHealRings[i].go);
+        }
+        _activeHealRings.Clear();
     }
 
     private static Texture2D MakeTex(Color c)
@@ -312,7 +459,9 @@ public class CompanionNPC25D : MonoBehaviour
         }
 
         if (_attackCooldownTimer > 0f) _attackCooldownTimer -= Time.deltaTime;
+        if (_healCooldownTimer > 0f) _healCooldownTimer -= Time.deltaTime;
         if (_playerAttackCooldown > 0f) _playerAttackCooldown -= Time.deltaTime;
+        TickHolyHealRings(Time.deltaTime);
 
         if (_duelHitFlashTimer > 0f)
         {
@@ -387,6 +536,30 @@ public class CompanionNPC25D : MonoBehaviour
             return;
         }
 
+        // Handle ongoing healer staff cast animation
+        if (_isCastingHeal)
+        {
+            _healAnimTime += Time.deltaTime * healFps;
+            int frame = Mathf.FloorToInt(_healAnimTime);
+            if (!_healAppliedThisCast && frame >= 3)
+            {
+                _healAppliedThisCast = true;
+                ApplyHealToPlayer();
+            }
+            if (frame >= 8)
+            {
+                _isCastingHeal = false;
+                _healAnimTime = 0f;
+                ApplyWalkFrame(0);
+            }
+            else
+            {
+                ApplyAttackFrame(frame);
+            }
+            UpdateDepthSort();
+            return;
+        }
+
         // Handle ongoing sword slash animation
         if (_isAttacking)
         {
@@ -449,6 +622,40 @@ public class CompanionNPC25D : MonoBehaviour
             }
             else
             {
+                // Healer-only companions NEVER chase or attack monsters; they support & heal the player!
+                if (isHealerOnly)
+                {
+                    bool playerLowHp = inventory != null && !inventory.IsDead &&
+                        inventory.Hp < Mathf.RoundToInt(inventory.MaxHp * healHpThresholdRatio);
+                    if (playerLowHp && _healCooldownTimer <= 0f && distToPlayer <= followDistance * 2.6f + 1.5f)
+                    {
+                        FaceVector(pPos - pos);
+                        StartHealCast();
+                        UpdateDepthSort();
+                        return;
+                    }
+                    _currentTarget = null;
+                    if (distToTarget > arrivalDist)
+                    {
+                        Vector2 dir = toTarget / distToTarget;
+                        float moveCap = hasSlot ? distToTarget : Mathf.Max(0f, distToTarget - followDistance * 0.9f);
+                        float step = Mathf.Min(moveSpeed * Time.deltaTime, moveCap);
+                        pos += dir * Mathf.Max(0f, step);
+                        transform.localPosition = new Vector3(pos.x, pos.y, 0f);
+                        FaceVector(dir);
+                        _walkAnimTime += Time.deltaTime * walkFps;
+                        ApplyWalkFrame(Mathf.FloorToInt(_walkAnimTime));
+                    }
+                    else
+                    {
+                        _walkAnimTime = 0f;
+                        FaceVector(pPos - pos);
+                        ApplyWalkFrame(0);
+                    }
+                    UpdateDepthSort();
+                    return;
+                }
+
                 // 2. Only engage monsters that are right next to the player while keeping close
                 WolfEnemy25D wolf = FindNearestWolf();
                 float maxEnemyDistFromPlayer = Mathf.Max(followDistance * 2.2f, 2.2f);
@@ -623,6 +830,16 @@ public class CompanionNPC25D : MonoBehaviour
 
     private WolfEnemy25D FindNearestWolf()
     {
+        WolfEnemy25D locked = TargetLockSystem25D.LockedWolf;
+        if (_recruited && locked != null && locked.IsAlive && locked.transform.parent == transform.parent)
+        {
+            Vector2 lockedPos = new Vector2(locked.transform.localPosition.x, locked.transform.localPosition.y);
+            if (Vector2.Distance(new Vector2(transform.localPosition.x, transform.localPosition.y), lockedPos) <= combatSearchRadius * 1.4f)
+            {
+                return locked;
+            }
+        }
+
         WolfEnemy25D[] wolves = FindObjectsByType<WolfEnemy25D>();
         WolfEnemy25D best = null;
         WolfEnemy25D bestPreferred = null;
@@ -789,6 +1006,7 @@ public class CompanionNPC25D : MonoBehaviour
     {
         if (_playerAttackCooldown > 0f || dist > 1.48f) return false;
         if (hud != null && hud.IsAnyPanelOpen) return false;
+        if (TargetLockSystem25D.ConsumedWorldClickThisFrame || TargetLockSystem25D.ShouldIgnoreManualHitFor(this)) return false;
 
         Keyboard kb = Keyboard.current;
         Mouse mouse = Mouse.current;
@@ -969,6 +1187,31 @@ public class CompanionNPC25D : MonoBehaviour
             }
         }
 
+        if (isHealerOnly)
+        {
+            actions.Add(new NPCDrawer25D.DrawerAction("Hồi máu cho tôi", () =>
+            {
+                if (inventory == null || inventory.IsDead) return;
+                if (inventory.Hp >= inventory.MaxHp && inventory.Stamina >= inventory.MaxStamina)
+                {
+                    drawer.SetMessage("HP và Thể lực của anh vẫn đang đầy rồi ạ!");
+                    return;
+                }
+                if (_healCooldownTimer > 0f)
+                {
+                    drawer.SetMessage($"Em đang gom lại linh lực, chờ khoảng {_healCooldownTimer:F1}s nữa nhé!");
+                    return;
+                }
+                drawer.Close(this);
+                if (playerTransform != null)
+                {
+                    FaceVector(new Vector2(
+                        playerTransform.localPosition.x - transform.localPosition.x,
+                        playerTransform.localPosition.y - transform.localPosition.y));
+                }
+                StartHealCast();
+            }, primary: inventory != null && inventory.Hp < inventory.MaxHp));
+        }
         actions.Add(new NPCDrawer25D.DrawerAction("Nói chuyện", () => AdvanceLine(drawer)));
         actions.Add(new NPCDrawer25D.DrawerAction("Đóng", () => drawer.Close(this)));
 
@@ -976,6 +1219,90 @@ public class CompanionNPC25D : MonoBehaviour
             : ((walkSW != null && walkSW.Length > 0 && walkSW[0] != null) ? walkSW[0]
                 : (spriteRenderer != null ? spriteRenderer.sprite : null));
         drawer.Open(this, npcName, msg, portrait, actions);
+    }
+
+    private void StartHealCast()
+    {
+        _isCastingHeal = true;
+        _healAnimTime = 0f;
+        _healAppliedThisCast = false;
+        _healCooldownTimer = healCooldown;
+        ApplyAttackFrame(0);
+    }
+
+    private void ApplyHealToPlayer()
+    {
+        if (inventory == null || inventory.IsDead) return;
+        int beforeHp = inventory.Hp;
+        int beforeStam = inventory.Stamina;
+        inventory.RestoreVitals(healAmount, healStaminaAmount, 0);
+        int gainedHp = inventory.Hp - beforeHp;
+        int gainedStam = inventory.Stamina - beforeStam;
+        if (playerTransform != null && playerTransform.parent == transform.parent)
+        {
+            SpawnHolyHealRing(new Vector2(playerTransform.localPosition.x, playerTransform.localPosition.y));
+        }
+        if (hud != null)
+        {
+            string note = gainedStam > 0 ? $" • +{gainedStam} TL" : "";
+            hud.ShowToast($"✨ {npcName} niệm Thánh Quang hồi phục! (+{(gainedHp > 0 ? gainedHp : healAmount)} HP{note})", 2.8f);
+        }
+    }
+
+    private void SpawnHolyHealRing(Vector2 localPos)
+    {
+        if (transform.parent == null) return;
+        if (_holyRingSprite == null)
+        {
+            const int sz = 64;
+            _holyRingTex = new Texture2D(sz, sz, TextureFormat.RGBA32, false);
+            float half = sz * 0.5f;
+            for (int y = 0; y < sz; y++)
+            {
+                for (int x = 0; x < sz; x++)
+                {
+                    float dx = (x - half) / half;
+                    float dy = (y - half) / half;
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
+                    float ring = Mathf.Clamp01(1f - Mathf.Abs(d - 0.72f) / 0.24f);
+                    float core = Mathf.Clamp01((0.55f - d) / 0.55f) * 0.35f;
+                    float a = Mathf.Clamp01(ring * 0.92f + core);
+                    _holyRingTex.SetPixel(x, y, new Color(1f, 0.92f, 0.48f, a));
+                }
+            }
+            _holyRingTex.Apply();
+            _holyRingSprite = Sprite.Create(_holyRingTex, new Rect(0, 0, sz, sz), new Vector2(0.5f, 0.5f), 64f);
+        }
+
+        GameObject go = new GameObject("HolyHealRingFX");
+        go.transform.SetParent(transform.parent, false);
+        go.transform.localPosition = new Vector3(localPos.x, localPos.y + 0.16f, 0f);
+        go.transform.localScale = Vector3.one * 0.45f;
+        SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = _holyRingSprite;
+        sr.color = new Color(1f, 0.94f, 0.56f, 0.90f);
+        if (spriteRenderer != null && spriteRenderer.sharedMaterial != null)
+            sr.sharedMaterial = spriteRenderer.sharedMaterial;
+        sr.sortingOrder = -Mathf.RoundToInt(localPos.y * sortScale) + 25;
+        _activeHealRings.Add(new HealRingFx { go = go, sr = sr, age = 0f, life = 0.65f });
+    }
+
+    private void TickHolyHealRings(float dt)
+    {
+        for (int i = _activeHealRings.Count - 1; i >= 0; i--)
+        {
+            HealRingFx fx = _activeHealRings[i];
+            fx.age += dt;
+            if (fx.go == null || fx.age >= fx.life)
+            {
+                if (fx.go != null) Destroy(fx.go);
+                _activeHealRings.RemoveAt(i);
+                continue;
+            }
+            float t = fx.age / fx.life;
+            fx.go.transform.localScale = Vector3.one * Mathf.Lerp(0.45f, 1.85f, 1f - (1f - t) * (1f - t));
+            fx.sr.color = new Color(1f, 0.94f, 0.56f, (1f - t) * 0.90f);
+        }
     }
 
     private void AdvanceLine(NPCDrawer25D drawer)
@@ -1140,10 +1467,13 @@ public class CompanionNPC25D : MonoBehaviour
         // During an Arena Duel, display a dramatic top-center champion HP bar!
         if (!_inDuel || !gameObject.activeInHierarchy) return;
 
-        float bw = 380f;
+        Matrix4x4 prevMatrix = ResponsiveGUI25D.Begin(out float vw, out float vh);
+        Rect safe = ResponsiveGUI25D.GetSafeRect(vw, vh);
+
+        float bw = Mathf.Min(380f, safe.width - 40f);
         float bh = 18f;
-        float sx = (Screen.width - bw) * 0.5f;
-        float sy = 28f;
+        float sx = safe.x + (safe.width - bw) * 0.5f;
+        float sy = safe.y + 28f;
         float ratio = Mathf.Clamp01(_duelHp / (float)Mathf.Max(1, duelMaxHp));
 
         if (_duelBarBorderTex != null) GUI.DrawTexture(new Rect(sx - 3f, sy - 3f, bw + 6f, bh + 6f), _duelBarBorderTex);
@@ -1158,5 +1488,6 @@ public class CompanionNPC25D : MonoBehaviour
             normal = { textColor = new Color(1f, 0.92f, 0.72f) }
         };
         GUI.Label(new Rect(sx, sy - 20f, bw, 19f), $"THÁCH ĐẤU: {npcName}  ({_duelHp}/{duelMaxHp})", lbl);
+        ResponsiveGUI25D.End(prevMatrix);
     }
 }

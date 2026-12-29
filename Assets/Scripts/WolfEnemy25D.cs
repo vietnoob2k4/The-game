@@ -68,6 +68,10 @@ public class WolfEnemy25D : MonoBehaviour
 
     public bool IsAlive => !_dead && gameObject.activeInHierarchy;
     public string EnemyName => enemyName;
+    public int CurrentHp => _hp;
+    public int MaxHp => maxHp;
+    public bool IsBoss => isBoss;
+    public SpriteRenderer SpriteRenderer => spriteRenderer;
     public static event System.Action<string, string, bool> OnAnyEnemyDefeated;
 
     public void TakeExternalDamage(int dmg, Vector2 knockDir, string attackerName = "Đồng hành", bool grantReward = true)
@@ -243,6 +247,7 @@ public class WolfEnemy25D : MonoBehaviour
     {
         if (_playerAttackCooldown > 0f || dist > 1.32f) return;
         if (hud != null && hud.IsAnyPanelOpen) return;
+        if (TargetLockSystem25D.ConsumedWorldClickThisFrame || TargetLockSystem25D.ShouldIgnoreManualHitFor(this)) return;
 
         Keyboard kb = Keyboard.current;
         Mouse mouse = Mouse.current;
@@ -403,17 +408,28 @@ public class WolfEnemy25D : MonoBehaviour
         Camera cam = Camera.main;
         if (cam == null) return;
 
+        Matrix4x4 prevMatrix = ResponsiveGUI25D.Begin(out float vw, out float vh);
+        Rect safe = ResponsiveGUI25D.GetSafeRect(vw, vh);
+
         if (isBoss)
         {
-            if (!IsSameZoneAsPlayer()) return;
+            if (!IsSameZoneAsPlayer())
+            {
+                ResponsiveGUI25D.End(prevMatrix);
+                return;
+            }
             Vector2 pPos = GetPlayerPosInEnemyParentSpace();
             float dist = Vector2.Distance(pPos, new Vector2(transform.localPosition.x, transform.localPosition.y));
-            if (dist > aggroRadius * 2.2f && _hp >= maxHp) return;
+            if (dist > aggroRadius * 2.2f && _hp >= maxHp)
+            {
+                ResponsiveGUI25D.End(prevMatrix);
+                return;
+            }
 
-            float bwBoss = 360f;
+            float bwBoss = Mathf.Min(360f, safe.width - 40f);
             float bhBoss = 18f;
-            float sxBoss = (Screen.width - bwBoss) * 0.5f;
-            float syBoss = 24f;
+            float sxBoss = safe.x + (safe.width - bwBoss) * 0.5f;
+            float syBoss = safe.y + 24f;
             float ratioBoss = Mathf.Clamp01(_hp / (float)maxHp);
 
             GUI.DrawTexture(new Rect(sxBoss - 2f, syBoss - 2f, bwBoss + 4f, bhBoss + 4f), _barBgTex);
@@ -426,21 +442,26 @@ public class WolfEnemy25D : MonoBehaviour
                 normal = { textColor = new Color(1f, 0.92f, 0.65f) }
             };
             GUI.Label(new Rect(sxBoss, syBoss - 18f, bwBoss, 18f), $"BOSS: {enemyName}  ({_hp}/{maxHp})", bossLabel);
+            ResponsiveGUI25D.End(prevMatrix);
             return;
         }
 
         Vector3 worldTop = transform.position + transform.up * 0.9f;
-        Vector3 screen = cam.WorldToScreenPoint(worldTop);
-        if (screen.z <= 0f) return;
+        if (!ResponsiveGUI25D.WorldToVirtual(cam, worldTop, vw, vh, out Vector2 vPos))
+        {
+            ResponsiveGUI25D.End(prevMatrix);
+            return;
+        }
 
         float bw = 46f;
         float bh = 6f;
-        float sx = screen.x - bw * 0.5f;
-        float sy = Screen.height - screen.y - 10f;
+        float sx = vPos.x - bw * 0.5f;
+        float sy = vPos.y - 10f;
         float ratio = Mathf.Clamp01(_hp / (float)maxHp);
 
         GUI.DrawTexture(new Rect(sx - 1f, sy - 1f, bw + 2f, bh + 2f), _barBgTex);
         GUI.DrawTexture(new Rect(sx, sy, bw * ratio, bh), _barFillTex);
+        ResponsiveGUI25D.End(prevMatrix);
     }
 
     private static Texture2D MakeTex(Color c)

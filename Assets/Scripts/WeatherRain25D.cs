@@ -171,14 +171,13 @@ public class WeatherRain25D : MonoBehaviour
 
     private void OnGUI()
     {
+        GUI.depth = 50; // Draw behind HUD, panels & modals on every IMGUI event
         if (_intensity <= 0.005f || _pixelTex == null) return;
         if (zoneManager != null && (!zoneManager.IsOutdoorZone || zoneManager.IsSakuraZone)) return;
 
         Event ev = Event.current;
         if (ev != null && ev.type != EventType.Repaint) return;
 
-        int prevDepth = GUI.depth;
-        GUI.depth = 50; // Draw behind UI panels & modals!
         Color prevColor = GUI.color;
 
         float sw = Screen.width;
@@ -222,7 +221,6 @@ public class WeatherRain25D : MonoBehaviour
                 }
             }
             GUI.color = prevColor;
-            GUI.depth = prevDepth;
             return;
         }
 
@@ -250,7 +248,6 @@ public class WeatherRain25D : MonoBehaviour
             }
 
             GUI.color = prevColor;
-            GUI.depth = prevDepth;
             return;
         }
 
@@ -286,7 +283,6 @@ public class WeatherRain25D : MonoBehaviour
         }
 
         GUI.color = prevColor;
-        GUI.depth = prevDepth;
     }
 
     private static Texture2D CreateStreakTexture()

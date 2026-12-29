@@ -92,6 +92,8 @@ public class QuestObjectiveDef
     public int stepExp = 0;                // Optional EXP awarded when this objective finishes
     public string toastOnDone = "";        // Optional toast when completed alone
     public string groupTag = "";           // Optional tag to group multi-step hints (e.g. "rooftop")
+    public string navZone = "";            // Optional explicit ActiveZone override for GPS navigation
+    public string navLabel = "";           // Optional explicit short beacon label for GPS navigation
 }
 
 [Serializable]

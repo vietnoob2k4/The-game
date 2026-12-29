@@ -42,11 +42,14 @@ public class FantasiaChinaMap25D : MonoBehaviour, IWalkableMap25D
     [SerializeField] private Sprite lanternSprite;
 
     [Header("Key Coordinates")]
-    [SerializeField] private Vector2 entryGateGrid = new Vector2(40f, 72.0f);
-    [SerializeField] private Vector2 spawnGrid = new Vector2(40f, 67.5f);
+    [SerializeField] private Vector2 entryGateGrid = new Vector2(7.5f, 42.0f);
+    [SerializeField] private Vector2 spawnGrid = new Vector2(11.5f, 42.0f);
     [SerializeField] private Vector2 palaceGrid = new Vector2(40f, 13.5f);
 
     private const string GeneratedContainerName = "GeneratedChina";
+    private const string LayoutVersionMarker = "__SyncGate_v1";
+    private static readonly Vector2 SyncedEntryGateGrid = new Vector2(7.5f, 42.0f);
+    private static readonly Vector2 SyncedSpawnGrid = new Vector2(11.5f, 42.0f);
     private Transform _cachedExitGate;
     private readonly List<Rect> _blockedRects = new List<Rect>();
     private bool _boundsBuilt;
@@ -68,9 +71,18 @@ public class FantasiaChinaMap25D : MonoBehaviour, IWalkableMap25D
         }
     }
 
+    private void SyncGateCoordinates()
+    {
+        // Enforce compass-synced NW return gate (opposite Beach SE exit gate)
+        entryGateGrid = SyncedEntryGateGrid;
+        spawnGrid = SyncedSpawnGrid;
+    }
+
     private void EnsureGenerated()
     {
-        if (transform.Find(GeneratedContainerName) == null)
+        SyncGateCoordinates();
+        Transform gen = transform.Find(GeneratedContainerName);
+        if (gen == null || gen.Find(LayoutVersionMarker) == null)
         {
             BuildChinaMap();
         }
@@ -99,6 +111,7 @@ public class FantasiaChinaMap25D : MonoBehaviour, IWalkableMap25D
 
     public void BuildChinaMap()
     {
+        SyncGateCoordinates();
         Transform existing = transform.Find(GeneratedContainerName);
         if (existing != null)
         {
@@ -114,6 +127,7 @@ public class FantasiaChinaMap25D : MonoBehaviour, IWalkableMap25D
 
         GameObject root = new GameObject(GeneratedContainerName);
         root.transform.SetParent(transform, false);
+        new GameObject(LayoutVersionMarker).transform.SetParent(root.transform, false);
         Transform terrain = new GameObject("Terrain").transform;
         terrain.SetParent(root.transform, false);
         Transform props = new GameObject("StructuresAndFlora").transform;
@@ -138,7 +152,7 @@ public class FantasiaChinaMap25D : MonoBehaviour, IWalkableMap25D
                 bool isWater = (isSouthCanal || isNorthCanal) && waterSprite != null;
 
                 bool isImperialWay = Mathf.Abs(gx - cx) <= 3 && gy >= 14 && gy <= 74;
-                bool isCrossMid = Mathf.Abs(gy - 42) <= 2 && gx >= 10 && gx <= 70;
+                bool isCrossMid = Mathf.Abs(gy - 42) <= 2 && gx >= 5 && gx <= 70;
                 bool isWestLane = Mathf.Abs(gx - 20) <= 1 && gy >= 16 && gy <= 52;
                 bool isEastLane = Mathf.Abs(gx - 60) <= 1 && gy >= 16 && gy <= 52;
 
@@ -146,7 +160,8 @@ public class FantasiaChinaMap25D : MonoBehaviour, IWalkableMap25D
                 bool isCenterCourt = Mathf.Abs(gx - cx) <= 10 && gy >= 35 && gy <= 49;
                 bool isWestGarden = gx >= 10 && gx <= 26 && gy >= 33 && gy <= 50;
                 bool isEastGarden = gx >= 54 && gx <= 70 && gy >= 33 && gy <= 50;
-                bool isGateSquare = Mathf.Abs(gx - cx) <= 7 && gy >= 63 && gy <= 74;
+                bool isGateSquare = (Mathf.Abs(gx - cx) <= 7 && gy >= 63 && gy <= 74) ||
+                                    (gx >= 5 && gx <= 12 && gy >= 38 && gy <= 46);
 
                 Sprite tile;
                 if (isWater)
@@ -161,10 +176,13 @@ public class FantasiaChinaMap25D : MonoBehaviour, IWalkableMap25D
             }
         }
 
-        // 2. Grand Imperial Paifang Entry Gate (native SW orientation facing Tropical Beach return!)
+        // 2. Grand Imperial Paifang Entry Gate on NW road (flipped to face NW/SE across crossroad back to Beach)
         if (gateSprite != null)
         {
-            GameObject gateGo = CreateSprite("China_Exit_Gate", props, gateSprite, GridToLocal(entryGateGrid.x, entryGateGrid.y), 1.18f, 0);
+            Vector2 gPos = GridToLocal(entryGateGrid.x, entryGateGrid.y);
+            GameObject gateGo = CreateSprite("China_Exit_Gate", props, gateSprite, gPos, 1.18f, -Mathf.RoundToInt(gPos.y * sortScale));
+            if (gateGo != null && gateGo.TryGetComponent(out SpriteRenderer gateSr))
+                gateSr.flipX = true;
             GateArchSplit25D.Apply(gateGo, sortScale);
         }
 
@@ -225,7 +243,8 @@ public class FantasiaChinaMap25D : MonoBehaviour, IWalkableMap25D
                                   (gx >= 53 && gx <= 71 && gy >= 32 && gy <= 51) ||
                                   (Mathf.Abs(gx - cx) <= 8 && gy >= 61 && gy <= 75) ||
                                   (Mathf.Abs(gx - cx) <= 5 && gy >= 12 && gy <= 75) ||
-                                  (Mathf.Abs(gy - 42) <= 3 && gx >= 8 && gx <= 72) ||
+                                  (Mathf.Abs(gy - 42) <= 3 && gx >= 4 && gx <= 72) ||
+                                  (gx >= 4 && gx <= 13 && gy >= 37 && gy <= 47) ||
                                   Vector2.Distance(new Vector2(gx, gy), new Vector2(18f, 15f)) <= 4.0f ||
                                   Vector2.Distance(new Vector2(gx, gy), new Vector2(62f, 15f)) <= 4.0f ||
                                   Vector2.Distance(new Vector2(gx, gy), new Vector2(28f, 64f)) <= 4.0f ||
@@ -260,8 +279,8 @@ public class FantasiaChinaMap25D : MonoBehaviour, IWalkableMap25D
     {
         if (_boundsBuilt) return;
         _blockedRects.Clear();
-        // Imperial Palace terrace
-        _blockedRects.Add(new Rect(palaceGrid.x - 4.8f, palaceGrid.y - 3.6f, 9.6f, 5.8f));
+        // Imperial Palace terrace (bottom-pivot isometric foundation)
+        _blockedRects.Add(new Rect(palaceGrid.x - 5.2f, palaceGrid.y - 5.1f, 6.5f, 6.5f));
         // South lotus canal banks (open across center bridge cx +/- 3.2)
         _blockedRects.Add(new Rect(0f, 55.2f, 36.8f, 3.0f));
         _blockedRects.Add(new Rect(43.2f, 55.2f, 37.0f, 3.0f));
@@ -281,7 +300,7 @@ public class FantasiaChinaMap25D : MonoBehaviour, IWalkableMap25D
             new Vector2(28f, 64f), new Vector2(52f, 64f),
         };
         for (int i = 0; i < houses.Length; i++)
-            _blockedRects.Add(new Rect(houses[i].x - 2.1f, houses[i].y - 1.6f, 4.2f, 2.8f));
+            _blockedRects.Add(new Rect(houses[i].x - 2.45f, houses[i].y - 2.45f, 3.25f, 3.15f));
         _boundsBuilt = true;
     }
 

@@ -47,12 +47,15 @@ public class FantasiaIceCityMap25D : MonoBehaviour, IWalkableMap25D
     [SerializeField] private Sprite urnSprite;
 
     [Header("Key Coordinates")]
-    [SerializeField] private Vector2 entryGateGrid = new Vector2(36f, 64.5f);
-    [SerializeField] private Vector2 spawnGrid = new Vector2(36f, 60.5f);
+    [SerializeField] private Vector2 entryGateGrid = new Vector2(64.5f, 36.0f);
+    [SerializeField] private Vector2 spawnGrid = new Vector2(60.5f, 36.0f);
     [SerializeField] private Vector2 fountainGrid = new Vector2(36f, 36.0f);
     [SerializeField] private Vector2 castleGrid = new Vector2(36f, 13.0f);
 
     private const string GeneratedContainerName = "GeneratedIceCity";
+    private const string LayoutVersionMarker = "__SyncGate_v1";
+    private static readonly Vector2 SyncedEntryGateGrid = new Vector2(64.5f, 36.0f);
+    private static readonly Vector2 SyncedSpawnGrid = new Vector2(60.5f, 36.0f);
     private Transform _cachedExitGate;
     private Transform _cachedBeachGate;
     private Transform _cachedBrutalGate;
@@ -107,9 +110,18 @@ public class FantasiaIceCityMap25D : MonoBehaviour, IWalkableMap25D
         }
     }
 
+    private void SyncGateCoordinates()
+    {
+        // Enforce compass-synced SE return gate (matching IceForest NW exit gate)
+        entryGateGrid = SyncedEntryGateGrid;
+        spawnGrid = SyncedSpawnGrid;
+    }
+
     private void EnsureGenerated()
     {
-        if (transform.Find(GeneratedContainerName) == null)
+        SyncGateCoordinates();
+        Transform gen = transform.Find(GeneratedContainerName);
+        if (gen == null || gen.Find(LayoutVersionMarker) == null)
         {
             BuildIceCity();
         }
@@ -146,6 +158,7 @@ public class FantasiaIceCityMap25D : MonoBehaviour, IWalkableMap25D
 
     public void BuildIceCity()
     {
+        SyncGateCoordinates();
         Transform existing = transform.Find(GeneratedContainerName);
         if (existing != null)
         {
@@ -161,6 +174,7 @@ public class FantasiaIceCityMap25D : MonoBehaviour, IWalkableMap25D
 
         GameObject root = new GameObject(GeneratedContainerName);
         root.transform.SetParent(transform, false);
+        new GameObject(LayoutVersionMarker).transform.SetParent(root.transform, false);
         Transform terrain = new GameObject("Terrain").transform;
         terrain.SetParent(root.transform, false);
         Transform props = new GameObject("StructuresAndFlora").transform;
@@ -185,7 +199,7 @@ public class FantasiaIceCityMap25D : MonoBehaviour, IWalkableMap25D
                 bool isWater = (isSouthCanal || isNorthCanal) && waterSprite != null;
 
                 bool isGrandAvenue = Mathf.Abs(gx - cx) <= 3 && gy >= 14 && gy <= 66;
-                bool isCrossMid = Mathf.Abs(gy - 36) <= 2 && gx >= 10 && gx <= 62;
+                bool isCrossMid = Mathf.Abs(gy - 36) <= 2 && gx >= 10 && gx <= 67;
                 bool isWestSt = Mathf.Abs(gx - 18) <= 1 && gy >= 16 && gy <= 46;
                 bool isEastSt = Mathf.Abs(gx - 54) <= 1 && gy >= 16 && gy <= 46;
 
@@ -193,7 +207,8 @@ public class FantasiaIceCityMap25D : MonoBehaviour, IWalkableMap25D
                 bool isCenterSquare = Mathf.Abs(gx - cx) <= 9 && gy >= 29 && gy <= 43;
                 bool isWestDistrict = gx >= 10 && gx <= 25 && gy >= 29 && gy <= 44;
                 bool isEastDistrict = gx >= 47 && gx <= 62 && gy >= 29 && gy <= 44;
-                bool isGateYard = Mathf.Abs(gx - cx) <= 7 && gy >= 56 && gy <= 66;
+                bool isGateYard = (Mathf.Abs(gx - cx) <= 7 && gy >= 56 && gy <= 66) ||
+                                  (gx >= 61 && gx <= 67 && gy >= 32 && gy <= 40);
                 bool isBeachRoad = gx >= 53 && gx <= 64 && gy >= 9 && gy <= 16;
                 bool isBrutalPlaza = gx >= 6 && gx <= 12 && gy >= 6 && gy <= 12;
                 bool isBrutalRoad = gx >= 9 && gx <= 28 && gy >= 8 && gy <= 11;
@@ -226,10 +241,13 @@ public class FantasiaIceCityMap25D : MonoBehaviour, IWalkableMap25D
             }
         }
 
-        // 2. Frost-Marble Entry Gate (native SW orientation facing out of the city avenue)
+        // 2. Frost-Marble Entry Gate on SE road (flipped to face SE/NW across crossroad back to Rừng Băng Giá)
         if (gateSprite != null)
         {
-            GameObject gateGo = CreateSprite("IceCity_Exit_Gate", props, gateSprite, GridToLocal(entryGateGrid.x, entryGateGrid.y), 1.18f, 0);
+            Vector2 gPos = GridToLocal(entryGateGrid.x, entryGateGrid.y);
+            GameObject gateGo = CreateSprite("IceCity_Exit_Gate", props, gateSprite, gPos, 1.18f, -Mathf.RoundToInt(gPos.y * sortScale));
+            if (gateGo != null && gateGo.TryGetComponent(out SpriteRenderer gateSr))
+                gateSr.flipX = true;
             GateArchSplit25D.Apply(gateGo, sortScale);
         }
 
@@ -372,6 +390,7 @@ public class FantasiaIceCityMap25D : MonoBehaviour, IWalkableMap25D
                 bool outerRing = gx <= 6 || gy <= 5 || gx >= mapWidth - 7 || gy >= mapHeight - 6;
                 bool isCanal = (gy >= 48 && gy <= 52) || (gy >= 21 && gy <= 25);
                 bool inCityCore = (gx >= 9 && gx <= 63 && gy >= 27 && gy <= 46) ||
+                                  (gx >= 60 && gx <= 69 && gy >= 30 && gy <= 42) ||
                                   (Mathf.Abs(gx - cx) <= 13 && gy >= 6 && gy <= 23) ||
                                   (Mathf.Abs(gx - cx) <= 9 && gy >= 54 && gy <= 67) ||
                                   (Mathf.Abs(gx - cx) <= 5 && gy >= 10 && gy <= 67) ||
@@ -407,8 +426,8 @@ public class FantasiaIceCityMap25D : MonoBehaviour, IWalkableMap25D
     {
         if (_boundsBuilt) return;
         _blockedRects.Clear();
-        // Royal Ice Palace footprint
-        _blockedRects.Add(new Rect(castleGrid.x - 5.2f, castleGrid.y - 4.0f, 10.4f, 6.2f));
+        // Royal Ice Palace footprint (bottom-pivot isometric foundation)
+        _blockedRects.Add(new Rect(castleGrid.x - 5.4f, castleGrid.y - 5.4f, 6.4f, 6.9f));
         // Central fountain basin
         _blockedRects.Add(new Rect(fountainGrid.x - 1.9f, fountainGrid.y - 1.5f, 3.8f, 3.0f));
         // South canal banks (open across center bridge cx +/- 3.2)
@@ -431,7 +450,7 @@ public class FantasiaIceCityMap25D : MonoBehaviour, IWalkableMap25D
             new Vector2(26f, 57f), new Vector2(46f, 57f),
         };
         for (int i = 0; i < houses.Length; i++)
-            _blockedRects.Add(new Rect(houses[i].x - 2.1f, houses[i].y - 1.6f, 4.2f, 2.8f));
+            _blockedRects.Add(new Rect(houses[i].x - 2.90f, houses[i].y - 2.90f, 3.45f, 3.90f));
         // 4 Outer Winter Cabins footprint colliders
         Vector2[] cabins =
         {
@@ -439,7 +458,7 @@ public class FantasiaIceCityMap25D : MonoBehaviour, IWalkableMap25D
             new Vector2(10f, 18f), new Vector2(62f, 18f),
         };
         for (int i = 0; i < cabins.Length; i++)
-            _blockedRects.Add(new Rect(cabins[i].x - 1.8f, cabins[i].y - 1.4f, 3.6f, 2.5f));
+            _blockedRects.Add(new Rect(cabins[i].x - 2.30f, cabins[i].y - 2.30f, 3.00f, 3.15f));
         _boundsBuilt = true;
     }
 

@@ -61,9 +61,28 @@ public class FantasiaAmazonMap25D : MonoBehaviour, IWalkableMap25D
     [SerializeField] private Vector2 minotaurCaveGrid = new Vector2(40f, 84f);
 
     private const string GeneratedContainerName = "GeneratedAmazon";
+    private const string ForestVersionTag = "AmazonDense_v2";
     private const int BridgeWestX = 24;
     private const int BridgeCenterX = 54;
     private const int BridgeEastX = 82;
+
+    // Known actor spawn/idle coords in SampleScene.unity so dense flora never occludes NPCs or enemies
+    private static readonly Vector2[] ProtectedActorCoords =
+    {
+        new Vector2(55.6f, 17.5f), // AmazonCentaurGuard_NPC
+        new Vector2(49.5f, 17.5f), // TP_Fantasia_Amazon
+        new Vector2(54.0f, 32.0f), // AmazonOrcWarrior_01
+        new Vector2(40.0f, 30.0f), // AmazonOrcWarrior_02
+        new Vector2(68.0f, 30.0f), // AmazonOrcWarrior_03
+        new Vector2(24.0f, 42.0f), // AmazonOrcWarrior_04
+        new Vector2(42.0f, 72.0f), // AmazonOrcWarrior_05
+        new Vector2(82.0f, 44.0f), // AmazonOrcWarrior_06
+        new Vector2(54.0f, 64.0f), // AmazonOrcArmored_01
+        new Vector2(82.0f, 64.0f), // AmazonOrcArmored_02
+        new Vector2(62.0f, 79.0f), // AmazonOrcArmored_03
+        new Vector2(78.0f, 68.0f), // AmazonOrcArmored_04
+        new Vector2(78.0f, 86.0f), // AmazonOrcBoss
+    };
 
     private static readonly Vector2 VillageCenter = new Vector2(28f, 30f);
     private static readonly Vector2 CampCenter = new Vector2(82f, 30f);
@@ -106,7 +125,8 @@ public class FantasiaAmazonMap25D : MonoBehaviour, IWalkableMap25D
 
     private void EnsureGenerated()
     {
-        if (transform.Find(GeneratedContainerName) == null)
+        Transform gen = transform.Find(GeneratedContainerName);
+        if (gen == null || gen.Find(ForestVersionTag) == null)
         {
             BuildAmazon();
         }
@@ -181,6 +201,8 @@ public class FantasiaAmazonMap25D : MonoBehaviour, IWalkableMap25D
 
         GameObject root = new GameObject(GeneratedContainerName);
         root.transform.SetParent(transform, false);
+        GameObject marker = new GameObject(ForestVersionTag);
+        marker.transform.SetParent(root.transform, false);
         Transform terrain = new GameObject("Terrain").transform;
         terrain.SetParent(root.transform, false);
         Transform props = new GameObject("StructuresAndFlora").transform;
@@ -353,67 +375,77 @@ public class FantasiaAmazonMap25D : MonoBehaviour, IWalkableMap25D
                 CreateDepthSorted($"Lagoon_Decor_{i + 1}", props, sp, GridToLocal(px, py), (i % 3 == 0 ? 0.56f : 1.02f), i % 2 == 0);
         }
 
-        // 9. Dense Outer Canopy Ring (giant Amazon jungle wall sealing map perimeter naturally!)
+        // 9. Dense Double-Layered Outer Canopy Ring (giant Amazon jungle wall sealing map perimeter naturally!)
         int borderIdx = 0;
-        for (int i = 4; i < mapWidth - 4; i += 5)
+        for (int i = 4; i < mapWidth - 4; i += 3)
         {
-            TryPlaceBorderTree(props, ref borderIdx, i, 4.5f + (float)rng.NextDouble() * 1.5f, rng);
-            TryPlaceBorderTree(props, ref borderIdx, i, mapHeight - 5.5f - (float)rng.NextDouble() * 1.5f, rng);
+            TryPlaceBorderTree(props, ref borderIdx, i, 4.2f + (float)rng.NextDouble() * 1.4f, rng);
+            TryPlaceBorderTree(props, ref borderIdx, i, mapHeight - 5.2f - (float)rng.NextDouble() * 1.4f, rng);
         }
-        for (int j = 8; j < mapHeight - 8; j += 5)
+        for (int j = 7; j < mapHeight - 7; j += 3)
         {
-            TryPlaceBorderTree(props, ref borderIdx, 4.5f + (float)rng.NextDouble() * 1.5f, j, rng);
-            TryPlaceBorderTree(props, ref borderIdx, mapWidth - 5.5f - (float)rng.NextDouble() * 1.5f, j, rng);
+            TryPlaceBorderTree(props, ref borderIdx, 4.2f + (float)rng.NextDouble() * 1.4f, j, rng);
+            TryPlaceBorderTree(props, ref borderIdx, mapWidth - 5.2f - (float)rng.NextDouble() * 1.4f, j, rng);
+        }
+        for (int i = 7; i < mapWidth - 7; i += 5)
+        {
+            TryPlaceBorderTree(props, ref borderIdx, i + 1.2f, 7.6f + (float)rng.NextDouble() * 1.6f, rng);
+            TryPlaceBorderTree(props, ref borderIdx, i + 1.2f, mapHeight - 8.6f - (float)rng.NextDouble() * 1.6f, rng);
+        }
+        for (int j = 10; j < mapHeight - 10; j += 5)
+        {
+            TryPlaceBorderTree(props, ref borderIdx, 7.6f + (float)rng.NextDouble() * 1.6f, j + 1.2f, rng);
+            TryPlaceBorderTree(props, ref borderIdx, mapWidth - 8.6f - (float)rng.NextDouble() * 1.6f, j + 1.2f, rng);
         }
 
-        // 10. Rich procedural rainforest scatter: Kapok giants, Banyan trees, Palms, Bamboo, Ferns, Orchids & Mossy Rocks
+        // 10. Rich lush rainforest interior canopy: dense Kapok giants, Banyan trees, Palms, Banana & Bamboo
         int treePlaced = 0;
-        for (int attempt = 0; attempt < 1100 && treePlaced < 260; attempt++)
+        for (int attempt = 0; attempt < 3600 && treePlaced < 680; attempt++)
         {
-            float rx = 7.5f + (float)rng.NextDouble() * (mapWidth - 15f);
-            float ry = 7.5f + (float)rng.NextDouble() * (mapHeight - 15f);
+            float rx = 7.0f + (float)rng.NextDouble() * (mapWidth - 14f);
+            float ry = 7.0f + (float)rng.NextDouble() * (mapHeight - 14f);
             if (IsReservedArea(rx, ry)) continue;
-            if (Mathf.Abs(ry - RiverCenterY(rx)) < 5.2f) continue;
+            if (Mathf.Abs(ry - RiverCenterY(rx)) < 5.0f) continue;
 
             float pick = (float)rng.NextDouble();
             Sprite sp;
             float sc;
             string prefix;
-            if (pick < 0.24f && kapokTreeSprite != null)
-            { sp = kapokTreeSprite; sc = 1.00f + (float)rng.NextDouble() * 0.28f; prefix = "Kapok"; }
-            else if (pick < 0.44f && banyanTreeSprite != null)
-            { sp = banyanTreeSprite; sc = 0.94f + (float)rng.NextDouble() * 0.24f; prefix = "Banyan"; }
-            else if (pick < 0.58f && palmSprite != null)
-            { sp = palmSprite; sc = 0.92f + (float)rng.NextDouble() * 0.26f; prefix = "Palm"; }
-            else if (pick < 0.70f && bananaTreeSprite != null)
-            { sp = bananaTreeSprite; sc = 0.90f + (float)rng.NextDouble() * 0.20f; prefix = "Banana"; }
-            else if (pick < 0.80f && bambooSprite != null)
-            { sp = bambooSprite; sc = 0.90f + (float)rng.NextDouble() * 0.24f; prefix = "Bamboo"; }
-            else if (pick < 0.90f && fernClusterSprite != null)
-            { sp = fernClusterSprite; sc = 0.50f + (float)rng.NextDouble() * 0.22f; prefix = "Fern"; }
-            else if (pick < 0.95f && mossRockSprite != null)
+            if (pick < 0.28f && kapokTreeSprite != null)
+            { sp = kapokTreeSprite; sc = 1.04f + (float)rng.NextDouble() * 0.30f; prefix = "Kapok"; }
+            else if (pick < 0.54f && banyanTreeSprite != null)
+            { sp = banyanTreeSprite; sc = 0.98f + (float)rng.NextDouble() * 0.26f; prefix = "Banyan"; }
+            else if (pick < 0.70f && palmSprite != null)
+            { sp = palmSprite; sc = 0.94f + (float)rng.NextDouble() * 0.26f; prefix = "Palm"; }
+            else if (pick < 0.82f && bananaTreeSprite != null)
+            { sp = bananaTreeSprite; sc = 0.92f + (float)rng.NextDouble() * 0.22f; prefix = "Banana"; }
+            else if (pick < 0.90f && bambooSprite != null)
+            { sp = bambooSprite; sc = 0.92f + (float)rng.NextDouble() * 0.24f; prefix = "Bamboo"; }
+            else if (pick < 0.95f && fernClusterSprite != null)
+            { sp = fernClusterSprite; sc = 0.52f + (float)rng.NextDouble() * 0.22f; prefix = "Fern"; }
+            else if (pick < 0.98f && bushSprites != null && bushSprites.Length > 0)
+            { sp = bushSprites[rng.Next(bushSprites.Length)]; sc = 0.88f + (float)rng.NextDouble() * 0.24f; prefix = "Bush"; }
+            else if (mossRockSprite != null)
             { sp = mossRockSprite; sc = 0.48f + (float)rng.NextDouble() * 0.22f; prefix = "MossRock"; }
-            else if (bushSprites != null && bushSprites.Length > 0)
-            { sp = bushSprites[rng.Next(bushSprites.Length)]; sc = 0.85f + (float)rng.NextDouble() * 0.22f; prefix = "Bush"; }
             else continue;
 
             treePlaced++;
             CreateDepthSorted($"Amazon_{prefix}_{treePlaced}", props, sp, GridToLocal(rx, ry), sc, rng.Next(2) == 0);
         }
 
-        // Extra vibrant ferns, orchids & mossy boulders hugging the riverbanks for rich shoreline detail
-        for (int gx = 9; gx < mapWidth - 9; gx += 6)
+        // Extra vibrant ferns, orchids & mossy boulders hugging the riverbanks (uses dedicated river-safe check!)
+        for (int gx = 9; gx < mapWidth - 9; gx += 4)
         {
-            if (Mathf.Abs(gx - BridgeWestX) < 5 || Mathf.Abs(gx - BridgeCenterX) < 5 || Mathf.Abs(gx - BridgeEastX) < 5)
+            if (Mathf.Abs(gx - BridgeWestX) < 4 || Mathf.Abs(gx - BridgeCenterX) < 5 || Mathf.Abs(gx - BridgeEastX) < 4)
                 continue;
             float ry = RiverCenterY(gx);
             for (int side = -1; side <= 1; side += 2)
             {
-                float fy = ry + side * (4.3f + (float)rng.NextDouble() * 0.9f);
-                if (IsReservedArea(gx, fy)) continue;
+                float fy = ry + side * (4.2f + (float)rng.NextDouble() * 0.9f);
+                if (IsRiverDecorBlocked(gx, fy)) continue;
                 Sprite sp = (gx % 12 == 0 && mossRockSprite != null) ? mossRockSprite : fernClusterSprite;
                 if (sp != null)
-                    CreateDepthSorted($"RiverDecor_{gx}_{(side > 0 ? 'S' : 'N')}", props, sp, GridToLocal(gx, fy), 0.46f + (float)rng.NextDouble() * 0.14f, side > 0);
+                    CreateDepthSorted($"RiverDecor_{gx}_{(side > 0 ? 'S' : 'N')}", props, sp, GridToLocal(gx, fy), 0.48f + (float)rng.NextDouble() * 0.16f, side > 0);
             }
         }
 
@@ -431,24 +463,42 @@ public class FantasiaAmazonMap25D : MonoBehaviour, IWalkableMap25D
         CreateDepthSorted($"Amazon_CanopyWall_{idx}", parent, sp, GridToLocal(gx, gy), 1.15f + (float)rng.NextDouble() * 0.25f, idx % 2 == 0);
     }
 
+    private bool IsProtectedActorNear(float gx, float gy, float minDist)
+    {
+        Vector2 p = new Vector2(gx, gy);
+        for (int i = 0; i < ProtectedActorCoords.Length; i++)
+            if (Vector2.Distance(p, ProtectedActorCoords[i]) < minDist) return true;
+        return false;
+    }
+
+    private bool IsRiverDecorBlocked(float gx, float gy)
+    {
+        if (Vector2.Distance(new Vector2(gx, gy), LagoonCenter) < 11.8f) return true;
+        if (Vector2.Distance(new Vector2(gx, gy), VillageCenter) < 9.5f) return true;
+        if (Vector2.Distance(new Vector2(gx, gy), CampCenter) < 8.5f) return true;
+        if (Mathf.Max(Mathf.Abs(gx - TempleCenter.x), Mathf.Abs(gy - TempleCenter.y)) < 13.0f) return true;
+        if (IsProtectedActorNear(gx, gy, 3.2f)) return true;
+        return false;
+    }
+
     private bool IsReservedArea(float gx, float gy)
     {
-        if (Vector2.Distance(new Vector2(gx, gy), entryGateGrid) < 11.5f) return true;
-        if (Vector2.Distance(new Vector2(gx, gy), new Vector2(49.5f, 17.5f)) < 5.5f) return true;
-        if (Vector2.Distance(new Vector2(gx, gy), VillageCenter) < 13.0f) return true;
-        if (Vector2.Distance(new Vector2(gx, gy), CampCenter) < 11.5f) return true;
-        if (Vector2.Distance(new Vector2(gx, gy), LagoonCenter) < 14.0f) return true;
-        if (Vector2.Distance(new Vector2(gx, gy), minotaurCaveGrid) < 8.8f) return true;
-        if (Mathf.Abs(gx - minotaurCaveGrid.x) < 3.6f && gy >= 71f && gy <= minotaurCaveGrid.y + 4f) return true;
-        if (Mathf.Max(Mathf.Abs(gx - TempleCenter.x), Mathf.Abs(gy - TempleCenter.y)) < 15.5f) return true;
+        if (Vector2.Distance(new Vector2(gx, gy), entryGateGrid) < 9.8f) return true;
+        if (Vector2.Distance(new Vector2(gx, gy), VillageCenter) < 10.5f) return true;
+        if (Vector2.Distance(new Vector2(gx, gy), CampCenter) < 9.5f) return true;
+        if (Vector2.Distance(new Vector2(gx, gy), LagoonCenter) < 12.2f) return true;
+        if (Vector2.Distance(new Vector2(gx, gy), minotaurCaveGrid) < 7.8f) return true;
+        if (Mathf.Abs(gx - minotaurCaveGrid.x) < 3.2f && gy >= 71f && gy <= minotaurCaveGrid.y + 4f) return true;
+        if (Mathf.Max(Mathf.Abs(gx - TempleCenter.x), Mathf.Abs(gy - TempleCenter.y)) < 13.2f) return true;
+        if (IsProtectedActorNear(gx, gy, 3.6f)) return true;
         // Keep main stone roads & mud trails wide open for walking & exploration!
-        if (Mathf.Abs(gy - RiverCenterY(gx)) < 6.4f) return true; // Keep tree roots strictly on dry land!
-        if (Mathf.Abs(gx - BridgeCenterX) < 5.2f && gy >= 10 && gy <= 84) return true;
-        if (Mathf.Abs(gy - 30f) < 4.6f && gx >= 22 && gx <= 88) return true;
-        if (Mathf.Abs(gx - BridgeWestX) < 4.6f && gy >= 28 && gy <= 78) return true;
-        if (Mathf.Abs(gx - BridgeEastX) < 4.6f && gy >= 26 && gy <= 70) return true;
-        if (Mathf.Abs(gy - 72f) < 4.4f && gx >= 24 && gx <= 56) return true;
-        if (Mathf.Abs(gy - 79f) < 4.8f && gx >= 54 && gx <= 80) return true;
+        if (Mathf.Abs(gy - RiverCenterY(gx)) < 5.6f) return true; // Keep tree roots strictly on dry land!
+        if (Mathf.Abs(gx - BridgeCenterX) < 4.2f && gy >= 10 && gy <= 84) return true;
+        if (Mathf.Abs(gy - 30f) < 3.8f && gx >= 22 && gx <= 88) return true;
+        if (Mathf.Abs(gx - BridgeWestX) < 3.8f && gy >= 28 && gy <= 78) return true;
+        if (Mathf.Abs(gx - BridgeEastX) < 3.8f && gy >= 26 && gy <= 70) return true;
+        if (Mathf.Abs(gy - 72f) < 3.8f && gx >= 24 && gx <= 56) return true;
+        if (Mathf.Abs(gy - 79f) < 4.2f && gx >= 54 && gx <= 80) return true;
         return false;
     }
 
@@ -457,11 +507,11 @@ public class FantasiaAmazonMap25D : MonoBehaviour, IWalkableMap25D
         _blockedRects.Clear();
         // Grand Sun Temple footprint
         _blockedRects.Add(new Rect(TempleCenter.x - 6.0f, TempleCenter.y - 6.8f, 12.0f, 9.0f));
-        // Minotaur Cave cliff back wall (keeps entrance front completely open to step in)
-        _blockedRects.Add(new Rect(minotaurCaveGrid.x - 3.0f, minotaurCaveGrid.y - 2.6f, 6.0f, 2.0f));
-        // 8 Tribal Stilt Huts / Camp Tents
+        // Minotaur Cave cliff back wall (blocks cave center while leaving south doorway front open)
+        _blockedRects.Add(new Rect(minotaurCaveGrid.x - 2.8f, minotaurCaveGrid.y - 2.6f, 4.4f, 2.8f));
+        // 8 Tribal Stilt Huts / Camp Tents (bottom-pivot isometric foundations)
         for (int i = 0; i < HutCoords.Length; i++)
-            _blockedRects.Add(new Rect(HutCoords[i].x - 1.9f, HutCoords[i].y - 1.5f, 3.8f, 2.8f));
+            _blockedRects.Add(new Rect(HutCoords[i].x - 2.5f, HutCoords[i].y - 2.5f, 3.4f, 3.4f));
         // 4 Temple Totem Obelisks
         Vector2[] obs =
         {

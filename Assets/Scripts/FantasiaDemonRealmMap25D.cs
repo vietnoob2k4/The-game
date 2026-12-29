@@ -138,8 +138,8 @@ public class FantasiaDemonRealmMap25D : MonoBehaviour, IWalkableMap25D
             baseName.StartsWith("DemonLamp_"))
             return TileMapLiveSync25D.PropSpec.NonSolid(0);
 
-        if (baseName.Contains("Citadel")) return TileMapLiveSync25D.PropSpec.Solid(2.85f, 2.30f, 1.18f);
-        if (baseName.Contains("DemonHouse")) return TileMapLiveSync25D.PropSpec.Solid(1.70f, 1.35f, 0.90f);
+        if (baseName.Contains("Citadel")) return TileMapLiveSync25D.PropSpec.Solid(2.90f, 2.75f, 1.18f, 0, -0.75f, -0.75f);
+        if (baseName.Contains("DemonHouse")) return TileMapLiveSync25D.PropSpec.Solid(1.80f, 1.75f, 0.90f, 0, -0.55f, -0.55f);
         if (baseName.Contains("Fountain")) return TileMapLiveSync25D.PropSpec.Solid(1.45f, 1.25f, 1.00f);
         if (baseName.Contains("DemonTree")) return TileMapLiveSync25D.PropSpec.Solid(0.75f, 0.65f, 0.92f);
         if (baseName.Contains("Monolith")) return TileMapLiveSync25D.PropSpec.Solid(0.56f, 0.56f, 1.08f);

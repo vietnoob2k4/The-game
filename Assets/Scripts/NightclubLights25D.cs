@@ -62,14 +62,13 @@ public class NightclubLights25D : MonoBehaviour
 
     private void OnGUI()
     {
+        GUI.depth = 49; // Draw behind HUD, panels & modals on every IMGUI event
         if (!gameObject.activeInHierarchy || mode == LightMode.Off || _glowTex == null || _pixelTex == null)
             return;
 
         Event ev = Event.current;
         if (ev != null && ev.type != EventType.Repaint) return;
 
-        int prevDepth = GUI.depth;
-        GUI.depth = 49;
         Color prevColor = GUI.color;
 
         float sw = Screen.width;
@@ -111,7 +110,6 @@ public class NightclubLights25D : MonoBehaviour
         }
 
         GUI.color = prevColor;
-        GUI.depth = prevDepth;
     }
 
     private static Texture2D CreateSoftGlow(int size)

@@ -5,17 +5,18 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Rebuilds FantasiaHouseRoot into a spacious 14x10 modular 2:1 isometric wooden cottage
+/// Rebuilds FantasiaHouseRoot into a spacious 22x16 modular 2:1 isometric wooden cottage
 /// using 100% authentic game pixel-art assets from FantasiaHouseTiles/, GoldShopTiles/,
-/// and FantasiaForest/. Wires ZoneTransitionManager25D.fantasiaHouseMap automatically!
+/// FantasiaCave/Base/, and FantasiaForest/. Wires ZoneTransitionManager25D.fantasiaHouseMap automatically!
 /// </summary>
 // [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupFantasiaHouse
 {
-    private const string MarkerPath = "Library/SetupFantasiaHouse_v2.done";
+    private const string MarkerPath = "Library/SetupFantasiaHouse_v3.done";
     private const string TargetScenePath = "Assets/Scenes/SampleScene.unity";
     private const string FHTiles = "Assets/Sprites/FantasiaHouseTiles";
     private const string GoldTiles = "Assets/Sprites/GoldShopTiles";
+    private const string CaveBaseDir = "Assets/Sprites/FantasiaCave/Base";
     private const string FFDir = "Assets/Sprites/FantasiaForest";
 
     static SetupFantasiaHouse()
@@ -66,27 +67,30 @@ public static class SetupFantasiaHouse
         ApartmentWalkBounds25D oldBounds = fhRoot.GetComponent<ApartmentWalkBounds25D>();
         if (oldBounds != null) oldBounds.enabled = false;
 
-        // Configure FantasiaHouseTiles sprites with exact manifest pivots
+        // Configure FantasiaHouseTiles sprites with EXACT manifest pivots for 0px wall/floor seams
         Sprite f0 = Cfg($"{FHTiles}/fh_floor_oak_0.png", new Vector2(0.5f, 0.6f));
         Sprite f1 = Cfg($"{FHTiles}/fh_floor_oak_1.png", new Vector2(0.5f, 0.6f));
         Sprite fd = Cfg($"{FHTiles}/fh_floor_oak_dark.png", new Vector2(0.5f, 0.6f));
-        Sprite wSE = Cfg($"{FHTiles}/fh_wall_se.png", new Vector2(0.5f, 0.1456f));
-        Sprite wSW = Cfg($"{FHTiles}/fh_wall_sw.png", new Vector2(0.5f, 0.1456f));
-        Sprite wwSE = Cfg($"{FHTiles}/fh_wall_window_se.png", new Vector2(0.5f, 0.1456f));
-        Sprite wwSW = Cfg($"{FHTiles}/fh_wall_window_sw.png", new Vector2(0.5f, 0.1456f));
-        Sprite dSE = Cfg($"{FHTiles}/fh_door_se.png", new Vector2(0.5f, 0.1456f));
+        Sprite wSE = Cfg($"{FHTiles}/fh_wall_se.png", new Vector2(0.541f, 0.1493f));
+        Sprite wSW = Cfg($"{FHTiles}/fh_wall_sw.png", new Vector2(0.4535f, 0.1486f));
+        Sprite wwSE = Cfg($"{FHTiles}/fh_wall_window_se.png", new Vector2(0.5465f, 0.1493f));
+        Sprite wwSW = Cfg($"{FHTiles}/fh_wall_window_sw.png", new Vector2(0.4535f, 0.1493f));
+        Sprite dSE = Cfg($"{FHTiles}/fh_door_se.png", new Vector2(0.541f, 0.1493f));
         Sprite pMat = Cfg($"{FHTiles}/fh_doormat.png", new Vector2(0.5f, 0.5f));
         Sprite pRug = Cfg($"{FHTiles}/fh_rug_green.png", new Vector2(0.5f, 0.5f));
-        Sprite pBed = Cfg($"{FHTiles}/fh_bed.png", new Vector2(0.5f, 0.2f));
-        Sprite pNs = Cfg($"{FHTiles}/fh_nightstand.png", new Vector2(0.5f, 0.18f));
+        Sprite pBed = Cfg($"{FHTiles}/fh_bed.png", new Vector2(0.5f, 0.14f));
+        Sprite pNs = Cfg($"{FHTiles}/fh_nightstand.png", new Vector2(0.5f, 0.14f));
         Sprite pChest = Cfg($"{FHTiles}/fh_chest.png", new Vector2(0.5f, 0.22f));
-        Sprite pWard = Cfg($"{FHTiles}/fh_wardrobe.png", new Vector2(0.5f, 0.15f));
+        Sprite pWard = Cfg($"{FHTiles}/fh_wardrobe.png", new Vector2(0.5f, 0.14f));
         Sprite pFire = Cfg($"{FHTiles}/fh_fireplace.png", new Vector2(0.46f, 0.12f));
         Sprite pBook = Cfg($"{FHTiles}/fh_bookshelf.png", new Vector2(0.5f, 0.14f));
-        Sprite pTable = Cfg($"{FHTiles}/fh_tea_table.png", new Vector2(0.5f, 0.22f));
-        Sprite pCrates = Cfg($"{FHTiles}/fh_crates.png", new Vector2(0.5f, 0.18f));
-        Sprite pPlant = Cfg($"{FHTiles}/fh_plant.png", new Vector2(0.5f, 0.12f));
+        Sprite pTable = Cfg($"{FHTiles}/fh_tea_table.png", new Vector2(0.5f, 0.14f));
+        Sprite pCrates = Cfg($"{FHTiles}/fh_crates.png", new Vector2(0.5f, 0.14f));
+        Sprite pPlant = Cfg($"{FHTiles}/fh_plant.png", new Vector2(0.5f, 0.14f));
         Sprite pStool = AssetDatabase.LoadAssetAtPath<Sprite>($"{GoldTiles}/gold_stool_wood.png");
+        Sprite pWarTable = AssetDatabase.LoadAssetAtPath<Sprite>($"{CaveBaseDir}/cb_war_table.png");
+        Sprite pRugArcane = AssetDatabase.LoadAssetAtPath<Sprite>($"{CaveBaseDir}/cb_rug.png");
+        Sprite pChestAlt = AssetDatabase.LoadAssetAtPath<Sprite>($"{CaveBaseDir}/cb_chest.png");
 
         // Authentic FantasiaForest foliage
         Sprite dFern = AssetDatabase.LoadAssetAtPath<Sprite>($"{FFDir}/decor_00.png");
@@ -100,6 +104,8 @@ public static class SetupFantasiaHouse
         FantasiaHouseMap25D map = fhRoot.GetComponent<FantasiaHouseMap25D>();
         if (map == null) map = fhRoot.AddComponent<FantasiaHouseMap25D>();
         SerializedObject so = new SerializedObject(map);
+        so.FindProperty("mapWidth").intValue = 22;
+        so.FindProperty("mapHeight").intValue = 16;
         so.FindProperty("spriteMaterial").objectReferenceValue = spriteMat;
         so.FindProperty("floorOak0").objectReferenceValue = f0;
         so.FindProperty("floorOak1").objectReferenceValue = f1;
@@ -111,13 +117,16 @@ public static class SetupFantasiaHouse
         so.FindProperty("doorSE").objectReferenceValue = dSE;
         so.FindProperty("propDoormat").objectReferenceValue = pMat;
         so.FindProperty("propRugGreen").objectReferenceValue = pRug;
+        so.FindProperty("propRugArcane").objectReferenceValue = pRugArcane;
         so.FindProperty("propBed").objectReferenceValue = pBed;
         so.FindProperty("propNightstand").objectReferenceValue = pNs;
         so.FindProperty("propChest").objectReferenceValue = pChest;
+        so.FindProperty("propChestAlt").objectReferenceValue = pChestAlt;
         so.FindProperty("propWardrobe").objectReferenceValue = pWard;
         so.FindProperty("propFireplace").objectReferenceValue = pFire;
         so.FindProperty("propBookshelf").objectReferenceValue = pBook;
         so.FindProperty("propTeaTable").objectReferenceValue = pTable;
+        so.FindProperty("propWarTable").objectReferenceValue = pWarTable;
         so.FindProperty("propStoolWood").objectReferenceValue = pStool;
         so.FindProperty("propCrates").objectReferenceValue = pCrates;
         so.FindProperty("propPlant").objectReferenceValue = pPlant;
@@ -149,7 +158,7 @@ public static class SetupFantasiaHouse
         Directory.CreateDirectory(Path.GetDirectoryName(MarkerPath));
         File.WriteAllText(MarkerPath, "ok");
 
-        Debug.Log("[SetupFantasiaHouse] Rebuilt FantasiaHouseRoot with 14x10 authentic pixel-art rustic wooden cottage.");
+        Debug.Log("[SetupFantasiaHouse] Rebuilt FantasiaHouseRoot with spacious 22x16 authentic pixel-art rustic wooden lodge.");
     }
 
     public static void WireFantasiaWardrobe(WardrobeInteract25D wardrobe, FantasiaHouseMap25D map)

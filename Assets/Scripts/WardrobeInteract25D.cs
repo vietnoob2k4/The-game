@@ -449,9 +449,8 @@ public class WardrobeInteract25D : MonoBehaviour
             ? inventory.CharacterName
             : "Nhân vật chính";
 
-        float pw = Mathf.Clamp(vw - 36f, 320f, 1160f);
-        float ph = Mathf.Clamp(vh - 36f, 360f, 640f);
-        Rect panel = new Rect((vw - pw) * 0.5f, (vh - ph) * 0.5f, pw, ph);
+        Rect safe = ResponsiveGUI25D.GetSafeRect(vw, vh);
+        Rect panel = ResponsiveGUI25D.FitModal(safe, 1160f, 640f, safe.width < 680f ? 8f : 18f);
 
         DrawBorderedPanel(panel, _panelBg, _borderGold, 2f);
 
@@ -473,7 +472,7 @@ public class WardrobeInteract25D : MonoBehaviour
 
         // Responsive body layout: 2 columns side-by-side on wide/standard screens, stacked vertically on narrow screens
         float bodyPad = 18f;
-        float footerH = 62f;
+        float footerH = panel.width < 560f ? 88f : 62f;
         float bodyY = panel.y + headerH + 14f;
         float bodyH = panel.height - headerH - footerH - 26f;
 
@@ -506,18 +505,28 @@ public class WardrobeInteract25D : MonoBehaviour
             ? previewDef.description
             : "Chọn \"Mặc ngay\" để thay đổi ngoại hình nhân vật.";
 
-        float infoW = footer.width - 280f;
-        GUI.Label(new Rect(footer.x + 20f, footer.y + 9f, infoW, 20f), $"Xem trước: {previewName}", _sectionStyle);
-        GUI.Label(new Rect(footer.x + 20f, footer.y + 30f, infoW, 24f), previewDesc, _descStyle);
-
-        Rect closeFootRect = new Rect(footer.xMax - 114f, footer.y + 13f, 94f, 34f);
+        Rect closeFootRect, equipFootRect;
+        if (footer.width < 560f)
+        {
+            float infoW = footer.width - 28f;
+            GUI.Label(new Rect(footer.x + 14f, footer.y + 6f, infoW, 18f), $"Xem trước: {previewName}", _sectionStyle);
+            GUI.Label(new Rect(footer.x + 14f, footer.y + 24f, infoW, 20f), previewDesc, _descStyle);
+            closeFootRect = new Rect(footer.xMax - 104f, footer.yMax - 40f, 90f, 32f);
+            equipFootRect = new Rect(footer.x + 14f, footer.yMax - 40f, Mathf.Max(110f, closeFootRect.x - footer.x - 24f), 32f);
+        }
+        else
+        {
+            float infoW = footer.width - 280f;
+            GUI.Label(new Rect(footer.x + 20f, footer.y + 9f, infoW, 20f), $"Xem trước: {previewName}", _sectionStyle);
+            GUI.Label(new Rect(footer.x + 20f, footer.y + 30f, infoW, 24f), previewDesc, _descStyle);
+            closeFootRect = new Rect(footer.xMax - 114f, footer.y + 13f, 94f, 34f);
+            equipFootRect = new Rect(closeFootRect.x - 144f, footer.y + 13f, 134f, 34f);
+        }
         if (GUI.Button(closeFootRect, "Đóng", _btnStyle))
         {
             CloseModal();
             return;
         }
-
-        Rect equipFootRect = new Rect(closeFootRect.x - 144f, footer.y + 13f, 134f, 34f);
         bool previewIsEquipped = _previewOutfitId == wornWardrobeId;
         if (previewIsEquipped)
         {

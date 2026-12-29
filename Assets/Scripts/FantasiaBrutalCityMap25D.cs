@@ -46,12 +46,15 @@ public class FantasiaBrutalCityMap25D : MonoBehaviour, IWalkableMap25D
     [SerializeField] private Sprite planterSprite;
 
     [Header("Key Coordinates")]
-    [SerializeField] private Vector2 entryGateGrid = new Vector2(36f, 63.5f);
-    [SerializeField] private Vector2 spawnGrid = new Vector2(36f, 59.5f);
+    [SerializeField] private Vector2 entryGateGrid = new Vector2(62.5f, 62.5f);
+    [SerializeField] private Vector2 spawnGrid = new Vector2(58.5f, 58.5f);
     [SerializeField] private Vector2 monumentGrid = new Vector2(36f, 36.0f);
     [SerializeField] private Vector2 citadelGrid = new Vector2(36f, 12.5f);
 
     private const string GeneratedContainerName = "GeneratedBrutalCity";
+    private const string LayoutVersionMarker = "__SyncGate_v1";
+    private static readonly Vector2 SyncedEntryGateGrid = new Vector2(62.5f, 62.5f);
+    private static readonly Vector2 SyncedSpawnGrid = new Vector2(58.5f, 58.5f);
     private const string ResourcePrefix = "FantasiaBrutalCity/";
 
     private Transform _cachedExitGate;
@@ -109,9 +112,18 @@ public class FantasiaBrutalCityMap25D : MonoBehaviour, IWalkableMap25D
         if (planterSprite == null) planterSprite = Resources.Load<Sprite>(ResourcePrefix + "brutal_planter");
     }
 
+    private void SyncGateCoordinates()
+    {
+        // Enforce compass-synced South corner return gate (opposite IceCity North exit gate)
+        entryGateGrid = SyncedEntryGateGrid;
+        spawnGrid = SyncedSpawnGrid;
+    }
+
     private void EnsureGenerated()
     {
-        if (transform.Find(GeneratedContainerName) == null)
+        SyncGateCoordinates();
+        Transform gen = transform.Find(GeneratedContainerName);
+        if (gen == null || gen.Find(LayoutVersionMarker) == null)
         {
             BuildBrutalCity();
         }
@@ -141,6 +153,7 @@ public class FantasiaBrutalCityMap25D : MonoBehaviour, IWalkableMap25D
 
     public void BuildBrutalCity()
     {
+        SyncGateCoordinates();
         EnsureSpritesLoaded();
 
         Transform existing = transform.Find(GeneratedContainerName);
@@ -158,6 +171,7 @@ public class FantasiaBrutalCityMap25D : MonoBehaviour, IWalkableMap25D
 
         GameObject root = new GameObject(GeneratedContainerName);
         root.transform.SetParent(transform, false);
+        new GameObject(LayoutVersionMarker).transform.SetParent(root.transform, false);
         Transform terrain = new GameObject("Terrain").transform;
         terrain.SetParent(root.transform, false);
         Transform props = new GameObject("StructuresAndFlora").transform;
@@ -189,7 +203,9 @@ public class FantasiaBrutalCityMap25D : MonoBehaviour, IWalkableMap25D
 
                 bool isCitadelPlaza = Mathf.Abs(gx - cx) <= 11 && gy >= 7 && gy <= 21;
                 bool isCenterSquare = Mathf.Abs(gx - cx) <= 9 && gy >= 29 && gy <= 43;
-                bool isGateYard = Mathf.Abs(gx - cx) <= 7 && gy >= 56 && gy <= 66;
+                bool isGateYard = (Mathf.Abs(gx - cx) <= 7 && gy >= 56 && gy <= 66) ||
+                                  (gx >= 57 && gx <= 66 && gy >= 57 && gy <= 66);
+                bool isSouthGateRoad = gy >= 60 && gy <= 64 && gx >= 36 && gx <= 62;
                 bool isWestDistrict = gx >= 10 && gx <= 25 && gy >= 29 && gy <= 44;
                 bool isEastDistrict = gx >= 47 && gx <= 62 && gy >= 29 && gy <= 44;
 
@@ -202,7 +218,7 @@ public class FantasiaBrutalCityMap25D : MonoBehaviour, IWalkableMap25D
                 {
                     tile = plazaSprite;
                 }
-                else if ((isGrandAvenue || isCrossMid || isWestSt || isEastSt || isWestDistrict || isEastDistrict) && pathSprite != null)
+                else if ((isGrandAvenue || isCrossMid || isWestSt || isEastSt || isWestDistrict || isEastDistrict || isSouthGateRoad) && pathSprite != null)
                 {
                     tile = pathSprite;
                 }
@@ -216,10 +232,13 @@ public class FantasiaBrutalCityMap25D : MonoBehaviour, IWalkableMap25D
             }
         }
 
-        // 2. Monumental Brutalist Portal Gate (native SW facing back toward Ice City)
+        // 2. Monumental Brutalist Portal Gate at South corner (flipped to align across NW-SE South Connector back to Ice City)
         if (gateSprite != null)
         {
-            GameObject gateGo = CreateSprite("Brutal_Exit_Gate", props, gateSprite, GridToLocal(entryGateGrid.x, entryGateGrid.y), 1.18f, 0);
+            Vector2 gPos = GridToLocal(entryGateGrid.x, entryGateGrid.y);
+            GameObject gateGo = CreateSprite("Brutal_Exit_Gate", props, gateSprite, gPos, 1.18f, -Mathf.RoundToInt(gPos.y * sortScale));
+            if (gateGo != null && gateGo.TryGetComponent(out SpriteRenderer gateSr))
+                gateSr.flipX = true;
             GateArchSplit25D.Apply(gateGo, sortScale);
         }
 
@@ -292,7 +311,7 @@ public class FantasiaBrutalCityMap25D : MonoBehaviour, IWalkableMap25D
                 new Vector2(cx - 7.2f, 30.8f), new Vector2(cx + 7.2f, 30.8f),
                 new Vector2(cx - 7.2f, 41.2f), new Vector2(cx + 7.2f, 41.2f),
                 new Vector2(cx - 6.2f, 60.5f), new Vector2(cx + 6.2f, 60.5f),
-                new Vector2(12f, 56f), new Vector2(60f, 56f),
+                new Vector2(12f, 56f), new Vector2(54f, 56f),
             };
             for (int i = 0; i < planters.Length; i++)
             {
@@ -326,6 +345,8 @@ public class FantasiaBrutalCityMap25D : MonoBehaviour, IWalkableMap25D
                                       (Mathf.Abs(gx - cx) <= 5 && gy >= 10 && gy <= 67) ||
                                       (gx >= 13 && gx <= 22 && gy >= 11 && gy <= 19) ||
                                       (gx >= 50 && gx <= 60 && gy >= 11 && gy <= 19) ||
+                                      (gx >= 55 && gx <= 68 && gy >= 55 && gy <= 68) ||
+                                      (gx >= 34 && gx <= 64 && gy >= 58 && gy <= 66) ||
                                       Vector2.Distance(new Vector2(gx, gy), new Vector2(25f, 57f)) <= 4.4f ||
                                       Vector2.Distance(new Vector2(gx, gy), new Vector2(47f, 57f)) <= 4.4f;
                     if (isCanal || inCityCore) continue;

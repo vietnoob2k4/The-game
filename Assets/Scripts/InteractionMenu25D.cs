@@ -231,14 +231,15 @@ public class InteractionMenu25D : MonoBehaviour
         GUI.depth = -250;
 
         Matrix4x4 prevMatrix = ResponsiveGUI25D.Begin(out float vw, out float vh);
+        Rect safe = ResponsiveGUI25D.GetSafeRect(vw, vh);
         bool mobileMode = MobileControls25D.IsVisible;
 
-        float w = Mathf.Min(mobileMode ? 286f : 300f, vw * 0.44f);
+        float w = Mathf.Min(mobileMode ? 286f : 300f, safe.width * 0.44f);
         float h = mobileMode ? 46f : 40f;
         float gap = 7f;
-        float x = vw - w - 22f;
-        // On mobile, sit cleanly above the right combat buttons (CHÉM / KIẾM / TÚI / TT)
-        float bottomY = mobileMode ? (vh - 236f) : (vh - 108f);
+        float x = safe.xMax - w - 18f;
+        // On mobile, sit cleanly above the right combat buttons & radial skill arc
+        float bottomY = mobileMode ? (safe.yMax - 252f * Mathf.Clamp(Mathf.Min(safe.width / 740f, safe.height / 420f), 0.62f, 1.0f)) : (safe.yMax - 108f);
 
         if (!mobileMode && _entries.Count > 1)
         {

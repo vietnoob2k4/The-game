@@ -544,9 +544,8 @@ public class PotionMerchantNPC25D : MonoBehaviour
 
         GUI.DrawTexture(new Rect(0f, 0f, vw, vh), _backdropTex);
 
-        float pw = Mathf.Clamp(vw - 32f, 320f, 980f);
-        float ph = Mathf.Clamp(vh - 36f, 360f, 560f);
-        Rect panel = new Rect((vw - pw) * 0.5f, (vh - ph) * 0.5f, pw, ph);
+        Rect safe = ResponsiveGUI25D.GetSafeRect(vw, vh);
+        Rect panel = ResponsiveGUI25D.FitModal(safe, 980f, 560f, safe.width < 680f ? 8f : 16f);
         DrawBorderedPanel(panel, _panelBg, _goldBorder, 2f);
 
         // Header

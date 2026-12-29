@@ -66,6 +66,7 @@ public class GameSaveSystem25D : MonoBehaviour
         public bool showHotkeys = true;
         public int touchControlMode = 0; // 0=Auto, 1=AlwaysOn, 2=Off
         public bool allowContents = false;
+        public bool autoSelectTarget = false;
     }
 
     private struct CompanionInitialState
@@ -91,9 +92,12 @@ public class GameSaveSystem25D : MonoBehaviour
     private const string PrefShowHotkeys = "Fantasia_ShowHotkeys";
     private const string PrefTouchMode = "Fantasia_TouchMode";
     private const string PrefAllowContents = "Fantasia_AllowContents";
+    private const string PrefAutoSelectTarget = "Fantasia_AutoSelectTarget";
 
     private static bool _allowContentsLoaded;
     private static bool _allowContentsCached;
+    private static bool _autoSelectTargetLoaded;
+    private static bool _autoSelectTargetCached;
 
     public static bool IsAllowContentsEnabled
     {
@@ -113,6 +117,24 @@ public class GameSaveSystem25D : MonoBehaviour
         }
     }
 
+    public static bool IsAutoSelectTargetEnabled
+    {
+        get
+        {
+            if (!_autoSelectTargetLoaded)
+            {
+                _autoSelectTargetCached = PlayerPrefs.GetInt(PrefAutoSelectTarget, 0) == 1;
+                _autoSelectTargetLoaded = true;
+            }
+            return _autoSelectTargetCached;
+        }
+        private set
+        {
+            _autoSelectTargetCached = value;
+            _autoSelectTargetLoaded = true;
+        }
+    }
+
     private readonly HashSet<string> _visitedZones = new HashSet<string>();
     private readonly List<CompanionInitialState> _initialCompanions = new List<CompanionInitialState>();
     private SaveSlotData[] _cachedSummaries = new SaveSlotData[TotalSlots];
@@ -125,6 +147,24 @@ public class GameSaveSystem25D : MonoBehaviour
     public float PlaytimeSeconds => _playtimeSeconds;
     public int VisitedZoneCount => _visitedZones.Count;
     public bool HasActiveSession => _sessionStarted;
+    public bool IsSuppressingAutoSave => _suppressAutoSave;
+    public bool HasVisitedZone(ZoneTransitionManager25D.ActiveZone zone) => _visitedZones.Contains(zone.ToString());
+
+    public bool HasVisitedFantasia
+    {
+        get
+        {
+            foreach (string zName in _visitedZones)
+            {
+                if (Enum.TryParse(zName, out ZoneTransitionManager25D.ActiveZone z)
+                    && ZoneTransitionManager25D.IsFantasiaZone(z))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
 
     private static string SaveDir => Path.Combine(Application.persistentDataPath, "Saves");
 
@@ -564,9 +604,11 @@ public class GameSaveSystem25D : MonoBehaviour
             fullscreen = PlayerPrefs.GetInt(PrefFullscreen, Screen.fullScreen ? 1 : 0) == 1,
             showHotkeys = PlayerPrefs.GetInt(PrefShowHotkeys, 1) == 1,
             touchControlMode = Mathf.Clamp(PlayerPrefs.GetInt(PrefTouchMode, 0), 0, 2),
-            allowContents = PlayerPrefs.GetInt(PrefAllowContents, 0) == 1
+            allowContents = PlayerPrefs.GetInt(PrefAllowContents, 0) == 1,
+            autoSelectTarget = PlayerPrefs.GetInt(PrefAutoSelectTarget, 0) == 1
         };
         IsAllowContentsEnabled = Settings.allowContents;
+        IsAutoSelectTargetEnabled = Settings.autoSelectTarget;
     }
 
     public void SaveSettings()
@@ -579,6 +621,7 @@ public class GameSaveSystem25D : MonoBehaviour
         PlayerPrefs.SetInt(PrefShowHotkeys, Settings.showHotkeys ? 1 : 0);
         PlayerPrefs.SetInt(PrefTouchMode, Mathf.Clamp(Settings.touchControlMode, 0, 2));
         PlayerPrefs.SetInt(PrefAllowContents, Settings.allowContents ? 1 : 0);
+        PlayerPrefs.SetInt(PrefAutoSelectTarget, Settings.autoSelectTarget ? 1 : 0);
         PlayerPrefs.Save();
         ApplySettings();
     }
@@ -592,6 +635,7 @@ public class GameSaveSystem25D : MonoBehaviour
     public void ApplySettings()
     {
         IsAllowContentsEnabled = Settings.allowContents;
+        IsAutoSelectTargetEnabled = Settings.autoSelectTarget;
         AudioListener.volume = Mathf.Clamp01(Settings.masterVolume);
         ResponsiveGUI25D.UserScaleMultiplier = Mathf.Clamp(Settings.uiScale, 0.85f, 1.20f);
         if (cameraFollow != null)

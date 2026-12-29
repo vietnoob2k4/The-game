@@ -455,8 +455,9 @@ public class FantasiaGardenMap25D : MonoBehaviour, IWalkableMap25D
             }
         }
 
-        // 6. Spawn a live animated Teleport Pillar inside the garden by cloning frames from any existing pillar!
-        SpawnReturnTeleportPillar(props);
+        // 6. Spawn a live animated Teleport Pillar directly under FantasiaGardenRoot
+        // (must share the same parent as playerTransform so TeleportPillar25D detects proximity!).
+        SpawnReturnTeleportPillar(transform);
 
         _boundsBuilt = false;
         EnsureBounds();
@@ -466,6 +467,13 @@ public class FantasiaGardenMap25D : MonoBehaviour, IWalkableMap25D
 
     private void SpawnReturnTeleportPillar(Transform parent)
     {
+        Transform prev = parent.Find("TP_Fantasia_Garden");
+        if (prev != null)
+        {
+            if (Application.isPlaying) Destroy(prev.gameObject);
+            else DestroyImmediate(prev.gameObject);
+        }
+
         GameObject pGo = new GameObject("TP_Fantasia_Garden");
         pGo.transform.SetParent(parent, false);
         Vector2 pos = PillarLocalPosition;
@@ -476,25 +484,36 @@ public class FantasiaGardenMap25D : MonoBehaviour, IWalkableMap25D
         sr.sortingOrder = -Mathf.RoundToInt(pos.y * sortScale);
 
         TeleportPillar25D tp = pGo.AddComponent<TeleportPillar25D>();
-        TeleportPillar25D template = FindAnyObjectByType<TeleportPillar25D>(FindObjectsInactive.Include);
-        if (template != null && template != tp)
+        var bf = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+        var fFrames = typeof(TeleportPillar25D).GetField("frames", bf);
+        if (fFrames != null)
         {
-            var bf = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
-            var fFrames = typeof(TeleportPillar25D).GetField("frames", bf);
-            if (fFrames != null)
+            TeleportPillar25D[] allPillars = FindObjectsByType<TeleportPillar25D>(FindObjectsInactive.Include);
+            for (int i = 0; i < allPillars.Length; i++)
             {
-                Sprite[] srcFrames = fFrames.GetValue(template) as Sprite[];
+                TeleportPillar25D candidate = allPillars[i];
+                if (candidate == null || candidate == tp) continue;
+                Sprite[] srcFrames = fFrames.GetValue(candidate) as Sprite[];
                 if (srcFrames != null && srcFrames.Length > 0)
                 {
                     fFrames.SetValue(tp, srcFrames);
                     sr.sprite = srcFrames[0];
+                    break;
                 }
             }
         }
+        ResolveRefs();
         var bfi = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
         typeof(TeleportPillar25D).GetField("waypointId", bfi)?.SetValue(tp, "TP_Fantasia_Garden");
         typeof(TeleportPillar25D).GetField("displayName", bfi)?.SetValue(tp, "Vườn Cây");
         typeof(TeleportPillar25D).GetField("regionLabel", bfi)?.SetValue(tp, "Chỉ đến bằng dịch chuyển");
+        typeof(TeleportPillar25D).GetField("spriteRenderer", bfi)?.SetValue(tp, sr);
+        typeof(TeleportPillar25D).GetField("interactRadius", bfi)?.SetValue(tp, 1.45f);
+        if (_playerMover != null) typeof(TeleportPillar25D).GetField("playerTransform", bfi)?.SetValue(tp, _playerMover.transform);
+        if (_hud != null) typeof(TeleportPillar25D).GetField("hud", bfi)?.SetValue(tp, _hud);
+        ZoneTransitionManager25D zm = FindAnyObjectByType<ZoneTransitionManager25D>(FindObjectsInactive.Include);
+        if (zm != null) typeof(TeleportPillar25D).GetField("zoneManager", bfi)?.SetValue(tp, zm);
+        tp.UpdateDepthSort();
     }
 
     private void AddForage(Transform parent, string itemId, string name, int hp, int st, int hg, int sellG,
@@ -841,9 +860,10 @@ public class FantasiaGardenMap25D : MonoBehaviour, IWalkableMap25D
         Matrix4x4 prev = ResponsiveGUI25D.Begin(out float vw, out float vh);
         GUI.DrawTexture(new Rect(0, 0, vw, vh), _dimTex);
 
-        float pw = Mathf.Min(560f, vw - 40f);
-        float ph = _shedShopOpen ? Mathf.Min(520f, vh - 60f) : 390f;
-        Rect panel = new Rect((vw - pw) * 0.5f, (vh - ph) * 0.5f, pw, ph);
+        Rect safe = ResponsiveGUI25D.GetSafeRect(vw, vh);
+        Rect panel = ResponsiveGUI25D.FitModal(safe, 560f, _shedShopOpen ? 520f : 390f, 14f);
+        float pw = panel.width;
+        float ph = panel.height;
         if (Event.current.type == EventType.MouseDown && !panel.Contains(Event.current.mousePosition))
             Event.current.Use();
 

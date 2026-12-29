@@ -60,6 +60,10 @@ public class ArenaGladiatorDuelist25D : MonoBehaviour
     private GUIStyle _btnStyle;
 
     public string FighterName => _fighterName;
+    public int CurrentHp => _hp;
+    public int MaxHp => _maxHp;
+    public bool IsActiveDuel => _active && _hp > 0;
+    public SpriteRenderer SpriteRenderer => _sr;
 
     public bool TakeSkillDamage(int dmg, Vector2 knockDir, string skillLabel)
     {
@@ -255,6 +259,7 @@ public class ArenaGladiatorDuelist25D : MonoBehaviour
     {
         if (_playerAttackCooldown > 0f || dist > 1.52f) return false;
         if (_hud != null && _hud.IsAnyPanelOpen) return false;
+        if (TargetLockSystem25D.ConsumedWorldClickThisFrame || TargetLockSystem25D.ShouldIgnoreManualHitFor(this)) return false;
 
         Keyboard kb = Keyboard.current;
         Mouse mouse = Mouse.current;
@@ -376,10 +381,13 @@ public class ArenaGladiatorDuelist25D : MonoBehaviour
             };
         }
 
-        float bw = 380f;
+        Matrix4x4 prevMatrix = ResponsiveGUI25D.Begin(out float vw, out float vh);
+        Rect safe = ResponsiveGUI25D.GetSafeRect(vw, vh);
+
+        float bw = Mathf.Min(380f, safe.width - 40f);
         float bh = 18f;
-        float sx = (Screen.width - bw) * 0.5f;
-        float sy = 28f;
+        float sx = safe.x + (safe.width - bw) * 0.5f;
+        float sy = safe.y + 28f;
         float ratio = Mathf.Clamp01(_hp / (float)Mathf.Max(1, _maxHp));
 
         if (_barBorderTex != null) GUI.DrawTexture(new Rect(sx - 3f, sy - 3f, bw + 6f, bh + 6f), _barBorderTex);
@@ -388,10 +396,11 @@ public class ArenaGladiatorDuelist25D : MonoBehaviour
 
         GUI.Label(new Rect(sx, sy - 20f, bw, 19f), $"ĐẤU TRƯỜNG: {_fighterName}  ({_hp}/{_maxHp})", _lblStyle);
 
-        if (GUI.Button(new Rect((Screen.width - 104f) * 0.5f, sy + bh + 8f, 104f, 24f), "Hủy trận", _btnStyle))
+        if (GUI.Button(new Rect(safe.center.x - 52f, sy + bh + 8f, 104f, 24f), "Hủy trận", _btnStyle))
         {
             FinishMatch(won: false, notify: true);
         }
+        ResponsiveGUI25D.End(prevMatrix);
     }
 
     private static Texture2D MakeTex(Color col)

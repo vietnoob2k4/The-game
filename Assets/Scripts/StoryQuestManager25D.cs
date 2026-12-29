@@ -81,6 +81,8 @@ public class StoryQuestManager25D : MonoBehaviour
 
     private string _trackedQuestId = "";
     private bool _trackerCollapsed;
+    private Rect _trackerRect;
+    private float _lastGuiScale = 1f;
 
     // Quest Log modal ([Q]) state
     private bool _logOpen;
@@ -440,6 +442,35 @@ public class StoryQuestManager25D : MonoBehaviour
         if (announce && !def.hiddenInLog)
             ShowToast($"✦ Nhiệm vụ mới: {def.title}", 3.0f);
         return true;
+    }
+
+    public static bool IsScreenPointOverQuestUI(Vector2 screenPos)
+    {
+        if (Instance == null || Instance._logOpen || Instance._lastGuiScale <= 0.001f) return false;
+        if (GameTitleMenu25D.IsOverlayOpen) return false;
+        if (Instance.hud != null && (Instance.hud.IsAnyPanelOpen || Instance.hud.IsHiddenForTitle)) return false;
+        Vector2 vp = new Vector2(screenPos.x / Instance._lastGuiScale, (Screen.height - screenPos.y) / Instance._lastGuiScale);
+        return Instance._trackerRect.Contains(vp);
+    }
+
+    public QuestObjectiveDef GetNavigationObjective(string questId, string preferredObjId = null)
+    {
+        if (string.IsNullOrEmpty(questId) || !_catalogById.TryGetValue(questId, out QuestDef q)) return null;
+        QuestProgressRecord rec = EnsureRecord(q.id);
+        if (rec.status == (int)QuestStatus.Completed) return null;
+        if (!string.IsNullOrEmpty(preferredObjId))
+        {
+            for (int i = 0; i < q.objectives.Length; i++)
+            {
+                if (q.objectives[i].id == preferredObjId)
+                {
+                    if (!EnsureObjectiveRecord(rec, q.objectives[i].id).completed)
+                        return q.objectives[i];
+                    break;
+                }
+            }
+        }
+        return GetFirstIncompleteObjective(q, rec);
     }
 
     public void PinQuest(string questId)
@@ -1008,12 +1039,16 @@ public class StoryQuestManager25D : MonoBehaviour
         if (GameTitleMenu25D.IsOverlayOpen) return;
         if (hud != null && hud.IsHiddenForTitle) return;
 
+        GUI.depth = _logOpen ? -300 : -120;
         InitStyles();
         Matrix4x4 prevMatrix = ResponsiveGUI25D.Begin(out float vw, out float vh);
+        _lastGuiScale = ResponsiveGUI25D.LastScale;
+        Rect safe = ResponsiveGUI25D.GetSafeRect(vw, vh);
 
         if (_logOpen)
         {
-            DrawQuestLogModal(vw, vh);
+            _trackerRect = Rect.zero;
+            DrawQuestLogModal(vw, vh, safe);
             ResponsiveGUI25D.End(prevMatrix);
             return;
         }
@@ -1025,24 +1060,38 @@ public class StoryQuestManager25D : MonoBehaviour
 
         if (!blocked)
         {
-            DrawQuestTracker(vw);
-            if (_bannerTimer > 0f) DrawCompletionBanner(vw);
+            DrawQuestTracker(safe);
+            if (_bannerTimer > 0f) DrawCompletionBanner(safe);
+        }
+        else
+        {
+            _trackerRect = Rect.zero;
         }
 
         ResponsiveGUI25D.End(prevMatrix);
     }
 
-    private void DrawQuestTracker(float vw)
+    private void DrawQuestTracker(Rect safe)
     {
         if (string.IsNullOrEmpty(_trackedQuestId) || !_catalogById.TryGetValue(_trackedQuestId, out QuestDef q))
+        {
+            _trackerRect = Rect.zero;
             return;
+        }
         QuestProgressRecord rec = EnsureRecord(q.id);
         bool done = rec.status == (int)QuestStatus.Completed;
         CountRequired(q, rec, out int doneCnt, out int totalCnt);
 
-        const float w = 228f;
-        float h = _trackerCollapsed ? 28f : (done ? 76f : 98f);
-        Rect card = new Rect(vw - w - 14f, 254f, w, h);
+        bool compact = ResponsiveGUI25D.IsCompact(safe);
+        float w = compact ? Mathf.Min(196f, safe.width * 0.40f) : 228f;
+        float topY = GameMiniMap25D.CornerMiniMapBottomY > 0f
+            ? GameMiniMap25D.CornerMiniMapBottomY + 8f
+            : safe.y + 254f;
+        bool autoCollapse = compact && (topY + 124f > safe.yMax - (MobileControls25D.IsVisible ? 200f : 60f));
+        bool collapsed = _trackerCollapsed || autoCollapse;
+        float h = collapsed ? 28f : (done ? 76f : 124f);
+        Rect card = new Rect(safe.xMax - w - 14f, topY, w, h);
+        _trackerRect = card;
 
         DrawBordered(card, _texBg, done ? _texGoldDim : _texGold, 1.2f);
 
@@ -1052,9 +1101,9 @@ public class StoryQuestManager25D : MonoBehaviour
 
         if (GUI.Button(new Rect(card.xMax - 48f, card.y + 5f, 22f, 17f), "Q", _toggleStyle))
             SetLogOpen(true);
-        if (GUI.Button(new Rect(card.xMax - 24f, card.y + 5f, 18f, 17f), _trackerCollapsed ? "+" : "−", _toggleStyle))
+        if (GUI.Button(new Rect(card.xMax - 24f, card.y + 5f, 18f, 17f), collapsed ? "+" : "−", _toggleStyle))
             _trackerCollapsed = !_trackerCollapsed;
-        if (_trackerCollapsed) return;
+        if (collapsed) return;
 
         GUI.Label(new Rect(card.x + 8f, card.y + 22f, card.width - 16f, 18f), q.title, _titleStyle);
         if (done)
@@ -1068,34 +1117,48 @@ public class StoryQuestManager25D : MonoBehaviour
         GUI.Label(new Rect(card.x + 8f, card.y + 39f, card.width - 16f, 30f), activeObj != null ? activeObj.label : "", _bodyStyle);
         GUI.Label(new Rect(card.x + 8f, card.y + 68f, card.width - 16f, 16f), BuildTrackerSubHint(q, rec, activeObj), _subStyle);
 
+        var nav = QuestNavigation25D.EnsureInstance();
+        bool navActive = nav != null && nav.IsNavigating && nav.ActiveQuestId == q.id;
+        Rect navBtn = new Rect(card.x + 8f, card.y + 87f, card.width - 16f, 24f);
+        DrawBordered(navBtn, navActive ? _texGoldDim : _texBtn, navActive ? _texGold : _texSlate, 1f);
+        string navText = navActive ? "✕  Hủy dẫn đường" : "➤  Dẫn đường tới mục tiêu";
+        if (GUI.Button(navBtn, navText, _toggleStyle))
+        {
+            nav.ToggleNavigation(q.id, activeObj != null ? activeObj.id : null);
+        }
+
         Rect track = new Rect(card.x + 8f, card.yMax - 8f, card.width - 16f, 4f);
         GUI.DrawTexture(track, _texTrack);
         float pct = GetQuestProgressRatio(q.id);
         if (pct > 0f) GUI.DrawTexture(new Rect(track.x, track.y, track.width * pct, track.height), _texFill);
     }
 
-    private void DrawQuestLogModal(float vw, float vh)
+    private void DrawQuestLogModal(float vw, float vh, Rect safe)
     {
         GUI.DrawTexture(new Rect(0, 0, vw, vh), _texDim);
-        float mw = Mathf.Min(820f, vw - 40f);
-        float mh = Mathf.Min(540f, vh - 40f);
-        Rect win = new Rect((vw - mw) * 0.5f, (vh - mh) * 0.5f, mw, mh);
+        Rect win = ResponsiveGUI25D.FitModal(safe, 820f, 540f, safe.width < 680f ? 8f : 18f);
         DrawBordered(win, _texPanel, _texGold, 2f);
 
         // Header
-        GUI.Label(new Rect(win.x + 18f, win.y + 12f, win.width - 110f, 28f), "✦ NHẬT KÝ NHIỆM VỤ & CỐT TRUYỆN [Q]", _logTitleStyle);
+        GUI.Label(new Rect(win.x + 18f, win.y + 12f, win.width - 110f, 28f),
+            win.width < 520f ? "✦ NHIỆM VỤ [Q]" : "✦ NHẬT KÝ NHIỆM VỤ & CỐT TRUYỆN [Q]", _logTitleStyle);
         if (GUI.Button(new Rect(win.xMax - 82f, win.y + 13f, 66f, 26f), "Đóng", _logBtnStyle))
             SetLogOpen(false);
 
-        // Filter tabs
-        string[] tabs = { "Tất cả", "Chính tuyến", "Phụ / Khám phá", "Đã xong" };
+        // Filter tabs (auto-fit evenly on narrow screens!)
+        string[] tabs = win.width < 500f
+            ? new[] { "Tất cả", "Chính", "Phụ", "Xong" }
+            : new[] { "Tất cả", "Chính tuyến", "Phụ / Khám phá", "Đã xong" };
+        float tabGap = 6f;
+        float availTabs = win.width - 36f;
+        bool fixedOk = availTabs >= 440f;
         float tx = win.x + 18f;
         for (int i = 0; i < tabs.Length; i++)
         {
-            float tw = i == 2 ? 124f : 96f;
+            float tw = fixedOk ? (i == 2 ? 124f : 96f) : (availTabs - tabGap * (tabs.Length - 1)) / tabs.Length;
             if (GUI.Button(new Rect(tx, win.y + 46f, tw, 26f), tabs[i], _logTab == i ? _logTabActiveStyle : _logTabStyle))
                 _logTab = i;
-            tx += tw + 8f;
+            tx += tw + tabGap;
         }
 
         // Filter visible quests
@@ -1115,7 +1178,7 @@ public class StoryQuestManager25D : MonoBehaviour
 
         float bodyY = win.y + 82f;
         float bodyH = win.height - 96f;
-        float leftW = Mathf.Clamp(mw * 0.37f, 230f, 300f);
+        float leftW = Mathf.Clamp(win.width * 0.37f, 200f, 300f);
 
         // Left list panel
         Rect leftPane = new Rect(win.x + 18f, bodyY, leftW, bodyH);
@@ -1158,12 +1221,13 @@ public class StoryQuestManager25D : MonoBehaviour
             QuestProgressRecord rec = EnsureRecord(selQ.id);
             bool done = rec.status == (int)QuestStatus.Completed;
             float innerW = rightPane.width - 34f;
-            float contentH = 190f + selQ.objectives.Length * 32f + (selQ.rewards != null ? 90f : 0f);
+            float contentH = 232f + selQ.objectives.Length * 32f + (selQ.rewards != null ? 90f : 0f);
             _logDetailScroll = GUI.BeginScrollView(new Rect(rightPane.x + 8f, rightPane.y + 8f, rightPane.width - 16f, rightPane.height - 16f), _logDetailScroll, new Rect(0, 0, innerW, Mathf.Max(rightPane.height - 20f, contentH)));
 
             float y = 6f;
             string catTxt = (string.IsNullOrEmpty(selQ.chapterLabel) ? "" : selQ.chapterLabel + "  •  ") + QuestEnumUtil.GetCategoryLabel(QuestEnumUtil.ParseCategory(selQ.category));
-            GUI.Label(new Rect(6f, y, innerW - 120f, 18f), catTxt, _hdrStyle);
+            GUI.Label(new Rect(6f, y, innerW - 236f, 18f), catTxt, _hdrStyle);
+            var nav = QuestNavigation25D.EnsureInstance();
             if (!done && _trackedQuestId != selQ.id)
             {
                 if (GUI.Button(new Rect(innerW - 118f, y - 2f, 114f, 24f), "★ Ghim theo dõi", _logBtnStyle))
@@ -1179,6 +1243,28 @@ public class StoryQuestManager25D : MonoBehaviour
             GUI.Label(new Rect(6f, y, innerW - 12f, 44f), selQ.description ?? "", _logBodyStyle);
             y += 48f;
 
+            if (!done)
+            {
+                QuestObjectiveDef firstInc = GetFirstIncompleteObjective(selQ, rec);
+                bool isNavSel = nav != null && nav.IsNavigating && nav.ActiveQuestId == selQ.id;
+                Rect mainNavBtn = new Rect(6f, y, Mathf.Min(250f, innerW - 12f), 28f);
+                DrawBordered(mainNavBtn, isNavSel ? _texGoldDim : _texCardSel, _texGold, 1.2f);
+                if (GUI.Button(mainNavBtn, isNavSel ? "✕  Hủy dẫn đường hiện tại" : "➤  Dẫn đường tới mục tiêu", _logBtnStyle))
+                {
+                    if (isNavSel)
+                    {
+                        nav.StopNavigation(true);
+                    }
+                    else
+                    {
+                        _trackedQuestId = selQ.id;
+                        nav.StartNavigation(selQ.id, firstInc != null ? firstInc.id : null, true);
+                        SetLogOpen(false);
+                    }
+                }
+                y += 38f;
+            }
+
             GUI.Label(new Rect(6f, y, innerW - 12f, 20f), "MỤC TIÊU", _hdrStyle);
             y += 22f;
             for (int i = 0; i < selQ.objectives.Length; i++)
@@ -1188,10 +1274,22 @@ public class StoryQuestManager25D : MonoBehaviour
                 string mark = oRec.completed ? "✓" : "○";
                 string cnt = oDef.targetCount > 1 ? $" ({oRec.currentCount}/{oDef.targetCount})" : "";
                 string opt = oDef.optional ? " [Tùy chọn]" : "";
+                bool showObjNav = !done && !oRec.completed;
+                float textW = showObjNav ? innerW - 102f : innerW - 18f;
                 Color prevC = GUI.contentColor;
                 GUI.contentColor = oRec.completed ? new Color(0.56f, 0.94f, 0.64f) : Color.white;
-                GUI.Label(new Rect(10f, y, innerW - 18f, 26f), $"{mark}  {oDef.label}{cnt}{opt}", _logObjStyle);
+                GUI.Label(new Rect(10f, y, textW, 26f), $"{mark}  {oDef.label}{cnt}{opt}", _logObjStyle);
                 GUI.contentColor = prevC;
+                if (showObjNav)
+                {
+                    bool objNavActive = nav != null && nav.IsNavigating && nav.ActiveQuestId == selQ.id && nav.ActiveObjectiveId == oDef.id;
+                    if (GUI.Button(new Rect(innerW - 86f, y + 1f, 80f, 22f), objNavActive ? "Đang dẫn" : "➤ Dẫn", _logBtnStyle))
+                    {
+                        _trackedQuestId = selQ.id;
+                        nav.StartNavigation(selQ.id, oDef.id, true);
+                        SetLogOpen(false);
+                    }
+                }
                 y += 28f;
             }
 
@@ -1226,13 +1324,13 @@ public class StoryQuestManager25D : MonoBehaviour
         return p.Count > 0 ? string.Join("  •  ", p) : "Không có";
     }
 
-    private void DrawCompletionBanner(float vw)
+    private void DrawCompletionBanner(Rect safe)
     {
         float t = _bannerTimer;
         float alpha = Mathf.Clamp01(Mathf.Min(t / 0.6f, (_bannerDuration - t + 0.1f) / 0.35f));
-        float bw = Mathf.Min(560f, vw - 40f);
+        float bw = Mathf.Min(560f, safe.width - 32f);
         float bh = 78f;
-        Rect r = new Rect((vw - bw) * 0.5f, 64f, bw, bh);
+        Rect r = new Rect(safe.x + (safe.width - bw) * 0.5f, safe.y + 64f, bw, bh);
 
         Color prev = GUI.color;
         GUI.color = new Color(1f, 1f, 1f, alpha);

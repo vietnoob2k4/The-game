@@ -155,12 +155,12 @@ public class FantasiaCaveMap25D : MonoBehaviour, IWalkableMap25D
             baseName.StartsWith("ElfLamp_"))
             return TileMapLiveSync25D.PropSpec.NonSolid(0);
 
-        if (baseName.Contains("Citadel")) return TileMapLiveSync25D.PropSpec.Solid(2.85f, 2.30f, 1.18f);
-        if (baseName.Contains("ElfHouse")) return TileMapLiveSync25D.PropSpec.Solid(1.70f, 1.35f, 0.90f);
+        if (baseName.Contains("Citadel")) return TileMapLiveSync25D.PropSpec.Solid(2.90f, 2.75f, 1.18f, 0, -0.75f, -0.75f);
+        if (baseName.Contains("ElfHouse")) return TileMapLiveSync25D.PropSpec.Solid(1.80f, 1.75f, 0.90f, 0, -0.55f, -0.55f);
         if (baseName.Contains("Fountain")) return TileMapLiveSync25D.PropSpec.Solid(1.45f, 1.25f, 1.00f);
         if (baseName.Contains("ElfTree")) return TileMapLiveSync25D.PropSpec.Solid(0.75f, 0.65f, 0.92f);
-        if (baseName.Contains("Forge")) return TileMapLiveSync25D.PropSpec.Solid(1.55f, 1.22f, 1.04f);
-        if (baseName.Contains("Stall")) return TileMapLiveSync25D.PropSpec.Solid(0.98f, 0.65f, 0.88f);
+        if (baseName.Contains("Forge")) return TileMapLiveSync25D.PropSpec.Solid(1.85f, 1.75f, 1.04f, 0, -0.60f, -0.60f);
+        if (baseName.Contains("Stall")) return TileMapLiveSync25D.PropSpec.Solid(1.15f, 1.10f, 0.88f, 0, -0.45f, -0.45f);
         if (baseName.Contains("BriefingTable") || baseName.Contains("Table")) return TileMapLiveSync25D.PropSpec.Solid(0.90f, 0.78f, 0.96f);
         if (baseName.Contains("Bed")) return TileMapLiveSync25D.PropSpec.Solid(0.80f, 0.68f, 0.88f);
         if (baseName.Contains("Barricade") || baseName.Contains("Rampart") || baseName.Contains("Log") || baseName.Contains("Rock"))

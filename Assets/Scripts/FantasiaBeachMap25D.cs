@@ -44,10 +44,13 @@ public class FantasiaBeachMap25D : MonoBehaviour, IWalkableMap25D
     [SerializeField] private Sprite[] umbrellaSprites;
 
     [Header("Key Coordinates")]
-    [SerializeField] private Vector2 entryGateGrid = new Vector2(38f, 66.5f);
-    [SerializeField] private Vector2 spawnGrid = new Vector2(38f, 62.5f);
+    [SerializeField] private Vector2 entryGateGrid = new Vector2(10.0f, 62.0f);
+    [SerializeField] private Vector2 spawnGrid = new Vector2(10.0f, 58.0f);
 
     private const string GeneratedContainerName = "GeneratedBeach";
+    private const string LayoutVersionMarker = "__SyncGate_v1";
+    private static readonly Vector2 SyncedEntryGateGrid = new Vector2(10.0f, 62.0f);
+    private static readonly Vector2 SyncedSpawnGrid = new Vector2(10.0f, 58.0f);
     private Transform _cachedExitGate;
     private Transform _cachedChinaGate;
     private readonly List<Rect> _blockedRects = new List<Rect>();
@@ -84,9 +87,18 @@ public class FantasiaBeachMap25D : MonoBehaviour, IWalkableMap25D
         }
     }
 
+    private void SyncGateCoordinates()
+    {
+        // Enforce compass-synced West corner return gate (opposite IceCity East exit gate)
+        entryGateGrid = SyncedEntryGateGrid;
+        spawnGrid = SyncedSpawnGrid;
+    }
+
     private void EnsureGenerated()
     {
-        if (transform.Find(GeneratedContainerName) == null)
+        SyncGateCoordinates();
+        Transform gen = transform.Find(GeneratedContainerName);
+        if (gen == null || gen.Find(LayoutVersionMarker) == null)
         {
             BuildBeach();
         }
@@ -100,6 +112,31 @@ public class FantasiaBeachMap25D : MonoBehaviour, IWalkableMap25D
             ?? transform.Find(GeneratedContainerName + "/StructuresAndFlora/Beach_To_China_Gate");
         if (_cachedChinaGate != null) GateArchSplit25D.Apply(_cachedChinaGate.gameObject, sortScale);
         EnsureBounds();
+        EnsureSailboat();
+    }
+
+    public static float GetShoreCurveGridY(float gx)
+    {
+        return 25.0f + 4.5f * Mathf.Sin((gx - 12f) * 0.11f) + 2.0f * Mathf.Cos(gx * 0.22f);
+    }
+
+    private bool IsOnPierDeck(Vector2 g)
+    {
+        return (Mathf.Abs(g.x - mapWidth * 0.5f) <= 2.4f && g.y >= 13.7f && g.y <= 46.5f) ||
+               (Mathf.Abs(g.x - 20f) <= 1.4f && g.y >= 17.7f && g.y <= 46.5f) ||
+               (Mathf.Abs(g.x - 56f) <= 1.4f && g.y >= 17.7f && g.y <= 46.5f);
+    }
+
+    private void EnsureSailboat()
+    {
+        if (transform.Find("Beach_Sailboat") != null) return;
+        GameObject boatGo = new GameObject("Beach_Sailboat");
+        boatGo.transform.SetParent(transform, false);
+        // Moored right beside the east tip of the main center pier (deep turquoise water, clear sightline)
+        Vector2 dockPos = GridToLocal(42.2f, 15.0f);
+        boatGo.transform.localPosition = new Vector3(dockPos.x, dockPos.y, 0f);
+        SailboatRide25D ride = boatGo.AddComponent<SailboatRide25D>();
+        ride.Initialize(this, spriteMaterial, PlayerSpriteAnimator25D.FacingDirection.SW);
     }
 
     public Vector2 GridToLocal(float gx, float gy)
@@ -118,6 +155,7 @@ public class FantasiaBeachMap25D : MonoBehaviour, IWalkableMap25D
 
     public void BuildBeach()
     {
+        SyncGateCoordinates();
         Transform existing = transform.Find(GeneratedContainerName);
         if (existing != null)
         {
@@ -133,6 +171,7 @@ public class FantasiaBeachMap25D : MonoBehaviour, IWalkableMap25D
 
         GameObject root = new GameObject(GeneratedContainerName);
         root.transform.SetParent(transform, false);
+        new GameObject(LayoutVersionMarker).transform.SetParent(root.transform, false);
         Transform terrain = new GameObject("Terrain").transform;
         terrain.SetParent(root.transform, false);
         Transform props = new GameObject("StructuresAndFlora").transform;
@@ -161,8 +200,10 @@ public class FantasiaBeachMap25D : MonoBehaviour, IWalkableMap25D
                 bool isInlandGrass = gy > grassEdge;
 
                 // Scenic wooden boardwalk promenade & twin ocean piers jutting out over the surf!
-                bool isEntryWalk = Mathf.Abs(gx - cx) <= 2 && gy >= 44 && gy <= 68;
-                bool isPromenade = gy >= 45 && gy <= 47 && gx >= 10 && gx <= 72;
+                bool isEntryWalk = (Mathf.Abs(gx - cx) <= 2 && gy >= 44 && gy <= 68) ||
+                                   (gx >= 8 && gx <= 11 && gy >= 45 && gy <= 64) ||
+                                   (gy >= 61 && gy <= 63 && gx >= 8 && gx <= 15);
+                bool isPromenade = gy >= 45 && gy <= 47 && gx >= 8 && gx <= 72;
                 bool isMainPier = Mathf.Abs(gx - cx) <= 2 && gy >= 14 && gy <= 46;
                 bool isWestPier = Mathf.Abs(gx - 20) <= 1 && gy >= 18 && gy <= 46;
                 bool isEastPier = Mathf.Abs(gx - 56) <= 1 && gy >= 18 && gy <= 46;
@@ -191,10 +232,11 @@ public class FantasiaBeachMap25D : MonoBehaviour, IWalkableMap25D
             }
         }
 
-        // 2. Coral-Ivory Entry Gate (native SW orientation returning to Thành phố Băng Giá)
+        // 2. Coral-Ivory Entry Gate at West corner (native SW/NE orientation opening NE along west boardwalk)
         if (gateSprite != null)
         {
-            GameObject gateGo = CreateSprite("Beach_Exit_Gate", props, gateSprite, GridToLocal(entryGateGrid.x, entryGateGrid.y), 1.12f, 0);
+            Vector2 gPos = GridToLocal(entryGateGrid.x, entryGateGrid.y);
+            GameObject gateGo = CreateSprite("Beach_Exit_Gate", props, gateSprite, gPos, 1.12f, -Mathf.RoundToInt(gPos.y * sortScale));
             GateArchSplit25D.Apply(gateGo, sortScale);
         }
 
@@ -260,7 +302,8 @@ public class FantasiaBeachMap25D : MonoBehaviour, IWalkableMap25D
                 float shoreCurve = 25.0f + 4.5f * Mathf.Sin((gx - 12f) * 0.11f) + 2.0f * Mathf.Cos(gx * 0.22f);
                 if (gy < shoreCurve + 2.5f) continue;
 
-                bool onProm = (gy >= 44 && gy <= 48 && gx >= 9 && gx <= 74) ||
+                bool onProm = (gy >= 44 && gy <= 48 && gx >= 7 && gx <= 74) ||
+                              (gx >= 6 && gx <= 13 && gy >= 44 && gy <= 66) ||
                               (Mathf.Abs(gx - cx) <= 4 && gy >= 13 && gy <= 69) ||
                               (Mathf.Abs(gx - 20) <= 3 && gy >= 17 && gy <= 47) ||
                               (Mathf.Abs(gx - 56) <= 3 && gy >= 17 && gy <= 47);
@@ -313,7 +356,7 @@ public class FantasiaBeachMap25D : MonoBehaviour, IWalkableMap25D
             new Vector2(19f, 62f), new Vector2(57f, 62f),
         };
         for (int i = 0; i < villas.Length; i++)
-            _blockedRects.Add(new Rect(villas[i].x - 2.1f, villas[i].y - 1.6f, 4.2f, 2.8f));
+            _blockedRects.Add(new Rect(villas[i].x - 2.30f, villas[i].y - 2.30f, 3.00f, 3.15f));
         _boundsBuilt = true;
     }
 
@@ -328,7 +371,7 @@ public class FantasiaBeachMap25D : MonoBehaviour, IWalkableMap25D
         bool onPier = (Mathf.Abs(g.x - mapWidth * 0.5f) <= 2.6f && g.y >= 14.2f) ||
                       (Mathf.Abs(g.x - 20f) <= 1.8f && g.y >= 18.2f) ||
                       (Mathf.Abs(g.x - 56f) <= 1.8f && g.y >= 18.2f);
-        float shoreCurve = 25.0f + 4.5f * Mathf.Sin((g.x - 12f) * 0.11f) + 2.0f * Mathf.Cos(g.x * 0.22f);
+        float shoreCurve = GetShoreCurveGridY(g.x);
         if (!onPier && g.y < shoreCurve - 1.5f)
             return false;
 
@@ -337,6 +380,30 @@ public class FantasiaBeachMap25D : MonoBehaviour, IWalkableMap25D
             if (_blockedRects[i].Contains(g)) return false;
         }
         return true;
+    }
+
+    public bool IsWaterSailableLocal(Vector2 localPos)
+    {
+        Vector2 g = LocalToGrid(localPos);
+        if (g.x < 2.2f || g.x > mapWidth - 2.2f || g.y < 2.2f)
+            return false;
+        float shoreCurve = GetShoreCurveGridY(g.x);
+        if (g.y >= shoreCurve - 0.55f)
+            return false;
+        if (IsOnPierDeck(g))
+            return false;
+        return true;
+    }
+
+    public Vector2 ClampSailMove(Vector2 currentLocal, Vector2 deltaLocal)
+    {
+        Vector2 tgt = currentLocal + deltaLocal;
+        if (IsWaterSailableLocal(tgt)) return tgt;
+        Vector2 sx = new Vector2(currentLocal.x + deltaLocal.x, currentLocal.y);
+        if (IsWaterSailableLocal(sx)) return sx;
+        Vector2 sy = new Vector2(currentLocal.x, currentLocal.y + deltaLocal.y);
+        if (IsWaterSailableLocal(sy)) return sy;
+        return currentLocal;
     }
 
     public Vector2 ClampMove(Vector2 currentLocal, Vector2 deltaLocal)

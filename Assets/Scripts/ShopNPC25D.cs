@@ -210,14 +210,16 @@ public class ShopNPC25D : MonoBehaviour
 
     private void DrawShopPanel(float vw, float vh)
     {
-        float pw = Mathf.Clamp(vw - 24f, 320f, 1080f);
-        float ph = Mathf.Clamp(vh - 24f, 320f, 520f);
-        Rect panel = new Rect((vw - pw) * 0.5f, (vh - ph) * 0.5f, pw, ph);
+        Rect safe = ResponsiveGUI25D.GetSafeRect(vw, vh);
+        Rect panel = ResponsiveGUI25D.FitModal(safe, 1080f, 520f, 12f);
+        float pw = panel.width;
+        float ph = panel.height;
         DrawBordered(panel, _panelBg, _goldBorder, 2f);
 
-        GUI.Label(new Rect(panel.x + 18f, panel.y + 12f, pw - 240f, 26f), "TIỆM TẠP HOÁ", _titleStyle);
+        float moneyW = pw < 440f ? 104f : 145f;
+        GUI.Label(new Rect(panel.x + 16f, panel.y + 12f, Mathf.Max(80f, pw - moneyW - 102f), 26f), "TIỆM TẠP HOÁ", _titleStyle);
         string moneyText = inventory != null ? $"Tiền: {inventory.Money:N0}đ" : "Tiền: 0đ";
-        GUI.Label(new Rect(panel.xMax - 230f, panel.y + 14f, 145f, 22f), moneyText, _titleStyle);
+        GUI.Label(new Rect(panel.xMax - moneyW - 84f, panel.y + 14f, moneyW, 22f), moneyText, _titleStyle);
         if (GUI.Button(new Rect(panel.xMax - 76f, panel.y + 12f, 60f, 24f), "Đóng", _btnStyle))
         {
             SetShopOpen(false);

@@ -291,14 +291,16 @@ public class FarmerNPC25D : MonoBehaviour
 
     private void DrawShopPanel(float vw, float vh)
     {
-        float pw = Mathf.Min(580f, vw - 24f);
-        float ph = Mathf.Min(370f, vh - 24f);
-        Rect panel = new Rect((vw - pw) * 0.5f, (vh - ph) * 0.5f, pw, ph);
+        Rect safe = ResponsiveGUI25D.GetSafeRect(vw, vh);
+        Rect panel = ResponsiveGUI25D.FitModal(safe, 580f, 370f, 12f);
+        float pw = panel.width;
+        float ph = panel.height;
         DrawBordered(panel, _panelBg, _goldBorder, 2f);
 
-        GUI.Label(new Rect(panel.x + 18f, panel.y + 12f, 280f, 26f), "LƯƠNG THỰC NÔNG DÂN", _titleStyle);
+        float goldW = pw < 440f ? 104f : 150f;
+        GUI.Label(new Rect(panel.x + 16f, panel.y + 12f, Mathf.Max(80f, pw - goldW - 102f), 26f), "LƯƠNG THỰC NÔNG DÂN", _titleStyle);
         string goldText = inventory != null ? $"Vàng: {inventory.FantasiaGold:N0} G" : "Vàng: 0 G";
-        GUI.Label(new Rect(panel.xMax - 236f, panel.y + 14f, 150f, 22f), goldText, _titleStyle);
+        GUI.Label(new Rect(panel.xMax - goldW - 84f, panel.y + 14f, goldW, 22f), goldText, _titleStyle);
         if (GUI.Button(new Rect(panel.xMax - 76f, panel.y + 12f, 60f, 24f), "Đóng", _btnStyle))
         {
             SetShopOpen(false);

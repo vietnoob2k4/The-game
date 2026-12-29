@@ -108,6 +108,31 @@ MAP_SPECS = {
         'FantasiaPrison/prison_floor_stone.png', 'FantasiaPrison/prison_floor_cell.png',
         [('FantasiaPrison/prison_exterior.png', 0.50, 0.46, 92), ('FantasiaPrison/prison_bars_sw.png', 0.22, 0.62, 62), ('FantasiaPrison/prison_torch.png', 0.76, 0.64, 52)],
     ),
+    'FantasiaPrisonB1Root': (
+        '20×14', 'Assets/Resources/FantasiaPrison', (34, 42, 58), (16, 20, 30),
+        'FantasiaPrison/prison_floor_stone.png', 'FantasiaPrison/prison_floor_cell.png',
+        [('FantasiaPrison/prison_stairs_up.png', 0.24, 0.56, 62), ('FantasiaPrison/prison_bars_sw.png', 0.54, 0.44, 62), ('FantasiaPrison/prison_stairs_down.png', 0.78, 0.66, 56)],
+    ),
+    'FantasiaPrisonB2Root': (
+        '20×14', 'Assets/Resources/FantasiaPrison', (54, 40, 30), (26, 18, 14),
+        'FantasiaPrison/prison_floor_stone.png', 'FantasiaPrison/prison_floor_cell.png',
+        [('FantasiaPrison/prison_desk.png', 0.34, 0.56, 60), ('FantasiaPrison/prison_desk.png', 0.68, 0.56, 60), ('FantasiaPrison/prison_torch.png', 0.50, 0.42, 48)],
+    ),
+    'FantasiaPrisonB3Root': (
+        '22×16', 'Assets/Resources/FantasiaPrison', (28, 46, 40), (14, 24, 20),
+        'FantasiaPrison/prison_floor_stone.png', 'FantasiaPrison/prison_floor_cell.png',
+        [('FantasiaPrison/prison_bars_sw.png', 0.32, 0.46, 62), ('FantasiaPrison/prison_bars_sw.png', 0.68, 0.46, 62), ('FantasiaPrison/prison_stairs_down.png', 0.78, 0.68, 54)],
+    ),
+    'FantasiaPrisonB4Root': (
+        '22×16', 'Assets/Resources/FantasiaPrison', (54, 30, 30), (26, 14, 14),
+        'FantasiaPrison/prison_floor_stone.png', 'FantasiaPrison/prison_floor_cell.png',
+        [('FantasiaPrison/prison_cot.png', 0.26, 0.50, 56), ('FantasiaPrison/prison_desk.png', 0.50, 0.54, 62), ('FantasiaPrison/prison_cot.png', 0.74, 0.50, 56)],
+    ),
+    'FantasiaPrisonB5Root': (
+        '24×16', 'Assets/Resources/FantasiaPrison', (38, 28, 58), (18, 12, 30),
+        'FantasiaPrison/prison_floor_stone.png', 'FantasiaPrison/prison_floor_cell.png',
+        [('FantasiaPrison/prison_stairs_up.png', 0.22, 0.58, 60), ('FantasiaPrison/prison_torch.png', 0.50, 0.44, 52), ('FantasiaPrison/prison_bars_se.png', 0.76, 0.54, 64)],
+    ),
     'FantasiaArenaRoot': (
         '54×54', 'Assets/Sprites/FantasiaArena', (198, 168, 128), (236, 212, 168),
         'FantasiaArena/arena_tile_sand.png', 'FantasiaArena/arena_tile_marble.png',
@@ -117,6 +142,36 @@ MAP_SPECS = {
         '20×14', 'Assets/Sprites/FantasiaArenaKeep', (78, 34, 34), (44, 18, 20),
         'FantasiaArenaKeep/keep_floor_border.png', 'FantasiaArenaKeep/keep_carpet_crimson.png',
         [('FantasiaArenaKeep/keep_throne.png', 0.50, 0.44, 80), ('FantasiaArenaKeep/keep_window_sw.png', 0.28, 0.34, 62), ('FantasiaArenaKeep/keep_window_se.png', 0.72, 0.34, 62)],
+    ),
+    'FantasiaArenaBasementRoot': (
+        '22×16', 'Assets/Sprites/FantasiaArenaBasement', (44, 38, 36), (22, 18, 18),
+        'FantasiaArenaBasement/bsm_floor_stone.png', 'FantasiaArenaBasement/bsm_carpet_dark.png',
+        [('FantasiaArenaBasement/bsm_wall_grate_se.png', 0.34, 0.38, 66), ('FantasiaArenaBasement/bsm_wall_grate_sw.png', 0.66, 0.38, 66), ('FantasiaArenaBasement/bsm_pillar.png', 0.50, 0.56, 62)],
+    ),
+    'FantasiaVanXuanRoot': (
+        '108×108', 'Assets/Sprites/FantasiaVanXuan', (196, 132, 148), (242, 210, 188),
+        'FantasiaVanXuan/vx_ground_00.png', 'FantasiaVanXuan/vx_path_00.png',
+        [('FantasiaVanXuan/vx_tree_dao_bich.png', 0.26, 0.44, 82), ('FantasiaVanXuan/vx_tree_mai_vang.png', 0.74, 0.46, 80), ('FantasiaVanXuan/vx_tree_quat.png', 0.50, 0.68, 56)],
+    ),
+    'FantasiaDragonCaveRoot': (
+        '56×56', 'Assets/Sprites/FantasiaDragonCave', (56, 20, 18), (24, 8, 8),
+        'FantasiaDemonRealm/demon_floor_00.png', 'FantasiaDemonRealm/demon_lava_00.png',
+        [('FantasiaDragonCave/dragon_cave_entrance.png', 0.32, 0.48, 84), ('FantasiaDemonRealm/demon_prop_crystal.png', 0.74, 0.56, 60), ('FantasiaDemonRealm/demon_prop_brazier.png', 0.54, 0.70, 48)],
+    ),
+    'FantasiaAmazonRoot': (
+        '108×108', 'Assets/Sprites/FantasiaAmazon', (48, 108, 62), (24, 58, 34),
+        'FantasiaAmazon/amazon_floor_00.png', 'FantasiaAmazon/amazon_river_00.png',
+        [('FantasiaAmazon/amazon_ziggurat.png', 0.48, 0.40, 82), ('FantasiaAmazon/amazon_kapok_tree.png', 0.20, 0.50, 84), ('FantasiaAmazon/amazon_totem.png', 0.74, 0.64, 58)],
+    ),
+    'FantasiaMinotaurCaveRoot': (
+        '56×56', 'Assets/Sprites/FantasiaMinotaurCave', (42, 36, 32), (20, 18, 16),
+        'FantasiaMinotaurCave/minotaur_cave_floor_00.png', 'FantasiaMinotaurCave/minotaur_cave_path.png',
+        [('FantasiaMinotaurCave/minotaur_cave_entrance.png', 0.46, 0.44, 82), ('FantasiaMinotaurCave/minotaur_cave_pillar.png', 0.24, 0.58, 68), ('FantasiaMinotaurCave/minotaur_cave_pillar.png', 0.76, 0.58, 68)],
+    ),
+    'FantasiaGrandPlainsRoot': (
+        '128×128', 'Assets/Resources/FantasiaGarden', (118, 188, 114), (218, 240, 184),
+        'FantasiaGarden/garden_grass_00.png', 'FantasiaGarden/garden_path_00.png',
+        [('FantasiaCity/city_wall_tower.png', 0.74, 0.40, 82), ('FantasiaGarden/garden_tree_oak.png', 0.26, 0.46, 78), ('FantasiaGarden/garden_lantern.png', 0.52, 0.66, 48)],
     ),
     'FantasiaJapanRoot': (
         '56×56', 'Assets/Sprites/FantasiaJapan', (216, 174, 194), (246, 224, 228),

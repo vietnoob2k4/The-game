@@ -85,9 +85,10 @@ public class NinjaLeafFall25D : MonoBehaviour
 
     private void OnGUI()
     {
+        GUI.depth = 50; // Draw behind HUD, panels & modals on every IMGUI event
         if (GameTitleMenu25D.IsOverlayOpen || _leaves == null) return;
-        int prevDepth = GUI.depth;
-        GUI.depth = 50;
+        Event ev = Event.current;
+        if (ev != null && ev.type != EventType.Repaint) return;
 
         float sw = Screen.width;
         float sh = Screen.height;
@@ -109,7 +110,6 @@ public class NinjaLeafFall25D : MonoBehaviour
         }
 
         GUI.color = prevCol;
-        GUI.depth = prevDepth;
     }
 
     private static Texture2D MakeLeafTex(Color col)

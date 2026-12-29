@@ -171,15 +171,15 @@ public class GateArchSplit25D : MonoBehaviour
             };
         }
 
-        // Brutalist twin-pylon concrete portal gatehouse (cantilever overhang at v=0.50)
+        // Brutalist twin-pylon concrete portal gatehouse (cantilever overhang at v=0.40)
         if (n.Contains("brutal_gate"))
         {
             return new GateProfile
             {
-                archSplitY = 0.50f,
-                pillarSplitX = 0.50f,
-                leftFootY = 0.25f,
-                rightFootY = 0.12f,
+                archSplitY = 0.40f,
+                pillarSplitX = 0.46f,
+                leftFootY = 0.21f,
+                rightFootY = 0.05f,
                 stepTopY = 0f,
                 stepMinX = 0.35f,
                 stepMaxX = 0.65f,

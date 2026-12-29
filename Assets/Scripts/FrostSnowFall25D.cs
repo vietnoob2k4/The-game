@@ -83,11 +83,10 @@ public class FrostSnowFall25D : MonoBehaviour
 
     private void OnGUI()
     {
+        GUI.depth = 48; // Draw behind HUD, panels & modals on every IMGUI event
         if (!gameObject.activeInHierarchy || _dotTex == null || GameTitleMenu25D.IsOverlayOpen) return;
         Event ev = Event.current;
         if (ev != null && ev.type != EventType.Repaint) return;
-        int prevDepth = GUI.depth;
-        GUI.depth = 48; // Draw behind UI panels & modals
         float sw = Screen.width;
         float sh = Screen.height;
         Color prev = GUI.color;
@@ -103,6 +102,5 @@ public class FrostSnowFall25D : MonoBehaviour
             GUI.DrawTexture(new Rect(sx, sy, f.size, f.size), _dotTex);
         }
         GUI.color = prev;
-        GUI.depth = prevDepth;
     }
 }

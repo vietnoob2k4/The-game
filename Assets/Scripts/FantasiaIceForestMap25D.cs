@@ -41,11 +41,16 @@ public class FantasiaIceForestMap25D : MonoBehaviour, IWalkableMap25D
     [SerializeField] private Sprite lanternSprite;
 
     [Header("Key Coordinates")]
-    [SerializeField] private Vector2 entryGateGrid = new Vector2(38f, 68.5f);
-    [SerializeField] private Vector2 spawnGrid = new Vector2(38f, 64.5f);
+    [SerializeField] private Vector2 entryGateGrid = new Vector2(69.5f, 40.0f);
+    [SerializeField] private Vector2 spawnGrid = new Vector2(65.5f, 40.0f);
     [SerializeField] private Vector2 sanctuaryGrid = new Vector2(38f, 13.5f);
 
     private const string GeneratedContainerName = "GeneratedIceForest";
+    private const string LayoutVersionMarker = "__SyncGate_v1";
+    private static readonly Vector2 SyncedEntryGateGrid = new Vector2(69.5f, 40.0f);
+    private static readonly Vector2 SyncedSpawnGrid = new Vector2(65.5f, 40.0f);
+    private static readonly Vector2 SyncedIceCityGateGrid = new Vector2(6.5f, 40.0f);
+    private static readonly Vector2 SyncedIceCitySpawnGrid = new Vector2(10.5f, 40.0f);
     private Transform _cachedExitGate;
     private Transform _cachedIceCityGate;
     private readonly List<Rect> _blockedRects = new List<Rect>();
@@ -65,11 +70,11 @@ public class FantasiaIceForestMap25D : MonoBehaviour, IWalkableMap25D
                     ?? transform.Find(GeneratedContainerName + "/StructuresAndFlora/IceForest_To_IceCity_Gate");
             if (_cachedIceCityGate != null)
                 return new Vector2(_cachedIceCityGate.localPosition.x, _cachedIceCityGate.localPosition.y);
-            return GridToLocal(70.5f, 40.0f);
+            return GridToLocal(SyncedIceCityGateGrid.x, SyncedIceCityGateGrid.y);
         }
     }
 
-    public Vector2 IceCityExitSpawnLocalPosition => IceCityGateLocalPosition + new Vector2(-1.25f, 0.78f);
+    public Vector2 IceCityExitSpawnLocalPosition => GridToLocal(SyncedIceCitySpawnGrid.x, SyncedIceCitySpawnGrid.y);
 
     public Vector2 ExitGateLocalPosition
     {
@@ -83,9 +88,54 @@ public class FantasiaIceForestMap25D : MonoBehaviour, IWalkableMap25D
         }
     }
 
+    private void SyncGateCoordinates()
+    {
+        // Enforce compass-synced SE return gate (to Forest NW) & NW IceCity exit gate
+        entryGateGrid = SyncedEntryGateGrid;
+        spawnGrid = SyncedSpawnGrid;
+    }
+
+    private void RelocatePreservedIceCityGate()
+    {
+        _cachedIceCityGate = transform.Find("PreservedLandmarks/IceForest_To_IceCity_Gate")
+            ?? transform.Find(GeneratedContainerName + "/StructuresAndFlora/IceForest_To_IceCity_Gate");
+        if (_cachedIceCityGate != null)
+        {
+            Vector2 nwPos = GridToLocal(SyncedIceCityGateGrid.x, SyncedIceCityGateGrid.y);
+            _cachedIceCityGate.localPosition = new Vector3(nwPos.x, nwPos.y, 0f);
+            if (_cachedIceCityGate.TryGetComponent(out SpriteRenderer gsr))
+            {
+                gsr.flipX = true;
+                gsr.sortingOrder = -Mathf.RoundToInt(nwPos.y * sortScale);
+            }
+            GateArchSplit25D.Apply(_cachedIceCityGate.gameObject, sortScale);
+        }
+
+        Transform preserved = transform.Find("PreservedLandmarks");
+        if (preserved != null)
+        {
+            Transform cL = preserved.Find("IceCity_Gate_Crystal_L");
+            if (cL != null)
+            {
+                Vector2 pL = GridToLocal(SyncedIceCityGateGrid.x + 2.0f, SyncedIceCityGateGrid.y - 3.2f);
+                cL.localPosition = new Vector3(pL.x, pL.y, 0f);
+                if (cL.TryGetComponent(out SpriteRenderer srL)) srL.sortingOrder = -Mathf.RoundToInt(pL.y * sortScale);
+            }
+            Transform cR = preserved.Find("IceCity_Gate_Crystal_R");
+            if (cR != null)
+            {
+                Vector2 pR = GridToLocal(SyncedIceCityGateGrid.x + 2.0f, SyncedIceCityGateGrid.y + 3.2f);
+                cR.localPosition = new Vector3(pR.x, pR.y, 0f);
+                if (cR.TryGetComponent(out SpriteRenderer srR)) srR.sortingOrder = -Mathf.RoundToInt(pR.y * sortScale);
+            }
+        }
+    }
+
     private void EnsureGenerated()
     {
-        if (transform.Find(GeneratedContainerName) == null)
+        SyncGateCoordinates();
+        Transform gen = transform.Find(GeneratedContainerName);
+        if (gen == null || gen.Find(LayoutVersionMarker) == null)
         {
             BuildIceForest();
         }
@@ -95,9 +145,7 @@ public class FantasiaIceForestMap25D : MonoBehaviour, IWalkableMap25D
     {
         EnsureGenerated();
         _cachedExitGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Ice_Exit_Gate");
-        _cachedIceCityGate = transform.Find("PreservedLandmarks/IceForest_To_IceCity_Gate")
-            ?? transform.Find(GeneratedContainerName + "/StructuresAndFlora/IceForest_To_IceCity_Gate");
-        if (_cachedIceCityGate != null) GateArchSplit25D.Apply(_cachedIceCityGate.gameObject, sortScale);
+        RelocatePreservedIceCityGate();
         EnsureBounds();
     }
 
@@ -117,6 +165,7 @@ public class FantasiaIceForestMap25D : MonoBehaviour, IWalkableMap25D
 
     public void BuildIceForest()
     {
+        SyncGateCoordinates();
         Transform existing = transform.Find(GeneratedContainerName);
         if (existing != null)
         {
@@ -132,6 +181,7 @@ public class FantasiaIceForestMap25D : MonoBehaviour, IWalkableMap25D
 
         GameObject root = new GameObject(GeneratedContainerName);
         root.transform.SetParent(transform, false);
+        new GameObject(LayoutVersionMarker).transform.SetParent(root.transform, false);
         Transform terrain = new GameObject("Terrain").transform;
         terrain.SetParent(root.transform, false);
         Transform props = new GameObject("StructuresAndFlora").transform;
@@ -156,12 +206,14 @@ public class FantasiaIceForestMap25D : MonoBehaviour, IWalkableMap25D
                 bool isWater = (isSouthIceRiver || isNorthIceRiver) && waterSprite != null;
 
                 bool isMainRoad = Mathf.Abs(gx - cx) <= 2 && gy >= 12 && gy <= 70;
-                bool isCrossMid = Mathf.Abs(gy - 40) <= 2 && gx >= 12 && gx <= 72;
+                bool isCrossMid = Mathf.Abs(gy - 40) <= 2 && gx >= 4 && gx <= 72;
                 bool isWestLane = Mathf.Abs(gx - 20) <= 1 && gy >= 18 && gy <= 46;
                 bool isEastLane = Mathf.Abs(gx - 56) <= 1 && gy >= 18 && gy <= 46;
                 bool isSanctuary = Vector2.Distance(new Vector2(gx, gy), sanctuaryGrid) <= 9.5f;
                 bool isCenterGlade = Vector2.Distance(new Vector2(gx, gy), new Vector2(cx, 40f)) <= 8.0f;
-                bool isEntryPlaza = Mathf.Abs(gx - cx) <= 6 && gy >= 62 && gy <= 70;
+                bool isEntryPlaza = (Mathf.Abs(gx - cx) <= 6 && gy >= 62 && gy <= 70) ||
+                                    (gx >= 64 && gx <= 72 && gy >= 36 && gy <= 44) ||
+                                    (gx >= 4 && gx <= 12 && gy >= 36 && gy <= 44);
 
                 Sprite tile;
                 if (isWater)
@@ -176,10 +228,13 @@ public class FantasiaIceForestMap25D : MonoBehaviour, IWalkableMap25D
             }
         }
 
-        // 2. Marble Ice Entry Gate (city_gate graded to frost-white marble, native SW orientation!)
+        // 2. Marble Ice Entry Gate on SE road (flipped to face SE/NW across crossroad back to Fantasia Forest)
         if (gateSprite != null)
         {
-            GameObject gateGo = CreateSprite("Ice_Exit_Gate", props, gateSprite, GridToLocal(entryGateGrid.x, entryGateGrid.y), 1.12f, 0);
+            Vector2 gPos = GridToLocal(entryGateGrid.x, entryGateGrid.y);
+            GameObject gateGo = CreateSprite("Ice_Exit_Gate", props, gateSprite, gPos, 1.12f, -Mathf.RoundToInt(gPos.y * sortScale));
+            if (gateGo != null && gateGo.TryGetComponent(out SpriteRenderer gateSr))
+                gateSr.flipX = true;
             GateArchSplit25D.Apply(gateGo, sortScale);
         }
 
@@ -245,12 +300,14 @@ public class FantasiaIceForestMap25D : MonoBehaviour, IWalkableMap25D
                 bool outerRing = gx <= 5 || gy <= 5 || gx >= mapWidth - 6 || gy >= mapHeight - 6;
                 bool isRiver = (gy >= 51 && gy <= 56) || (gy >= 24 && gy <= 29);
                 bool onRoad = (Mathf.Abs(gx - cx) <= 4.5f && gy >= 10 && gy <= 71) ||
-                              (Mathf.Abs(gy - 40) <= 3.5f && gx >= 10 && gx <= 74) ||
+                              (Mathf.Abs(gy - 40) <= 3.5f && gx >= 3 && gx <= 74) ||
                               (Mathf.Abs(gx - 20) <= 2.5f && gy >= 16 && gy <= 47) ||
                               (Mathf.Abs(gx - 56) <= 2.5f && gy >= 16 && gy <= 47);
                 bool inDistrict = Vector2.Distance(new Vector2(gx, gy), sanctuaryGrid) <= 10.5f ||
                                   Vector2.Distance(new Vector2(gx, gy), new Vector2(cx, 40f)) <= 8.8f ||
                                   (Mathf.Abs(gx - cx) <= 7.5f && gy >= 61 && gy <= 71) ||
+                                  Vector2.Distance(new Vector2(gx, gy), entryGateGrid) <= 5.5f ||
+                                  Vector2.Distance(new Vector2(gx, gy), SyncedIceCityGateGrid) <= 5.5f ||
                                   Vector2.Distance(new Vector2(gx, gy), new Vector2(14f, 44f)) <= 4.0f ||
                                   Vector2.Distance(new Vector2(gx, gy), new Vector2(26f, 45f)) <= 4.0f ||
                                   Vector2.Distance(new Vector2(gx, gy), new Vector2(50f, 45f)) <= 4.0f ||
@@ -304,7 +361,7 @@ public class FantasiaIceForestMap25D : MonoBehaviour, IWalkableMap25D
             new Vector2(22f, 18f), new Vector2(54f, 18f),
         };
         for (int i = 0; i < cabins.Length; i++)
-            _blockedRects.Add(new Rect(cabins[i].x - 1.9f, cabins[i].y - 1.4f, 3.8f, 2.5f));
+            _blockedRects.Add(new Rect(cabins[i].x - 2.30f, cabins[i].y - 2.30f, 3.00f, 3.15f));
         _boundsBuilt = true;
     }
 

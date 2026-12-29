@@ -143,8 +143,8 @@ public static class SetupTeleportPillars
         Vector2 aGoblin = forestMap.GridToLocal(13.5f, 57.2f);
         Vector2 pCity = streetMap != null ? streetMap.GridToLocal(14.8f, 3.4f) : new Vector2(0.4f, -0.2f);
         Vector2 aCity = streetMap != null ? streetMap.StreetFantasiaReturnLocal : new Vector2(0.4f, -0.8f);
-        Vector2 pHouse = houseMap != null ? houseMap.GridToLocal(8.0f, 3.6f) : new Vector2(0.9f, -0.2f);
-        Vector2 aHouse = houseMap != null ? houseMap.GridToLocal(8.0f, 4.6f) : new Vector2(0.27f, -0.515f);
+        Vector2 pHouse = houseMap != null ? houseMap.GridToLocal(4.70f, 1.35f) : new Vector2(0.221f, 2.189f);
+        Vector2 aHouse = houseMap != null ? houseMap.GridToLocal(4.85f, 1.95f) : new Vector2(-0.063f, 1.953f);
         Vector2 pVault = vaultMap != null ? vaultMap.PillarLocalPosition : new Vector2(-8.46f, -4.23f);
         Vector2 aVault = vaultMap != null ? vaultMap.SpawnLocalPosition : new Vector2(-9.40f, -4.70f);
 
@@ -185,7 +185,7 @@ public static class SetupTeleportPillars
         if (minotaurRoot != null && minotaurMap != null)
             defList.Add(new PillarDef { id = "TP_Fantasia_MinotaurCave", label = "Hang Minotaur", region = "Fantasia", root = minotaurRoot, zone = ZoneTransitionManager25D.ActiveZone.FantasiaMinotaurCave, pos = minotaurMap.TeleportPillarLocalPosition, arr = minotaurMap.TeleportArrivalLocalPosition, sc = 0.72f, ir = 1.25f });
 
-        defList.Add(new PillarDef { id = "TP_City_Street", label = "Phố Chung Cư", region = "Thành phố", root = streetRoot, zone = ZoneTransitionManager25D.ActiveZone.Street, pos = pCity, arr = aCity, sc = 0.76f, ir = 1.0f });
+        // TP_City_Street removed per user request (main street no longer has a teleport pillar).
         defList.Add(new PillarDef { id = "TP_MainHouse", label = "Phòng Của Tôi", region = "Thế giới thực", root = houseRoot, zone = ZoneTransitionManager25D.ActiveZone.MainHouse, pos = pHouse, arr = aHouse, sc = 0.72f, ir = 1.05f });
         if (vaultRoot != null && vaultMap != null)
         {

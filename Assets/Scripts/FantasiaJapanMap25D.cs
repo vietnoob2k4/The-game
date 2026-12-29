@@ -332,8 +332,8 @@ public class FantasiaJapanMap25D : MonoBehaviour, IWalkableMap25D
     {
         if (_boundsBuilt) return;
         _blockedRects.Clear();
-        // Shrine foundation footprint
-        _blockedRects.Add(new Rect(shrineGrid.x - 4.0f, shrineGrid.y - 3.2f, 8.0f, 5.2f));
+        // Shrine foundation footprint (bottom-pivot isometric foundation)
+        _blockedRects.Add(new Rect(shrineGrid.x - 4.35f, shrineGrid.y - 4.35f, 5.25f, 5.75f));
         // Pond banks (except bridge deck crossing cx +/- 2.4)
         _blockedRects.Add(new Rect(0f, 31.2f, 25.4f, 3.6f));
         _blockedRects.Add(new Rect(30.6f, 31.2f, 25.4f, 3.6f));
@@ -345,7 +345,7 @@ public class FantasiaJapanMap25D : MonoBehaviour, IWalkableMap25D
             new Vector2(16.0f, 41.0f), new Vector2(40.0f, 41.0f)
         };
         for (int i = 0; i < houses.Length; i++)
-            _blockedRects.Add(new Rect(houses[i].x - 1.9f, houses[i].y - 1.4f, 3.8f, 2.5f));
+            _blockedRects.Add(new Rect(houses[i].x - 2.40f, houses[i].y - 2.40f, 2.95f, 3.15f));
         // 4 Festival Tea & Dango Market Stalls footprint colliders
         Vector2[] stalls =
         {
@@ -353,7 +353,7 @@ public class FantasiaJapanMap25D : MonoBehaviour, IWalkableMap25D
             new Vector2(22.0f, 25.0f), new Vector2(34.0f, 25.0f)
         };
         for (int i = 0; i < stalls.Length; i++)
-            _blockedRects.Add(new Rect(stalls[i].x - 1.1f, stalls[i].y - 0.85f, 2.2f, 1.6f));
+            _blockedRects.Add(new Rect(stalls[i].x - 1.50f, stalls[i].y - 1.50f, 2.50f, 1.85f));
         _boundsBuilt = true;
     }
 

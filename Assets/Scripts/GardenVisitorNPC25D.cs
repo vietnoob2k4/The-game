@@ -36,7 +36,7 @@ public class GardenVisitorNPC25D : MonoBehaviour
     private int _facing = 1; // 0=SW, 1=SE, 2=NE, 3=NW
     private float _moveSpeed = 0.72f;
     private int _lineIdx;
-    private float _baseScale = 0.68f;
+    private float _baseScale = 0.38f;
     private float _sortScale = 100f;
 
     public string NpcId => _npcId;
@@ -50,7 +50,7 @@ public class GardenVisitorNPC25D : MonoBehaviour
         GameHUD25D hud,
         Sprite iSE, Sprite iSW, Sprite iNE, Sprite iNW,
         Sprite[] wSE, Sprite[] wSW, Sprite[] wNE, Sprite[] wNW,
-        float scale = 0.68f)
+        float scale = 0.38f)
     {
         _npcId = npcId;
         _displayName = displayName;

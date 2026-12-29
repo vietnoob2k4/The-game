@@ -61,9 +61,30 @@ public class FantasiaForestMap25D : MonoBehaviour
     [SerializeField] private Vector2Int caveEntranceGrid = new Vector2Int(70, 9);
     [SerializeField] private Vector2Int dragonCaveGrid = new Vector2Int(89, 5);
 
+    private struct BlockedEllipse
+    {
+        public Vector2 center;
+        public float rx;
+        public float ry;
+
+        public bool Contains(Vector2 p)
+        {
+            float dx = (p.x - center.x) / rx;
+            float dy = (p.y - center.y) / ry;
+            return dx * dx + dy * dy <= 1f;
+        }
+    }
+
     private const string GeneratedContainerName = "GeneratedForest";
     private readonly List<Rect> _blockedRects = new List<Rect>();
+    private readonly List<BlockedEllipse> _blockedEllipses = new List<BlockedEllipse>();
     private bool _boundsBuilt;
+
+    public Sprite[] GroundSprites => groundSprites;
+    public Sprite[] WaterSprites => waterSprites;
+    public Sprite[] TreeSprites => treeSprites;
+    public Sprite[] PropSprites => propSprites;
+    public Sprite[] DecorSprites => decorSprites;
 
     public Vector2 SpawnLocalPosition => GridToLocal(spawnGrid.x, spawnGrid.y);
     public Vector2 GuideLocalPosition => GridToLocal(guideGrid.x, guideGrid.y);
@@ -100,8 +121,61 @@ public class FantasiaForestMap25D : MonoBehaviour
     {
         EnsureGenerated();
         SplitPreservedGates();
+        EnsurePriestessHealer();
         _boundsBuilt = false;
         EnsureBounds();
+    }
+
+    private void EnsurePriestessHealer()
+    {
+        if (transform.Find("PriestessLyra_NPC") != null) return;
+        Texture2D walkTex = Resources.Load<Texture2D>("FantasiaForest/PriestessWalkSheet");
+        Texture2D healTex = Resources.Load<Texture2D>("FantasiaForest/PriestessHealSheet");
+        if (walkTex == null || healTex == null) return;
+
+        Sprite[][] walkRows = SliceSheet8x4(walkTex, 120f, new Vector2(0.5f, 0.08f));
+        Sprite[][] healRows = SliceSheet8x4(healTex, 120f, new Vector2(0.5f, 0.08f));
+
+        GameObject go = new GameObject("PriestessLyra_NPC");
+        go.transform.SetParent(transform, false);
+        Vector2 lp = GridToLocal(47.8f, 37.2f);
+        go.transform.localPosition = new Vector3(lp.x, lp.y, 0f);
+        go.transform.localScale = Vector3.one * 0.44f;
+
+        SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = walkRows[0][0];
+        if (spriteMaterial != null) sr.sharedMaterial = spriteMaterial;
+        sr.sortingOrder = -Mathf.RoundToInt(lp.y * sortScale);
+
+        PlayerMover25D mover = FindAnyObjectByType<PlayerMover25D>(FindObjectsInactive.Include);
+        PlayerInventoryStatus25D inv = FindAnyObjectByType<PlayerInventoryStatus25D>(FindObjectsInactive.Include);
+        GameHUD25D hud = FindAnyObjectByType<GameHUD25D>(FindObjectsInactive.Include);
+
+        CompanionNPC25D comp = go.AddComponent<CompanionNPC25D>();
+        comp.ConfigureHealerCompanion(
+            "Nữ Tu Sĩ Lyra",
+            "[E] Nữ Tu Sĩ Lyra",
+            walkRows[0], walkRows[1], walkRows[2], walkRows[3],
+            healRows[0], healRows[1], healRows[2], healRows[3],
+            mover != null ? mover.transform : null,
+            inv, hud);
+    }
+
+    private static Sprite[][] SliceSheet8x4(Texture2D tex, float ppu, Vector2 pivot)
+    {
+        int cw = tex.width / 8;
+        int ch = tex.height / 4;
+        Sprite[][] rows = new Sprite[4][];
+        for (int r = 0; r < 4; r++)
+        {
+            rows[r] = new Sprite[8];
+            int y = (3 - r) * ch;
+            for (int c = 0; c < 8; c++)
+            {
+                rows[r][c] = Sprite.Create(tex, new Rect(c * cw, y, cw, ch), pivot, ppu);
+            }
+        }
+        return rows;
     }
 
     private void SplitPreservedGates()
@@ -137,18 +211,21 @@ public class FantasiaForestMap25D : MonoBehaviour
     {
         if (_boundsBuilt) return;
         _blockedRects.Clear();
+        _blockedEllipses.Clear();
 
         // Main player cottage footprint (leave doorway SW at (cottageGrid.x - 0.7, cottageGrid.y + 0.85) open!)
-        _blockedRects.Add(new Rect(cottageGrid.x - 1.5f, cottageGrid.y - 1.8f, 3.3f, 2.2f));
-        // Cave entrance rock face (leave cave doorway open south!)
-        _blockedRects.Add(new Rect(caveEntranceGrid.x - 2.2f, caveEntranceGrid.y - 2.0f, 4.4f, 2.3f));
+        _blockedRects.Add(new Rect(cottageGrid.x - 3.0f, cottageGrid.y - 3.0f, 3.5f, 3.4f));
+        // Elf Cave entrance rock face (leave cave doorway open south!)
+        _blockedRects.Add(new Rect(caveEntranceGrid.x - 2.6f, caveEntranceGrid.y - 2.6f, 4.2f, 3.1f));
+        // Dragon Cave entrance rock face (keep exit spawn at (86.4, 7.2) completely clear!)
+        _blockedRects.Add(new Rect(dragonCaveGrid.x - 2.8f, dragonCaveGrid.y - 2.8f, 4.2f, 3.4f));
 
-        // Village civic buildings & 9 houses
+        // Village civic buildings & 9 houses (bottom-pivot isometric foundations)
         float vx = villageCenterGrid.x;
         float vy = villageCenterGrid.y;
-        _blockedRects.Add(new Rect(vx - 1.1f, vy - 0.9f, 2.2f, 1.8f)); // Village_Well
-        _blockedRects.Add(new Rect(vx + 7.2f - 2.0f, vy + 5.6f - 1.5f, 4.0f, 2.7f)); // Village_Blacksmith
-        _blockedRects.Add(new Rect(vx - 2.2f, vy - 5.2f - 1.6f, 4.4f, 2.9f)); // Village_Inn
+        _blockedRects.Add(new Rect(vx - 1.25f, vy - 1.25f, 1.85f, 1.85f)); // Village_Well
+        _blockedRects.Add(new Rect(vx + 7.2f - 2.85f, vy + 5.6f - 2.75f, 3.8f, 3.55f)); // Village_Blacksmith
+        _blockedRects.Add(new Rect(vx - 2.95f, vy - 5.2f - 3.10f, 3.9f, 4.4f)); // Village_Inn
         Vector2[] vHouses =
         {
             new Vector2(vx - 6.0f, vy - 3.0f), new Vector2(vx + 6.0f, vy - 2.6f),
@@ -158,16 +235,133 @@ public class FantasiaForestMap25D : MonoBehaviour
             new Vector2(vx - 10.2f, vy + 4.4f), new Vector2(vx - 0.6f, vy + 9.2f)
         };
         for (int i = 0; i < vHouses.Length; i++)
-            _blockedRects.Add(new Rect(vHouses[i].x - 1.8f, vHouses[i].y - 1.3f, 3.6f, 2.3f));
-        // Village market stalls
-        _blockedRects.Add(new Rect(vx + 3.4f - 1.1f, vy + 1.8f - 0.8f, 2.2f, 1.5f));
-        _blockedRects.Add(new Rect(vx - 2.8f - 1.1f, vy + 2.6f - 0.8f, 2.2f, 1.5f));
+        {
+            // Thatch houses (indices 2,3,4) are slightly smaller than tile-roof houses
+            bool isThatch = (i == 2 || i == 3 || i == 4);
+            if (isThatch)
+                _blockedRects.Add(new Rect(vHouses[i].x - 2.30f, vHouses[i].y - 2.25f, 2.90f, 3.05f));
+            else
+                _blockedRects.Add(new Rect(vHouses[i].x - 2.55f, vHouses[i].y - 2.65f, 3.25f, 3.75f));
+        }
+        // Village market stalls (tight solid counter base)
+        _blockedRects.Add(new Rect(vx + 3.4f - 1.65f, vy + 1.8f - 1.50f, 2.15f, 1.85f));
+        _blockedRects.Add(new Rect(vx - 2.8f - 1.65f, vy + 2.6f - 1.45f, 2.00f, 1.80f));
         // Field huts
         float fx = fieldCenterGrid.x;
         float fy = fieldCenterGrid.y;
-        _blockedRects.Add(new Rect(fx + 9.5f - 1.8f, fy - 11.5f - 1.3f, 3.6f, 2.3f));
-        _blockedRects.Add(new Rect(fx - 10.5f - 1.8f, fy + 10.5f - 1.3f, 3.6f, 2.3f));
+        _blockedRects.Add(new Rect(fx + 9.5f - 2.30f, fy - 11.5f - 2.30f, 2.95f, 3.20f));
+        _blockedRects.Add(new Rect(fx - 10.5f - 2.30f, fy + 10.5f - 2.30f, 2.95f, 3.20f));
+
+        // Gather protected points (spawns, doors, gate approaches, NPCs, monsters, pillars) so no prop collider traps anyone.
+        List<Vector2> protectedPts = new List<Vector2>(48)
+        {
+            SpawnLocalPosition,
+            GuideLocalPosition,
+            CottageDoorLocalPosition,
+            CottageExitSpawnLocalPosition,
+            CaveEntranceDoorLocalPosition,
+            CaveExitSpawnLocalPosition,
+            DragonCaveExitSpawnLocalPosition,
+            CityGateExitSpawnLocalPosition,
+            JapanToriiExitSpawnLocalPosition,
+            SkeletonExitSpawnLocalPosition,
+            IceExitSpawnLocalPosition,
+            VanXuanExitSpawnLocalPosition,
+            FieldEntranceLocalPosition,
+            GoblinCampLocalPosition
+        };
+        for (int i = 0; i < transform.childCount; i++)
+        {
+            Transform ch = transform.GetChild(i);
+            string cn = ch.name;
+            if (cn == GeneratedContainerName || cn == "PreservedLandmarks") continue;
+            if (ch.GetComponent<SpriteRenderer>() != null || ch.GetComponent<TeleportPillar25D>() != null)
+            {
+                protectedPts.Add(new Vector2(ch.localPosition.x, ch.localPosition.y));
+            }
+        }
+
+        // Solidify all village, cottage, field, camp & forest props from their actual scene transforms
+        AddPropCollidersFromContainer(transform.Find(GeneratedContainerName + "/PropsAndTrees"), protectedPts);
+        AddPropCollidersFromContainer(transform.Find("PreservedLandmarks"), protectedPts);
         _boundsBuilt = true;
+    }
+
+    private void AddPropCollidersFromContainer(Transform container, List<Vector2> protectedPts)
+    {
+        if (container == null) return;
+        for (int i = 0; i < container.childCount; i++)
+        {
+            Transform ch = container.GetChild(i);
+            string n = ch.name;
+            Vector2 p = new Vector2(ch.localPosition.x, ch.localPosition.y);
+            float s = Mathf.Max(0.25f, Mathf.Abs(ch.localScale.x));
+
+            if (n == "Village_Gate_W")
+            {
+                SpriteRenderer gsr = ch.GetComponent<SpriteRenderer>();
+                float fx = (gsr != null && gsr.flipX) ? -1f : 1f;
+                // Keep center cobblestone archway wide open; block both brick gate pillars & wing walls
+                TryAddEllipse(p + new Vector2(-0.55f * s * fx, 0.01f * s), 0.24f * s, 0.15f * s, protectedPts);
+                TryAddEllipse(p + new Vector2(-1.25f * s * fx, -0.11f * s), 0.36f * s, 0.18f * s, protectedPts);
+                TryAddEllipse(p + new Vector2(0.88f * s * fx, 0.69f * s), 0.24f * s, 0.15f * s, protectedPts);
+                TryAddEllipse(p + new Vector2(1.48f * s * fx, 1.05f * s), 0.32f * s, 0.18f * s, protectedPts);
+                continue;
+            }
+
+            if (n.StartsWith("Village_Haystack_") || n == "Cottage_Haystack" || n.StartsWith("Field_Haystack_"))
+            {
+                TryAddEllipse(p + new Vector2(0f, 0.06f * s), 0.56f * s, 0.28f * s, protectedPts);
+            }
+            else if (n.StartsWith("Village_Banyan_"))
+            {
+                TryAddEllipse(p + new Vector2(0f, 0.05f * s), 0.48f * s, 0.24f * s, protectedPts);
+            }
+            else if (n.StartsWith("Village_Bamboo_") || n.StartsWith("Cottage_Bamboo_") || n.StartsWith("Field_Bamboo_"))
+            {
+                TryAddEllipse(p + new Vector2(0f, 0.04f * s), 0.36f * s, 0.19f * s, protectedPts);
+            }
+            else if (n.StartsWith("Tree_"))
+            {
+                TryAddEllipse(p + new Vector2(0f, 0.05f * s), 0.30f * s, 0.16f * s, protectedPts);
+            }
+            else if (n.StartsWith("Village_Bush_") || n == "Cottage_Bush")
+            {
+                TryAddEllipse(p + new Vector2(0f, 0.04f * s), 0.32f * s, 0.17f * s, protectedPts);
+            }
+            else if (n.StartsWith("Prop_") || n == "Goblin_Log_1" || n == "Goblin_Rock_1")
+            {
+                TryAddEllipse(p + new Vector2(0f, 0.05f * s), 0.34f * s, 0.18f * s, protectedPts);
+            }
+            else if (n == "Ancient_Monument" || n == "Goblin_Totem")
+            {
+                TryAddEllipse(p + new Vector2(0f, 0.04f * s), 0.24f * s, 0.13f * s, protectedPts);
+            }
+            else if (n == "Village_Entrance_Sign" || n == "Cottage_Signpost" || n == "Field_Signpost" ||
+                     n == "Field_CrossSign" || n == "Signpost_Entrance" || n == "Goblin_Sign")
+            {
+                TryAddEllipse(p + new Vector2(0f, 0.02f * s), 0.16f * s, 0.10f * s, protectedPts);
+            }
+            else if (n.Contains("_Lantern_") || n.Contains("_Brazier_"))
+            {
+                TryAddEllipse(p + new Vector2(0f, 0.03f * s), 0.22f * s, 0.12f * s, protectedPts);
+            }
+        }
+    }
+
+    private void TryAddEllipse(Vector2 center, float rx, float ry, List<Vector2> protectedPts)
+    {
+        if (rx <= 0.02f || ry <= 0.02f) return;
+        float padRx = rx + 0.08f;
+        float padRy = ry + 0.05f;
+        for (int i = 0; i < protectedPts.Count; i++)
+        {
+            Vector2 pt = protectedPts[i];
+            float dx = (pt.x - center.x) / padRx;
+            float dy = (pt.y - center.y) / padRy;
+            if (dx * dx + dy * dy <= 1f) return;
+        }
+        _blockedEllipses.Add(new BlockedEllipse { center = center, rx = rx, ry = ry });
     }
 
     public bool IsWalkableLocal(Vector2 localPos)
@@ -179,6 +373,8 @@ public class FantasiaForestMap25D : MonoBehaviour
             return false;
         for (int i = 0; i < _blockedRects.Count; i++)
             if (_blockedRects[i].Contains(g)) return false;
+        for (int i = 0; i < _blockedEllipses.Count; i++)
+            if (_blockedEllipses[i].Contains(localPos)) return false;
         return true;
     }
 
@@ -925,6 +1121,8 @@ public class FantasiaForestMap25D : MonoBehaviour
                 }
             }
         }
+
+        _boundsBuilt = false;
     }
 
     private int PickTreeIndex(System.Random rng, int gx, int gy, bool nearWater)

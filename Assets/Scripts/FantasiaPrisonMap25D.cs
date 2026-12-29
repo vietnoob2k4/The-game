@@ -41,6 +41,7 @@ public class FantasiaPrisonMap25D : MonoBehaviour, IWalkableMap25D
     [SerializeField] private Sprite deskSprite;
     [SerializeField] private Sprite torchSprite;
     [SerializeField] private Sprite cratesSprite;
+    [SerializeField] private Sprite stairsDownSprite;
 
     private const string GeneratedContainerName = "GeneratedPrisonInterior";
     private const string ResourcePrefix = "FantasiaPrison/";
@@ -50,6 +51,8 @@ public class FantasiaPrisonMap25D : MonoBehaviour, IWalkableMap25D
 
     public Vector2 ExitTriggerLocal => GridToLocal(0.25f, 6.5f);
     public Vector2 ExitSpawnLocal => GridToLocal(1.95f, 6.5f);
+    public Vector2 StairsDownLocal => GridToLocal(10.0f, 11.4f);
+    public Vector2 StairsDownSpawnLocal => GridToLocal(10.0f, 9.7f);
     public Vector2 CenterLocal => GridToLocal(mapWidth * 0.5f, mapHeight * 0.5f);
 
     private void EnsureSpritesLoaded()
@@ -68,6 +71,7 @@ public class FantasiaPrisonMap25D : MonoBehaviour, IWalkableMap25D
         if (deskSprite == null) deskSprite = Resources.Load<Sprite>(ResourcePrefix + "prison_desk");
         if (torchSprite == null) torchSprite = Resources.Load<Sprite>(ResourcePrefix + "prison_torch");
         if (cratesSprite == null) cratesSprite = Resources.Load<Sprite>(ResourcePrefix + "prison_crates");
+        if (stairsDownSprite == null) stairsDownSprite = Resources.Load<Sprite>(ResourcePrefix + "prison_stairs_down");
     }
 
     private void EnsureGenerated()
@@ -143,33 +147,33 @@ public class FantasiaPrisonMap25D : MonoBehaviour, IWalkableMap25D
         }
 
         // 2. Ashlar stone perimeter walls with iron-barred moonlight windows & heavy exit door
-        // Note: prison_wall_se/sw & prison_door_se PNGs slope opposite to the castle convention, so flipX=true aligns them seamlessly!
+        // Matches FantasiaCastleInteriorMap25D convention: prison_wall_se/sw, prison_door_se & prison_bars_se/sw align seamlessly with flipX=false.
         for (int gy = 0; gy < mapHeight; gy += 2)
         {
             Sprite ws = (gy == 6) ? doorSE : ((gy == 2 || gy == 10) ? wallGrateSE : wallSE);
-            PlaceWall($"Wall_L_{gy}", walls, ws, -0.5f, gy + 0.5f, -24, flipX: true);
+            PlaceWall($"Wall_L_{gy}", walls, ws, -0.5f, gy + 0.5f, -24, flipX: false);
         }
         for (int gx = 0; gx < mapWidth; gx += 2)
         {
             Sprite ws = (gx == 6 || gx == 10 || gx == 14 || gx == 18) ? wallGrateSW : wallSW;
-            PlaceWall($"Wall_R_{gx}", walls, ws, gx + 0.5f, -0.5f, -24, flipX: true);
+            PlaceWall($"Wall_R_{gx}", walls, ws, gx + 0.5f, -0.5f, -24, flipX: false);
         }
 
         // 3. North Holding Cell Block (3 cells: gx=[4..7], [8..11 OPEN DOOR!], [12..15], gy=[0..3])
         // Front iron bars along gy = 3.5 (leave middle cell [8..11] open so player can walk inside!)
-        PlaceProp("Bars_N_Cell1", props, barsSW, 5.5f, 3.6f, 1.0f, flipX: true);
-        PlaceProp("Bars_N_Cell3", props, barsSW, 13.5f, 3.6f, 1.0f, flipX: true);
+        PlaceProp("Bars_N_Cell1", props, barsSW, 5.5f, 3.6f, 1.0f, flipX: false);
+        PlaceProp("Bars_N_Cell3", props, barsSW, 13.5f, 3.6f, 1.0f, flipX: false);
         // Side dividers separating the 3 north cells
-        PlaceProp("Bars_N_Div0", props, barsSE, 3.5f, 2.0f, 1.0f, flipX: true);
-        PlaceProp("Bars_N_Div1", props, barsSE, 7.5f, 2.0f, 1.0f, flipX: true);
-        PlaceProp("Bars_N_Div2", props, barsSE, 11.5f, 2.0f, 1.0f, flipX: true);
-        PlaceProp("Bars_N_Div3", props, barsSE, 15.5f, 2.0f, 1.0f, flipX: true);
+        PlaceProp("Bars_N_Div0", props, barsSE, 3.5f, 2.0f, 1.0f, flipX: false);
+        PlaceProp("Bars_N_Div1", props, barsSE, 7.5f, 2.0f, 1.0f, flipX: false);
+        PlaceProp("Bars_N_Div2", props, barsSE, 11.5f, 2.0f, 1.0f, flipX: false);
+        PlaceProp("Bars_N_Div3", props, barsSE, 15.5f, 2.0f, 1.0f, flipX: false);
 
         // 4. East High-Security Cell Block (2 cells: gx=[15..19], gy=[5..8] & [9..12])
-        PlaceProp("Bars_E_Cell1", props, barsSE, 14.8f, 6.5f, 1.0f, flipX: true);
-        PlaceProp("Bars_E_Cell2", props, barsSE, 14.8f, 10.5f, 1.0f, flipX: true);
-        PlaceProp("Bars_E_Div0", props, barsSW, 17.0f, 4.6f, 1.0f, flipX: true);
-        PlaceProp("Bars_E_Div1", props, barsSW, 17.0f, 8.6f, 1.0f, flipX: true);
+        PlaceProp("Bars_E_Cell1", props, barsSE, 14.8f, 6.5f, 1.0f, flipX: false);
+        PlaceProp("Bars_E_Cell2", props, barsSE, 14.8f, 10.5f, 1.0f, flipX: false);
+        PlaceProp("Bars_E_Div0", props, barsSW, 17.0f, 4.6f, 1.0f, flipX: false);
+        PlaceProp("Bars_E_Div1", props, barsSW, 17.0f, 8.6f, 1.0f, flipX: false);
 
         // 5. Prisoner wooden bunk cots inside all 5 cells
         PlaceProp("Cot_N1", props, cotSprite, 5.6f, 1.2f, 0.92f);
@@ -195,6 +199,12 @@ public class FantasiaPrisonMap25D : MonoBehaviour, IWalkableMap25D
         for (int i = 0; i < torches.Length; i++)
         {
             PlaceProp($"Torch_{i + 1}", props, torchSprite, torches[i].x, torches[i].y, 0.80f);
+        }
+
+        // 8. Descending stone staircase leading down to Royal Prison Basement B1
+        if (stairsDownSprite != null)
+        {
+            CreateSprite("Stairs_Down_B1", props, stairsDownSprite, StairsDownLocal, 0.88f, -15000);
         }
 
         _boundsBuilt = false;

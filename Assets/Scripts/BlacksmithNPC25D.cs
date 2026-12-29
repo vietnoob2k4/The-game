@@ -339,9 +339,10 @@ public class BlacksmithNPC25D : MonoBehaviour
     {
         GUI.DrawTexture(new Rect(0f, 0f, vw, vh), _dimBg);
 
-        float pw = Mathf.Clamp(vw - 32f, 400f, 760f);
-        float ph = Mathf.Clamp(vh - 32f, 420f, 560f);
-        Rect panel = new Rect((vw - pw) * 0.5f, (vh - ph) * 0.5f, pw, ph);
+        Rect safe = ResponsiveGUI25D.GetSafeRect(vw, vh);
+        Rect panel = ResponsiveGUI25D.FitModal(safe, 760f, 560f, 12f);
+        float pw = panel.width;
+        float ph = panel.height;
         if (Event.current != null && Event.current.type == EventType.MouseDown && !panel.Contains(Event.current.mousePosition))
         {
             Event.current.Use();
@@ -349,14 +350,16 @@ public class BlacksmithNPC25D : MonoBehaviour
         DrawBordered(panel, _panelBg, _goldBorder, 2f);
 
         // Header
-        GUI.Label(new Rect(panel.x + 22f, panel.y + 12f, 340f, 26f), "LÒ RÈN & GIÁP TRỤ LÀNG", _titleStyle);
+        float goldW = pw < 480f ? 104f : 140f;
+        GUI.Label(new Rect(panel.x + 18f, panel.y + 12f, Mathf.Max(100f, pw - goldW - 110f), 26f),
+            pw < 480f ? "LÒ RÈN LÀNG" : "LÒ RÈN & GIÁP TRỤ LÀNG", _titleStyle);
         string eqInfo = inventory != null
             ? $"ATK {inventory.TotalAttack}  •  DEF {inventory.TotalDefense}  •  Đỡ {inventory.TotalBlockChance}%  •  CM {inventory.TotalCritChance}%"
             : "ATK 0 • DEF 0";
-        GUI.Label(new Rect(panel.x + 22f, panel.y + 38f, pw - 260f, 20f), eqInfo, _subHeaderStyle);
+        GUI.Label(new Rect(panel.x + 18f, panel.y + 38f, Mathf.Max(120f, pw - 104f), 20f), eqInfo, _subHeaderStyle);
 
         string goldText = inventory != null ? $"{inventory.FantasiaGold:N0} G" : "0 G";
-        GUI.Label(new Rect(panel.xMax - 234f, panel.y + 15f, 140f, 24f), $"Vàng: {goldText}", _priceStyle);
+        GUI.Label(new Rect(panel.xMax - goldW - 92f, panel.y + 15f, goldW, 24f), $"Vàng: {goldText}", _priceStyle);
         if (GUI.Button(new Rect(panel.xMax - 84f, panel.y + 12f, 64f, 28f), "Đóng", _disabledBtnStyle))
         {
             SetShopOpen(false);

@@ -42,11 +42,14 @@ public class FantasiaMikoShrineMap25D : MonoBehaviour, IWalkableMap25D
     [SerializeField] private Sprite lanternSprite;
 
     [Header("Key Coordinates")]
-    [SerializeField] private Vector2 entryGateGrid = new Vector2(26f, 44.5f);
-    [SerializeField] private Vector2 spawnGrid = new Vector2(26f, 41.0f);
+    [SerializeField] private Vector2 entryGateGrid = new Vector2(45.5f, 35.5f);
+    [SerializeField] private Vector2 spawnGrid = new Vector2(41.5f, 35.5f);
     [SerializeField] private Vector2 mainHallGrid = new Vector2(26f, 12.0f);
 
     private const string GeneratedContainerName = "GeneratedMikoShrine";
+    private const string LayoutVersionMarker = "__SyncGate_v1";
+    private static readonly Vector2 SyncedEntryGateGrid = new Vector2(45.5f, 35.5f);
+    private static readonly Vector2 SyncedSpawnGrid = new Vector2(41.5f, 35.5f);
     private Transform _cachedExitGate;
     private readonly List<Rect> _blockedRects = new List<Rect>();
     private bool _boundsBuilt;
@@ -66,9 +69,18 @@ public class FantasiaMikoShrineMap25D : MonoBehaviour, IWalkableMap25D
         }
     }
 
+    private void SyncGateCoordinates()
+    {
+        // Enforce compass-synced SE return gate (opposite Sakura Japan NW exit gate)
+        entryGateGrid = SyncedEntryGateGrid;
+        spawnGrid = SyncedSpawnGrid;
+    }
+
     private void EnsureGenerated()
     {
-        if (transform.Find(GeneratedContainerName) == null)
+        SyncGateCoordinates();
+        Transform gen = transform.Find(GeneratedContainerName);
+        if (gen == null || gen.Find(LayoutVersionMarker) == null)
         {
             BuildShrine();
         }
@@ -97,6 +109,7 @@ public class FantasiaMikoShrineMap25D : MonoBehaviour, IWalkableMap25D
 
     public void BuildShrine()
     {
+        SyncGateCoordinates();
         Transform existing = transform.Find(GeneratedContainerName);
         if (existing != null)
         {
@@ -112,6 +125,7 @@ public class FantasiaMikoShrineMap25D : MonoBehaviour, IWalkableMap25D
 
         GameObject root = new GameObject(GeneratedContainerName);
         root.transform.SetParent(transform, false);
+        new GameObject(LayoutVersionMarker).transform.SetParent(root.transform, false);
         Transform terrain = new GameObject("Terrain").transform;
         terrain.SetParent(root.transform, false);
         Transform props = new GameObject("StructuresAndFlora").transform;
@@ -140,11 +154,12 @@ public class FantasiaMikoShrineMap25D : MonoBehaviour, IWalkableMap25D
                 bool isInnerSanctum = Mathf.Abs(gx - cx) <= 8 && gy >= 9 && gy <= 21;
                 bool isOuterCourt = Mathf.Abs(gx - cx) <= 7 && gy >= 34 && gy <= 42;
                 bool isCrossWalk = Mathf.Abs(gy - 23) <= 1 && gx >= 11 && gx <= 41;
+                bool isSeGateRoad = gy >= 34 && gy <= 37 && gx >= 32 && gx <= 47;
 
                 Sprite tile;
                 if (isWater)
                     tile = waterSprite;
-                else if ((isGrandWalk || isInnerSanctum || isOuterCourt || isCrossWalk) && pathSprite != null)
+                else if ((isGrandWalk || isInnerSanctum || isOuterCourt || isCrossWalk || isSeGateRoad) && pathSprite != null)
                     tile = pathSprite;
                 else
                     tile = groundSprites[rng.Next(groundSprites.Length)];
@@ -153,11 +168,13 @@ public class FantasiaMikoShrineMap25D : MonoBehaviour, IWalkableMap25D
             }
         }
 
-        // 2. Sacred Miko Exit Gate (miko_gate.png natively faces SW across the SW-NE stone avenue)
+        // 2. Sacred Miko Exit Gate at SE spur road (flipped to face SE/NW across stone spur back to Sakura Japan)
         if (mikoGateSprite != null)
         {
             Vector2 gPos = GridToLocal(entryGateGrid.x, entryGateGrid.y);
-            GameObject gateGo = CreateSprite("Miko_Exit_Gate", props, mikoGateSprite, gPos, 1.12f, 0);
+            GameObject gateGo = CreateSprite("Miko_Exit_Gate", props, mikoGateSprite, gPos, 1.12f, -Mathf.RoundToInt(gPos.y * sortScale));
+            if (gateGo != null && gateGo.TryGetComponent(out SpriteRenderer gateSr))
+                gateSr.flipX = true;
             GateArchSplit25D.Apply(gateGo, sortScale);
         }
 
@@ -187,7 +204,7 @@ public class FantasiaMikoShrineMap25D : MonoBehaviour, IWalkableMap25D
             CreateDepthSorted("Miko_Pavilion_W", props, pavilionSprite, GridToLocal(14.5f, 23.0f), 0.94f);
             CreateDepthSorted("Miko_Pavilion_E", props, pavilionSprite, GridToLocal(37.5f, 23.0f), 0.94f);
             CreateDepthSorted("Miko_TeaHouse_SW", props, pavilionSprite, GridToLocal(15.5f, 38.0f), 0.90f);
-            CreateDepthSorted("Miko_TeaHouse_SE", props, pavilionSprite, GridToLocal(36.5f, 38.0f), 0.90f);
+            CreateDepthSorted("Miko_TeaHouse_SE", props, pavilionSprite, GridToLocal(36.5f, 40.5f), 0.90f);
         }
 
         // 7. Tsukubai Purification Stone Water Basins flanking the stairs
@@ -220,11 +237,12 @@ public class FantasiaMikoShrineMap25D : MonoBehaviour, IWalkableMap25D
                 bool onWalk = Mathf.Abs(gx - cx) <= 4.5f && gy >= 10 && gy <= 47;
                 bool onCross = Mathf.Abs(gy - 23) <= 2.5f && gx >= 10 && gx <= 42;
                 bool nearHall = Mathf.Abs(gx - cx) <= 9.0f && gy >= 7 && gy <= 22;
-                bool nearCourt = Mathf.Abs(gx - cx) <= 8.0f && gy >= 33 && gy <= 43;
+                bool nearCourt = (Mathf.Abs(gx - cx) <= 8.0f && gy >= 33 && gy <= 43) ||
+                                 (gx >= 32 && gx <= 48 && gy >= 32 && gy <= 39);
                 bool nearPav = Vector2.Distance(new Vector2(gx, gy), new Vector2(14.5f, 23f)) <= 4.0f ||
                                Vector2.Distance(new Vector2(gx, gy), new Vector2(37.5f, 23f)) <= 4.0f ||
                                Vector2.Distance(new Vector2(gx, gy), new Vector2(15.5f, 38f)) <= 4.0f ||
-                               Vector2.Distance(new Vector2(gx, gy), new Vector2(36.5f, 38f)) <= 4.0f;
+                               Vector2.Distance(new Vector2(gx, gy), new Vector2(36.5f, 40.5f)) <= 4.0f;
 
                 if (isMoatZone || isPools || onWalk || onCross || nearHall || nearCourt || nearPav) continue;
 
@@ -259,10 +277,10 @@ public class FantasiaMikoShrineMap25D : MonoBehaviour, IWalkableMap25D
         Vector2[] pavilions =
         {
             new Vector2(14.5f, 23.0f), new Vector2(37.5f, 23.0f),
-            new Vector2(15.5f, 38.0f), new Vector2(36.5f, 38.0f),
+            new Vector2(15.5f, 38.0f), new Vector2(36.5f, 40.5f),
         };
         for (int i = 0; i < pavilions.Length; i++)
-            _blockedRects.Add(new Rect(pavilions[i].x - 1.9f, pavilions[i].y - 1.5f, 3.8f, 2.7f));
+            _blockedRects.Add(new Rect(pavilions[i].x - 2.40f, pavilions[i].y - 2.40f, 3.00f, 3.15f));
         _boundsBuilt = true;
     }
 

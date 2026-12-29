@@ -363,6 +363,7 @@ public class DayNightSystem25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.FantasiaAmazon: return "FantasiaAmazonRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaMinotaurCave: return "FantasiaMinotaurCaveRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaReserveVault: return "FantasiaReserveVaultRoot";
+            case ZoneTransitionManager25D.ActiveZone.FantasiaGrandPlains: return "FantasiaGrandPlainsRoot";
             default: return null;
         }
     }
@@ -776,9 +777,15 @@ public class DayNightSystem25D : MonoBehaviour
         int prevDepth = GUI.depth;
         GUI.depth = 0;
         Matrix4x4 prevMatrix = ResponsiveGUI25D.Begin(out float vw, out float vh);
-        _lastGuiScale = vw > 0f ? Screen.width / vw : 1f;
+        _lastGuiScale = ResponsiveGUI25D.LastScale;
+        Rect safe = ResponsiveGUI25D.GetSafeRect(vw, vh);
 
-        Rect pill = new Rect(vw - 234f, 14f, 108f, 34f);
+        float pillW = safe.width < 680f ? 90f : 108f;
+        float rightEdge = GameHUD25D.LastMenuButtonRect.width > 0f
+            ? GameHUD25D.LastMenuButtonRect.x - 8f
+            : safe.xMax - 122f;
+        float pillX = Mathf.Max(safe.x + 14f, rightEdge - pillW);
+        Rect pill = new Rect(pillX, safe.y + 14f, pillW, 34f);
         _clockRect = pill;
         bool hover = Event.current != null && pill.Contains(Event.current.mousePosition);
 

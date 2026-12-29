@@ -471,7 +471,64 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
     {
         if (_boundsBuilt) return;
         _blockedRects.Clear();
-        _blockedRects.Add(new Rect(palaceGrid.x - 4.0f, palaceGrid.y - 6.5f, 8.0f, 13.0f));
+        float cx = mapWidth * 0.5f;
+
+        // Hoàng Thành Vạn Xuân — Đại Đình (scale 1.42, flipX=false: faces SE)
+        _blockedRects.Add(new Rect(palaceGrid.x - 3.6f, palaceGrid.y - 4.0f, 4.9f, 5.9f));
+
+        // Flanking Citadel Pavilions (scale 0.96, flipX=false: face SE)
+        _blockedRects.Add(new Rect(17.5f - 2.6f, 39.0f - 2.8f, 3.5f, 4.1f));
+        _blockedRects.Add(new Rect(17.5f - 2.6f, 69.0f - 2.8f, 3.5f, 4.1f));
+
+        // Island Pavilion in Hồ Xuân Thủy (scale 0.88, flipX=true: faces SW, bridges remain walkable)
+        _blockedRects.Add(new Rect(cx - 2.4f, 29.8f - 2.1f, 3.4f, 2.8f));
+
+        // 6 Old Quarter Houses facing SE (flipX=false)
+        Vector2[] housesFacingSE =
+        {
+            new Vector2(74.0f, 26.0f), new Vector2(74.0f, 36.0f), new Vector2(74.0f, 45.5f),
+            new Vector2(74.0f, 63.0f), new Vector2(74.0f, 73.0f), new Vector2(74.0f, 92.0f),
+        };
+        for (int i = 0; i < housesFacingSE.Length; i++)
+            _blockedRects.Add(new Rect(housesFacingSE[i].x - 2.5f, housesFacingSE[i].y - 2.6f, 3.2f, 3.7f));
+
+        // 9 Old Quarter Houses facing SW (flipX=true)
+        Vector2[] housesFacingSW =
+        {
+            new Vector2(38.0f, 10.5f), new Vector2(70.0f, 10.5f), new Vector2(81.5f, 10.5f),
+            new Vector2(37.5f, 45.0f), new Vector2(91.5f, 45.5f),
+            new Vector2(38.0f, 76.0f), new Vector2(46.5f, 76.0f), new Vector2(62.0f, 76.0f), new Vector2(91.5f, 76.0f),
+        };
+        for (int i = 0; i < housesFacingSW.Length; i++)
+            _blockedRects.Add(new Rect(housesFacingSW[i].x - 2.6f, housesFacingSW[i].y - 2.5f, 3.7f, 3.2f));
+
+        // Artisan Forge (scale 0.96, flipX=false)
+        _blockedRects.Add(new Rect(46.0f - 2.8f, 92.5f - 2.7f, 3.7f, 3.5f));
+
+        // 2 Stone Wells (scale 0.85)
+        _blockedRects.Add(new Rect(86.5f - 1.15f, 59.0f - 1.15f, 1.7f, 1.7f));
+        _blockedRects.Add(new Rect(cx - 1.15f, 94.0f - 1.15f, 1.7f, 1.7f));
+
+        // 7 Market Stalls (scale 0.86)
+        (Vector2 pos, bool flipX)[] stalls =
+        {
+            (new Vector2(44.5f, 47.5f), true),
+            (new Vector2(44.5f, 60.5f), true),
+            (new Vector2(48.5f, 44.0f), false),
+            (new Vector2(59.5f, 44.0f), false),
+            (new Vector2(64.5f, 48.0f), false),
+            (new Vector2(86.5f, 49.5f), false),
+            (new Vector2(93.0f, 49.5f), false),
+        };
+        for (int i = 0; i < stalls.Length; i++)
+        {
+            Vector2 sp = stalls[i].pos;
+            if (stalls[i].flipX)
+                _blockedRects.Add(new Rect(sp.x - 1.75f, sp.y - 1.75f, 2.15f, 2.25f));
+            else
+                _blockedRects.Add(new Rect(sp.x - 1.75f, sp.y - 1.75f, 2.25f, 2.15f));
+        }
+
         _boundsBuilt = true;
     }
 

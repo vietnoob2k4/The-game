@@ -41,10 +41,12 @@ public class PlayerMover25D : MonoBehaviour
     [SerializeField] private FantasiaDemonRealmMap25D demonRealmTileMap;
     [SerializeField] private FantasiaForestMap25D fantasiaForestTileMap;
     [SerializeField] private FantasiaCityMap25D fantasiaCityTileMap;
+    [SerializeField] private FantasiaGrandPlainsMap25D grandPlainsTileMap;
     [SerializeField] private FantasiaArenaMap25D fantasiaArenaTileMap;
     [SerializeField] private FantasiaArenaKeepMap25D arenaKeepTileMap;
     [SerializeField] private FantasiaArenaBasementMap25D arenaBasementTileMap;
     [SerializeField] private FantasiaPrisonMap25D prisonTileMap;
+    [SerializeField] private FantasiaPrisonBasementMap25D prisonBasementTileMap;
     [SerializeField] private FantasiaGardenMap25D gardenTileMap;
     [SerializeField] private FantasiaVanXuanMap25D vanXuanTileMap;
     [SerializeField] private FantasiaDragonCaveMap25D dragonCaveTileMap;
@@ -54,6 +56,10 @@ public class PlayerMover25D : MonoBehaviour
     [SerializeField] private GameHUD25D hud;
 
     private bool _isRiding;
+    private bool _isSailing;
+    private FantasiaBeachMap25D _sailingBeachMap;
+    public bool IsRiding => _isRiding || _isSailing;
+    public bool IsSailing => _isSailing;
     private float _baseMoveSpeed;
     private PlayerSkillSystem25D _skillSystem;
     private IWalkableMap25D _activeWalkableMap;
@@ -77,7 +83,16 @@ public class PlayerMover25D : MonoBehaviour
     public void SetRidingMode(bool riding, float speed)
     {
         _isRiding = riding;
-        moveSpeed = riding ? speed : (_baseMoveSpeed > 0f ? _baseMoveSpeed : speed);
+        if (riding) moveSpeed = speed;
+        else if (!_isSailing) moveSpeed = _baseMoveSpeed > 0f ? _baseMoveSpeed : speed;
+    }
+
+    public void SetSailingMode(bool sailing, float speed, FantasiaBeachMap25D beachMap)
+    {
+        _isSailing = sailing;
+        _sailingBeachMap = sailing ? beachMap : null;
+        if (sailing) moveSpeed = speed;
+        else if (!_isRiding) moveSpeed = _baseMoveSpeed > 0f ? _baseMoveSpeed : speed;
     }
 
     private void Update()
@@ -91,7 +106,19 @@ public class PlayerMover25D : MonoBehaviour
         CheckAttackInput();
 
         bool isAttacking = spriteAnimator != null && spriteAnimator.IsAttacking;
-        Vector2 input = isAttacking ? Vector2.zero : ReadMoveInput();
+        Vector2 manualInput = ReadMoveInput();
+        bool hasManualMove = manualInput.sqrMagnitude > 0.0001f;
+        if (hasManualMove)
+        {
+            TargetLockSystem25D.StopFocusChase();
+        }
+
+        Vector2 input = Vector2.zero;
+        if (!isAttacking)
+        {
+            if (hasManualMove) input = manualInput;
+            else if (TargetLockSystem25D.TryGetFocusMoveInput(out Vector2 focusDir)) input = focusDir;
+        }
 
         if (!isAttacking && input.sqrMagnitude > 0.0001f)
         {
@@ -151,6 +178,7 @@ public class PlayerMover25D : MonoBehaviour
 
     private Vector2 ClampMoveLocal(Vector2 current, Vector2 delta)
     {
+        if (_isSailing && _sailingBeachMap != null) return _sailingBeachMap.ClampSailMove(current, delta);
         if (_activeWalkableMap != null) return _activeWalkableMap.ClampMove(current, delta);
         if (fantasiaForestTileMap != null) return fantasiaForestTileMap.ClampMove(current, delta);
         if (walkBounds != null) return walkBounds.ClampMove(current, delta);
@@ -166,8 +194,8 @@ public class PlayerMover25D : MonoBehaviour
             castleTileMap, japanTileMap, mikoShrineTileMap, ninjaTileMap, skeletonTileMap,
             iceForestTileMap, iceCityTileMap, brutalCityTileMap, beachTileMap, chinaTileMap,
             desertTileMap, amazonTileMap, minotaurCaveTileMap, reserveVaultTileMap, caveTileMap,
-            demonRealmTileMap, fantasiaCityTileMap, fantasiaArenaTileMap, arenaKeepTileMap,
-            arenaBasementTileMap, prisonTileMap, vanXuanTileMap, dragonCaveTileMap, gardenTileMap,
+            demonRealmTileMap, fantasiaCityTileMap, grandPlainsTileMap, fantasiaArenaTileMap, arenaKeepTileMap,
+            arenaBasementTileMap, prisonTileMap, prisonBasementTileMap, vanXuanTileMap, dragonCaveTileMap, gardenTileMap,
         };
         _activeWalkableMap = null;
         for (int i = 0; i < candidates.Length; i++)
@@ -221,10 +249,12 @@ public class PlayerMover25D : MonoBehaviour
         else RefreshActiveWalkableMap();
     }
     public void SetFantasiaCityTileMap(FantasiaCityMap25D tileMap) => AssignMap(ref fantasiaCityTileMap, tileMap);
+    public void SetGrandPlainsTileMap(FantasiaGrandPlainsMap25D tileMap) => AssignMap(ref grandPlainsTileMap, tileMap);
     public void SetFantasiaArenaTileMap(FantasiaArenaMap25D tileMap) => AssignMap(ref fantasiaArenaTileMap, tileMap);
     public void SetArenaKeepTileMap(FantasiaArenaKeepMap25D tileMap) => AssignMap(ref arenaKeepTileMap, tileMap);
     public void SetArenaBasementTileMap(FantasiaArenaBasementMap25D tileMap) => AssignMap(ref arenaBasementTileMap, tileMap);
     public void SetPrisonTileMap(FantasiaPrisonMap25D tileMap) => AssignMap(ref prisonTileMap, tileMap);
+    public void SetPrisonBasementTileMap(FantasiaPrisonBasementMap25D tileMap) => AssignMap(ref prisonBasementTileMap, tileMap);
     public void SetGardenTileMap(FantasiaGardenMap25D tileMap) => AssignMap(ref gardenTileMap, tileMap);
     public void SetVanXuanTileMap(FantasiaVanXuanMap25D tileMap) => AssignMap(ref vanXuanTileMap, tileMap);
     public void SetDragonCaveTileMap(FantasiaDragonCaveMap25D tileMap) => AssignMap(ref dragonCaveTileMap, tileMap);
@@ -240,7 +270,7 @@ public class PlayerMover25D : MonoBehaviour
 
     private void CheckAttackInput()
     {
-        if (_isRiding) return;
+        if (IsRiding) return;
         if (spriteAnimator == null) return;
         if (hud != null && hud.IsAnyPanelOpen) return;
 
@@ -252,29 +282,33 @@ public class PlayerMover25D : MonoBehaviour
                                 (hud != null && mouse != null && hud.IsScreenPointOverHudControls(mouse.position.ReadValue())) ||
                                 (_skillSystem != null && mouse != null && _skillSystem.IsScreenPointOverSkillBar(mouse.position.ReadValue())) ||
                                 (mouse != null && DayNightSystem25D.IsScreenPointOverClock(mouse.position.ReadValue())) ||
-                                (mouse != null && GameMiniMap25D.IsScreenPointOverMiniMap(mouse.position.ReadValue()));
+                                (mouse != null && GameMiniMap25D.IsScreenPointOverMiniMap(mouse.position.ReadValue())) ||
+                                (mouse != null && FriendshipSystem25D.IsScreenPointOverShortcuts(mouse.position.ReadValue())) ||
+                                (mouse != null && StoryQuestManager25D.IsScreenPointOverQuestUI(mouse.position.ReadValue())) ||
+                                (mouse != null && TargetLockSystem25D.IsScreenPointOverTargetUI(mouse.position.ReadValue()));
         bool punchPressed = (kb != null && (kb.jKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)) ||
-                            (!blockMouseAttack && mouse != null && mouse.leftButton.wasPressedThisFrame) ||
+                            (!blockMouseAttack && !TargetLockSystem25D.ConsumedWorldClickThisFrame && mouse != null && mouse.leftButton.wasPressedThisFrame) ||
                             MobileControls25D.AttackPressedThisFrame;
         bool meleePressed = (kb != null && kb.kKey.wasPressedThisFrame) ||
                             (!blockMouseAttack && mouse != null && mouse.rightButton.wasPressedThisFrame) ||
                             MobileControls25D.MeleePressedThisFrame;
 
         bool hasWeapon = inventory != null && inventory.HasEquippedWeapon;
-        if (punchPressed)
+        if (punchPressed || meleePressed)
         {
-            // When a weapon (e.g. Dao bếp / sword) is equipped, primary attack slashes with it!
-            if (hasWeapon) spriteAnimator.PlayMelee();
-            else spriteAnimator.PlayPunch();
-        }
-        else if (meleePressed)
-        {
-            if (!hasWeapon)
+            if (meleePressed && !hasWeapon)
             {
                 if (hud != null) hud.ShowToast("Chưa trang bị vũ khí — Nhặt dao rồi mở [I] để trang bị!");
                 return;
             }
-            spriteAnimator.PlayMelee();
+            if (TargetLockSystem25D.Instance != null &&
+                TargetLockSystem25D.Instance.EnsureTargetForAttackOrSkill(startFocus: true, faceTarget: true))
+            {
+                return;
+            }
+            // When a weapon (e.g. Dao bếp / sword) is equipped, primary attack slashes with it!
+            if (meleePressed || hasWeapon) spriteAnimator.PlayMelee();
+            else spriteAnimator.PlayPunch();
         }
     }
 

@@ -215,6 +215,7 @@ public class NPCDrawer25D : MonoBehaviour
         InitStyles();
 
         Matrix4x4 prev = ResponsiveGUI25D.Begin(out float vw, out float vh);
+        Rect safe = ResponsiveGUI25D.GetSafeRect(vw, vh);
         float eased = Mathf.SmoothStep(0f, 1f, _animT);
 
         // Compute front-facing overlapping character bust geometry first so text stays cleanly clear
@@ -227,8 +228,8 @@ public class NPCDrawer25D : MonoBehaviour
         {
             Rect sr = _portrait.textureRect;
             float aspect = sr.width / Mathf.Max(1f, sr.height);
-            float maxH = Mathf.Clamp(vh * 0.68f, 260f, 520f);
-            float maxW = Mathf.Clamp(vw * 0.30f, 190f, 390f);
+            float maxH = Mathf.Clamp(safe.height * 0.68f, 200f, 520f);
+            float maxW = Mathf.Clamp(safe.width * 0.28f, 130f, 390f);
             drawH = maxH;
             drawW = drawH * aspect;
             if (drawW > maxW)
@@ -236,16 +237,16 @@ public class NPCDrawer25D : MonoBehaviour
                 drawW = maxW;
                 drawH = drawW / Mathf.Max(0.1f, aspect);
             }
-            float targetSpriteX = 14f;
+            float targetSpriteX = safe.x + 14f;
             spriteX = Mathf.Lerp(-drawW * 0.55f, targetSpriteX, eased);
             // Slightly grounded past bottom edge so the character rises boldly over the drawer
             spriteY = vh - drawH + 18f;
         }
 
-        // Full-width bottom dialogue drawer spanning edge-to-edge across the entire bottom area
-        float rightPad = 34f;
-        float textStartX = hasPortrait ? Mathf.Clamp(drawW + 24f, 220f, vw * 0.34f) : 34f;
-        float textW = Mathf.Max(220f, vw - textStartX - rightPad);
+        // Full-width bottom dialogue drawer spanning edge-to-edge while text/buttons stay strictly inside safe area!
+        float rightPad = 24f;
+        float textStartX = hasPortrait ? Mathf.Clamp(safe.x + drawW + 24f, safe.x + 150f, safe.x + safe.width * 0.34f) : (safe.x + 28f);
+        float textW = Mathf.Max(180f, safe.xMax - rightPad - textStartX);
 
         // Wrap action buttons cleanly
         const float bh = 36f;
@@ -275,8 +276,9 @@ public class NPCDrawer25D : MonoBehaviour
 
         float msgH = Mathf.Max(52f, _msgStyle.CalcHeight(new GUIContent(_message), textW) + 6f);
         float totalActionsH = rows.Count > 0 ? (rows.Count * bh + (rows.Count - 1) * gapY) : 0f;
-        float neededBoxH = 22f + msgH + (totalActionsH > 0f ? 14f + totalActionsH : 0f) + 20f;
-        float boxH = Mathf.Clamp(neededBoxH, 168f, Mathf.Min(260f, vh * 0.38f));
+        float bottomSafePad = Mathf.Max(16f, (vh - safe.yMax) + 10f);
+        float neededBoxH = 22f + msgH + (totalActionsH > 0f ? 14f + totalActionsH : 0f) + bottomSafePad;
+        float boxH = Mathf.Clamp(neededBoxH, 168f, Mathf.Min(260f, safe.height * 0.42f + (vh - safe.yMax)));
 
         float shownY = vh - boxH;
         float boxY = Mathf.Lerp(vh + 20f, shownY, eased);

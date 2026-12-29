@@ -42,7 +42,7 @@ public class MobileControls25D : MonoBehaviour
 
     private bool _attackHeld;
     private bool _meleeHeld;
-    private bool _menuHeld;
+    private readonly bool[] _skillHeld = new bool[6];
 
     private float _vw = 1280f;
     private float _vh = 720f;
@@ -51,8 +51,9 @@ public class MobileControls25D : MonoBehaviour
     private float _joyRadius = 74f;
     private Rect _btnAttackRect;
     private Rect _btnMeleeRect;
-    private Rect _btnBagRect;
     private Rect _btnQuickUseRect;
+    private readonly Rect[] _skillRects = new Rect[6];
+    private PlayerSkillSystem25D _skillSystem;
 
     private Texture2D _texJoyOuter;
     private Texture2D _texJoyKnob;
@@ -61,12 +62,18 @@ public class MobileControls25D : MonoBehaviour
     private Texture2D _texBtnMelee;
     private Texture2D _texBtnSmall;
     private Texture2D _texBtnQuickReady;
+    private Texture2D _texSkillReady;
+    private Texture2D _texSkillUlt;
+    private Texture2D _texSkillActive;
+    private Texture2D _texSkillLocked;
     private Texture2D _texCooldownOverlay;
 
     private GUIStyle _lblBig;
     private GUIStyle _lblMed;
     private GUIStyle _lblSmall;
+    private GUIStyle _lblTiny;
     private GUIStyle _lblQty;
+    private GUIStyle _lblCd;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void EnsureOnLoad()
@@ -115,6 +122,10 @@ public class MobileControls25D : MonoBehaviour
         DestroyTex(_texBtnMelee);
         DestroyTex(_texBtnSmall);
         DestroyTex(_texBtnQuickReady);
+        DestroyTex(_texSkillReady);
+        DestroyTex(_texSkillUlt);
+        DestroyTex(_texSkillActive);
+        DestroyTex(_texSkillLocked);
         DestroyTex(_texCooldownOverlay);
     }
 
@@ -122,7 +133,11 @@ public class MobileControls25D : MonoBehaviour
     {
         if (hud == null) hud = FindAnyObjectByType<GameHUD25D>(FindObjectsInactive.Include);
         if (inventory == null) inventory = FindAnyObjectByType<PlayerInventoryStatus25D>(FindObjectsInactive.Include);
+        if (_skillSystem == null && inventory != null) _skillSystem = inventory.GetComponent<PlayerSkillSystem25D>();
+        if (_skillSystem == null) _skillSystem = FindAnyObjectByType<PlayerSkillSystem25D>(FindObjectsInactive.Include);
     }
+
+    private bool ShowSkillArc => _skillSystem != null && _skillSystem.HasVisitedFantasia;
 
     public static bool ShouldShowForPlatform()
     {
@@ -147,7 +162,7 @@ public class MobileControls25D : MonoBehaviour
         AttackPressedThisFrame = false;
         MeleePressedThisFrame = false;
 
-        if (hud == null) hud = FindAnyObjectByType<GameHUD25D>(FindObjectsInactive.Include);
+        ResolveRefs();
 
         bool blocked = GameTitleMenu25D.IsOverlayOpen ||
                        (NPCDrawer25D.Instance != null && NPCDrawer25D.Instance.IsOpen) ||
@@ -161,7 +176,8 @@ public class MobileControls25D : MonoBehaviour
             _joyTouchId = -1;
             _joyMouseActive = false;
             _joyKnobOffset = Vector2.zero;
-            _attackHeld = _meleeHeld = _menuHeld = false;
+            _attackHeld = _meleeHeld = false;
+            for (int i = 0; i < _skillHeld.Length; i++) _skillHeld[i] = false;
             IsPointerOverControl = false;
             return;
         }
@@ -174,19 +190,62 @@ public class MobileControls25D : MonoBehaviour
     {
         float sx = Screen.width / 1280f;
         float sy = Screen.height / 720f;
-        _guiScale = Mathf.Clamp(Mathf.Min(sx, sy) * Mathf.Clamp(ResponsiveGUI25D.UserScaleMultiplier, 0.75f, 1.35f), 0.50f, 2.40f);
+        Rect sa = Screen.safeArea;
+        float bw = (sa.width >= 64f && sa.width <= Screen.width) ? sa.width : Screen.width;
+        float bh = (sa.height >= 64f && sa.height <= Screen.height) ? sa.height : Screen.height;
+        sx = bw / 1280f;
+        sy = bh / 720f;
+        _guiScale = Mathf.Clamp(Mathf.Min(sx, sy) * Mathf.Clamp(ResponsiveGUI25D.UserScaleMultiplier, 0.75f, 1.35f), 0.36f, 2.60f);
         _vw = Screen.width / _guiScale;
         _vh = Screen.height / _guiScale;
+        ApplySafeLayout(ResponsiveGUI25D.GetSafeRect(_vw, _vh));
+    }
 
-        _joyRadius = 74f;
-        _joyCenter = new Vector2(126f, _vh - 126f);
+    private void ApplySafeLayout(Rect safe)
+    {
+        float ctrlScale = Mathf.Clamp(Mathf.Min(safe.width / 740f, safe.height / 420f), 0.62f, 1.0f);
+        _joyRadius = 74f * ctrlScale;
+        _joyCenter = new Vector2(safe.x + 52f * ctrlScale + _joyRadius, safe.yMax - 52f * ctrlScale - _joyRadius);
         _joyBaseRect = new Rect(_joyCenter.x - _joyRadius, _joyCenter.y - _joyRadius, _joyRadius * 2f, _joyRadius * 2f);
 
-        // Clean right-thumb combat arc leaving upper/mid right completely clear for stacked interaction rows!
-        _btnAttackRect = new Rect(_vw - 134f, _vh - 132f, 102f, 102f);
-        _btnMeleeRect = new Rect(_vw - 224f, _vh - 118f, 78f, 78f);
-        _btnBagRect = new Rect(_vw - 116f, _vh - 214f, 66f, 66f);
-        _btnQuickUseRect = new Rect(_vw - 196f, _vh - 214f, 66f, 66f);
+        float rx = safe.xMax;
+        float ry = safe.yMax;
+        if (ShowSkillArc)
+        {
+            _btnAttackRect = RectCentered(rx - 88f * ctrlScale, ry - 76f * ctrlScale, 96f * ctrlScale);
+            _btnMeleeRect = RectCentered(rx - 32f * ctrlScale, ry - 148f * ctrlScale, 46f * ctrlScale);
+            _btnQuickUseRect = RectCentered(rx - 174f * ctrlScale, ry - 214f * ctrlScale, 48f * ctrlScale);
+
+            _skillRects[0] = RectCentered(rx - 184f * ctrlScale, ry - 66f * ctrlScale, 56f * ctrlScale);
+            _skillRects[1] = RectCentered(rx - 160f * ctrlScale, ry - 138f * ctrlScale, 56f * ctrlScale);
+            _skillRects[2] = RectCentered(rx - 94f * ctrlScale, ry - 178f * ctrlScale, 56f * ctrlScale);
+            _skillRects[3] = RectCentered(rx - 254f * ctrlScale, ry - 56f * ctrlScale, 52f * ctrlScale);
+            _skillRects[4] = RectCentered(rx - 320f * ctrlScale, ry - 56f * ctrlScale, 52f * ctrlScale);
+            _skillRects[5] = RectCentered(rx - 234f * ctrlScale, ry - 134f * ctrlScale, 58f * ctrlScale);
+        }
+        else
+        {
+            float atkSz = 102f * ctrlScale;
+            float melSz = 78f * ctrlScale;
+            float qSz = 66f * ctrlScale;
+            _btnAttackRect = new Rect(rx - 32f * ctrlScale - atkSz, ry - 30f * ctrlScale - atkSz, atkSz, atkSz);
+            _btnMeleeRect = new Rect(rx - 146f * ctrlScale - melSz, ry - 40f * ctrlScale - melSz, melSz, melSz);
+            _btnQuickUseRect = new Rect(rx - 50f * ctrlScale - qSz, ry - 148f * ctrlScale - qSz, qSz, qSz);
+            for (int i = 0; i < _skillRects.Length; i++) _skillRects[i] = Rect.zero;
+        }
+    }
+
+    private static Rect RectCentered(float cx, float cy, float size)
+    {
+        return new Rect(cx - size * 0.5f, cy - size * 0.5f, size, size);
+    }
+
+    private static bool ContainsCircle(Rect r, Vector2 vp)
+    {
+        if (r.width <= 0f || r.height <= 0f) return false;
+        Vector2 c = r.center;
+        float rad = r.width * 0.54f;
+        return (vp - c).sqrMagnitude <= rad * rad;
     }
 
     private Vector2 ScreenToVirtual(Vector2 screenPos)
@@ -202,7 +261,10 @@ public class MobileControls25D : MonoBehaviour
     private void PollTouchAndMouse()
     {
         bool anyPointerOnUI = false;
-        _attackHeld = _meleeHeld = _menuHeld = false;
+        _attackHeld = _meleeHeld = false;
+        for (int s = 0; s < _skillHeld.Length; s++) _skillHeld[s] = false;
+        bool showSkills = ShowSkillArc;
+        int skillCount = showSkills ? Mathf.Min(_skillRects.Length, PlayerSkillSystem25D.SkillDefs.Length) : 0;
 
         Touchscreen ts = Touchscreen.current;
         bool joyTouchStillActive = false;
@@ -230,33 +292,39 @@ public class MobileControls25D : MonoBehaviour
                         anyPointerOnUI = true;
                         continue;
                     }
-                    if (_btnAttackRect.Contains(vp))
+                    if (ContainsCircle(_btnAttackRect, vp))
                     {
                         anyPointerOnUI = true;
                         _attackHeld = true;
                         if (began) AttackPressedThisFrame = true;
                         continue;
                     }
-                    if (_btnMeleeRect.Contains(vp))
+                    if (ContainsCircle(_btnMeleeRect, vp))
                     {
                         anyPointerOnUI = true;
                         _meleeHeld = true;
                         if (began) MeleePressedThisFrame = true;
                         continue;
                     }
-                    if (_btnBagRect.Contains(vp))
-                    {
-                        anyPointerOnUI = true;
-                        _menuHeld = true;
-                        if (began && hud != null) hud.ToggleCharacterMenu();
-                        continue;
-                    }
-                    if (_btnQuickUseRect.Contains(vp))
+                    if (ContainsCircle(_btnQuickUseRect, vp))
                     {
                         anyPointerOnUI = true;
                         if (began && hud != null) hud.TriggerQuickUse();
                         continue;
                     }
+                    bool hitSkill = false;
+                    for (int s = 0; s < skillCount; s++)
+                    {
+                        if (ContainsCircle(_skillRects[s], vp))
+                        {
+                            anyPointerOnUI = true;
+                            _skillHeld[s] = true;
+                            if (began && _skillSystem != null) _skillSystem.CastSkillByIndex(s);
+                            hitSkill = true;
+                            break;
+                        }
+                    }
+                    if (hitSkill) continue;
 
                     if (tid == _joyTouchId || (_joyTouchId < 0 && began && vp.x <= _vw * 0.42f && vp.y >= _vh * 0.36f))
                     {
@@ -280,22 +348,32 @@ public class MobileControls25D : MonoBehaviour
             bool held = mouse.leftButton.isPressed;
 
             bool overJoy = _joyBaseRect.Contains(mvp) || _joyMouseActive;
-            bool overAnyBtn = _btnAttackRect.Contains(mvp) || _btnMeleeRect.Contains(mvp) ||
-                              _btnBagRect.Contains(mvp) || _btnQuickUseRect.Contains(mvp) ||
+            int mouseSkillIdx = -1;
+            for (int s = 0; s < skillCount; s++)
+            {
+                if (ContainsCircle(_skillRects[s], mvp)) { mouseSkillIdx = s; break; }
+            }
+            bool overAnyBtn = ContainsCircle(_btnAttackRect, mvp) || ContainsCircle(_btnMeleeRect, mvp) ||
+                              ContainsCircle(_btnQuickUseRect, mvp) || mouseSkillIdx >= 0 ||
                               IsOverInteractionRow(mvp);
 
             if (overJoy || overAnyBtn) anyPointerOnUI = true;
 
             if (!IsOverInteractionRow(mvp))
             {
-                if (down && _btnAttackRect.Contains(mvp)) { AttackPressedThisFrame = true; _attackHeld = true; }
-                else if (held && _btnAttackRect.Contains(mvp)) _attackHeld = true;
+                if (down && ContainsCircle(_btnAttackRect, mvp)) { AttackPressedThisFrame = true; _attackHeld = true; }
+                else if (held && ContainsCircle(_btnAttackRect, mvp)) _attackHeld = true;
 
-                if (down && _btnMeleeRect.Contains(mvp)) { MeleePressedThisFrame = true; _meleeHeld = true; }
-                else if (held && _btnMeleeRect.Contains(mvp)) _meleeHeld = true;
+                if (down && ContainsCircle(_btnMeleeRect, mvp)) { MeleePressedThisFrame = true; _meleeHeld = true; }
+                else if (held && ContainsCircle(_btnMeleeRect, mvp)) _meleeHeld = true;
 
-                if (down && _btnBagRect.Contains(mvp)) { _menuHeld = true; if (hud != null) hud.ToggleCharacterMenu(); }
-                if (down && _btnQuickUseRect.Contains(mvp) && hud != null) hud.TriggerQuickUse();
+                if (down && ContainsCircle(_btnQuickUseRect, mvp) && hud != null) hud.TriggerQuickUse();
+
+                if (mouseSkillIdx >= 0)
+                {
+                    if (held || down) _skillHeld[mouseSkillIdx] = true;
+                    if (down && _skillSystem != null) _skillSystem.CastSkillByIndex(mouseSkillIdx);
+                }
 
                 if (down && _joyBaseRect.Contains(mvp))
                 {
@@ -346,7 +424,9 @@ public class MobileControls25D : MonoBehaviour
         };
         _lblMed = new GUIStyle(_lblBig) { fontSize = 14 };
         _lblSmall = new GUIStyle(_lblBig) { fontSize = 12, normal = { textColor = new Color(0.90f, 0.92f, 0.98f, 0.95f) } };
+        _lblTiny = new GUIStyle(_lblBig) { fontSize = 10, normal = { textColor = new Color(0.96f, 0.96f, 1f, 0.95f) } };
         _lblQty = new GUIStyle(_lblSmall) { fontSize = 11, alignment = TextAnchor.LowerRight };
+        _lblCd = new GUIStyle(_lblBig) { fontSize = 16, normal = { textColor = Color.white } };
     }
 
     private void OnGUI()
@@ -357,12 +437,15 @@ public class MobileControls25D : MonoBehaviour
         int prevDepth = GUI.depth;
         GUI.depth = -200;
         Matrix4x4 prevMatrix = ResponsiveGUI25D.Begin(out float vw, out float vh);
+        _guiScale = ResponsiveGUI25D.LastScale;
         _vw = vw;
         _vh = vh;
+        ApplySafeLayout(ResponsiveGUI25D.GetSafeRect(vw, vh));
+        bool showSkills = ShowSkillArc;
 
         // 1. Virtual Movement Joystick (bottom-left)
         GUI.DrawTexture(_joyBaseRect, _texJoyOuter);
-        float knobR = 32f;
+        float knobR = _joyRadius * (32f / 74f);
         Vector2 knobPos = _joyCenter + _joyKnobOffset;
         GUI.DrawTexture(new Rect(knobPos.x - knobR, knobPos.y - knobR, knobR * 2f, knobR * 2f), _texJoyKnob);
 
@@ -375,14 +458,10 @@ public class MobileControls25D : MonoBehaviour
         Color prevCol = GUI.color;
         GUI.color = hasWeapon ? Color.white : new Color(1f, 1f, 1f, 0.45f);
         GUI.DrawTexture(_btnMeleeRect, _texBtnMelee);
-        GUI.Label(_btnMeleeRect, "KIẾM", _lblMed);
+        GUI.Label(_btnMeleeRect, "KIẾM", showSkills ? _lblTiny : _lblMed);
         GUI.color = prevCol;
 
-        // 4. Unified Status & Inventory Pill
-        GUI.DrawTexture(_btnBagRect, _texBtnSmall);
-        GUI.Label(_btnBagRect, "TÚI/TT", _lblSmall);
-
-        // 5. Genshin-style Quick-Use Item Button beside TÚI/TT
+        // 4. Quick-Use Item Button (Status/Bag opens via top-left HUD card)
         if (inventory == null) inventory = FindAnyObjectByType<PlayerInventoryStatus25D>(FindObjectsInactive.Include);
         bool hasQuick = inventory != null && inventory.HasQuickUseItem;
         int qty = hasQuick ? inventory.QuickUseQuantity : 0;
@@ -392,13 +471,14 @@ public class MobileControls25D : MonoBehaviour
         {
             Color oldCol = GUI.color;
             GUI.color = qty > 0 ? Color.white : new Color(1f, 1f, 1f, 0.35f);
-            GUI.DrawTexture(new Rect(_btnQuickUseRect.x + 13f, _btnQuickUseRect.y + 11f, _btnQuickUseRect.width - 26f, _btnQuickUseRect.height - 24f),
+            float pad = showSkills ? 10f : 13f;
+            GUI.DrawTexture(new Rect(_btnQuickUseRect.x + pad, _btnQuickUseRect.y + pad - 1f, _btnQuickUseRect.width - pad * 2f, _btnQuickUseRect.height - pad * 2f),
                 qIcon, ScaleMode.ScaleToFit, true);
             GUI.color = oldCol;
         }
         else
         {
-            GUI.Label(_btnQuickUseRect, hasQuick ? "HẾT" : "DÙNG\n[Z]", _lblSmall);
+            GUI.Label(_btnQuickUseRect, hasQuick ? "HẾT" : (showSkills ? "THUỐC" : "DÙNG\n[Z]"), showSkills ? _lblTiny : _lblSmall);
         }
         if (hud != null && hud.QuickUseCooldownRatio > 0f)
         {
@@ -409,13 +489,75 @@ public class MobileControls25D : MonoBehaviour
         {
             Color prevQ = _lblQty.normal.textColor;
             _lblQty.normal.textColor = qty > 0 ? new Color(1f, 0.96f, 0.80f) : new Color(1f, 0.44f, 0.44f);
-            GUI.Label(new Rect(_btnQuickUseRect.x, _btnQuickUseRect.y, _btnQuickUseRect.width - 8f, _btnQuickUseRect.height - 6f),
+            GUI.Label(new Rect(_btnQuickUseRect.x, _btnQuickUseRect.y, _btnQuickUseRect.width - 6f, _btnQuickUseRect.height - 5f),
                 qty > 0 ? $"x{qty}" : "0", _lblQty);
             _lblQty.normal.textColor = prevQ;
         }
 
+        // 5. Radial Active Skill Orbs around main Attack button (mobile/touch only, after visiting Fantasia)
+        if (showSkills)
+        {
+            DrawRadialSkillButtons();
+        }
+
         ResponsiveGUI25D.End(prevMatrix);
         GUI.depth = prevDepth;
+    }
+
+    private void DrawRadialSkillButtons()
+    {
+        int count = Mathf.Min(_skillRects.Length, PlayerSkillSystem25D.SkillDefs.Length);
+        Color prevCol = GUI.color;
+
+        for (int i = 0; i < count; i++)
+        {
+            PlayerSkillSystem25D.SkillDef d = PlayerSkillSystem25D.SkillDefs[i];
+            Rect sr = _skillRects[i];
+            int lv = _skillSystem.GetSkillLevel(d.id);
+            float cd = _skillSystem.GetCooldownRemaining(d.id);
+            bool unlocked = lv > 0;
+            bool enoughMp = inventory != null && inventory.Mp >= d.mpCost;
+            bool activeBuff = (d.id == "aegis_guard" && _skillSystem.IsAegisActive) ||
+                              (d.id == "war_cry" && _skillSystem.IsWarCryActive);
+
+            // Subtle accent glow tint on pressed/ready radial orb
+            Texture2D ringTex = !unlocked ? _texSkillLocked
+                : (activeBuff ? _texSkillActive : (i == 5 ? _texSkillUlt : _texSkillReady));
+            GUI.color = _skillHeld[i] ? new Color(1.2f, 1.2f, 1.2f, 1f) : Color.white;
+            GUI.DrawTexture(sr, ringTex);
+
+            Texture2D icon = _skillSystem.GetIcon(d.id);
+            if (icon != null)
+            {
+                float pad = sr.width * 0.21f; // Keeps square icon corners strictly inside circular rim
+                GUI.color = unlocked
+                    ? (cd > 0f ? new Color(0.55f, 0.58f, 0.68f, 0.72f)
+                        : (enoughMp ? Color.white : new Color(0.56f, 0.66f, 0.90f, 0.72f)))
+                    : new Color(0.45f, 0.45f, 0.52f, 0.55f);
+                GUI.DrawTexture(new Rect(sr.x + pad, sr.y + pad, sr.width - pad * 2f, sr.height - pad * 2f),
+                    icon, ScaleMode.ScaleToFit, true);
+            }
+
+            GUI.color = Color.white;
+            if (!unlocked)
+            {
+                GUI.DrawTexture(sr, _texCooldownOverlay);
+                GUI.Label(sr, "🔒", _lblMed);
+            }
+            else if (cd > 0f)
+            {
+                GUI.DrawTexture(sr, _texCooldownOverlay);
+                string cdText = cd >= 1f ? Mathf.CeilToInt(cd).ToString() : $"{cd:F1}";
+                GUI.Label(sr, cdText, _lblCd);
+            }
+
+            if (unlocked && cd <= 0f)
+            {
+                GUI.Label(new Rect(sr.x, sr.yMax - 15f, sr.width, 13f), $"L{lv}", _lblTiny);
+            }
+        }
+
+        GUI.color = prevCol;
     }
 
     private void BuildTextures()
@@ -427,6 +569,10 @@ public class MobileControls25D : MonoBehaviour
         _texBtnMelee = MakeRingDisc(104, new Color(0.14f, 0.20f, 0.32f, 0.76f), new Color(0.76f, 0.82f, 0.92f, 0.82f), 3.5f, crossTicks: false);
         _texBtnSmall = MakeRingDisc(80, new Color(0.08f, 0.10f, 0.16f, 0.74f), new Color(0.72f, 0.62f, 0.36f, 0.75f), 2.5f, crossTicks: false);
         _texBtnQuickReady = MakeRingDisc(80, new Color(0.10f, 0.20f, 0.28f, 0.82f), new Color(0.42f, 0.88f, 0.98f, 0.92f), 3.0f, crossTicks: false);
+        _texSkillReady = MakeRingDisc(96, new Color(0.08f, 0.13f, 0.22f, 0.84f), new Color(0.94f, 0.78f, 0.38f, 0.94f), 3.5f, crossTicks: false);
+        _texSkillUlt = MakeRingDisc(96, new Color(0.24f, 0.10f, 0.10f, 0.88f), new Color(1.0f, 0.58f, 0.26f, 0.98f), 4.0f, crossTicks: false);
+        _texSkillActive = MakeRingDisc(96, new Color(0.08f, 0.22f, 0.28f, 0.90f), new Color(0.36f, 0.94f, 1.0f, 1.0f), 4.0f, crossTicks: false);
+        _texSkillLocked = MakeRingDisc(96, new Color(0.06f, 0.07f, 0.11f, 0.72f), new Color(0.42f, 0.46f, 0.56f, 0.72f), 2.5f, crossTicks: false);
         _texCooldownOverlay = MakeOrb(64, new Color(0.02f, 0.04f, 0.08f, 0.68f), new Color(0.02f, 0.04f, 0.08f, 0.68f));
     }
 
