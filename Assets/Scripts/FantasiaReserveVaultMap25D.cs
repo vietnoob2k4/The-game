@@ -96,7 +96,7 @@ public class FantasiaReserveVaultMap25D : MonoBehaviour, IWalkableMap25D
         PlayerInventoryStatus25D inv = FindAnyObjectByType<PlayerInventoryStatus25D>(FindObjectsInactive.Include);
         GameHUD25D hud = FindAnyObjectByType<GameHUD25D>(FindObjectsInactive.Include);
         Transform playerTf = null;
-        PlayerController25D pc = FindAnyObjectByType<PlayerController25D>(FindObjectsInactive.Include);
+        PlayerMover25D pc = FindAnyObjectByType<PlayerMover25D>(FindObjectsInactive.Include);
         if (pc != null) playerTf = pc.transform;
 
         Material mat = spriteMaterial;
