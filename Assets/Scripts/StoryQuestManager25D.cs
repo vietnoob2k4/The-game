@@ -1185,7 +1185,7 @@ public class StoryQuestManager25D : MonoBehaviour
         Rect leftPane = new Rect(win.x + 18f, bodyY, leftW, bodyH);
         DrawBordered(leftPane, _texBg, _texSlate, 1f);
         Rect viewRect = new Rect(0, 0, leftW - 22f, Mathf.Max(bodyH - 12f, filtered.Count * 62f + 8f));
-        _logListScroll = GUI.BeginScrollView(new Rect(leftPane.x + 4f, leftPane.y + 4f, leftPane.width - 8f, leftPane.height - 8f), _logListScroll, viewRect);
+        _logListScroll = TouchScrollView25D.BeginScrollView(new Rect(leftPane.x + 4f, leftPane.y + 4f, leftPane.width - 8f, leftPane.height - 8f), _logListScroll, viewRect);
         if (filtered.Count == 0)
         {
             GUI.Label(new Rect(8f, 12f, viewRect.width - 16f, 40f), "Chưa có nhiệm vụ nào ở mục này.", _subStyle);
@@ -1223,7 +1223,7 @@ public class StoryQuestManager25D : MonoBehaviour
             bool done = rec.status == (int)QuestStatus.Completed;
             float innerW = rightPane.width - 34f;
             float contentH = 232f + selQ.objectives.Length * 32f + (selQ.rewards != null ? 90f : 0f);
-            _logDetailScroll = GUI.BeginScrollView(new Rect(rightPane.x + 8f, rightPane.y + 8f, rightPane.width - 16f, rightPane.height - 16f), _logDetailScroll, new Rect(0, 0, innerW, Mathf.Max(rightPane.height - 20f, contentH)));
+            _logDetailScroll = TouchScrollView25D.BeginScrollView(new Rect(rightPane.x + 8f, rightPane.y + 8f, rightPane.width - 16f, rightPane.height - 16f), _logDetailScroll, new Rect(0, 0, innerW, Mathf.Max(rightPane.height - 20f, contentH)));
 
             float y = 6f;
             string catTxt = (string.IsNullOrEmpty(selQ.chapterLabel) ? "" : selQ.chapterLabel + "  •  ") + QuestEnumUtil.GetCategoryLabel(QuestEnumUtil.ParseCategory(selQ.category));

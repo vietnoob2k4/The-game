@@ -390,7 +390,7 @@ public class BlacksmithNPC25D : MonoBehaviour
         Rect scrollOuter = new Rect(panel.x + 20f, tabY + 46f, pw - 40f, panel.yMax - (tabY + 46f) - 16f);
         float contentH = offers.Count * (cardH + gap);
         float innerW = scrollOuter.width - (contentH > scrollOuter.height ? 18f : 0f);
-        _scroll = GUI.BeginScrollView(scrollOuter, _scroll, new Rect(0f, 0f, innerW, Mathf.Max(contentH, scrollOuter.height)));
+        _scroll = TouchScrollView25D.BeginScrollView(scrollOuter, _scroll, new Rect(0f, 0f, innerW, Mathf.Max(contentH, scrollOuter.height)));
 
         for (int i = 0; i < offers.Count; i++)
         {

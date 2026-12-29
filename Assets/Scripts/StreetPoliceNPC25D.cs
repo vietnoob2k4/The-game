@@ -25,7 +25,7 @@ public class StreetPoliceNPC25D : MonoBehaviour
     [SerializeField] private float patrolMaxGridX = 24.0f;
     [SerializeField] private float moveSpeed = 1.05f;
     [SerializeField] private float endPauseDuration = 1.8f;
-    [SerializeField] private float npcScale = 0.50f;
+    [SerializeField] private float npcScale = 1.00f;
     [SerializeField] private float fps = 8.5f;
     [SerializeField] private float sortScale = 100f;
 
@@ -52,7 +52,7 @@ public class StreetPoliceNPC25D : MonoBehaviour
         float maxGridX,
         float gridY,
         bool startMovingRight = true,
-        float scale = 0.50f)
+        float scale = 1.00f)
     {
         npcName = displayName;
         resourceSheetPath = DefaultSheetPath;

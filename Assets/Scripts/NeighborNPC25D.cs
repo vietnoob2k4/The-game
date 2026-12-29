@@ -53,6 +53,130 @@ public class NeighborNPC25D : MonoBehaviour
     private GUIStyle _pillStyle;
     private Texture2D _pillBg;
 
+    // Optional autonomous patrol mode (used by Yaya inside Gym while preserving ActionMode.GymServices)
+    private Sprite[] _patrolSE;
+    private Sprite[] _patrolSW;
+    private Sprite[] _patrolNE;
+    private Sprite[] _patrolNW;
+    // Optional walk frames exposed to GameArchiveUI25D.CaptureAnimSets for static NPCs (e.g. Vault)
+    private Sprite[] _walkSE;
+    private Sprite[] _walkSW;
+    private Sprite[] _walkNE;
+    private Sprite[] _walkNW;
+
+    public void SetArchiveWalkFrames(Sprite[] walkSE, Sprite[] walkSW, Sprite[] walkNE, Sprite[] walkNW)
+    {
+        _walkSE = walkSE;
+        _walkSW = walkSW;
+        _walkNE = walkNE;
+        _walkNW = walkNW;
+    }
+    private Vector2[] _patrolWaypointsLocal;
+    private float _patrolSpeed = 0.85f;
+    private float _patrolFps = 8.5f;
+    private float _patrolPauseMin = 1.4f;
+    private float _patrolPauseMax = 3.0f;
+    private int _patrolIndex;
+    private float _patrolPauseTimer;
+    private float _patrolAnimTime;
+    private int _patrolFacing; // 0=SE, 1=SW, 2=NE, 3=NW
+
+    public void ConfigureTalkNpc(
+        SpriteRenderer renderer,
+        Transform player,
+        PlayerInventoryStatus25D inv,
+        GameHUD25D gameHud,
+        string displayName,
+        Sprite sSE, Sprite sSW, Sprite sNE, Sprite sNW,
+        string[] lines,
+        DefaultFacing facing = DefaultFacing.SE,
+        float radius = 0.95f)
+    {
+        spriteRenderer = renderer;
+        playerTransform = player;
+        inventory = inv;
+        hud = gameHud;
+        promptLabel = $"[E] {displayName}";
+        actionMode = ActionMode.TalkOnly;
+        defaultFacing = facing;
+        interactRadius = Mathf.Max(0.2f, radius);
+        idleSE = sSE;
+        idleSW = sSW;
+        idleNE = sNE;
+        idleNW = sNW;
+        dialogueLines = lines;
+        _lineIndex = 0;
+        UpdateDepthSort();
+        SetIdleSprite(GetDefaultIdleSprite());
+    }
+
+    public void EnablePatrol(
+        Vector2[] waypointsLocal,
+        Sprite[] walkSE, Sprite[] walkSW, Sprite[] walkNE, Sprite[] walkNW,
+        float speed = 0.85f,
+        float fps = 8.5f,
+        float pauseMin = 1.4f,
+        float pauseMax = 3.0f)
+    {
+        _patrolWaypointsLocal = waypointsLocal;
+        _patrolSE = walkSE;
+        _patrolSW = walkSW;
+        _patrolNE = walkNE;
+        _patrolNW = walkNW;
+        _patrolSpeed = Mathf.Max(0.15f, speed);
+        _patrolFps = Mathf.Max(1f, fps);
+        _patrolPauseMin = Mathf.Max(0.2f, pauseMin);
+        _patrolPauseMax = Mathf.Max(_patrolPauseMin, pauseMax);
+        _patrolIndex = 0;
+        _patrolPauseTimer = Random.Range(0.2f, 0.8f);
+        if (waypointsLocal != null && waypointsLocal.Length > 0)
+        {
+            transform.localPosition = new Vector3(waypointsLocal[0].x, waypointsLocal[0].y, 0f);
+        }
+        UpdateDepthSort();
+        ApplyPatrolFrame(0);
+    }
+
+    private void ApplyPatrolFrame(int index)
+    {
+        if (spriteRenderer == null) return;
+        Sprite[] set = _patrolFacing == 0 ? _patrolSE : (_patrolFacing == 1 ? _patrolSW : (_patrolFacing == 2 ? _patrolNE : _patrolNW));
+        if (set == null || set.Length == 0) return;
+        spriteRenderer.sprite = set[Mathf.Clamp(index, 0, set.Length - 1)];
+    }
+
+    private void UpdatePatrolMovement()
+    {
+        int count = _patrolWaypointsLocal != null ? _patrolWaypointsLocal.Length : 0;
+        if (count < 2) return;
+
+        if (_patrolPauseTimer > 0f)
+        {
+            _patrolPauseTimer -= Time.deltaTime;
+            ApplyPatrolFrame(0);
+            return;
+        }
+
+        Vector2 cur = new Vector2(transform.localPosition.x, transform.localPosition.y);
+        Vector2 tgt = _patrolWaypointsLocal[_patrolIndex % count];
+        Vector2 to = tgt - cur;
+        float d = to.magnitude;
+        if (d <= 0.04f)
+        {
+            _patrolIndex = (_patrolIndex + 1) % count;
+            _patrolPauseTimer = Random.Range(_patrolPauseMin, _patrolPauseMax);
+            ApplyPatrolFrame(0);
+            return;
+        }
+
+        Vector2 dir = to / d;
+        _patrolFacing = dir.y <= 0f ? (dir.x >= 0f ? 0 : 1) : (dir.x >= 0f ? 2 : 3);
+        Vector2 next = cur + dir * Mathf.Min(d, _patrolSpeed * Time.deltaTime);
+        transform.localPosition = new Vector3(next.x, next.y, 0f);
+        _patrolAnimTime += Time.deltaTime * _patrolFps;
+        ApplyPatrolFrame(Mathf.FloorToInt(_patrolAnimTime) % 8);
+    }
+
     private void Awake()
     {
         if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
@@ -106,17 +230,28 @@ public class NeighborNPC25D : MonoBehaviour
         float dist = diff.magnitude;
         _inRange = dist <= interactRadius;
 
-        if (dist <= interactRadius * 1.4f)
+        bool hasPatrol = _patrolWaypointsLocal != null && _patrolWaypointsLocal.Length >= 2;
+        NPCDrawer25D drawer = NPCDrawer25D.EnsureInstance(hud);
+        bool drawerOpen = drawer.IsOwner(this);
+
+        if (dist <= interactRadius * 1.4f && (!hasPatrol || drawerOpen || _inRange))
         {
             FaceDirection(diff);
+            if (hasPatrol)
+            {
+                _patrolFacing = diff.y <= 0f ? (diff.x >= 0f ? 0 : 1) : (diff.x >= 0f ? 2 : 3);
+                ApplyPatrolFrame(0);
+            }
+        }
+        else if (hasPatrol && !drawerOpen)
+        {
+            UpdatePatrolMovement();
+            UpdateDepthSort();
         }
         else
         {
             SetIdleSprite(GetDefaultIdleSprite());
         }
-
-        NPCDrawer25D drawer = NPCDrawer25D.EnsureInstance(hud);
-        bool drawerOpen = drawer.IsOwner(this);
 
         if (!_inRange)
         {

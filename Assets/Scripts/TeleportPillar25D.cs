@@ -223,11 +223,31 @@ public class TeleportPillar25D : MonoBehaviour
 
         WaypointEntry[] list = GetEffectiveWaypoints();
         int count = list.Length;
-        float rowH = 52f;
-        float contentH = count * (rowH + 6f);
-        float maxListH = Mathf.Min(430f, safe.height - 165f);
-        float listH = Mathf.Min(contentH, Mathf.Max(110f, maxListH));
-        Rect panel = ResponsiveGUI25D.FitModal(safe, 520f, listH + 124f, 14f);
+        float colGap = 10f;
+        float availW = Mathf.Max(260f, safe.width - 28f);
+        float innerAvailW = Mathf.Max(220f, availW - 36f);
+        float minCardW = 278f;
+        int cols = Mathf.Clamp(Mathf.FloorToInt((innerAvailW + colGap) / (minCardW + colGap)), 1, 4);
+        if (count > 0 && cols > count) cols = count;
+        int rows = Mathf.Max(1, Mathf.CeilToInt(count / (float)cols));
+
+        // Tighten vertical card padding slightly when showing many rows so desktop/tablet/portrait avoid scrolling altogether
+        float maxListH = Mathf.Max(140f, safe.height - 152f);
+        float rowH = 54f;
+        float rowGap = 8f;
+        float contentH = rows * rowH + Mathf.Max(0, rows - 1) * rowGap;
+        if (contentH > maxListH && cols >= 2)
+        {
+            rowH = 48f;
+            rowGap = 6f;
+            contentH = rows * rowH + Mathf.Max(0, rows - 1) * rowGap;
+        }
+
+        float listH = Mathf.Min(contentH, maxListH);
+        float desiredPanelW = cols == 1
+            ? Mathf.Min(520f, availW)
+            : Mathf.Min(availW, cols * 324f + (cols - 1) * colGap + 44f);
+        Rect panel = ResponsiveGUI25D.FitModal(safe, desiredPanelW, listH + 124f, 14f);
         listH = Mathf.Max(100f, panel.height - 124f);
 
         // Glowing cyan outer rune border + dark obsidian card
@@ -249,14 +269,15 @@ public class TeleportPillar25D : MonoBehaviour
             alignment = TextAnchor.MiddleCenter
         };
         subSt.normal.textColor = new Color(0.76f, 0.84f, 0.92f, 1f);
-        GUI.Label(new Rect(panel.x + 16f, panel.y + 42f, panel.width - 32f, 20f), $"Vị trí hiện tại: {displayName} ({regionLabel})", subSt);
+        GUI.Label(new Rect(panel.x + 16f, panel.y + 42f, panel.width - 32f, 20f), $"Vị trí hiện tại: {displayName} ({regionLabel})  •  {count} điểm", subSt);
 
-        // Scrollable waypoint destination rows (supports finger swipe / drag + inertia on mobile!)
+        // Responsive multi-column scrollable waypoint grid (supports finger swipe / drag + inertia on mobile!)
         Rect scrollOuter = new Rect(panel.x + 18f, panel.y + 70f, panel.width - 36f, listH);
-        bool hasScrollbar = contentH > listH;
+        bool hasScrollbar = contentH > listH + 0.5f;
         float maxScrollY = Mathf.Max(0f, contentH - listH);
         Rect scrollInner = new Rect(0f, 0f, scrollOuter.width - (hasScrollbar ? 18f : 0f), Mathf.Max(contentH, listH));
         Rect dragHitArea = new Rect(scrollOuter.x, scrollOuter.y, scrollInner.width, scrollOuter.height);
+        float cardW = (scrollInner.width - (cols - 1) * colGap) / cols;
 
         Event ev = Event.current;
         if (ev != null && hasScrollbar)
@@ -307,27 +328,39 @@ public class TeleportPillar25D : MonoBehaviour
                 if (_scroll.y <= 0f || _scroll.y >= maxScrollY) _scrollVelocityY = 0f;
             }
         }
+        else if (!hasScrollbar)
+        {
+            _scroll.y = 0f;
+            _scrollVelocityY = 0f;
+        }
 
-        _scroll = GUI.BeginScrollView(scrollOuter, _scroll, scrollInner);
+        _scroll = TouchScrollView25D.BeginScrollView(scrollOuter, _scroll, scrollInner);
+
+        float btnW = Mathf.Clamp(Mathf.Round(cardW * 0.32f), 82f, 102f);
+        float btnH = rowH < 50f ? 28f : 32f;
 
         GUIStyle nameSt = new GUIStyle(GUI.skin.label)
         {
-            fontSize = 14,
+            fontSize = cardW < 300f ? 12 : 13,
             fontStyle = FontStyle.Bold,
-            alignment = TextAnchor.MiddleLeft
+            alignment = TextAnchor.MiddleLeft,
+            clipping = TextClipping.Clip,
+            wordWrap = false
         };
         nameSt.normal.textColor = Color.white;
 
         GUIStyle regionSt = new GUIStyle(GUI.skin.label)
         {
-            fontSize = 11,
-            alignment = TextAnchor.MiddleLeft
+            fontSize = cardW < 300f ? 10 : 11,
+            alignment = TextAnchor.MiddleLeft,
+            clipping = TextClipping.Clip,
+            wordWrap = false
         };
         regionSt.normal.textColor = new Color(0.64f, 0.86f, 0.96f, 1f);
 
         GUIStyle btnSt = new GUIStyle(GUI.skin.button)
         {
-            fontSize = 12,
+            fontSize = btnW < 92f ? 11 : 12,
             fontStyle = FontStyle.Bold
         };
         btnSt.normal.textColor = new Color(0.06f, 0.14f, 0.22f, 1f);
@@ -338,7 +371,7 @@ public class TeleportPillar25D : MonoBehaviour
 
         GUIStyle curBadgeSt = new GUIStyle(GUI.skin.label)
         {
-            fontSize = 11,
+            fontSize = btnW < 92f ? 10 : 11,
             fontStyle = FontStyle.Bold,
             alignment = TextAnchor.MiddleCenter
         };
@@ -349,13 +382,19 @@ public class TeleportPillar25D : MonoBehaviour
             WaypointEntry wp = list[i];
             bool isHere = wp.id == waypointId;
             bool isLocked = ZoneTransitionManager25D.IsContentGatedZone(wp.zone) && !GameSaveSystem25D.IsAllowContentsEnabled;
-            Rect r = new Rect(0f, i * (rowH + 6f), scrollInner.width, rowH);
+            int col = i % cols;
+            int row = i / cols;
+            Rect r = new Rect(col * (cardW + colGap), row * (rowH + rowGap), cardW, rowH);
             GUI.DrawTexture(r, isHere ? _rowCurrentTex : _rowTex);
 
-            GUI.Label(new Rect(r.x + 14f, r.y + 6f, r.width - 134f, 21f), isLocked ? $"🔒 {wp.label}" : wp.label, nameSt);
-            GUI.Label(new Rect(r.x + 14f, r.y + 27f, r.width - 134f, 18f), isLocked ? "Cần bật \"Allow Contents\" trong Cài đặt" : $"Khu vực: {wp.region}", regionSt);
+            float textPadL = 10f;
+            float textW = Mathf.Max(60f, r.width - btnW - 22f);
+            float titleY = rowH < 50f ? r.y + 4f : r.y + 6f;
+            float regY = rowH < 50f ? r.y + 24f : r.y + 27f;
+            GUI.Label(new Rect(r.x + textPadL, titleY, textW, 20f), isLocked ? $"🔒 {wp.label}" : wp.label, nameSt);
+            GUI.Label(new Rect(r.x + textPadL, regY, textW, 18f), isLocked ? "Cần bật \"Allow Contents\"" : wp.region, regionSt);
 
-            Rect btnR = new Rect(r.x + r.width - 116f, r.y + 10f, 102f, 32f);
+            Rect btnR = new Rect(r.x + r.width - btnW - 8f, r.y + (r.height - btnH) * 0.5f, btnW, btnH);
             if (isHere)
             {
                 GUI.Label(btnR, "● Đang ở đây", curBadgeSt);

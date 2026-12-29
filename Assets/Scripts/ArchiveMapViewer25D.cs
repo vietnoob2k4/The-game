@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 using UnityEngine.SceneManagement;
 
 /// <summary>
@@ -97,6 +98,10 @@ public class ArchiveMapViewer25D : MonoBehaviour
     private Vector2 _mouseDownPos;
     private Vector2 _lastMousePos;
     private float _dragDist;
+    private int _pinchId0 = -1;
+    private int _pinchId1 = -1;
+    private float _prevPinchDist;
+    private bool _isPinching;
 
     private MapEntityEntry _selectedEntity;
     private MapEntityEntry _hoveredEntity;
@@ -270,6 +275,8 @@ public class ArchiveMapViewer25D : MonoBehaviour
         }
 
         if (!targetGo.activeSelf) targetGo.SetActive(true);
+        FantasiaReserveVaultMap25D vaultMap = targetGo.GetComponent<FantasiaReserveVaultMap25D>();
+        if (vaultMap != null) vaultMap.EnsureExtraVaultNPCs();
         _targetRoot = targetGo.transform;
 
         _camRot = _savedCamRot;
@@ -303,6 +310,9 @@ public class ArchiveMapViewer25D : MonoBehaviour
         _isOpen = false;
         _dragging = false;
         _mouseDown = false;
+        _pinchId0 = _pinchId1 = -1;
+        _prevPinchDist = 0f;
+        _isPinching = false;
         _selectedEntity = null;
         _hoveredEntity = null;
         _drawerOpen = false;
@@ -520,6 +530,8 @@ public class ArchiveMapViewer25D : MonoBehaviour
         float targetAnim = (_drawerOpen && _selectedEntity != null) ? 1f : 0f;
         _drawerAnim = Mathf.MoveTowards(_drawerAnim, targetAnim, dt * 6.0f);
 
+        HandleTouchPinchZoom();
+
         Keyboard kb = Keyboard.current;
         if (kb == null) return;
 
@@ -538,6 +550,75 @@ public class ArchiveMapViewer25D : MonoBehaviour
         if (kb.equalsKey.wasPressedThisFrame || kb.numpadPlusKey.wasPressedThisFrame) ZoomBy(0.78f);
         if (kb.minusKey.wasPressedThisFrame || kb.numpadMinusKey.wasPressedThisFrame) ZoomBy(1.28f);
         if (kb.digit0Key.wasPressedThisFrame || kb.fKey.wasPressedThisFrame) ResetFitView();
+    }
+
+    private void HandleTouchPinchZoom()
+    {
+        Touchscreen ts = Touchscreen.current;
+        if (ts == null)
+        {
+            _pinchId0 = _pinchId1 = -1;
+            _prevPinchDist = 0f;
+            _isPinching = false;
+            return;
+        }
+
+        int id0 = -1, id1 = -1;
+        Vector2 p0 = Vector2.zero, p1 = Vector2.zero;
+        var touches = ts.touches;
+        float sw = Mathf.Max(1f, Screen.width);
+        float sh = Mathf.Max(1f, Screen.height);
+        float drawerCutX = (_drawerAnim > 0.05f && _selectedEntity != null) ? sw * 0.68f : sw;
+
+        for (int i = 0; i < touches.Count; i++)
+        {
+            TouchControl t = touches[i];
+            var phase = t.phase.ReadValue();
+            if (phase != UnityEngine.InputSystem.TouchPhase.Began &&
+                phase != UnityEngine.InputSystem.TouchPhase.Moved &&
+                phase != UnityEngine.InputSystem.TouchPhase.Stationary)
+                continue;
+
+            Vector2 sp = t.position.ReadValue();
+            if (sp.x > drawerCutX) continue;
+
+            int tid = t.touchId.ReadValue();
+            if (id0 < 0) { id0 = tid; p0 = sp; }
+            else { id1 = tid; p1 = sp; break; }
+        }
+
+        if (id0 >= 0 && id1 >= 0)
+        {
+            _isPinching = true;
+            _mouseDown = false;
+            _dragging = false;
+            float curDist = Vector2.Distance(p0, p1);
+            if (id0 == _pinchId0 && id1 == _pinchId1 && _prevPinchDist > 4f && curDist > 4f)
+            {
+                float oldOrtho = _orthoSize;
+                float newOrtho = Mathf.Clamp(oldOrtho * (_prevPinchDist / curDist), _minOrthoSize, _maxOrthoSize);
+                if (Mathf.Abs(newOrtho - oldOrtho) > 0.001f)
+                {
+                    Vector2 mid = (p0 + p1) * 0.5f;
+                    float aspect = sw / sh;
+                    float nx = (mid.x / sw - 0.5f) * 2f;
+                    float ny = (mid.y / sh - 0.5f) * 2f;
+                    Vector2 anchorBefore = _focusXY + new Vector2(nx * oldOrtho * aspect, ny * oldOrtho);
+                    _orthoSize = newOrtho;
+                    _focusXY = anchorBefore - new Vector2(nx * newOrtho * aspect, ny * newOrtho);
+                    ClampFocus();
+                }
+            }
+            _pinchId0 = id0;
+            _pinchId1 = id1;
+            _prevPinchDist = curDist;
+        }
+        else
+        {
+            _pinchId0 = _pinchId1 = -1;
+            _prevPinchDist = 0f;
+            _isPinching = false;
+        }
     }
 
     private void LateUpdate()
@@ -664,7 +745,7 @@ public class ArchiveMapViewer25D : MonoBehaviour
         DrawEntityOverlays(viewRect, vw, vh);
 
         // Handle zoom, pan & click-to-select (ignoring events inside the right drawer!)
-        if (!overDrawer)
+        if (!overDrawer && !_isPinching)
         {
             HandleViewportInput(viewRect, vw, vh);
         }
@@ -790,7 +871,7 @@ public class ArchiveMapViewer25D : MonoBehaviour
         // Scrollable Drawer Body
         Rect scrollView = new Rect(dr.x + pad, dr.y + 74f, dr.width - pad * 2f, dr.height - 86f);
         float cw = scrollView.width - 14f;
-        _drawerScroll = GUI.BeginScrollView(scrollView, _drawerScroll, new Rect(0f, 0f, cw, Mathf.Max(scrollView.height, _lastDrawerContentH)));
+        _drawerScroll = TouchScrollView25D.BeginScrollView(scrollView, _drawerScroll, new Rect(0f, 0f, cw, Mathf.Max(scrollView.height, _lastDrawerContentH)));
         float y = 0f;
 
         // Animated Sprite Showcase (Static, Move/Walk, Attack when available)

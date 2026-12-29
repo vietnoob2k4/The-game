@@ -1,0 +1,693 @@
+{
+  "npcs": [
+    {
+      "objectName": "Vault_236_PurpleLabCoatDoctor",
+      "displayName": "Nhà Khoa Học Áo Blouse",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_236_PurpleLabCoatDoctorSheet",
+      "gridX": 38.0,
+      "gridY": 50.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Nhà Khoa Học Áo Blouse: Tôi vừa hoàn thành mẫu phân tích năng lượng mới tại Điện Lưu Trữ.",
+        "Nhà Khoa Học Áo Blouse: Nhớ giữ khoảng cách an toàn khi máy đo đang chạy nhé!",
+        "Nhà Khoa Học Áo Blouse: Khi nào cần giám định cổ vật Fantasia, cứ gọi tôi."
+      ]
+    },
+    {
+      "objectName": "Vault_237_SilverDetective",
+      "displayName": "Thám Tử Bạch Ngân",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_237_SilverDetectiveSheet",
+      "gridX": 42.0,
+      "gridY": 56.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Thám Tử Bạch Ngân: Mọi manh mối đều được cất kỹ trong chiếc cặp này.",
+        "Thám Tử Bạch Ngân: Kính lúp không bao giờ nói dối, chỉ có kẻ gian mới giấu sự thật.",
+        "Thám Tử Bạch Ngân: Có vụ án bí ẩn nào trong thành phố không?"
+      ]
+    },
+    {
+      "objectName": "Vault_238_TealVREngineer",
+      "displayName": "Kỹ Sư Kính Thực Tế Ảo",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_238_TealVREngineerSheet",
+      "gridX": 51.0,
+      "gridY": 49.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Kỹ Sư Kính Thực Tế Ảo: Tấm ván lướt quang năng này chạy thử cực êm luôn!",
+        "Kỹ Sư Kính Thực Tế Ảo: Đeo kính VR lên là thấy cả bản đồ ma trận của Điện Lưu Trữ.",
+        "Kỹ Sư Kính Thực Tế Ảo: Đợi tôi nâng cấp firmware xong sẽ cho bạn mượn lướt thử."
+      ]
+    },
+    {
+      "objectName": "Vault_239_PinkBunnyKnight",
+      "displayName": "Kỵ Sĩ Khiên Hồng",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_239_PinkBunnyKnightSheet",
+      "gridX": 39.0,
+      "gridY": 42.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Kỵ Sĩ Khiên Hồng: Đôi khiên sao hồng này có thể đỡ cả mưa tên lẫn phép thuật!",
+        "Kỵ Sĩ Khiên Hồng: Đừng để vẻ ngoài dễ thương đánh lừa, hàng phòng ngự của tôi bất khả xâm phạm đấy.",
+        "Kỵ Sĩ Khiên Hồng: Sẵn sàng hộ vệ tiền tuyến bất cứ lúc nào!"
+      ]
+    },
+    {
+      "objectName": "Vault_240_PurpleGoldValkyrie",
+      "displayName": "Thiên Sứ Cơ Giáp Tím",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_240_PurpleGoldValkyrieSheet",
+      "gridX": 36.0,
+      "gridY": 44.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Thiên Sứ Cơ Giáp Tím: Đôi cánh lưỡi vàng đã nạp đầy năng lượng bay.",
+        "Thiên Sứ Cơ Giáp Tím: Từ trên cao nhìn xuống, Điện Lưu Trữ trông thật tráng lệ.",
+        "Thiên Sứ Cơ Giáp Tím: Chỉ cần một tín hiệu, tôi sẽ xuất kích ngay lập tức."
+      ]
+    },
+    {
+      "objectName": "Vault_241_MagentaCyberReaper",
+      "displayName": "Tử Thần Cơ Giáp Hồng",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_241_MagentaCyberReaperSheet",
+      "gridX": 56.0,
+      "gridY": 49.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Tử Thần Cơ Giáp Hồng: Lưỡi hái plasma hồng đã mài sắc, chỉ chờ lệnh xuất trận.",
+        "Tử Thần Cơ Giáp Hồng: Đôi cánh thép phía sau giúp tôi áp sát kẻ địch trong chớp mắt.",
+        "Tử Thần Cơ Giáp Hồng: Tại Điện Lưu Trữ này yên bình thật đấy, nhưng tôi vẫn luôn cảnh giác."
+      ]
+    },
+    {
+      "objectName": "Vault_242_SilverRoninKasa",
+      "displayName": "Lãng Khách Nón Trắng",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_242_SilverRoninKasaSheet",
+      "gridX": 56.0,
+      "gridY": 55.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Lãng Khách Nón Trắng: Gió thổi qua vành nón cói, thanh kiếm này vẫn ngủ yên trong vỏ.",
+        "Lãng Khách Nón Trắng: Tôi đã đi qua bao nhiêu vùng đất Fantasia trước khi dừng chân tại đây.",
+        "Lãng Khách Nón Trắng: Đường kiếm chân chính là đường kiếm không cần rút ra vô cớ."
+      ]
+    },
+    {
+      "objectName": "Vault_243_GoldenHaloPaladin",
+      "displayName": "Thánh Kỵ Sĩ Vòng Quang",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_243_GoldenHaloPaladinSheet",
+      "gridX": 56.0,
+      "gridY": 43.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Thánh Kỵ Sĩ Vòng Quang: Vòng hào quang này sẽ che chở cho những người bước vào Điện Lưu Trữ.",
+        "Thánh Kỵ Sĩ Vòng Quang: Cả sáu cánh quang năng đã đồng bộ cùng cây thương thánh.",
+        "Thánh Kỵ Sĩ Vòng Quang: Nếu bóng tối trỗi dậy, tôi sẽ là tia sáng đầu tiên nghênh chiến."
+      ]
+    },
+    {
+      "objectName": "Vault_244_WhiteTwinCannonMech",
+      "displayName": "Xạ Thủ Cơ Giáp Trắng",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_244_WhiteTwinCannonMechSheet",
+      "gridX": 30.0,
+      "gridY": 49.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Xạ Thủ Cơ Giáp Trắng: Pháo đôi và bệ phóng tên lửa đều đang ở trạng thái sẵn sàng 100%.",
+        "Xạ Thủ Cơ Giáp Trắng: Kính ngắm chiến thuật báo khu vực này hoàn toàn an toàn.",
+        "Xạ Thủ Cơ Giáp Trắng: Cần hỏa lực yểm trợ hạng nặng thì cứ gọi tôi nhé!"
+      ]
+    },
+    {
+      "objectName": "Vault_245_GreenRadioSpotter",
+      "displayName": "Trinh Sát Vô Tuyến",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_245_GreenRadioSpotterSheet",
+      "gridX": 50.0,
+      "gridY": 63.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Trinh Sát Vô Tuyến: Tín hiệu từ ăng-ten kép vẫn bắt sóng cực rõ toàn Điện Lưu Trữ.",
+        "Trinh Sát Vô Tuyến: Đợi chút, tôi đang ghi lại tọa độ cho đội trinh sát phía bắc.",
+        "Trinh Sát Vô Tuyến: Mọi động tĩnh quanh đây đều không qua nổi tai nghe của tôi đâu."
+      ]
+    },
+    {
+      "objectName": "Vault_246_PlaidCapDetective",
+      "displayName": "Thám Tử Áo Ca-rô",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_246_PlaidCapDetectiveSheet",
+      "gridX": 30.0,
+      "gridY": 44.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Thám Tử Áo Ca-rô: Ống nhòm đã khóa mục tiêu, còn dấu vết nào bị bỏ sót nữa không nhỉ?",
+        "Thám Tử Áo Ca-rô: Chiếc áo choàng ca-rô này hợp với mấy vụ điều tra bí mật lắm đấy.",
+        "Thám Tử Áo Ca-rô: Nếu thấy gì khả nghi trong kho nhân vật, báo ngay cho tôi nhé!"
+      ]
+    },
+    {
+      "objectName": "Vault_247_NavyHeadphoneHacker",
+      "displayName": "Tin Tặc Tai Nghe Trắng",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_247_NavyHeadphoneHackerSheet",
+      "gridX": 36.0,
+      "gridY": 35.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Tin Tặc Tai Nghe Trắng: Tôi đang nghe nhạc và rà soát tường lửa của Điện Lưu Trữ.",
+        "Tin Tặc Tai Nghe Trắng: Mọi thông tin bản đồ đều nằm gọn trong chiếc máy tính bảng này.",
+        "Tin Tặc Tai Nghe Trắng: Đừng làm ồn lúc tôi đang giải mã dữ liệu nhé."
+      ]
+    },
+    {
+      "objectName": "Vault_248_CrimsonSuitSniper",
+      "displayName": "Xạ Thủ Áo Vest",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_248_CrimsonSuitSniperSheet",
+      "gridX": 30.0,
+      "gridY": 39.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Xạ Thủ Áo Vest: Vest đen chỉnh tề, ống ngắm chuẩn xác — nguyên tắc làm việc của tôi.",
+        "Xạ Thủ Áo Vest: Chiếc hộp sau lưng chứa đầy phụ kiện bắn tỉa dự phòng.",
+        "Xạ Thủ Áo Vest: Nếu cần hộ tống VIP xuyên qua khu nguy hiểm, tôi nhận hợp đồng này."
+      ]
+    },
+    {
+      "objectName": "Vault_249_CrimsonFanDancer",
+      "displayName": "Vũ Cơ Quạt Đỏ",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_249_CrimsonFanDancerSheet",
+      "gridX": 62.0,
+      "gridY": 49.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Vũ Cơ Quạt Đỏ: Một nhịp quạt mở ra, gió xuân liền thổi khắp Điện Lưu Trữ!",
+        "Vũ Cơ Quạt Đỏ: Chiếc sườn xám đỏ đen này có hợp với không khí lễ hội không?",
+        "Vũ Cơ Quạt Đỏ: Khi nào rảnh, tôi sẽ biểu diễn một điệu múa quạt tặng bạn."
+      ]
+    },
+    {
+      "objectName": "Vault_250_BlondeShopperGirl",
+      "displayName": "Tiểu Thư Mua Sắm",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_250_BlondeShopperGirlSheet",
+      "gridX": 62.0,
+      "gridY": 43.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Tiểu Thư Mua Sắm: Ôi hôm nay khu phố hiện đại giảm giá khủng luôn, mua mỏi tay quá!",
+        "Tiểu Thư Mua Sắm: Đợi chút để tôi chụp ảnh check-in với đài phun nước đã nào.",
+        "Tiểu Thư Mua Sắm: Nếu bạn muốn gợi ý chỗ mua đồ đẹp, hỏi tôi là chuẩn nhất!"
+      ]
+    },
+    {
+      "objectName": "Vault_251_OliveRoboDogScout",
+      "displayName": "Trinh Sát Chó Máy",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_251_OliveRoboDogScoutSheet",
+      "gridX": 54.0,
+      "gridY": 67.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Trinh Sát Chó Máy: Bé cún cơ khí của tôi đánh hơi được mọi bẫy ngầm trong phạm vi 50 mét.",
+        "Trinh Sát Chó Máy: Ngoan nào, đừng chạy xa quá khỏi sảnh Điện Lưu Trữ nhé!",
+        "Trinh Sát Chó Máy: Cả đội hai người — à không, một người một cún — luôn sẵn sàng."
+      ]
+    },
+    {
+      "objectName": "Vault_252_PinkCatEarGunner",
+      "displayName": "Xạ Thủ Tai Mèo Hồng",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_252_PinkCatEarGunnerSheet",
+      "gridX": 27.0,
+      "gridY": 63.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Xạ Thủ Tai Mèo Hồng: Tai nghe mèo giúp tôi bắt trọn âm thanh từ xa luôn đấy!",
+        "Xạ Thủ Tai Mèo Hồng: Toàn bộ trang bị màu hồng này vừa đẹp lại vừa cực bền.",
+        "Xạ Thủ Tai Mèo Hồng: Muốn thử tốc độ thay đạn của tôi không?"
+      ]
+    },
+    {
+      "objectName": "Vault_253_WhiteShakoGuard",
+      "displayName": "Cận Vệ Mũ Lông Trắng",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_253_WhiteShakoGuardSheet",
+      "gridX": 61.0,
+      "gridY": 64.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Cận Vệ Mũ Lông Trắng: Chiếc mũ lông trắng này là biểu tượng của đội cận vệ mùa đông.",
+        "Cận Vệ Mũ Lông Trắng: Dù trời lạnh hay tuyết rơi, tôi vẫn đứng vững nơi chốt gác.",
+        "Cận Vệ Mũ Lông Trắng: Chào mừng bạn ghé thăm Điện Lưu Trữ!"
+      ]
+    },
+    {
+      "objectName": "Vault_254_GothicRoseAssassin",
+      "displayName": "Sát Thủ Hoa Hồng Đen",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_254_GothicRoseAssassinSheet",
+      "gridX": 66.0,
+      "gridY": 49.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Sát Thủ Hoa Hồng Đen: Hoa hồng đỏ trên mái tóc đen... đẹp nhưng đầy gai đấy.",
+        "Sát Thủ Hoa Hồng Đen: Bóng đêm là đồng minh trung thành nhất của tôi.",
+        "Sát Thủ Hoa Hồng Đen: Lưỡi lê đã tra sẵn, không kẻ địch nào kịp trở tay."
+      ]
+    },
+    {
+      "objectName": "Vault_255_EyepatchBlondeCommando",
+      "displayName": "Chỉ Huy Bịt Mắt",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_255_EyepatchBlondeCommandoSheet",
+      "gridX": 62.0,
+      "gridY": 37.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Chỉ Huy Bịt Mắt: Mất một bên mắt nhưng tầm nhìn chiến thuật của tôi chưa bao giờ giảm.",
+        "Chỉ Huy Bịt Mắt: Băng đạn trống này đủ để quét sạch một đại đội quái vật.",
+        "Chỉ Huy Bịt Mắt: Giữ vững đội hình và đừng để lộ sơ hở phía sau."
+      ]
+    },
+    {
+      "objectName": "Vault_256_SilverBackpackCadet",
+      "displayName": "Học Viên Ba Lô Cam",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_256_SilverBackpackCadetSheet",
+      "gridX": 36.0,
+      "gridY": 71.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Học Viên Ba Lô Cam: Chiếc cặp cam đựng đầy đạn dự phòng và... ít kẹo nữa!",
+        "Học Viên Ba Lô Cam: Đừng xem thường tân binh nhé, phát bắn nào của em cũng trúng tâm đấy.",
+        "Học Viên Ba Lô Cam: Em đang chờ lịch tập bắn tiếp theo ở Điện Lưu Trữ."
+      ]
+    },
+    {
+      "objectName": "Vault_257_SilverLabLauncher",
+      "displayName": "Nhà Khoa Học Pháo Năng Lượng",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_257_SilverLabLauncherSheet",
+      "gridX": 66.0,
+      "gridY": 43.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Nhà Khoa Học Pháo Năng Lượng: Khẩu pháo sau lưng là thành quả nghiên cứu cả năm của tôi.",
+        "Nhà Khoa Học Pháo Năng Lượng: Sức công phá hơi lớn, nhớ tránh xa vùng thử nghiệm nhé!",
+        "Nhà Khoa Học Pháo Năng Lượng: Kẹp tóc chữ X đỏ là dấu ấn riêng của phòng thí nghiệm."
+      ]
+    },
+    {
+      "objectName": "Vault_258_CyanCaptainGunner",
+      "displayName": "Thuyền Trưởng Tóc Xanh",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_258_CyanCaptainGunnerSheet",
+      "gridX": 21.0,
+      "gridY": 47.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Thuyền Trưởng Tóc Xanh: Hạm đội đã sẵn sàng nhổ neo bất cứ lúc nào bạn ra lệnh!",
+        "Thuyền Trưởng Tóc Xanh: Chiếc mũ sĩ quan này phải giữ luôn trắng tinh mới đúng chuẩn.",
+        "Thuyền Trưởng Tóc Xanh: Báo cáo: Điện Lưu Trữ hoàn toàn bình yên!"
+      ]
+    },
+    {
+      "objectName": "Vault_259_DarkLabCoatAgent",
+      "displayName": "Đặc Vụ Áo Blouse Đen",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_259_DarkLabCoatAgentSheet",
+      "gridX": 35.0,
+      "gridY": 28.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Đặc Vụ Áo Blouse Đen: Nửa là nhà nghiên cứu, nửa là đặc vụ thực địa.",
+        "Đặc Vụ Áo Blouse Đen: Tôi luôn mang theo khẩu súng trường để bảo vệ mẫu dữ liệu mật.",
+        "Đặc Vụ Áo Blouse Đen: Mọi bí mật của Fantasia đều đáng để tìm hiểu."
+      ]
+    },
+    {
+      "objectName": "Vault_260_PinkTwinTailBazooka",
+      "displayName": "Xạ Thủ Pháo Hồng",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_260_PinkTwinTailBazookaSheet",
+      "gridX": 26.0,
+      "gridY": 67.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Xạ Thủ Pháo Hồng: Tóc hồng buộc nơ, vai vác ống phóng hạng nặng — quá ngầu đúng không?",
+        "Xạ Thủ Pháo Hồng: Chỉ cần một phát là dọn sạch cả đám quái trước mặt.",
+        "Xạ Thủ Pháo Hồng: Khi nào cần phá tường đá cứ gọi tôi nhé!"
+      ]
+    },
+    {
+      "objectName": "Vault_261_WhiteVeilViolinist",
+      "displayName": "Nghệ Sĩ Vĩ Cầm Trắng",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_261_WhiteVeilViolinistSheet",
+      "gridX": 60.0,
+      "gridY": 70.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Nghệ Sĩ Vĩ Cầm Trắng: Lắng nghe một bản vĩ cầm nhẹ nhàng giữa Điện Lưu Trữ nhé...",
+        "Nghệ Sĩ Vĩ Cầm Trắng: Tấm mạng che hoa trắng giúp âm thanh vang vọng dịu êm hơn.",
+        "Nghệ Sĩ Vĩ Cầm Trắng: Hộp đàn sau lưng còn ẩn giấu vài bất ngờ nho nhỏ đấy."
+      ]
+    },
+    {
+      "objectName": "Vault_262_CrimsonJacketCourier",
+      "displayName": "Đặc Phái Viên Áo Đỏ",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_262_CrimsonJacketCourierSheet",
+      "gridX": 28.0,
+      "gridY": 70.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Đặc Phái Viên Áo Đỏ: Ngáp... giao xong kiện hàng này là tôi đi ngủ bù liền.",
+        "Đặc Phái Viên Áo Đỏ: Bịt mắt ngủ đeo sẵn trên trán, nghỉ được lúc nào hay lúc ấy.",
+        "Đặc Phái Viên Áo Đỏ: Áo khoác lông đỏ này ấm lắm, ngủ gật cũng không sợ lạnh."
+      ]
+    },
+    {
+      "objectName": "Vault_263_BlackCapOfficer",
+      "displayName": "Sĩ Quan Mũ Đen",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_263_BlackCapOfficerSheet",
+      "gridX": 40.0,
+      "gridY": 76.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Sĩ Quan Mũ Đen: Đứng nghiêm! Khu vực tuần tra phía này đã được kiểm soát chặt chẽ.",
+        "Sĩ Quan Mũ Đen: Kỷ luật thép là thứ giữ cho đội hình luôn vững vàng.",
+        "Sĩ Quan Mũ Đen: Nếu cần người hỗ trợ canh gác, tôi luôn sẵn sàng."
+      ]
+    },
+    {
+      "objectName": "Vault_264_SilverLeatherAgent",
+      "displayName": "Mật Vụ Áo Da Đen",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_264_SilverLeatherAgentSheet",
+      "gridX": 48.0,
+      "gridY": 76.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Mật Vụ Áo Da Đen: Áo da đen và băng tay đỏ — nhận diện mật vụ không thể nhầm lẫn.",
+        "Mật Vụ Áo Da Đen: Nhiệm vụ tối mật không cho phép bất kỳ sai sót nào.",
+        "Mật Vụ Áo Da Đen: Tôi chỉ nói chuyện ngắn gọn thôi, vào thẳng vấn đề đi."
+      ]
+    },
+    {
+      "objectName": "Vault_265_GoldBeretRifle",
+      "displayName": "Nữ Xạ Thủ Mũ Nồi Vàng",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_265_GoldBeretRifleSheet",
+      "gridX": 68.0,
+      "gridY": 61.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Nữ Xạ Thủ Mũ Nồi Vàng: Đồng phục vàng đen này nổi bật giữa Điện Lưu Trữ quá nhỉ!",
+        "Nữ Xạ Thủ Mũ Nồi Vàng: Băng đạn đầy rồi, sẵn sàng hỗ trợ hỏa lực mọi lúc.",
+        "Nữ Xạ Thủ Mũ Nồi Vàng: Chào bạn! Cần tôi đi tuần cùng không?"
+      ]
+    },
+    {
+      "objectName": "Vault_266_OrangeCapRailDrone",
+      "displayName": "Kỹ Sư Pháo Quang & Drone",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_266_OrangeCapRailDroneSheet",
+      "gridX": 20.0,
+      "gridY": 67.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Kỹ Sư Pháo Quang & Drone: Drone nhỏ của tôi vừa bay một vòng kiểm tra hết cả đại sảnh!",
+        "Kỹ Sư Pháo Quang & Drone: Khẩu pháo này vừa nặng vừa mạnh, thử một phát là mê luôn.",
+        "Kỹ Sư Pháo Quang & Drone: Mũ có sừng nhìn chất lắm đúng không?"
+      ]
+    },
+    {
+      "objectName": "Vault_267_SilverRedCapeGunner",
+      "displayName": "Chiến Binh Áo Choàng Đỏ",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_267_SilverRedCapeGunnerSheet",
+      "gridX": 68.0,
+      "gridY": 31.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Chiến Binh Áo Choàng Đỏ: Huy hiệu cánh bướm trên áo choàng đỏ là niềm tự hào của đội.",
+        "Chiến Binh Áo Choàng Đỏ: Không kẻ thù nào qua khỏi tầm ngắm của khẩu súng trường này.",
+        "Chiến Binh Áo Choàng Đỏ: Trật tự tại Điện Lưu Trữ đang được giữ vững."
+      ]
+    },
+    {
+      "objectName": "Vault_268_BrownBeretSoldier",
+      "displayName": "Nữ Binh Mũ Nồi Đỏ",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_268_BrownBeretSoldierSheet",
+      "gridX": 24.0,
+      "gridY": 75.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Nữ Binh Mũ Nồi Đỏ: Báo cáo! Quân phục chỉnh tề, vũ khí đã kiểm tra kỹ lưỡng.",
+        "Nữ Binh Mũ Nồi Đỏ: Ngôi sao đỏ trên mũ nồi nhắc tôi luôn trung thành với nhiệm vụ.",
+        "Nữ Binh Mũ Nồi Đỏ: Khi nào có lệnh điều động, chỉ cần gọi tên tôi."
+      ]
+    },
+    {
+      "objectName": "Vault_269_AzureAdmiralSword",
+      "displayName": "Đô Đốc Tóc Xanh Lam",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_269_AzureAdmiralSwordSheet",
+      "gridX": 64.0,
+      "gridY": 75.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Đô Đốc Tóc Xanh Lam: Biển lớn hay đại sảnh đá hoa cương — tôi đều giữ phong thái chỉ huy.",
+        "Đô Đốc Tóc Xanh Lam: Thanh kiếm lễ phục này sắc bén hơn vẻ ngoài của nó nhiều đấy.",
+        "Đô Đốc Tóc Xanh Lam: Điện Lưu Trữ quả là nơi hội tụ những tinh anh hiếm có."
+      ]
+    },
+    {
+      "objectName": "Vault_270_BlondeTwinTailRailgun",
+      "displayName": "Nữ Pháo Thủ Giáp Xanh Vàng",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_270_BlondeTwinTailRailgunSheet",
+      "gridX": 25.0,
+      "gridY": 22.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Nữ Pháo Thủ Giáp Xanh Vàng: Khẩu pháo hai nòng vàng xanh này bắn tia xung cực đã!",
+        "Nữ Pháo Thủ Giáp Xanh Vàng: Hôm nay tinh thần tôi tràn đầy năng lượng luôn!",
+        "Nữ Pháo Thủ Giáp Xanh Vàng: Đi săn Boss ở đâu nhớ rủ tôi nhé!"
+      ]
+    },
+    {
+      "objectName": "Vault_271_MintCatWinterGunner",
+      "displayName": "Xạ Thủ Áo Lông Mèo Xanh",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_271_MintCatWinterGunnerSheet",
+      "gridX": 24.0,
+      "gridY": 79.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Xạ Thủ Áo Lông Mèo Xanh: Áo lông trắng ấm cực kỳ, mặc giữa trời tuyết cũng không thấy lạnh!",
+        "Xạ Thủ Áo Lông Mèo Xanh: Mũ tai mèo xanh bạc hà nhìn đáng yêu chứ?",
+        "Xạ Thủ Áo Lông Mèo Xanh: Cẩn thận nhé, khẩu súng này cũng được tôi sơn đồng bộ luôn đó."
+      ]
+    },
+    {
+      "objectName": "Vault_272_PolarBearHoodieGirl",
+      "displayName": "Cô Bé Áo Gấu Bắc Cực",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_272_PolarBearHoodieGirlSheet",
+      "gridX": 64.0,
+      "gridY": 79.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Cô Bé Áo Gấu Bắc Cực: Chiếc mũ gấu trắng này êm lắm, ôm một cái là buồn ngủ liền!",
+        "Cô Bé Áo Gấu Bắc Cực: Tay áo dài có hình chân gấu dễ thương ghê luôn.",
+        "Cô Bé Áo Gấu Bắc Cực: Gầm gừ... đùa thôi, tôi thân thiện lắm đó!"
+      ]
+    },
+    {
+      "objectName": "Vault_273_SilverWingedGunner",
+      "displayName": "Chiến Cơ Cánh Đen Bạc",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_273_SilverWingedGunnerSheet",
+      "gridX": 9.0,
+      "gridY": 42.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Chiến Cơ Cánh Đen Bạc: Bộ đẩy phản lực trên cánh đã khởi động ổn định.",
+        "Chiến Cơ Cánh Đen Bạc: Mục tiêu trên trời hay dưới đất đều không thoát khỏi họng súng này.",
+        "Chiến Cơ Cánh Đen Bạc: Tôi đang giữ chế độ chờ tại Điện Lưu Trữ."
+      ]
+    },
+    {
+      "objectName": "Vault_274_PrisonerPinkHair",
+      "displayName": "Tù Nhân Số 13-0701",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_274_PrisonerPinkHairSheet",
+      "gridX": 9.0,
+      "gridY": 58.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Tù Nhân Số 13-0701: Này, thấy tấm bảng số của tôi không? Nặng muốn gãy tay luôn đấy!",
+        "Tù Nhân Số 13-0701: Tôi chỉ lỡ quậy nhẹ ở khu cũ thôi mà lại bị còng vào đây.",
+        "Tù Nhân Số 13-0701: Có chìa khóa mở còng thì cho tôi mượn với nhé, hì hì!"
+      ]
+    },
+    {
+      "objectName": "Vault_275_CyberRabbitMask",
+      "displayName": "Xạ Thủ Mặt Nạ Thỏ Cơ Khí",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_275_CyberRabbitMaskSheet",
+      "gridX": 79.0,
+      "gridY": 42.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Xạ Thủ Mặt Nạ Thỏ Cơ Khí: Chiếc áo khoác ánh tím này phát sáng cực đẹp trong đêm đấy.",
+        "Xạ Thủ Mặt Nạ Thỏ Cơ Khí: Mặt nạ lọc khí giúp tôi giữ bình tĩnh ngay cả giữa khói đạn.",
+        "Xạ Thủ Mặt Nạ Thỏ Cơ Khí: Nghe nhịp bass từ đôi tai loa này không? Quẩy nào!"
+      ]
+    },
+    {
+      "objectName": "Vault_276_GreenHighlightPrisoner",
+      "displayName": "Phạm Nhân Dây Xích Xanh",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_276_GreenHighlightPrisonerSheet",
+      "gridX": 79.0,
+      "gridY": 58.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Phạm Nhân Dây Xích Xanh: Dây xích này trông chắc vậy thôi chứ tôi quen rồi.",
+        "Phạm Nhân Dây Xích Xanh: Đừng lo, tôi không làm hại ai ở Điện Lưu Trữ đâu.",
+        "Phạm Nhân Dây Xích Xanh: Bao giờ được thả tự do, tôi sẽ mời bạn một ly nước mát."
+      ]
+    },
+    {
+      "objectName": "Vault_277_PinkBlueStreetIdol",
+      "displayName": "Cô Nàng Áo Khoác Pastel",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_277_PinkBlueStreetIdolSheet",
+      "gridX": 8.0,
+      "gridY": 50.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Cô Nàng Áo Khoác Pastel: Yahoo! Hôm nay trời đẹp quá, đi dạo Điện Lưu Trữ thôi nào!",
+        "Cô Nàng Áo Khoác Pastel: Chiếc áo khoác hồng xanh này là mẫu giới hạn mới ra đấy!",
+        "Cô Nàng Áo Khoác Pastel: Cười lên một cái nào, năng lượng tích cực sẽ lan tỏa ngay!"
+      ]
+    },
+    {
+      "objectName": "Vault_278_SmallHornPinkPhone",
+      "displayName": "Tiểu Ác Ma Điện Thoại",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_278_SmallHornPinkPhoneSheet",
+      "gridX": 80.0,
+      "gridY": 50.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Tiểu Ác Ma Điện Thoại: Đợi chút xíu nhé, tôi đang nhắn tin báo tình hình cho cả nhóm!",
+        "Tiểu Ác Ma Điện Thoại: Cặp sừng nhỏ này làm tôi trông tinh nghịch hơn đúng không?",
+        "Tiểu Ác Ma Điện Thoại: Chụp chung một tấm selfie tại sảnh đá hoa cương nào!"
+      ]
+    },
+    {
+      "objectName": "Vault_279_BlondeMaidMop",
+      "displayName": "Hầu Gái Cây Lau Nhà",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_279_BlondeMaidMopSheet",
+      "gridX": 16.0,
+      "gridY": 74.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Hầu Gái Cây Lau Nhà: Sàn đá Điện Lưu Trữ bóng loáng thế này đều nhờ công tôi lau mỗi ngày đấy!",
+        "Hầu Gái Cây Lau Nhà: Bạn đi nhẹ chân kẻo trơn ngã nhé, tôi vừa lau xong góc này!",
+        "Hầu Gái Cây Lau Nhà: Cần dọn dẹp phòng ốc hay nấu trà thì cứ gọi em!"
+      ]
+    },
+    {
+      "objectName": "Vault_280_CrimsonDragonMecha",
+      "displayName": "Long Cơ Giáp Đỏ Đen",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_280_CrimsonDragonMechaSheet",
+      "gridX": 72.0,
+      "gridY": 74.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Long Cơ Giáp Đỏ Đen: Đôi cánh khiên gai và chiếc đuôi thép này chưa từng bị xuyên thủng.",
+        "Long Cơ Giáp Đen: Ngọn lửa trong bộ giáp rồng luôn sẵn sàng thiêu rụi kẻ thù.",
+        "Long Cơ Giáp Đen: Đứng sau lưng tôi, không đòn tấn công nào chạm được tới bạn đâu."
+      ]
+    },
+    {
+      "objectName": "Vault_281_MintBunnyBlackSuit",
+      "displayName": "Nàng Thỏ Tóc Bạc Hà",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_281_MintBunnyBlackSuitSheet",
+      "gridX": 77.0,
+      "gridY": 68.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Nàng Thỏ Tóc Bạc Hà: Chào bạn! Chúc một ngày may mắn ở Điện Lưu Trữ nhé!",
+        "Nàng Thỏ Tóc Bạc Hà: Sợi tóc hình trái tim trên đầu tôi luôn dựng lên mỗi khi vui đấy.",
+        "Nàng Thỏ Tóc Bạc Hà: Có muốn thưởng thức một tách trà bạc hà mát lạnh không?"
+      ]
+    },
+    {
+      "objectName": "Vault_282_PinkBunnyTwinTail",
+      "displayName": "Nàng Thỏ Cà Rốt Hồng",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_282_PinkBunnyTwinTailSheet",
+      "gridX": 78.0,
+      "gridY": 33.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Nàng Thỏ Cà Rốt Hồng: Nhìn mấy chiếc kẹp tóc cà rốt của tôi có đáng yêu không nè?",
+        "Nàng Thỏ Cà Rốt Hồng: Nhảy chân sáo khắp Điện Lưu Trữ làm tôi chẳng thấy mệt chút nào!",
+        "Nàng Thỏ Cà Rốt Hồng: Nếu tìm được cà rốt tươi ở Vườn Cây, cho tôi xin một củ nha!"
+      ]
+    },
+    {
+      "objectName": "Vault_283_BlondeElfCheerleader",
+      "displayName": "Cổ Động Viên Tiên Tóc Vàng",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_283_BlondeElfCheerleaderSheet",
+      "gridX": 9.0,
+      "gridY": 34.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Cổ Động Viên Tiên Tóc Vàng: Cố lên! Cố lên! Hôm nay bạn nhất định sẽ chiến thắng!",
+        "Cổ Động Viên Tiên Tóc Vàng: Tôi luôn đứng đây cổ vũ nhiệt tình cho mọi chuyến phiêu lưu của bạn.",
+        "Cổ Động Viên Tiên Tóc Vàng: Đôi tai tiên này giúp tôi nghe thấy tiếng reo hò từ rất xa luôn."
+      ]
+    },
+    {
+      "objectName": "Vault_284_SplitHairStrapDancer",
+      "displayName": "Chiến Binh Tóc Hai Màu",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_284_SplitHairStrapDancerSheet",
+      "gridX": 80.0,
+      "gridY": 66.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Chiến Binh Tóc Hai Màu: Nửa trắng, nửa đen — tựa như hai mặt ánh sáng và bóng tối.",
+        "Chiến Binh Tóc Hai Màu: Tôi không cần giáp nặng, chỉ cần sự nhanh nhẹn tuyệt đối thôi.",
+        "Chiến Binh Tóc Hai Màu: Điện Lưu Trữ càng ngày càng đông vui rồi nhỉ."
+      ]
+    },
+    {
+      "objectName": "Vault_285_CrimsonVestSniper",
+      "displayName": "Xạ Thủ Gi-lê Đỏ",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_285_CrimsonVestSniperSheet",
+      "gridX": 16.0,
+      "gridY": 78.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Xạ Thủ Gi-lê Đỏ: Áo gi-lê đỏ rượu vang và khẩu bắn tỉa đồng bộ — chuẩn gu của tôi.",
+        "Xạ Thủ Gi-lê Đỏ: Một phát bắn chính xác còn giá trị hơn cả trăm viên đạn vung vãi.",
+        "Xạ Thủ Gi-lê Đỏ: Khi nào cần yểm trợ từ xa, cứ đánh dấu mục tiêu cho tôi."
+      ]
+    },
+    {
+      "objectName": "Vault_286_BlackCatLatexAgent",
+      "displayName": "Miêu Nữ Áo Da Đen",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_286_BlackCatLatexAgentSheet",
+      "gridX": 72.0,
+      "gridY": 78.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Miêu Nữ Áo Da Đen: Meow~ bước chân nhẹ như mèo thì không ai nghe thấy đâu.",
+        "Miêu Nữ Áo Da Đen: Dù có sợi xích nhỏ ở cổ chân, tôi vẫn di chuyển cực kỳ linh hoạt.",
+        "Miêu Nữ Áo Da Đen: Đêm xuống là lúc hoạt động sôi nổi nhất của tôi đấy!"
+      ]
+    },
+    {
+      "objectName": "Vault_287_PurpleTopHatPhantom",
+      "displayName": "Quý Cô Mũ Ảo Thuật Tím",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_287_PurpleTopHatPhantomSheet",
+      "gridX": 77.0,
+      "gridY": 73.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Quý Cô Mũ Ảo Thuật Tím: Chào quý khách, có muốn xem một màn ảo thuật cùng khẩu súng này không?",
+        "Quý Cô Mũ Ảo Thuật Tím: Chiếc mặt nạ giúp tôi giữ trọn vẻ bí ẩn giữa buổi dạ tiệc.",
+        "Quý Cô Mũ Ảo Thuật Tím: Lông vũ tím trên mũ vừa khẽ rung — hẳn sắp có chuyện thú vị!"
+      ]
+    },
+    {
+      "objectName": "Vault_288_WhiteTwinTailShields",
+      "displayName": "Thiên Thần Cơ Giáp Trắng",
+      "resourcePath": "FantasiaReserveVault/Residents/Vault_288_WhiteTwinTailShieldsSheet",
+      "gridX": 13.0,
+      "gridY": 76.0,
+      "scale": 0.42,
+      "dialogueLines": [
+        "Thiên Thần Cơ Giáp Trắng: Cặp khiên cơ giáp đôi tự động triển khai khi phát hiện nguy hiểm.",
+        "Thiên Thần Cơ Giáp Trắng: Lõi năng lượng đang ở mức ổn định, sẵn sàng bảo vệ đại sảnh.",
+        "Thiên Thần Cơ Giáp Trắng: Xin chào... tôi sẽ luôn canh gác lặng lẽ tại đây."
+      ]
+    }
+  ]
+}

@@ -42,6 +42,26 @@ public class FantasiaReserveVaultMap25D : MonoBehaviour, IWalkableMap25D
     [SerializeField] private Vector2 spawnGrid = new Vector2(44f, 64.0f);
 
     private const string GeneratedContainerName = "GeneratedReserveVault";
+    private const string ExtraManifestResourcePath = "FantasiaReserveVault/extra_vault_manifest";
+    private bool _extraNpcsSpawned;
+
+    [System.Serializable]
+    private class ExtraVaultNpcEntry
+    {
+        public string objectName;
+        public string displayName;
+        public string resourcePath;
+        public float gridX;
+        public float gridY;
+        public float scale = 0.42f;
+        public string[] dialogueLines;
+    }
+
+    [System.Serializable]
+    private class ExtraVaultNpcManifest
+    {
+        public ExtraVaultNpcEntry[] npcs;
+    }
 
     public int MapWidth => mapWidth;
     public int MapHeight => mapHeight;
@@ -59,6 +79,100 @@ public class FantasiaReserveVaultMap25D : MonoBehaviour, IWalkableMap25D
     private void Awake()
     {
         EnsureGenerated();
+        EnsureExtraVaultNPCs();
+    }
+
+    public void EnsureExtraVaultNPCs()
+    {
+        if (_extraNpcsSpawned) return;
+        _extraNpcsSpawned = true;
+
+        TextAsset manifestAsset = Resources.Load<TextAsset>(ExtraManifestResourcePath);
+        if (manifestAsset == null || string.IsNullOrEmpty(manifestAsset.text)) return;
+
+        ExtraVaultNpcManifest manifest = JsonUtility.FromJson<ExtraVaultNpcManifest>(manifestAsset.text);
+        if (manifest == null || manifest.npcs == null || manifest.npcs.Length == 0) return;
+
+        PlayerInventoryStatus25D inv = FindAnyObjectByType<PlayerInventoryStatus25D>(FindObjectsInactive.Include);
+        GameHUD25D hud = FindAnyObjectByType<GameHUD25D>(FindObjectsInactive.Include);
+        Transform playerTf = null;
+        PlayerController25D pc = FindAnyObjectByType<PlayerController25D>(FindObjectsInactive.Include);
+        if (pc != null) playerTf = pc.transform;
+
+        Material mat = spriteMaterial;
+        if (mat == null)
+        {
+            SpriteRenderer sampleSr = GetComponentInChildren<SpriteRenderer>(true);
+            if (sampleSr != null) mat = sampleSr.sharedMaterial;
+        }
+
+        const int cols = 8;
+        const int rows = 4;
+        const float ppu = 120f;
+        const float bottomPadPx = 6f;
+
+        for (int i = 0; i < manifest.npcs.Length; i++)
+        {
+            ExtraVaultNpcEntry e = manifest.npcs[i];
+            if (e == null || string.IsNullOrEmpty(e.objectName) || string.IsNullOrEmpty(e.resourcePath))
+                continue;
+            if (transform.Find(e.objectName) != null)
+                continue;
+
+            Texture2D tex = Resources.Load<Texture2D>(e.resourcePath);
+            if (tex == null)
+            {
+                Debug.LogWarning($"[FantasiaReserveVaultMap25D] Missing texture at Resources/{e.resourcePath}");
+                continue;
+            }
+
+            int cw = tex.width / cols;
+            int ch = tex.height / rows;
+            Vector2 pivot = new Vector2(0.5f, bottomPadPx / ch);
+
+            // Raw sheet row order (top-to-bottom): 0=SE, 1=SW, 2=NE, 3=NW.
+            // Unity Texture2D rect origin is bottom-left.
+            Sprite[] walkSE = new Sprite[cols];
+            Sprite[] walkSW = new Sprite[cols];
+            Sprite[] walkNE = new Sprite[cols];
+            Sprite[] walkNW = new Sprite[cols];
+            for (int c = 0; c < cols; c++)
+            {
+                walkSE[c] = Sprite.Create(tex, new Rect(c * cw, ch * 3, cw, ch), pivot, ppu);
+                walkSW[c] = Sprite.Create(tex, new Rect(c * cw, ch * 2, cw, ch), pivot, ppu);
+                walkNE[c] = Sprite.Create(tex, new Rect(c * cw, ch * 1, cw, ch), pivot, ppu);
+                walkNW[c] = Sprite.Create(tex, new Rect(c * cw, 0, cw, ch), pivot, ppu);
+            }
+            Sprite sSE = walkSE[0];
+            Sprite sSW = walkSW[0];
+            Sprite sNE = walkNE[0];
+            Sprite sNW = walkNW[0];
+
+            GameObject go = new GameObject(e.objectName);
+            go.transform.SetParent(transform, false);
+            Vector2 localPos = GridToLocal(e.gridX, e.gridY);
+            go.transform.localPosition = new Vector3(localPos.x, localPos.y, 0f);
+            float sc = e.scale > 0.05f ? e.scale : 0.42f;
+            go.transform.localScale = new Vector3(sc, sc, 1f);
+
+            SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sSE;
+            if (mat != null) sr.sharedMaterial = mat;
+            sr.sortingOrder = -Mathf.RoundToInt(localPos.y * sortScale);
+
+            NeighborNPC25D npc = go.AddComponent<NeighborNPC25D>();
+            string[] lines = (e.dialogueLines != null && e.dialogueLines.Length > 0)
+                ? e.dialogueLines
+                : new[] { $"{e.displayName}: Xin chào! Tôi đang nghỉ ngơi tại Điện Lưu Trữ." };
+            npc.ConfigureTalkNpc(
+                sr, playerTf, inv, hud,
+                e.displayName,
+                sSE, sSW, sNE, sNW,
+                lines,
+                NeighborNPC25D.DefaultFacing.SE,
+                0.95f);
+            npc.SetArchiveWalkFrames(walkSE, walkSW, walkNE, walkNW);
+        }
     }
 
     public Vector2 GridToLocal(float gx, float gy)

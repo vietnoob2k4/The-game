@@ -16,7 +16,7 @@ using UnityEngine;
 [InitializeOnLoad]
 public static class SetupGameIcon
 {
-    private const string MarkerPath = "Library/SetupGameIcon_Concept4_v1.done";
+    private const string MarkerPath = "Library/SetupGameIcon_Concept4_v2.done";
     private const string MainIconPath = "Assets/Sprites/UI/AppIcon_Fantasia.png";
     private const string AdaptiveBgPath = "Assets/Sprites/UI/AppIcon_Fantasia_BG.png";
     private const string AdaptiveFgPath = "Assets/Sprites/UI/AppIcon_Fantasia_FG.png";
@@ -102,11 +102,27 @@ public static class SetupGameIcon
 
         bool changed = false;
         if (importer.textureType != TextureImporterType.Default) { importer.textureType = TextureImporterType.Default; changed = true; }
+        // CRITICAL for Unity 6000.7 headless/CI icon export (IconUtility.ExportTextureToImageFile requires CPU-readable uncompressed pixels!)
+        if (!importer.isReadable) { importer.isReadable = true; changed = true; }
         if (importer.mipmapEnabled) { importer.mipmapEnabled = false; changed = true; }
         if (importer.npotScale != TextureImporterNPOTScale.None) { importer.npotScale = TextureImporterNPOTScale.None; changed = true; }
-        if (importer.maxTextureSize < 1024) { importer.maxTextureSize = 1024; changed = true; }
+        if (importer.maxTextureSize < 2048) { importer.maxTextureSize = 2048; changed = true; }
         if (importer.alphaIsTransparency != hasAlpha) { importer.alphaIsTransparency = hasAlpha; changed = true; }
         if (importer.textureCompression != TextureImporterCompression.Uncompressed) { importer.textureCompression = TextureImporterCompression.Uncompressed; changed = true; }
+
+        // Ensure Android & Standalone overrides don't re-enable compression (keeps CPU export readable)
+        string[] platforms = { "DefaultTexturePlatform", "Standalone", "Android", "iPhone" };
+        for (int i = 0; i < platforms.Length; i++)
+        {
+            TextureImporterPlatformSettings ps = importer.GetPlatformTextureSettings(platforms[i]);
+            if (ps != null && ps.textureCompression != TextureImporterCompression.Uncompressed)
+            {
+                ps.textureCompression = TextureImporterCompression.Uncompressed;
+                ps.maxTextureSize = 2048;
+                importer.SetPlatformTextureSettings(ps);
+                changed = true;
+            }
+        }
 
         if (changed)
         {

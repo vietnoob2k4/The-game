@@ -1178,7 +1178,7 @@ public class AchievementManager25D : MonoBehaviour
         int rows = Mathf.CeilToInt(list.Count / (float)cols);
         float contentH = Mathf.Max(outer.height - 8f, rows * (cardH + gap) + pad * 2f);
 
-        scroll = GUI.BeginScrollView(new Rect(outer.x + 2f, outer.y + 2f, outer.width - 4f, outer.height - 4f),
+        scroll = TouchScrollView25D.BeginScrollView(new Rect(outer.x + 2f, outer.y + 2f, outer.width - 4f, outer.height - 4f),
             scroll, new Rect(0f, 0f, outer.width - 20f, contentH));
 
         if (list.Count == 0)

@@ -961,7 +961,7 @@ public class FriendshipSystem25D : MonoBehaviour
         float rowH = stackedCard ? 122f : 84f;
         const float gap = 8f;
         Rect view = new Rect(0, 0, listOuter.width - 18f, _friends.Count * (rowH + gap));
-        _scroll = GUI.BeginScrollView(listOuter, _scroll, view);
+        _scroll = TouchScrollView25D.BeginScrollView(listOuter, _scroll, view);
         for (int i = 0; i < _friends.Count; i++)
         {
             FriendRecord f = _friends[i];
@@ -1191,7 +1191,7 @@ public class FriendshipSystem25D : MonoBehaviour
         const float rowH = 74f;
         const float gap = 8f;
         Rect view = new Rect(0, 0, listOuter.width - 18f, eligibleFriends.Count * (rowH + gap));
-        _partyScroll = GUI.BeginScrollView(listOuter, _partyScroll, view);
+        _partyScroll = TouchScrollView25D.BeginScrollView(listOuter, _partyScroll, view);
         for (int i = 0; i < eligibleFriends.Count; i++)
         {
             var (f, comp) = eligibleFriends[i];

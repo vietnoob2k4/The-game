@@ -319,7 +319,7 @@ public class NPCDrawer25D : MonoBehaviour
             float contentW = needScroll ? Mathf.Max(100f, textW - 18f) : textW;
 
             if (needScroll)
-                _actionsScroll = GUI.BeginScrollView(viewRect, _actionsScroll, new Rect(0f, 0f, contentW, totalActionsH));
+                _actionsScroll = TouchScrollView25D.BeginScrollView(viewRect, _actionsScroll, new Rect(0f, 0f, contentW, totalActionsH));
             else
                 GUI.BeginGroup(viewRect);
 

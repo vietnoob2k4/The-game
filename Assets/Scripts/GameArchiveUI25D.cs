@@ -840,6 +840,8 @@ public class GameArchiveUI25D
         _items.Clear();
         _totalEnemyInstances = 0;
         _skillSys = UnityEngine.Object.FindAnyObjectByType<PlayerSkillSystem25D>(FindObjectsInactive.Include);
+        FantasiaReserveVaultMap25D vaultMap = UnityEngine.Object.FindAnyObjectByType<FantasiaReserveVaultMap25D>(FindObjectsInactive.Include);
+        if (vaultMap != null) vaultMap.EnsureExtraVaultNPCs();
 
         ScanEnemies();
         ScanNpcs();
@@ -1319,7 +1321,7 @@ public class GameArchiveUI25D
         Rect view = new Rect(area.x + 6f, area.y + 6f, area.width - 12f, area.height - 12f);
         float innerW = view.width - 18f;
 
-        _listScroll = GUI.BeginScrollView(view, _listScroll, new Rect(0f, 0f, innerW, totalH));
+        _listScroll = TouchScrollView25D.BeginScrollView(view, _listScroll, new Rect(0f, 0f, innerW, totalH));
         if (count == 0)
         {
             GUI.Label(new Rect(10f, 12f, innerW - 20f, 24f), "Không tìm thấy mục nào.", _mutedSt);
@@ -1340,7 +1342,7 @@ public class GameArchiveUI25D
     {
         Rect view = new Rect(area.x + 14f, area.y + 14f, area.width - 28f, area.height - 28f);
         float contentW = view.width - 16f;
-        _detailScroll = GUI.BeginScrollView(view, _detailScroll, new Rect(0f, 0f, contentW, Mathf.Max(view.height, _lastDetailH)));
+        _detailScroll = TouchScrollView25D.BeginScrollView(view, _detailScroll, new Rect(0f, 0f, contentW, Mathf.Max(view.height, _lastDetailH)));
         return new Rect(0f, 0f, contentW, view.height);
     }
 

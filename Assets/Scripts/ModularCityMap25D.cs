@@ -213,10 +213,124 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
     private void Awake()
     {
         EnsureBusStopOrientation();
+        EnsureGrandStreetFacades();
         EnsureExtraCityGreenery();
+        EnsureBiggerCityTrees();
         EnsureCityCars();
         RefreshCollisionFromScene(true);
         EnsureStreetPoliceOfficer();
+    }
+
+    /// <summary>
+    /// Scales city canopy trees, potted tall trees, bougainvillea, and citrus trees noticeably
+    /// larger so they tower naturally beside the player (0.48) and doubled 2.0x building facades.
+    /// Runs idempotently on both baked SampleScene.unity trees and freshly spawned greenery.
+    /// </summary>
+    private void EnsureBiggerCityTrees()
+    {
+        if (preset == MapPreset.GoldShop) return;
+        Transform propsRoot = transform.Find(GeneratedContainerName + "/Props");
+        if (propsRoot == null) return;
+
+        bool isRooftop = preset == MapPreset.Rooftop;
+        for (int i = 0; i < propsRoot.childCount; i++)
+        {
+            Transform ch = propsRoot.GetChild(i);
+            if (ch == null) continue;
+            string n = ch.name;
+            float cur = Mathf.Abs(ch.localScale.x);
+            float target = cur;
+
+            if (n.StartsWith("ParkTree") || n.StartsWith("Tree_"))
+            {
+                if (cur < 1.20f) target = Mathf.Clamp(cur * 1.46f, 1.28f, 1.44f);
+            }
+            else if (n.StartsWith("TallTree"))
+            {
+                float minT = isRooftop ? 1.12f : 1.06f;
+                if (cur < minT) target = Mathf.Clamp(cur * 1.32f, minT, isRooftop ? 1.22f : 1.18f);
+            }
+            else if (n.StartsWith("Boug_"))
+            {
+                float minB = isRooftop ? 1.04f : 0.90f;
+                if (cur < minB) target = Mathf.Clamp(cur * 1.28f, minB, isRooftop ? 1.12f : 1.02f);
+            }
+            else if (n.StartsWith("Citrus_"))
+            {
+                float minC = isRooftop ? 1.04f : 0.86f;
+                if (cur < minC) target = Mathf.Clamp(cur * 1.28f, minC, isRooftop ? 1.12f : 0.98f);
+            }
+
+            if (target > cur + 0.01f)
+            {
+                float sx = ch.localScale.x < 0f ? -target : target;
+                ch.localScale = new Vector3(sx, target, 1f);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Upgrades legacy 1.0x (15-building) street walls saved in SampleScene.unity to the
+    /// doubled 2.0x (8/9-building, step=4.0) monumental facade row directly at runtime.
+    /// </summary>
+    private void EnsureGrandStreetFacades()
+    {
+        if (preset != MapPreset.Street && preset != MapPreset.Neighborhood &&
+            preset != MapPreset.GymStreet && preset != MapPreset.EastStreet)
+            return;
+
+        Transform walls = transform.Find(GeneratedContainerName + "/Walls");
+        if (walls == null) return;
+
+        int expectedCount = preset == MapPreset.Neighborhood ? 9 : 8;
+        Transform first = walls.Find("Facade_0");
+        bool alreadyGrand = walls.childCount == expectedCount && first != null && first.localScale.x >= StreetFacadeScale - 0.05f;
+        if (alreadyGrand) return;
+
+        for (int i = walls.childCount - 1; i >= 0; i--)
+        {
+            Transform ch = walls.GetChild(i);
+            if (Application.isPlaying) Destroy(ch.gameObject);
+            else DestroyImmediate(ch.gameObject);
+        }
+
+        switch (preset)
+        {
+            case MapPreset.Street:
+                PlaceFacadeRow(walls, new[]
+                {
+                    bldgCafeSW, bldgAptSW, bldgCafeSW,
+                    bldgLobbySW,
+                    bldgBikeShopSW != null ? bldgBikeShopSW : bldgCafeSW,
+                    bldgAptSW, bldgCafeSW, bldgAptSW
+                }, 0.5f);
+                break;
+            case MapPreset.Neighborhood:
+                PlaceFacadeRow(walls, new[]
+                {
+                    bldgAptSW, bldgCafeSW, bldgGoldSW, bldgAptSW, bldgCafeSW,
+                    bldgStoreSW, bldgCafeSW, bldgAptSW, bldgCafeSW
+                }, -1.5f);
+                break;
+            case MapPreset.GymStreet:
+                PlaceFacadeRow(walls, new[]
+                {
+                    bldgAptSW, bldgCafeSW, bldgAptSW,
+                    bldgGymSW,
+                    bldgHospitalSW != null ? bldgHospitalSW : bldgAptSW,
+                    bldgCafeSW, bldgAptSW, bldgCafeSW
+                }, 0.5f);
+                break;
+            case MapPreset.EastStreet:
+                PlaceFacadeRow(walls, new[]
+                {
+                    bldgCafeSW, bldgOfficeSW, bldgAptSW,
+                    bldgOfficeSW,
+                    bldgNightclubSW != null ? bldgNightclubSW : bldgOfficeSW,
+                    bldgOfficeSW, bldgCafeSW, bldgOfficeSW
+                }, 0.5f);
+                break;
+        }
     }
 
     private void EnsureCityCars(Transform propsOverride = null)
@@ -248,34 +362,36 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
             sr.sortingOrder = -Mathf.RoundToInt(pos.y * sortScale);
         }
 
-        // Parked decor cars ONLY use orange, white, and blue — black is strictly reserved for the single player car.
-        // All placements keep crosswalks, police patrol lanes, exits, sidewalks, and center driving lane clear.
+        // ALL cars parked strictly PARALLEL (facing SE) ON THE SIDEWALK / curb strip (OFF the asphalt road!).
+        // Only orange, white, and blue are used for decor; black is strictly reserved for the single player car.
+        // Every bay is verified clear of existing props, greenery, crosswalks, doors, and NPCs (0% occlusion).
         switch (preset)
         {
             case MapPreset.Street:
-                AddParkedCar("ParkedCar_White_1", "white", "nw", 10.2f, 11.4f);
-                AddParkedCar("ParkedCar_Orange_1", "orange", "nw", 20.8f, 11.4f);
                 CarRide25D.EnsureSingletonOnStreet(this, mat);
+                AddParkedCar("ParkedCar_White_1", "white", "se", 19.00f, 5.05f);
                 break;
 
             case MapPreset.Neighborhood:
-                AddParkedCar("ParkedCar_Blue_1", "blue", "se", 9.5f, 8.6f);
-                AddParkedCar("ParkedCar_White_1", "white", "nw", 19.5f, 12.2f);
+                AddParkedCar("ParkedCar_Blue_1", "blue", "se", 3.25f, 6.05f);
+                AddParkedCar("ParkedCar_White_1", "white", "se", 18.75f, 6.05f);
                 break;
 
             case MapPreset.GymStreet:
-                AddParkedCar("ParkedCar_Orange_1", "orange", "nw", 10.0f, 11.4f);
-                AddParkedCar("ParkedCar_Blue_1", "blue", "se", 19.2f, 7.6f);
+                AddParkedCar("ParkedCar_Orange_1", "orange", "se", 12.50f, 5.05f);
+                AddParkedCar("ParkedCar_Blue_1", "blue", "se", 16.25f, 5.05f);
                 break;
 
             case MapPreset.Park:
-                AddParkedCar("ParkedCar_White_1", "white", "nw", 11.5f, 17.6f);
-                AddParkedCar("ParkedCar_Blue_1", "blue", "nw", 22.0f, 17.6f);
+                AddParkedCar("ParkedCar_White_1", "white", "se", 11.50f, 13.10f);
+                AddParkedCar("ParkedCar_Blue_1", "blue", "se", 21.50f, 13.10f);
+                AddParkedCar("ParkedCar_Orange_1", "orange", "se", 30.00f, 13.10f);
                 break;
 
             case MapPreset.EastStreet:
-                AddParkedCar("ParkedCar_Orange_1", "orange", "se", 9.5f, 7.6f);
-                AddParkedCar("ParkedCar_White_1", "white", "nw", 19.5f, 11.4f);
+                AddParkedCar("ParkedCar_Orange_1", "orange", "se", 8.00f, 5.05f);
+                AddParkedCar("ParkedCar_White_1", "white", "se", 13.00f, 5.05f);
+                AddParkedCar("ParkedCar_Blue_1", "blue", "se", 19.25f, 5.05f);
                 break;
         }
     }
@@ -296,109 +412,139 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
         {
             case MapPreset.Street:
                 // Curb canopy trees (clear of crosswalks 5,14,24, doorways 12.5/16.5, NPCs & TP pillar)
-                AddIfMissing("Tree_Ex1", propCityTree, 2.20f, 4.90f, 0.86f, true);
-                AddIfMissing("Tree_Ex2", propCityTree, 6.75f, 4.90f, 0.88f, false);
-                AddIfMissing("Tree_Ex3", propCityTree, 26.15f, 4.35f, 0.86f, false);
-                AddIfMissing("Tree_Ex4", propCityTree, 29.20f, 4.20f, 0.86f, true);
+                AddIfMissing("Tree_Ex1", propCityTree, 2.20f, 4.90f, 0.88f, true);
+                AddIfMissing("Tree_Ex2", propCityTree, 25.00f, 3.60f, 0.86f, false);
+                AddIfMissing("Tree_Ex3", propCityTree, 26.15f, 4.35f, 0.88f, false);
+                AddIfMissing("Tree_Ex4", propCityTree, 29.20f, 4.20f, 0.88f, true);
+                AddIfMissing("Tree_Ex5", propCityTree, 0.55f, 3.30f, 0.84f, false);
+                AddIfMissing("Tree_Ex6", propCityTree, 20.85f, 4.30f, 0.86f, true);
+                AddIfMissing("Tree_Ex7", propCityTree, 23.85f, 4.10f, 0.84f, false);
+                AddIfMissing("Tree_Ex8", propCityTree, 1.65f, 2.85f, 0.80f, true);
                 // Curb bushes & flower bed
-                AddIfMissing("Bush_Ex1", propBush, 18.85f, 5.05f, 0.72f, false);
+                AddIfMissing("Bush_Ex1", propBush, 26.05f, 3.05f, 0.72f, false);
                 AddIfMissing("Bush_Ex2", propBush, 9.05f, 5.05f, 0.70f, true);
                 AddIfMissing("Bush_Ex3", propBush, 21.15f, 5.05f, 0.72f, true);
                 AddIfMissing("Bush_Ex4", propBush, 27.30f, 3.30f, 0.72f, false);
                 AddIfMissing("Bush_Ex5", propBush, 11.15f, 1.75f, 0.68f, false);
                 AddIfMissing("FlowerBed_Ex1", propFlowerBed, 15.80f, 4.95f, 0.62f, false);
                 // Building-side potted trees & bougainvillea
-                AddIfMissing("TallTree_Ex1", propTallTree, 0.60f, 2.10f, 0.80f, false);
-                AddIfMissing("Citrus_Ex1", propCitrusPot, 9.45f, 1.85f, 0.66f, false);
-                AddIfMissing("TallTree_Ex2", propTallTree, 18.55f, 1.95f, 0.80f, true);
-                AddIfMissing("TallTree_Ex3", propTallTree, 28.45f, 2.10f, 0.80f, false);
-                AddIfMissing("Boug_Ex1", propBougainvillea, 29.20f, 2.75f, 0.70f, true);
+                AddIfMissing("TallTree_Ex1", propTallTree, 0.60f, 2.10f, 0.82f, false);
+                AddIfMissing("Citrus_Ex1", propCitrusPot, 9.45f, 1.85f, 0.68f, false);
+                AddIfMissing("TallTree_Ex2", propTallTree, 18.55f, 1.95f, 0.82f, true);
+                AddIfMissing("TallTree_Ex3", propTallTree, 28.45f, 2.10f, 0.82f, false);
+                AddIfMissing("Boug_Ex1", propBougainvillea, 29.20f, 2.75f, 0.72f, true);
+                AddIfMissing("Boug_Ex2", propBougainvillea, 6.80f, 2.65f, 0.68f, false);
+                AddIfMissing("Citrus_Ex2", propCitrusPot, 25.00f, 1.65f, 0.66f, true);
+                AddIfMissing("TallTree_Ex4", propTallTree, 27.80f, 1.40f, 0.80f, true);
                 break;
 
             case MapPreset.Neighborhood:
                 // Curb canopy trees (clear of crosswalks 5,14,24, Sagiri & Hibari)
-                AddIfMissing("Tree_Ex1", propCityTree, 3.05f, 6.00f, 0.88f, true);
-                AddIfMissing("Tree_Ex2", propCityTree, 7.45f, 6.00f, 0.88f, false);
-                AddIfMissing("Tree_Ex3", propCityTree, 15.40f, 6.00f, 0.84f, true);
-                AddIfMissing("Tree_Ex4", propCityTree, 23.45f, 6.00f, 0.86f, false);
+                AddIfMissing("Tree_Ex1", propCityTree, 4.25f, 2.95f, 0.86f, true);
+                AddIfMissing("Tree_Ex2", propCityTree, 7.45f, 6.00f, 0.90f, false);
+                AddIfMissing("Tree_Ex3", propCityTree, 15.40f, 6.00f, 0.86f, true);
+                AddIfMissing("Tree_Ex4", propCityTree, 23.45f, 6.00f, 0.88f, false);
+                AddIfMissing("Tree_Ex5", propCityTree, 2.40f, 3.60f, 0.84f, false);
+                AddIfMissing("Tree_Ex6", propCityTree, 26.80f, 3.45f, 0.84f, true);
+                AddIfMissing("Tree_Ex7", propCityTree, 29.20f, 4.65f, 0.84f, false);
+                AddIfMissing("Tree_Ex8", propCityTree, 0.45f, 4.65f, 0.84f, true);
                 // Curb bushes
-                AddIfMissing("Bush_Ex1", propBush, 4.10f, 6.10f, 0.72f, false);
+                AddIfMissing("Bush_Ex1", propBush, 5.45f, 2.20f, 0.72f, false);
                 AddIfMissing("Bush_Ex2", propBush, 9.95f, 6.10f, 0.72f, true);
-                AddIfMissing("Bush_Ex3", propBush, 19.75f, 6.10f, 0.72f, false);
+                AddIfMissing("Bush_Ex3", propBush, 23.60f, 2.90f, 0.72f, false);
                 AddIfMissing("Bush_Ex4", propBush, 27.15f, 6.10f, 0.70f, true);
                 // Shopfront potted trees & bougainvillea (away from GoldShop 6.5 & Store 18.5)
-                AddIfMissing("TallTree_Ex1", propTallTree, 2.40f, 2.15f, 0.80f, false);
-                AddIfMissing("TallTree_Ex2", propTallTree, 8.05f, 2.15f, 0.80f, true);
-                AddIfMissing("Boug_Ex1", propBougainvillea, 10.25f, 2.05f, 0.70f, false);
-                AddIfMissing("Citrus_Ex1", propCitrusPot, 15.05f, 2.00f, 0.66f, false);
-                AddIfMissing("TallTree_Ex3", propTallTree, 21.15f, 2.15f, 0.80f, true);
-                AddIfMissing("Boug_Ex2", propBougainvillea, 26.05f, 2.05f, 0.70f, true);
+                AddIfMissing("TallTree_Ex1", propTallTree, 2.40f, 2.15f, 0.82f, false);
+                AddIfMissing("TallTree_Ex2", propTallTree, 8.05f, 2.15f, 0.82f, true);
+                AddIfMissing("Boug_Ex1", propBougainvillea, 10.25f, 2.05f, 0.72f, false);
+                AddIfMissing("Citrus_Ex1", propCitrusPot, 15.05f, 2.00f, 0.68f, false);
+                AddIfMissing("TallTree_Ex3", propTallTree, 21.15f, 2.15f, 0.82f, true);
+                AddIfMissing("Boug_Ex2", propBougainvillea, 26.05f, 2.05f, 0.72f, true);
+                AddIfMissing("Boug_Ex3", propBougainvillea, 0.55f, 3.30f, 0.70f, false);
+                AddIfMissing("Citrus_Ex2", propCitrusPot, 28.90f, 3.35f, 0.68f, true);
                 break;
 
             case MapPreset.GymStreet:
                 // Curb canopy trees (clear of crosswalks 5,14,24 & CatGirl_NPC)
-                AddIfMissing("Tree_Ex1", propCityTree, 3.95f, 4.90f, 0.86f, true);
-                AddIfMissing("Tree_Ex2", propCityTree, 7.25f, 4.90f, 0.88f, false);
-                AddIfMissing("Tree_Ex3", propCityTree, 18.50f, 4.90f, 0.88f, true);
-                AddIfMissing("Tree_Ex4", propCityTree, 26.10f, 4.40f, 0.86f, false);
+                AddIfMissing("Tree_Ex1", propCityTree, 3.95f, 4.90f, 0.88f, true);
+                AddIfMissing("Tree_Ex2", propCityTree, 7.25f, 4.90f, 0.90f, false);
+                AddIfMissing("Tree_Ex3", propCityTree, 18.50f, 4.90f, 0.90f, true);
+                AddIfMissing("Tree_Ex4", propCityTree, 26.10f, 4.40f, 0.88f, false);
+                AddIfMissing("Tree_Ex5", propCityTree, 0.55f, 3.30f, 0.84f, false);
+                AddIfMissing("Tree_Ex6", propCityTree, 2.65f, 3.60f, 0.84f, true);
+                AddIfMissing("Tree_Ex7", propCityTree, 23.25f, 3.65f, 0.84f, false);
+                AddIfMissing("Tree_Ex8", propCityTree, 29.15f, 4.10f, 0.86f, true);
                 // Curb bushes & flower bed
                 AddIfMissing("Bush_Ex1", propBush, 2.10f, 5.05f, 0.72f, false);
                 AddIfMissing("Bush_Ex2", propBush, 9.55f, 5.05f, 0.70f, true);
                 AddIfMissing("Bush_Ex3", propBush, 20.80f, 5.05f, 0.72f, false);
-                AddIfMissing("FlowerBed_Ex1", propFlowerBed, 15.75f, 4.95f, 0.62f, false);
+                AddIfMissing("FlowerBed_Ex1", propFlowerBed, 24.45f, 3.65f, 0.62f, false);
                 // Building-side potted trees & bougainvillea (away from Gym 12.5 & Hospital 16.5)
-                AddIfMissing("TallTree_Ex1", propTallTree, 0.65f, 2.05f, 0.80f, false);
-                AddIfMissing("Boug_Ex1", propBougainvillea, 3.85f, 1.95f, 0.70f, false);
-                AddIfMissing("Citrus_Ex1", propCitrusPot, 9.60f, 1.90f, 0.66f, false);
-                AddIfMissing("TallTree_Ex2", propTallTree, 19.65f, 2.00f, 0.80f, true);
-                AddIfMissing("Boug_Ex2", propBougainvillea, 26.45f, 1.95f, 0.70f, true);
-                AddIfMissing("TallTree_Ex3", propTallTree, 28.95f, 2.75f, 0.80f, false);
+                AddIfMissing("TallTree_Ex1", propTallTree, 0.65f, 2.05f, 0.82f, false);
+                AddIfMissing("Boug_Ex1", propBougainvillea, 3.85f, 1.95f, 0.72f, false);
+                AddIfMissing("Citrus_Ex1", propCitrusPot, 9.60f, 1.90f, 0.68f, false);
+                AddIfMissing("TallTree_Ex2", propTallTree, 19.65f, 2.00f, 0.82f, true);
+                AddIfMissing("Boug_Ex2", propBougainvillea, 26.45f, 1.95f, 0.72f, true);
+                AddIfMissing("TallTree_Ex3", propTallTree, 28.95f, 2.75f, 0.82f, false);
+                AddIfMissing("Boug_Ex3", propBougainvillea, 5.85f, 3.25f, 0.70f, true);
+                AddIfMissing("Citrus_Ex2", propCitrusPot, 24.45f, 2.70f, 0.66f, false);
                 break;
 
             case MapPreset.EastStreet:
                 // Curb canopy trees (clear of crosswalks 5,14,24)
-                AddIfMissing("Tree_Ex1", propCityTree, 2.55f, 4.90f, 0.86f, true);
-                AddIfMissing("Tree_Ex2", propCityTree, 7.95f, 4.90f, 0.88f, false);
-                AddIfMissing("Tree_Ex3", propCityTree, 13.05f, 4.90f, 0.86f, false);
-                AddIfMissing("Tree_Ex4", propCityTree, 18.85f, 4.90f, 0.88f, true);
-                AddIfMissing("Tree_Ex5", propCityTree, 26.00f, 4.40f, 0.86f, true);
+                AddIfMissing("Tree_Ex1", propCityTree, 2.55f, 4.90f, 0.88f, true);
+                AddIfMissing("Tree_Ex2", propCityTree, 6.20f, 2.85f, 0.86f, false);
+                AddIfMissing("Tree_Ex3", propCityTree, 10.60f, 2.95f, 0.86f, false);
+                AddIfMissing("Tree_Ex4", propCityTree, 20.60f, 3.10f, 0.86f, true);
+                AddIfMissing("Tree_Ex5", propCityTree, 26.00f, 4.40f, 0.88f, true);
+                AddIfMissing("Tree_Ex6", propCityTree, 0.55f, 3.35f, 0.84f, false);
+                AddIfMissing("Tree_Ex7", propCityTree, 4.65f, 3.60f, 0.84f, true);
+                AddIfMissing("Tree_Ex8", propCityTree, 23.05f, 3.55f, 0.84f, false);
+                AddIfMissing("Tree_Ex9", propCityTree, 29.15f, 3.90f, 0.86f, true);
                 // Curb bushes & flower bed
                 AddIfMissing("Bush_Ex1", propBush, 5.85f, 5.05f, 0.72f, false);
-                AddIfMissing("Bush_Ex2", propBush, 20.15f, 5.05f, 0.72f, false);
+                AddIfMissing("Bush_Ex2", propBush, 24.55f, 3.25f, 0.72f, false);
                 AddIfMissing("Bush_Ex3", propBush, 23.65f, 5.05f, 0.72f, true);
                 AddIfMissing("FlowerBed_Ex1", propFlowerBed, 15.25f, 4.95f, 0.62f, false);
                 // Building-side potted trees & bougainvillea (away from Office 12.5 & Nightclub 16.5)
-                AddIfMissing("TallTree_Ex1", propTallTree, 0.65f, 2.05f, 0.80f, false);
-                AddIfMissing("Boug_Ex1", propBougainvillea, 4.65f, 1.95f, 0.70f, false);
-                AddIfMissing("TallTree_Ex2", propTallTree, 8.05f, 2.05f, 0.80f, true);
-                AddIfMissing("Citrus_Ex1", propCitrusPot, 18.45f, 1.95f, 0.66f, false);
-                AddIfMissing("Boug_Ex2", propBougainvillea, 25.35f, 1.95f, 0.70f, true);
-                AddIfMissing("TallTree_Ex3", propTallTree, 28.65f, 2.05f, 0.80f, false);
+                AddIfMissing("TallTree_Ex1", propTallTree, 0.65f, 2.05f, 0.82f, false);
+                AddIfMissing("Boug_Ex1", propBougainvillea, 4.65f, 1.95f, 0.72f, false);
+                AddIfMissing("TallTree_Ex2", propTallTree, 8.05f, 2.05f, 0.82f, true);
+                AddIfMissing("Citrus_Ex1", propCitrusPot, 18.45f, 1.95f, 0.68f, false);
+                AddIfMissing("Boug_Ex2", propBougainvillea, 25.35f, 1.95f, 0.72f, true);
+                AddIfMissing("TallTree_Ex3", propTallTree, 28.65f, 2.05f, 0.82f, false);
+                AddIfMissing("Boug_Ex3", propBougainvillea, 2.05f, 2.85f, 0.70f, true);
                 break;
 
             case MapPreset.Park:
                 // Lush extra canopy trees along north, west, east, and corner lawns (clear of paths & NPCs)
-                AddIfMissing("ParkTree_Ex1", propCityTree, 3.40f, 1.15f, 0.82f, true);
-                AddIfMissing("ParkTree_Ex2", propCityTree, 9.20f, 1.15f, 0.82f, false);
-                AddIfMissing("ParkTree_Ex3", propCityTree, 13.00f, 1.15f, 0.80f, true);
-                AddIfMissing("ParkTree_Ex4", propCityTree, 21.60f, 1.15f, 0.80f, false);
-                AddIfMissing("ParkTree_Ex5", propCityTree, 25.80f, 1.25f, 0.82f, true);
-                AddIfMissing("ParkTree_Ex6", propCityTree, 30.20f, 1.35f, 0.82f, false);
-                AddIfMissing("ParkTree_Ex7", propCityTree, 1.50f, 3.55f, 0.82f, false);
-                AddIfMissing("ParkTree_Ex8", propCityTree, 32.10f, 3.70f, 0.82f, true);
-                AddIfMissing("ParkTree_Ex9", propCityTree, 1.60f, 7.80f, 0.80f, true);
-                AddIfMissing("ParkTree_Ex10", propCityTree, 32.30f, 7.90f, 0.80f, false);
-                AddIfMissing("ParkTree_Ex11", propCityTree, 8.60f, 11.15f, 0.80f, false);
-                AddIfMissing("ParkTree_Ex12", propCityTree, 23.40f, 11.15f, 0.80f, true);
+                AddIfMissing("ParkTree_Ex1", propCityTree, 3.40f, 1.15f, 0.84f, true);
+                AddIfMissing("ParkTree_Ex2", propCityTree, 9.20f, 1.15f, 0.84f, false);
+                AddIfMissing("ParkTree_Ex3", propCityTree, 13.00f, 1.15f, 0.82f, true);
+                AddIfMissing("ParkTree_Ex4", propCityTree, 21.60f, 1.15f, 0.82f, false);
+                AddIfMissing("ParkTree_Ex5", propCityTree, 25.80f, 1.25f, 0.84f, true);
+                AddIfMissing("ParkTree_Ex6", propCityTree, 30.20f, 1.35f, 0.84f, false);
+                AddIfMissing("ParkTree_Ex7", propCityTree, 1.50f, 3.55f, 0.84f, false);
+                AddIfMissing("ParkTree_Ex8", propCityTree, 32.10f, 3.70f, 0.84f, true);
+                AddIfMissing("ParkTree_Ex9", propCityTree, 1.60f, 7.80f, 0.82f, true);
+                AddIfMissing("ParkTree_Ex10", propCityTree, 32.30f, 7.90f, 0.82f, false);
+                AddIfMissing("ParkTree_Ex11", propCityTree, 8.60f, 11.15f, 0.82f, false);
+                AddIfMissing("ParkTree_Ex12", propCityTree, 23.40f, 11.15f, 0.82f, true);
+                AddIfMissing("ParkTree_Ex13", propCityTree, 2.60f, 11.05f, 0.82f, false);
+                AddIfMissing("ParkTree_Ex14", propCityTree, 12.60f, 2.40f, 0.80f, true);
+                AddIfMissing("ParkTree_Ex15", propCityTree, 21.20f, 2.40f, 0.80f, false);
+                AddIfMissing("ParkTree_Ex16", propCityTree, 31.40f, 11.45f, 0.80f, true);
                 // Tall leafy & flowering bougainvillea accents framing lawns
-                AddIfMissing("TallTree_Ex1", propTallTree, 5.20f, 2.75f, 0.78f, false);
-                AddIfMissing("TallTree_Ex2", propTallTree, 10.60f, 2.85f, 0.78f, true);
-                AddIfMissing("TallTree_Ex3", propTallTree, 23.50f, 2.85f, 0.78f, false);
-                AddIfMissing("TallTree_Ex4", propTallTree, 29.20f, 2.95f, 0.78f, true);
-                AddIfMissing("Boug_Ex1", propBougainvillea, 4.40f, 4.95f, 0.70f, false);
-                AddIfMissing("Boug_Ex2", propBougainvillea, 29.30f, 5.10f, 0.70f, true);
-                AddIfMissing("Boug_Ex3", propBougainvillea, 5.80f, 10.85f, 0.68f, false);
-                AddIfMissing("Boug_Ex4", propBougainvillea, 27.60f, 10.85f, 0.68f, true);
+                AddIfMissing("TallTree_Ex1", propTallTree, 5.20f, 2.75f, 0.80f, false);
+                AddIfMissing("TallTree_Ex2", propTallTree, 10.60f, 2.85f, 0.80f, true);
+                AddIfMissing("TallTree_Ex3", propTallTree, 23.50f, 2.85f, 0.80f, false);
+                AddIfMissing("TallTree_Ex4", propTallTree, 29.20f, 2.95f, 0.80f, true);
+                AddIfMissing("Boug_Ex1", propBougainvillea, 4.40f, 4.95f, 0.72f, false);
+                AddIfMissing("Boug_Ex2", propBougainvillea, 29.30f, 5.10f, 0.72f, true);
+                AddIfMissing("Boug_Ex3", propBougainvillea, 5.80f, 10.85f, 0.70f, false);
+                AddIfMissing("Boug_Ex4", propBougainvillea, 27.60f, 10.85f, 0.70f, true);
+                AddIfMissing("Boug_Ex5", propBougainvillea, 1.40f, 11.10f, 0.68f, false);
+                AddIfMissing("Boug_Ex6", propBougainvillea, 32.50f, 4.80f, 0.68f, true);
                 break;
         }
     }
@@ -430,7 +576,7 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
             case MapPreset.Street:
                 objName = "StreetPolice_Main";
                 displayName = "Cảnh sát khu vực Hùng";
-                startGx = 15.0f; gridY = 6.2f; minGx = 6.0f; maxGx = 24.0f; startRight = true;
+                startGx = 15.0f; gridY = 8.9f; minGx = 6.0f; maxGx = 24.0f; startRight = true;
                 lines = new[]
                 {
                     "Chào bạn! Tôi phụ trách tuần tra giữ trật tự tuyến phố chính.",
@@ -441,7 +587,7 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
             case MapPreset.Neighborhood:
                 objName = "StreetPolice_Neighborhood";
                 displayName = "Cảnh sát khu vực Minh";
-                startGx = 14.5f; gridY = 7.2f; minGx = 5.5f; maxGx = 24.0f; startRight = false;
+                startGx = 14.5f; gridY = 9.2f; minGx = 5.5f; maxGx = 24.0f; startRight = false;
                 lines = new[]
                 {
                     "Chào cháu! Khu dân cư dạo này yên bình nhưng tôi vẫn đi tuần thường xuyên.",
@@ -452,7 +598,7 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
             case MapPreset.GymStreet:
                 objName = "StreetPolice_GymStreet";
                 displayName = "Cảnh sát khu vực Tuấn";
-                startGx = 15.0f; gridY = 6.2f; minGx = 5.5f; maxGx = 24.5f; startRight = true;
+                startGx = 15.0f; gridY = 8.4f; minGx = 5.5f; maxGx = 24.5f; startRight = true;
                 lines = new[]
                 {
                     "Chào bạn! Tuyến phố này tập trung Phòng Gym và Bệnh viện nên đông người qua lại.",
@@ -463,7 +609,7 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
             case MapPreset.Park:
                 objName = "StreetPolice_Park";
                 displayName = "Cảnh sát khu vực Nam";
-                startGx = 17.0f; gridY = 14.5f; minGx = 6.5f; maxGx = 27.5f; startRight = false;
+                startGx = 17.0f; gridY = 16.5f; minGx = 6.5f; maxGx = 27.5f; startRight = false;
                 lines = new[]
                 {
                     "Chào bạn! Công viên hôm nay rất mát mẻ, nhớ giữ gìn vệ sinh chung nhé.",
@@ -474,7 +620,7 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
             case MapPreset.EastStreet:
                 objName = "StreetPolice_EastStreet";
                 displayName = "Cảnh sát khu vực Long";
-                startGx = 15.0f; gridY = 6.2f; minGx = 5.5f; maxGx = 24.5f; startRight = true;
+                startGx = 15.0f; gridY = 8.4f; minGx = 5.5f; maxGx = 24.5f; startRight = true;
                 lines = new[]
                 {
                     "Chào bạn! Phố Đông ban đêm có quán bar và tòa nhà văn phòng khá nhộn nhịp.",
@@ -500,7 +646,7 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
         Vector2 startPos = GridToLocal(startGx, gridY);
         go.transform.localPosition = new Vector3(startPos.x, startPos.y, 0f);
         StreetPoliceNPC25D npc = go.AddComponent<StreetPoliceNPC25D>();
-        npc.Initialize(displayName, lines, this, mat, minGx, maxGx, gridY, startRight, 0.50f);
+        npc.Initialize(displayName, lines, this, mat, minGx, maxGx, gridY, startRight, 1.00f);
     }
 
     public Vector2 GridToLocal(float gx, float gy)
@@ -589,6 +735,7 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
         }
 
         EnsureExtraCityGreenery(props);
+        EnsureBiggerCityTrees();
         EnsureCityCars(props);
         RefreshCollisionFromScene(true);
     }
@@ -1105,9 +1252,9 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
             return TileMapLiveSync25D.PropSpec.Solid(0.50f, 0.95f, 0.96f);
         if (baseName.StartsWith("Trellis_"))
             return TileMapLiveSync25D.PropSpec.Solid(0.88f, 0.45f, 0.96f);
-        if (baseName.StartsWith("TallTree")) return TileMapLiveSync25D.PropSpec.Solid(preset == MapPreset.Rooftop ? 0.58f : 0.48f, preset == MapPreset.Rooftop ? 0.58f : 0.48f, preset == MapPreset.Rooftop ? 0.98f : 0.80f);
-        if (baseName.StartsWith("Boug_")) return TileMapLiveSync25D.PropSpec.Solid(preset == MapPreset.Rooftop ? 0.52f : 0.40f, preset == MapPreset.Rooftop ? 0.50f : 0.38f, preset == MapPreset.Rooftop ? 0.96f : 0.70f);
-        if (baseName.StartsWith("Citrus_")) return TileMapLiveSync25D.PropSpec.Solid(preset == MapPreset.Rooftop ? 0.48f : 0.34f, preset == MapPreset.Rooftop ? 0.48f : 0.34f, preset == MapPreset.Rooftop ? 0.98f : 0.66f);
+        if (baseName.StartsWith("TallTree")) return TileMapLiveSync25D.PropSpec.Solid(preset == MapPreset.Rooftop ? 0.58f : 0.48f, preset == MapPreset.Rooftop ? 0.58f : 0.48f, preset == MapPreset.Rooftop ? 1.18f : 1.12f);
+        if (baseName.StartsWith("Boug_")) return TileMapLiveSync25D.PropSpec.Solid(preset == MapPreset.Rooftop ? 0.52f : 0.40f, preset == MapPreset.Rooftop ? 0.50f : 0.38f, preset == MapPreset.Rooftop ? 1.08f : 0.94f);
+        if (baseName.StartsWith("Citrus_")) return TileMapLiveSync25D.PropSpec.Solid(preset == MapPreset.Rooftop ? 0.48f : 0.34f, preset == MapPreset.Rooftop ? 0.48f : 0.34f, preset == MapPreset.Rooftop ? 1.08f : 0.90f);
         if (baseName.StartsWith("VegBox")) return TileMapLiveSync25D.PropSpec.Solid(0.72f, 0.58f, 0.96f);
 
         // Streets, Neighborhood & Park props (matched to 2.0x grand building facades & 0.48 player scale)
@@ -1128,7 +1275,7 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
         if (baseName.StartsWith("ParkFitness")) return TileMapLiveSync25D.PropSpec.Solid(0.58f, 0.44f, 0.68f);
         if (baseName.StartsWith("ParkedCar")) return TileMapLiveSync25D.PropSpec.Solid(0.95f, 0.55f, CarRide25D.DefaultCarScale);
         if (baseName.StartsWith("ParkTree") || baseName.StartsWith("Tree_"))
-            return TileMapLiveSync25D.PropSpec.Solid(0.50f, 0.48f, 0.86f);
+            return TileMapLiveSync25D.PropSpec.Solid(0.50f, 0.48f, 1.34f);
 
         return TileMapLiveSync25D.PropSpec.Solid(0.45f, 0.45f, 0.95f);
     }

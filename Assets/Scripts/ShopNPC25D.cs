@@ -238,7 +238,7 @@ public class ShopNPC25D : MonoBehaviour
         float innerW = scrollOuter.width - (hasScroll ? 18f : 0f);
         float cardW = (innerW - gap * (cols - 1)) / cols;
 
-        _shopScroll = GUI.BeginScrollView(scrollOuter, _shopScroll, new Rect(0f, 0f, innerW, Mathf.Max(contentH, scrollOuter.height)));
+        _shopScroll = TouchScrollView25D.BeginScrollView(scrollOuter, _shopScroll, new Rect(0f, 0f, innerW, Mathf.Max(contentH, scrollOuter.height)));
 
         for (int i = 0; i < catalog.Length; i++)
         {

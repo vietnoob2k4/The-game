@@ -1228,10 +1228,7 @@ public class GameMiniMap25D : MonoBehaviour
             totalH += 28f + rows * cardH + Mathf.Max(0, rows - 1) * gap + pad;
         }
 
-        // Support smooth touch/drag scrolling inside ScrollView
-        HandleDragScroll(canvas, ref _cardScroll, totalH);
-
-        _cardScroll = GUI.BeginScrollView(canvas, _cardScroll, new Rect(0f, 0f, viewW, Mathf.Max(canvas.height, totalH)));
+        _cardScroll = TouchScrollView25D.BeginScrollView(canvas, _cardScroll, new Rect(0f, 0f, viewW, Mathf.Max(canvas.height, totalH)));
         float cy = pad;
         bool allowContents = GameSaveSystem25D.IsAllowContentsEnabled;
         ZoneTransitionManager25D.ActiveZone curZone = zoneManager.CurrentZone;
@@ -1312,9 +1309,7 @@ public class GameMiniMap25D : MonoBehaviour
         // Center horizontally if viewport is wider than graph
         if (canvas.width > contentW) contentW = canvas.width - 18f;
 
-        HandleDragScroll(canvas, ref _graphScroll, contentH);
-
-        _graphScroll = GUI.BeginScrollView(canvas, _graphScroll, new Rect(0f, 0f, contentW, contentH));
+        _graphScroll = TouchScrollView25D.BeginScrollView(canvas, _graphScroll, new Rect(0f, 0f, contentW, contentH));
 
         // Realm region frames
         if (_atlasFilter == AtlasFilter.All)

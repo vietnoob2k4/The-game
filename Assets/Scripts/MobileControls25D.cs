@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
@@ -35,7 +36,17 @@ public class MobileControls25D : MonoBehaviour
     [SerializeField] private PlayerInventoryStatus25D inventory;
 
     private static bool _touchEverDetected;
+    private readonly HashSet<int> _claimedTouchIds = new HashSet<int>();
     private int _joyTouchId = -1;
+
+    /// <summary>
+    /// Returns true if the given Touchscreen touchId is currently being used by the virtual joystick,
+    /// combat/skill buttons, or interaction prompt rows so camera pinch-to-zoom ignores it.
+    /// </summary>
+    public static bool IsTouchClaimedByControls(int touchId)
+    {
+        return Instance != null && IsVisible && Instance._claimedTouchIds.Contains(touchId);
+    }
     private bool _joyMouseActive;
     private Vector2 _joyCenter;
     private Vector2 _joyKnobOffset;
@@ -261,6 +272,7 @@ public class MobileControls25D : MonoBehaviour
     private void PollTouchAndMouse()
     {
         bool anyPointerOnUI = false;
+        _claimedTouchIds.Clear();
         _attackHeld = _meleeHeld = false;
         for (int s = 0; s < _skillHeld.Length; s++) _skillHeld[s] = false;
         bool showSkills = ShowSkillArc;
@@ -290,11 +302,13 @@ public class MobileControls25D : MonoBehaviour
                     if (IsOverInteractionRow(vp))
                     {
                         anyPointerOnUI = true;
+                        _claimedTouchIds.Add(tid);
                         continue;
                     }
                     if (ContainsCircle(_btnAttackRect, vp))
                     {
                         anyPointerOnUI = true;
+                        _claimedTouchIds.Add(tid);
                         _attackHeld = true;
                         if (began) AttackPressedThisFrame = true;
                         continue;
@@ -302,6 +316,7 @@ public class MobileControls25D : MonoBehaviour
                     if (ContainsCircle(_btnMeleeRect, vp))
                     {
                         anyPointerOnUI = true;
+                        _claimedTouchIds.Add(tid);
                         _meleeHeld = true;
                         if (began) MeleePressedThisFrame = true;
                         continue;
@@ -309,6 +324,7 @@ public class MobileControls25D : MonoBehaviour
                     if (ContainsCircle(_btnQuickUseRect, vp))
                     {
                         anyPointerOnUI = true;
+                        _claimedTouchIds.Add(tid);
                         if (began && hud != null) hud.TriggerQuickUse();
                         continue;
                     }
@@ -318,6 +334,7 @@ public class MobileControls25D : MonoBehaviour
                         if (ContainsCircle(_skillRects[s], vp))
                         {
                             anyPointerOnUI = true;
+                            _claimedTouchIds.Add(tid);
                             _skillHeld[s] = true;
                             if (began && _skillSystem != null) _skillSystem.CastSkillByIndex(s);
                             hitSkill = true;
@@ -331,6 +348,7 @@ public class MobileControls25D : MonoBehaviour
                         _joyTouchId = tid;
                         joyTouchStillActive = true;
                         anyPointerOnUI = true;
+                        _claimedTouchIds.Add(tid);
                         UpdateJoystickOffset(vp);
                     }
                 }

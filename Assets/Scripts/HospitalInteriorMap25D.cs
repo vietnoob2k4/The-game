@@ -63,7 +63,84 @@ public class HospitalInteriorMap25D : MonoBehaviour, IWalkableMap25D
     public Vector2 NurseNpcLocal => GridToLocal(3.2f, 10.75f);
     public Vector2 DoctorNpcLocal => GridToLocal(3.3f, 2.75f);
 
-    private void Awake() => RefreshCollisionFromScene(true);
+    private void Awake()
+    {
+        EnsureTidyHospitalWalls();
+        RefreshCollisionFromScene(true);
+    }
+
+    private static Sprite LoadFixedWall(string resourcePath, Vector2 pivot)
+    {
+        Texture2D tex = Resources.Load<Texture2D>(resourcePath);
+        if (tex == null) return null;
+        tex.filterMode = FilterMode.Bilinear;
+        tex.wrapMode = TextureWrapMode.Clamp;
+        Sprite s = Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), pivot, 100f, 0, SpriteMeshType.FullRect);
+        s.name = resourcePath;
+        return s;
+    }
+
+    /// <summary>
+    /// Replaces mismatched-pivot AC walls (missing wooden baseboard) with seamless
+    /// baseboard-matched panels and snaps all Hospital walls squarely onto the grid.
+    /// </summary>
+    private void EnsureTidyHospitalWalls()
+    {
+        Transform walls = transform.Find(GeneratedContainerName + "/Walls");
+        if (walls == null) return;
+
+        Sprite fixedAcSE = LoadFixedWall("GymInterior/gym_wall_ac_se", new Vector2(0.541f, 0.1493f));
+        Sprite fixedAcSW = LoadFixedWall("GymInterior/gym_wall_ac_sw", new Vector2(0.4535f, 0.1486f));
+
+        void AlignWall(string name, Sprite spr, float gx, float gy, int bias)
+        {
+            Transform t = walls.Find(name);
+            if (t == null)
+            {
+                if (spr != null) PlaceWall(name, walls, spr, gx, gy, bias);
+                return;
+            }
+            Vector2 pos = GridToLocal(gx, gy);
+            t.localPosition = new Vector3(pos.x, pos.y, 0f);
+            t.localScale = Vector3.one;
+            SpriteRenderer sr = t.GetComponent<SpriteRenderer>();
+            if (sr != null)
+            {
+                if (spr != null) sr.sprite = spr;
+                sr.sortingOrder = -Mathf.RoundToInt(pos.y * sortScale) + bias;
+            }
+        }
+
+        // Back-left NW wall (gx = -0.5)
+        AlignWall("Wall_L_0", wallPlainSE, -0.5f, 0.5f, -24);
+        AlignWall("Wall_L_1", wallPlainSE, -0.5f, 2.5f, -24);
+        AlignWall("Wall_L_AC", fixedAcSE ?? wallPlainSE, -0.5f, 4.5f, -24);
+        AlignWall("Wall_L_Win", wallWindowSE != null ? wallWindowSE : wallPlainSE, -0.5f, 6.5f, -24);
+        AlignWall("Wall_L_4", wallPlainSE, -0.5f, 8.5f, -24);
+        AlignWall("Door_Exit_GymStreet", doorGlassSE, -0.5f, 10.5f, -24);
+        AlignWall("Wall_L_6", wallPlainSE, -0.5f, 12.5f, -24);
+
+        // Back-right NE wall (gy = -0.5)
+        AlignWall("Wall_R_0", wallPlainSW, 0.5f, -0.5f, -24);
+        AlignWall("Wall_R_1", wallPlainSW, 2.5f, -0.5f, -24);
+        AlignWall("Wall_R_2", wallPlainSW, 4.5f, -0.5f, -24);
+        AlignWall("Wall_R_3", wallPlainSW, 6.5f, -0.5f, -24);
+        AlignWall("Wall_R_4", wallPlainSW, 8.5f, -0.5f, -24);
+        AlignWall("Wall_R_AC", fixedAcSW ?? wallPlainSW, 10.5f, -0.5f, -24);
+        AlignWall("Wall_R_6", wallPlainSW, 12.5f, -0.5f, -24);
+        AlignWall("Wall_R_7", wallPlainSW, 14.5f, -0.5f, -24);
+        AlignWall("Wall_Pharm_0", wallBathSW != null ? wallBathSW : wallPlainSW, 16.5f, -0.5f, -24);
+        AlignWall("Wall_Pharm_1", wallBathSW != null ? wallBathSW : wallPlainSW, 18.5f, -0.5f, -24);
+        AlignWall("Wall_Pharm_2", wallBathSW != null ? wallBathSW : wallPlainSW, 20.5f, -0.5f, -24);
+
+        // Keep lobby cross sign cleanly centered above Wall_L_4 away from Div_Rec_0
+        Transform csLobby = walls.Find("CrossSign_Lobby");
+        if (csLobby != null)
+        {
+            Vector2 bp = GridToLocal(-0.45f, 8.5f);
+            csLobby.localPosition = new Vector3(bp.x + 0.05f, bp.y + 1.22f, 0f);
+        }
+    }
 
     public Vector2 GridToLocal(float gx, float gy)
     {
@@ -119,10 +196,13 @@ public class HospitalInteriorMap25D : MonoBehaviour, IWalkableMap25D
 
         CreateSprite("Mat_Entrance", decor, propDoormat, GridToLocal(0.35f, 10.5f), 0.95f, -14995, false);
 
+        Sprite fixedAcSE = LoadFixedWall("GymInterior/gym_wall_ac_se", new Vector2(0.541f, 0.1493f)) ?? (wallAcSE != null ? wallAcSE : wallPlainSE);
+        Sprite fixedAcSW = LoadFixedWall("GymInterior/gym_wall_ac_sw", new Vector2(0.4535f, 0.1486f)) ?? (wallAcSW != null ? wallAcSW : wallPlainSW);
+
         // Back-left wall (gx = -0.5)
         PlaceWall("Wall_L_0", walls, wallPlainSE, -0.5f, 0.5f, -24);
         PlaceWall("Wall_L_1", walls, wallPlainSE, -0.5f, 2.5f, -24);
-        PlaceWall("Wall_L_AC", walls, wallAcSE != null ? wallAcSE : wallPlainSE, -0.5f, 4.5f, -24);
+        PlaceWall("Wall_L_AC", walls, fixedAcSE, -0.5f, 4.5f, -24);
         PlaceWall("Wall_L_Win", walls, wallWindowSE != null ? wallWindowSE : wallPlainSE, -0.5f, 6.5f, -24);
         PlaceWall("Wall_L_4", walls, wallPlainSE, -0.5f, 8.5f, -24);
         PlaceWall("Door_Exit_GymStreet", walls, doorGlassSE, -0.5f, 10.5f, -24);
@@ -134,7 +214,7 @@ public class HospitalInteriorMap25D : MonoBehaviour, IWalkableMap25D
         PlaceWall("Wall_R_2", walls, wallPlainSW, 4.5f, -0.5f, -24);
         PlaceWall("Wall_R_3", walls, wallPlainSW, 6.5f, -0.5f, -24);
         PlaceWall("Wall_R_4", walls, wallPlainSW, 8.5f, -0.5f, -24);
-        PlaceWall("Wall_R_AC", walls, wallAcSW != null ? wallAcSW : wallPlainSW, 10.5f, -0.5f, -24);
+        PlaceWall("Wall_R_AC", walls, fixedAcSW, 10.5f, -0.5f, -24);
         PlaceWall("Wall_R_6", walls, wallPlainSW, 12.5f, -0.5f, -24);
         PlaceWall("Wall_R_7", walls, wallPlainSW, 14.5f, -0.5f, -24);
         PlaceWall("Wall_Pharm_0", walls, wallBathSW != null ? wallBathSW : wallPlainSW, 16.5f, -0.5f, -24);
@@ -144,7 +224,7 @@ public class HospitalInteriorMap25D : MonoBehaviour, IWalkableMap25D
         // Wall-mounted red cross signs (lifted neatly onto back walls)
         if (propCrossSign != null)
         {
-            PlaceWallDecor("CrossSign_Lobby", walls, propCrossSign, -0.45f, 8.5f, new Vector2(0.18f, 1.15f), 0.72f, 220);
+            PlaceWallDecor("CrossSign_Lobby", walls, propCrossSign, -0.45f, 8.5f, new Vector2(0.05f, 1.22f), 0.72f, 220);
             PlaceWallDecor("CrossSign_Ward", walls, propCrossSign, 8.5f, -0.45f, new Vector2(0f, 1.12f), 0.72f, 220);
             PlaceWallDecor("CrossSign_Pharm", walls, propCrossSign, 18.5f, -0.45f, new Vector2(0f, 1.12f), 0.72f, 220);
         }

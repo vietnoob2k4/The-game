@@ -1473,7 +1473,7 @@ public class GameTitleMenu25D : MonoBehaviour
         float cardW = (innerW - gap * (cols - 1)) / cols;
 
         if (needScroll)
-            _slotBrowserScroll = GUI.BeginScrollView(outer, _slotBrowserScroll, new Rect(0f, 0f, innerW, contentH));
+            _slotBrowserScroll = TouchScrollView25D.BeginScrollView(outer, _slotBrowserScroll, new Rect(0f, 0f, innerW, contentH));
         else
             GUI.BeginGroup(outer);
 
@@ -1585,7 +1585,7 @@ public class GameTitleMenu25D : MonoBehaviour
         bool needScroll = contentH > viewOuter.height + 1f;
         float cw = viewOuter.width - (needScroll ? 18f : 0f);
         if (needScroll)
-            _settingsScroll = GUI.BeginScrollView(viewOuter, _settingsScroll, new Rect(0f, 0f, cw, contentH));
+            _settingsScroll = TouchScrollView25D.BeginScrollView(viewOuter, _settingsScroll, new Rect(0f, 0f, cw, contentH));
         else
             GUI.BeginGroup(viewOuter);
 

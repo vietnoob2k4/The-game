@@ -104,8 +104,8 @@ public class CarRide25D : MonoBehaviour
 
         GameObject go = new GameObject(ObjectName);
         go.transform.SetParent(streetMap.transform, false);
-        // Clean asphalt spot on Street north lane, clear of crosswalks (5,14,24), police (y=6.2), and bike (19.6,7.6)
-        Vector2 spawnLocal = streetMap.GridToLocal(8.5f, 7.6f);
+        // Parked strictly parallel ON Street sidewalk curb (SE, OFF the asphalt road!), clear of props & NPCs
+        Vector2 spawnLocal = streetMap.GridToLocal(6.75f, 5.05f);
         go.transform.localPosition = new Vector3(spawnLocal.x, spawnLocal.y, 0f);
         go.transform.localScale = Vector3.one * DefaultCarScale;
 

@@ -58,12 +58,83 @@ public class BikeShopInteriorMap25D : MonoBehaviour, IWalkableMap25D
     private bool _collisionBuilt;
 
     // Anchors (single source of truth)
-    public Vector2 ExitDoorTriggerLocal => GridToLocal(0.15f, 9.5f);
-    public Vector2 ExitDoorSpawnLocal => GridToLocal(1.30f, 9.6f);
+    public Vector2 ExitDoorTriggerLocal => GridToLocal(0.15f, 8.5f);
+    public Vector2 ExitDoorSpawnLocal => GridToLocal(1.30f, 8.6f);
     public Vector2 ClerkNpcLocal => GridToLocal(3.2f, 9.8f);
     public Vector2 MechanicNpcLocal => GridToLocal(6.0f, 3.8f);
 
-    private void Awake() => RefreshCollisionFromScene(true);
+    private void Awake()
+    {
+        EnsureSeamlessWallsAndDoor();
+        RefreshCollisionFromScene(true);
+    }
+
+    private static Sprite LoadFixedWallSprite(string resourceName, Vector2 pivot)
+    {
+        Texture2D tex = Resources.Load<Texture2D>($"BikeShop/{resourceName}");
+        if (tex == null) return null;
+        tex.filterMode = FilterMode.Bilinear;
+        tex.wrapMode = TextureWrapMode.Clamp;
+        Sprite s = Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), pivot, 100f, 0, SpriteMeshType.FullRect);
+        s.name = resourceName;
+        return s;
+    }
+
+    /// <summary>
+    /// Fixes the broken NW wall gap, misaligned AC walls, and shutter door sprite inside
+    /// GeneratedBikeShop/Walls + aligns the entrance mat to gy=8.5 directly at runtime.
+    /// </summary>
+    private void EnsureSeamlessWallsAndDoor()
+    {
+        Sprite fixedShutter = LoadFixedWallSprite("bikeshop_shutter_door_se", new Vector2(0.541f, 0.1493f));
+        Sprite fixedAcSE = LoadFixedWallSprite("bikeshop_wall_ac_se", new Vector2(0.541f, 0.1493f));
+        Sprite fixedAcSW = LoadFixedWallSprite("bikeshop_wall_ac_sw", new Vector2(0.4535f, 0.1486f));
+
+        Transform decor = transform.Find(GeneratedContainerName + "/FloorDecor");
+        if (decor != null)
+        {
+            Transform mat = decor.Find("Mat_Entrance");
+            if (mat != null)
+            {
+                Vector2 mp = GridToLocal(0.35f, 8.5f);
+                mat.localPosition = new Vector3(mp.x, mp.y, 0f);
+            }
+        }
+
+        Transform walls = transform.Find(GeneratedContainerName + "/Walls");
+        if (walls == null) return;
+
+        void SetWall(string name, Sprite spr, float gx, float gy, int bias)
+        {
+            Transform t = walls.Find(name);
+            if (t == null)
+            {
+                PlaceWall(name, walls, spr, gx, gy, bias);
+                return;
+            }
+            Vector2 pos = GridToLocal(gx, gy);
+            t.localPosition = new Vector3(pos.x, pos.y, 0f);
+            t.localScale = Vector3.one;
+            SpriteRenderer sr = t.GetComponent<SpriteRenderer>();
+            if (sr != null)
+            {
+                if (spr != null) sr.sprite = spr;
+                sr.sortingOrder = -Mathf.RoundToInt(pos.y * sortScale) + bias;
+            }
+        }
+
+        // Seamless NW wall (gx = -0.5, continuous gy = -0.5 .. 12.5 with ZERO gap!)
+        SetWall("Wall_L_0", wallPlainSE, -0.5f, 0.5f, -24);
+        SetWall("Wall_L_1", wallPlainSE, -0.5f, 2.5f, -24);
+        SetWall("Wall_L_AC", fixedAcSE != null ? fixedAcSE : wallPlainSE, -0.5f, 4.5f, -24);
+        SetWall("Wall_L_Win", wallWindowSE != null ? wallWindowSE : wallPlainSE, -0.5f, 6.5f, -24);
+        SetWall("Door_Exit_Street", fixedShutter != null ? fixedShutter : shutterDoorSE, -0.5f, 8.5f, -24);
+        SetWall("Wall_L_5", wallPlainSE, -0.5f, 10.5f, -24);
+        SetWall("Wall_L_6", wallPlainSE, -0.5f, 11.5f, -28);
+
+        // Align NE wall AC panel cleanly with matching baseboard & height
+        SetWall("Wall_R_10", fixedAcSW != null ? fixedAcSW : wallPlainSW, 10.5f, -0.5f, -24);
+    }
 
     public Vector2 GridToLocal(float gx, float gy)
     {
@@ -118,20 +189,25 @@ public class BikeShopInteriorMap25D : MonoBehaviour, IWalkableMap25D
             }
         }
 
-        CreateSprite("Mat_Entrance", decor, propDoormat, GridToLocal(0.35f, 9.5f), 0.95f, -14995, false);
+        CreateSprite("Mat_Entrance", decor, propDoormat, GridToLocal(0.35f, 8.5f), 0.95f, -14995, false);
 
-        // Back-left wall (gx = -0.5)
+        Sprite fixedShutter = LoadFixedWallSprite("bikeshop_shutter_door_se", new Vector2(0.541f, 0.1493f)) ?? shutterDoorSE;
+        Sprite fixedAcSE = LoadFixedWallSprite("bikeshop_wall_ac_se", new Vector2(0.541f, 0.1493f)) ?? wallPlainSE;
+        Sprite fixedAcSW = LoadFixedWallSprite("bikeshop_wall_ac_sw", new Vector2(0.4535f, 0.1486f)) ?? wallPlainSW;
+
+        // Back-left NW wall (gx = -0.5, seamless continuous gy = -0.5 .. 12.5)
         PlaceWall("Wall_L_0", walls, wallPlainSE, -0.5f, 0.5f, -24);
         PlaceWall("Wall_L_1", walls, wallPlainSE, -0.5f, 2.5f, -24);
-        PlaceWall("Wall_L_AC", walls, wallAcSE != null ? wallAcSE : wallPlainSE, -0.5f, 4.5f, -24);
+        PlaceWall("Wall_L_AC", walls, fixedAcSE, -0.5f, 4.5f, -24);
         PlaceWall("Wall_L_Win", walls, wallWindowSE != null ? wallWindowSE : wallPlainSE, -0.5f, 6.5f, -24);
-        PlaceWall("Door_Exit_Street", walls, shutterDoorSE, -0.5f, 9.5f, -24);
-        PlaceWall("Wall_L_5", walls, wallPlainSE, -0.5f, 11.5f, -24);
+        PlaceWall("Door_Exit_Street", walls, fixedShutter, -0.5f, 8.5f, -24);
+        PlaceWall("Wall_L_5", walls, wallPlainSE, -0.5f, 10.5f, -24);
+        PlaceWall("Wall_L_6", walls, wallPlainSE, -0.5f, 11.5f, -28);
 
-        // Back-right wall (gy = -0.5)
+        // Back-right NE wall (gy = -0.5)
         for (int gx = 0; gx < 20; gx += 2)
         {
-            Sprite ws = (gx == 10 && wallAcSW != null) ? wallAcSW : wallPlainSW;
+            Sprite ws = (gx == 10 && fixedAcSW != null) ? fixedAcSW : wallPlainSW;
             PlaceWall($"Wall_R_{gx}", walls, ws, gx + 0.5f, -0.5f, -24);
         }
 
@@ -234,6 +310,8 @@ public class BikeShopInteriorMap25D : MonoBehaviour, IWalkableMap25D
     {
         if (baseName.StartsWith("Div_Wh_")) return TileMapLiveSync25D.WallSpec.Interior(true, 0.95f, -5, true);
         if (baseName.StartsWith("WrenchSign_")) return TileMapLiveSync25D.WallSpec.Ignore(true, 220);
+        if (baseName == "Wall_L_6")
+            return TileMapLiveSync25D.WallSpec.Ignore(true, -28);
         if (baseName.StartsWith("Wall_") || baseName.StartsWith("Door_"))
             return TileMapLiveSync25D.WallSpec.Ignore(true, -24);
         return TileMapLiveSync25D.WallSpec.Ignore(false);

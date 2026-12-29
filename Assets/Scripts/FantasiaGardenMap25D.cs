@@ -108,6 +108,7 @@ public class FantasiaGardenMap25D : MonoBehaviour, IWalkableMap25D
     [SerializeField] private Material spriteMaterial;
 
     private const string GeneratedContainerName = "GeneratedGarden";
+    private const string LayoutVersionTag = "__GardenOrganic_v2";
     private const string ResPrefix = "FantasiaGarden/";
 
     private Sprite _grass0, _grass1, _path, _water, _soilDry, _soilWet;
@@ -305,7 +306,8 @@ public class FantasiaGardenMap25D : MonoBehaviour, IWalkableMap25D
             if (anySr != null) spriteMaterial = anySr.sharedMaterial;
         }
         CreateTextures();
-        if (!_built || transform.Find(GeneratedContainerName) == null) BuildGarden();
+        Transform gen = transform.Find(GeneratedContainerName);
+        if (!_built || gen == null || gen.Find(LayoutVersionTag) == null) BuildGarden();
     }
 
     private void OnEnable()
@@ -347,6 +349,7 @@ public class FantasiaGardenMap25D : MonoBehaviour, IWalkableMap25D
 
         GameObject root = new GameObject(GeneratedContainerName);
         root.transform.SetParent(transform, false);
+        new GameObject(LayoutVersionTag).transform.SetParent(root.transform, false);
         Transform terrain = new GameObject("Terrain").transform; terrain.SetParent(root.transform, false);
         Transform props = new GameObject("PropsAndFlora").transform; props.SetParent(root.transform, false);
 
@@ -428,22 +431,75 @@ public class FantasiaGardenMap25D : MonoBehaviour, IWalkableMap25D
         AddForage(props, "red_berry", "Quả mọng đỏ", 18, 12, 18, 14, new Vector2(8f, 16f), _bushFull, _bushEmpty, 0.92f, "FantasiaGarden/icon_red_berry");
         AddForage(props, "red_berry", "Quả mọng đỏ", 18, 12, 18, 14, new Vector2(29f, 17f), _bushFull, _bushEmpty, 0.92f, "FantasiaGarden/icon_red_berry");
         AddForage(props, "red_berry", "Quả mọng đỏ", 18, 12, 18, 14, new Vector2(21f, 29f), _bushFull, _bushEmpty, 0.92f, "FantasiaGarden/icon_red_berry");
-        AddForage(props, "garden_apple", "Táo ngọt vườn", 28, 10, 24, 18, new Vector2(7f, 25f), _appleFull, _appleEmpty, 1.05f, "FantasiaGarden/icon_garden_apple");
-        AddForage(props, "garden_apple", "Táo ngọt vườn", 28, 10, 24, 18, new Vector2(30f, 26f), _appleFull, _appleEmpty, 1.05f, "FantasiaGarden/icon_garden_apple");
-        AddForage(props, "garden_apple", "Táo ngọt vườn", 28, 10, 24, 18, new Vector2(28f, 14.5f), _appleFull, _appleEmpty, 1.00f, "FantasiaGarden/icon_garden_apple");
+        AddForage(props, "garden_apple", "Táo ngọt vườn", 28, 10, 24, 18, new Vector2(7.0f, 25.0f), _appleFull, _appleEmpty, 1.32f, "FantasiaGarden/icon_garden_apple");
+        AddForage(props, "garden_apple", "Táo ngọt vườn", 28, 10, 24, 18, new Vector2(30.2f, 26.2f), _appleFull, _appleEmpty, 1.36f, "FantasiaGarden/icon_garden_apple");
+        AddForage(props, "garden_apple", "Táo ngọt vườn", 28, 10, 24, 18, new Vector2(28.4f, 14.8f), _appleFull, _appleEmpty, 1.24f, "FantasiaGarden/icon_garden_apple");
         AddForage(props, "lotus_dew", "Hoa sen sương mai", 40, 35, 0, 32, new Vector2(24.0f, 22.0f), _lotusFull, _lotusEmpty, 0.90f, "FantasiaGarden/icon_lotus_dew");
         AddForage(props, "lotus_dew", "Hoa sen sương mai", 40, 35, 0, 32, new Vector2(25.0f, 25.0f), _lotusFull, _lotusEmpty, 0.90f, "FantasiaGarden/icon_lotus_dew");
 
-        // 5. Lush Oak Meadow Perimeter Trees & Wooden Fences
-        if (_oakSp != null)
+        // 5. Organic Randomized Meadow Woodland Border & Decorative Groves (no rigid grid!)
+        var treePool = new List<Sprite>();
+        if (_oakSp != null) treePool.Add(_oakSp);
+        if (_appleEmpty != null) treePool.Add(_appleEmpty);
+        if (treePool.Count > 0)
         {
-            for (int gx = 3; gx <= mapWidth - 4; gx += 4)
+            var placedTrees = new List<Vector2>();
+            bool CanPlaceTree(float tx, float ty, float minDist)
             {
-                for (int gy = 3; gy <= mapHeight - 4; gy += 4)
-                {
-                    if (gx > 6 && gx < mapWidth - 7 && gy > 6 && gy < mapHeight - 7) continue;
-                    CreateDepthSorted($"GardenOak_{gx}_{gy}", props, _oakSp, GridToLocal(gx, gy), 0.90f + (float)rng.NextDouble() * 0.22f);
-                }
+                if (tx < 1.5f || tx > mapWidth - 2.0f || ty < 1.5f || ty > mapHeight - 2.0f) return false;
+                // Keep interior core (paths, 16 soil plots, pond, shed, well, TP pillar, guest spawns) 100% open
+                if (tx >= 7.0f && tx <= 29.5f && ty >= 7.8f && ty <= 29.8f) return false;
+                // Keep shed front & pond bank readable
+                if (Vector2.Distance(new Vector2(tx, ty), new Vector2(26f, 11f)) < 5.0f) return false;
+                if (Vector2.Distance(new Vector2(tx, ty), new Vector2(18f, 11.8f)) < 4.5f) return false;
+                for (int k = 0; k < placedTrees.Count; k++)
+                    if (Vector2.Distance(placedTrees[k], new Vector2(tx, ty)) < minDist) return false;
+                return true;
+            }
+
+            // Natural border forest with organic jitter, varied sizes (1.16–1.56x) & random flipX
+            int treeIdx = 0;
+            for (int attempt = 0; attempt < 420 && placedTrees.Count < 74; attempt++)
+            {
+                int side = rng.Next(4);
+                float gx, gy;
+                if (side == 0) { gx = 1.6f + (float)rng.NextDouble() * (mapWidth - 3.6f); gy = 1.6f + (float)rng.NextDouble() * 5.0f; }
+                else if (side == 1) { gx = 1.6f + (float)rng.NextDouble() * (mapWidth - 3.6f); gy = mapHeight - 6.2f + (float)rng.NextDouble() * 4.5f; }
+                else if (side == 2) { gx = 1.6f + (float)rng.NextDouble() * 4.8f; gy = 4.0f + (float)rng.NextDouble() * (mapHeight - 8.0f); }
+                else { gx = mapWidth - 6.2f + (float)rng.NextDouble() * 4.5f; gy = 4.0f + (float)rng.NextDouble() * (mapHeight - 8.0f); }
+
+                if (!CanPlaceTree(gx, gy, 2.35f)) continue;
+                placedTrees.Add(new Vector2(gx, gy));
+                Sprite tsp = treePool[rng.Next(treePool.Count)];
+                float tsc = 1.16f + (float)rng.NextDouble() * 0.40f;
+                GameObject tGo = CreateSprite($"GardenOak_{treeIdx++}", props, tsp, GridToLocal(gx, gy), tsc, -Mathf.RoundToInt(GridToLocal(gx, gy).y * sortScale));
+                if (tGo != null && tGo.TryGetComponent(out SpriteRenderer tsr)) tsr.flipX = rng.Next(2) == 0;
+            }
+
+            // A few cozy accent shrubs & meadow trees tucked into outer lawn corners
+            Vector2[] cornerAccents = { new Vector2(8.8f, 10.0f), new Vector2(13.2f, 8.8f), new Vector2(22.2f, 8.9f), new Vector2(8.4f, 29.5f), new Vector2(28.5f, 28.8f) };
+            for (int i = 0; i < cornerAccents.Length; i++)
+            {
+                Vector2 g = cornerAccents[i] + new Vector2(((float)rng.NextDouble() - 0.5f) * 1.1f, ((float)rng.NextDouble() - 0.5f) * 0.9f);
+                Sprite tsp = treePool[rng.Next(treePool.Count)];
+                GameObject tGo = CreateSprite($"GardenGrove_{i}", props, tsp, GridToLocal(g.x, g.y), 1.08f + (float)rng.NextDouble() * 0.24f, -Mathf.RoundToInt(GridToLocal(g.x, g.y).y * sortScale));
+                if (tGo != null && tGo.TryGetComponent(out SpriteRenderer tsr)) tsr.flipX = rng.Next(2) == 0;
+            }
+        }
+        // Scatter a few wild non-forage leafy bushes organically near fences & corners
+        if (_bushEmpty != null)
+        {
+            Vector2[] decorBushes =
+            {
+                new Vector2(6.6f, 8.4f), new Vector2(14.0f, 7.6f), new Vector2(21.6f, 7.8f),
+                new Vector2(29.8f, 9.0f), new Vector2(6.9f, 20.5f), new Vector2(30.4f, 21.8f),
+                new Vector2(12.2f, 30.2f), new Vector2(25.2f, 30.1f), new Vector2(16.6f, 30.4f),
+            };
+            for (int i = 0; i < decorBushes.Length; i++)
+            {
+                Vector2 bg = decorBushes[i] + new Vector2(((float)rng.NextDouble() - 0.5f) * 0.8f, ((float)rng.NextDouble() - 0.5f) * 0.6f);
+                GameObject bGo = CreateSprite($"GardenBushDecor_{i}", props, _bushEmpty, GridToLocal(bg.x, bg.y), 0.78f + (float)rng.NextDouble() * 0.28f, -Mathf.RoundToInt(GridToLocal(bg.x, bg.y).y * sortScale));
+                if (bGo != null && bGo.TryGetComponent(out SpriteRenderer bsr)) bsr.flipX = rng.Next(2) == 0;
             }
         }
         if (_fenceSp != null)

@@ -336,7 +336,7 @@ public class FantasiaCentaurVillageMap25D : MonoBehaviour, IWalkableMap25D
                     if (gx >= 20 && gx <= 44 && gy <= 10) continue; // Keep NE palisade & gate open
                     float jx = (float)(rng.NextDouble() - 0.5) * 0.9f;
                     float jy = (float)(rng.NextDouble() - 0.5) * 0.9f;
-                    CreateDepthSortedObject($"BorderTree_{gx}_{gy}", props.transform, _treeSprites[rng.Next(_treeSprites.Length)], GridToLocal(gx + jx, gy + jy), 0.85f + (float)rng.NextDouble() * 0.3f);
+                    CreateDepthSortedObject($"BorderTree_{gx}_{gy}", props.transform, _treeSprites[rng.Next(_treeSprites.Length)], GridToLocal(gx + jx, gy + jy), 1.15f + (float)rng.NextDouble() * 0.38f);
                 }
             }
         }

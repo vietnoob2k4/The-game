@@ -94,7 +94,126 @@ public class GymInteriorMap25D : MonoBehaviour, IWalkableMap25D
         GridToLocal(15.2f, 7.2f),
     };
 
-    private void Awake() => RefreshCollisionFromScene(true);
+    private void Awake()
+    {
+        EnsureTidyGymWalls();
+        EnableYayaPatrol();
+        RefreshCollisionFromScene(true);
+    }
+
+    private static Sprite LoadFixedGymWall(string resourceName, Vector2 pivot)
+    {
+        Texture2D tex = Resources.Load<Texture2D>($"GymInterior/{resourceName}");
+        if (tex == null) return null;
+        tex.filterMode = FilterMode.Bilinear;
+        tex.wrapMode = TextureWrapMode.Clamp;
+        Sprite s = Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), pivot, 100f, 0, SpriteMeshType.FullRect);
+        s.name = resourceName;
+        return s;
+    }
+
+    /// <summary>
+    /// Snaps drifted mirror walls (Wall_Mirror_0 / Wall_Mirror_1) back onto the exact grid
+    /// and replaces mismatched-pivot AC &amp; mirror panels with baseboard-matched seamless sprites.
+    /// </summary>
+    private void EnsureTidyGymWalls()
+    {
+        Transform walls = transform.Find(GeneratedContainerName + "/Walls");
+        if (walls == null) return;
+
+        Sprite fixedAcSE = LoadFixedGymWall("gym_wall_ac_se", new Vector2(0.541f, 0.1493f));
+        Sprite fixedAcSW = LoadFixedGymWall("gym_wall_ac_sw", new Vector2(0.4535f, 0.1486f));
+        Sprite fixedMirrorSW = LoadFixedGymWall("gym_wall_mirror_sw", new Vector2(0.4535f, 0.1486f));
+
+        void AlignWall(string name, Sprite spr, float gx, float gy, int bias)
+        {
+            Transform t = walls.Find(name);
+            if (t == null)
+            {
+                if (spr != null) PlaceWall(name, walls, spr, gx, gy, bias);
+                return;
+            }
+            Vector2 pos = GridToLocal(gx, gy);
+            t.localPosition = new Vector3(pos.x, pos.y, 0f);
+            t.localScale = Vector3.one;
+            SpriteRenderer sr = t.GetComponent<SpriteRenderer>();
+            if (sr != null)
+            {
+                if (spr != null) sr.sprite = spr;
+                sr.sortingOrder = -Mathf.RoundToInt(pos.y * sortScale) + bias;
+            }
+        }
+
+        // Back-left wall (gx = -0.5)
+        AlignWall("Wall_L_0", wallPlainSE, -0.5f, 0.5f, -24);
+        AlignWall("Wall_L_1", wallPlainSE, -0.5f, 2.5f, -24);
+        AlignWall("Wall_L_AC", fixedAcSE ?? gymWallAcSE, -0.5f, 4.5f, -24);
+        AlignWall("Wall_L_Win", wallWindowSE, -0.5f, 6.5f, -24);
+        AlignWall("Wall_L_4", wallPlainSE, -0.5f, 8.5f, -24);
+        AlignWall("Door_Exit_GymStreet", gymDoorGlassSE, -0.5f, 10.5f, -24);
+        AlignWall("Wall_L_6", wallPlainSE, -0.5f, 12.5f, -24);
+
+        // Back-right wall (gy = -0.5) — snap drifted Mirror_0 & Mirror_1 straight!
+        AlignWall("Wall_R_0", wallPlainSW, 0.5f, -0.5f, -24);
+        AlignWall("Wall_R_1", wallPlainSW, 2.5f, -0.5f, -24);
+        AlignWall("Wall_R_2", wallPlainSW, 4.5f, -0.5f, -24);
+        AlignWall("Wall_Mirror_0", fixedMirrorSW ?? gymWallMirrorSW, 6.5f, -0.5f, -24);
+        AlignWall("Wall_Mirror_1", fixedMirrorSW ?? gymWallMirrorSW, 8.5f, -0.5f, -24);
+        AlignWall("Wall_R_AC", fixedAcSW ?? gymWallAcSW, 10.5f, -0.5f, -24);
+        AlignWall("Wall_Mirror_2", fixedMirrorSW ?? gymWallMirrorSW, 12.5f, -0.5f, -24);
+        AlignWall("Wall_R_7", wallPlainSW, 14.5f, -0.5f, -24);
+        AlignWall("Wall_Locker_0", wallBathSW, 16.5f, -0.5f, -24);
+        AlignWall("Wall_Locker_1", wallBathSW, 18.5f, -0.5f, -24);
+        AlignWall("Wall_Locker_2", wallBathSW, 20.5f, -0.5f, -24);
+    }
+
+    /// <summary>
+    /// Enables smooth walking patrol for blonde gym manager Yaya (GymManager_NPC)
+    /// across the open reception lobby while preserving her ActionMode.GymServices menu.
+    /// </summary>
+    private void EnableYayaPatrol()
+    {
+        Transform yayaTf = transform.Find("GymManager_NPC");
+        if (yayaTf == null) return;
+        NeighborNPC25D npc = yayaTf.GetComponent<NeighborNPC25D>();
+        if (npc == null) return;
+
+        Texture2D tex = Resources.Load<Texture2D>("GymInterior/GymManagerSheet");
+        if (tex == null) return;
+        tex.filterMode = FilterMode.Bilinear;
+        tex.wrapMode = TextureWrapMode.Clamp;
+
+        int cw = tex.width / 8;
+        int ch = tex.height / 4;
+        // True visual orientation: row 0 (top, y=567)=SW, row 1 (y=378)=SE, row 2 (y=189)=NE, row 3 (y=0)=NW
+        Sprite[] SliceRow(int rectY, float padBottom, string dir)
+        {
+            Sprite[] arr = new Sprite[8];
+            Vector2 piv = new Vector2(0.5f, padBottom / ch);
+            for (int c = 0; c < 8; c++)
+            {
+                Sprite s = Sprite.Create(tex, new Rect(c * cw, rectY, cw, ch), piv, 120f, 0, SpriteMeshType.FullRect);
+                s.name = $"YayaWalk_{dir}_{c}";
+                arr[c] = s;
+            }
+            return arr;
+        }
+
+        Sprite[] walkSW = SliceRow(3 * ch, 3f, "SW");
+        Sprite[] walkSE = SliceRow(2 * ch, 6f, "SE");
+        Sprite[] walkNE = SliceRow(ch, 5f, "NE");
+        Sprite[] walkNW = SliceRow(0, 5f, "NW");
+
+        // Verified open loop on wood reception lobby (clear of Plant_Rec_1/2, WaterDispensers, ReceptionDesk, WaitingBench)
+        Vector2[] loop =
+        {
+            GridToLocal(1.6f, 9.8f),
+            GridToLocal(4.5f, 9.8f),
+            GridToLocal(4.5f, 11.2f),
+            GridToLocal(1.8f, 11.2f),
+        };
+        npc.EnablePatrol(loop, walkSE, walkSW, walkNE, walkNW, speed: 0.85f, fps: 8.5f, pauseMin: 1.2f, pauseMax: 2.6f);
+    }
 
     public Vector2 GridToLocal(float gx, float gy)
     {
@@ -148,10 +267,14 @@ public class GymInteriorMap25D : MonoBehaviour, IWalkableMap25D
         CreateSprite("YogaMats_2", decor, propYogaMatsFlat, GridToLocal(12.2f, 11.5f), 0.95f, -15000, true);
         CreateSprite("Mat_Entrance", decor, propDoormat, GridToLocal(0.35f, 10.5f), 0.95f, -14995, false);
 
+        Sprite fixedAcSE = LoadFixedGymWall("gym_wall_ac_se", new Vector2(0.541f, 0.1493f)) ?? gymWallAcSE;
+        Sprite fixedAcSW = LoadFixedGymWall("gym_wall_ac_sw", new Vector2(0.4535f, 0.1486f)) ?? gymWallAcSW;
+        Sprite fixedMirrorSW = LoadFixedGymWall("gym_wall_mirror_sw", new Vector2(0.4535f, 0.1486f)) ?? gymWallMirrorSW;
+
         // Back-left wall (gx = -0.5)
         PlaceWall("Wall_L_0", walls, wallPlainSE, -0.5f, 0.5f, -24);
         PlaceWall("Wall_L_1", walls, wallPlainSE, -0.5f, 2.5f, -24);
-        PlaceWall("Wall_L_AC", walls, gymWallAcSE, -0.5f, 4.5f, -24);
+        PlaceWall("Wall_L_AC", walls, fixedAcSE, -0.5f, 4.5f, -24);
         PlaceWall("Wall_L_Win", walls, wallWindowSE, -0.5f, 6.5f, -24);
         PlaceWall("Wall_L_4", walls, wallPlainSE, -0.5f, 8.5f, -24);
         PlaceWall("Door_Exit_GymStreet", walls, gymDoorGlassSE, -0.5f, 10.5f, -24);
@@ -161,10 +284,10 @@ public class GymInteriorMap25D : MonoBehaviour, IWalkableMap25D
         PlaceWall("Wall_R_0", walls, wallPlainSW, 0.5f, -0.5f, -24);
         PlaceWall("Wall_R_1", walls, wallPlainSW, 2.5f, -0.5f, -24);
         PlaceWall("Wall_R_2", walls, wallPlainSW, 4.5f, -0.5f, -24);
-        PlaceWall("Wall_Mirror_0", walls, gymWallMirrorSW, 6.5f, -0.5f, -24);
-        PlaceWall("Wall_Mirror_1", walls, gymWallMirrorSW, 8.5f, -0.5f, -24);
-        PlaceWall("Wall_R_AC", walls, gymWallAcSW, 10.5f, -0.5f, -24);
-        PlaceWall("Wall_Mirror_2", walls, gymWallMirrorSW, 12.5f, -0.5f, -24);
+        PlaceWall("Wall_Mirror_0", walls, fixedMirrorSW, 6.5f, -0.5f, -24);
+        PlaceWall("Wall_Mirror_1", walls, fixedMirrorSW, 8.5f, -0.5f, -24);
+        PlaceWall("Wall_R_AC", walls, fixedAcSW, 10.5f, -0.5f, -24);
+        PlaceWall("Wall_Mirror_2", walls, fixedMirrorSW, 12.5f, -0.5f, -24);
         PlaceWall("Wall_R_7", walls, wallPlainSW, 14.5f, -0.5f, -24);
         PlaceWall("Wall_Locker_0", walls, wallBathSW, 16.5f, -0.5f, -24);
         PlaceWall("Wall_Locker_1", walls, wallBathSW, 18.5f, -0.5f, -24);

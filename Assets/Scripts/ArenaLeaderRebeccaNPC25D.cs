@@ -888,7 +888,7 @@ public class ArenaLeaderRebeccaNPC25D : MonoBehaviour
         Rect viewRect = new Rect(panel.x + pad, listTop, panelW - pad * 2f, listH);
         float innerW = panelW - pad * 2f - (contentH > listH ? 18f : 0f);
 
-        _rosterScroll = GUI.BeginScrollView(viewRect, _rosterScroll, new Rect(0f, 0f, innerW, contentH));
+        _rosterScroll = TouchScrollView25D.BeginScrollView(viewRect, _rosterScroll, new Rect(0f, 0f, innerW, contentH));
         for (int i = 0; i < count; i++)
         {
             ArenaFighterEntry entry = roster[i];

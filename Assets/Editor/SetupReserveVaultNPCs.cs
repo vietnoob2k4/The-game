@@ -8,7 +8,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Slices all 212 reserve NPC 8x4 sprite sheets in Assets/Sprites/FantasiaReserveVault/Residents/
+/// Slices all 235 reserve NPC 8x4 sprite sheets in Assets/Sprites/FantasiaReserveVault/Residents/
 /// and places them neatly in wide, uncluttered bays & outer wings inside the 88x88 FantasiaReserveVaultRoot ("Điện Lưu Trữ").
 /// Note: Entries #1..#71 keep original 64x64 bay coordinates and are shifted (+12, +12) at placement;
 /// entries #72+ set isOuter88 = true and use direct 88x88 wing coordinates.
@@ -16,7 +16,7 @@ using UnityEngine.SceneManagement;
 // [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupReserveVaultNPCs
 {
-    private const string MarkerPath = "Library/SetupReserveVaultNPCs_v18.done";
+    private const string MarkerPath = "Library/SetupReserveVaultNPCs_v21.done";
     private const string TargetScenePath = "Assets/Scenes/SampleScene.unity";
     private const string Folder = "Assets/Sprites/FantasiaReserveVault/Residents";
     private const string VaultRootName = "FantasiaReserveVaultRoot";
@@ -279,6 +279,32 @@ public static class SetupReserveVaultNPCs
         new Entry { goName = "Vault_210_PinkVisorCheckeredFlag", displayName = "Người dẫn Cờ Đỏ", fileName = "Vault_210_PinkVisorCheckeredFlagSheet.png", prefix = "Vault210", grid = new Vector2(8.0f, 26.0f), padFront = 12.0f, padBack = 13.0f, isOuter88 = true, dialogue = "Sẵn sàng vẫy cờ mở màn mọi giải đấu tại Đấu Trường!" },
         new Entry { goName = "Vault_211_BlondeFlowerSwordCoat", displayName = "Kiếm hoa Bạch Y", fileName = "Vault_211_BlondeFlowerSwordCoatSheet.png", prefix = "Vault211", grid = new Vector2(80.0f, 26.0f), padFront = 12.0f, padBack = 13.0f, isOuter88 = true, dialogue = "Nhành hoa vàng luôn tỏa hương nhẹ quanh hành lang phía đông." },
         new Entry { goName = "Vault_212_BlondeGreenArmorKatana", displayName = "Kỵ sĩ Giáp Lục", fileName = "Vault_212_BlondeGreenArmorKatanaSheet.png", prefix = "Vault212", grid = new Vector2(4.0f, 30.0f), padFront = 6.0f, padBack = 8.0f, isOuter88 = true, dialogue = "Bộ giáp lục bảo và thanh kiếm bạc luôn sẵn sàng xuất trận!" },
+        // Batch 19 — Expanded 88x88 Central Courtyard, South Plaza & Outer Corner Galleries (direct 88x88 coords; 1 broken-direction duplicate skipped)
+        new Entry { goName = "Vault_213_BlackBeretSniper", displayName = "Xạ thủ Mũ Nồi Đen", fileName = "Vault_213_BlackBeretSniperSheet.png", prefix = "Vault213", grid = new Vector2(38.0f, 38.0f), padFront = 4.0f, padBack = 7.0f, isOuter88 = true, dialogue = "Khẩu súng bắn tỉa đã căn chỉnh xong — mục tiêu ở đâu cứ chỉ tọa độ." },
+        new Entry { goName = "Vault_214_SilverBeretBazooka", displayName = "Pháo thủ Mũ Nồi Bạc", fileName = "Vault_214_SilverBeretBazookaSheet.png", prefix = "Vault214", grid = new Vector2(43.0f, 38.0f), padFront = 4.5f, padBack = 7.0f, isOuter88 = true, dialogue = "Khẩu đại pháo này hơi nặng một chút, nhưng nổ cực kỳ uy lực đấy!" },
+        new Entry { goName = "Vault_215_BeigeBeretOfficer", displayName = "Nữ sĩ quan Mũ Nồi", fileName = "Vault_215_BeigeBeretOfficerSheet.png", prefix = "Vault215", grid = new Vector2(48.0f, 38.0f), padFront = 5.0f, padBack = 6.0f, isOuter88 = true, dialogue = "Để tôi chăm sóc và giữ tinh thần cho cả đội ở Điện Lưu Trữ nhé~" },
+        new Entry { goName = "Vault_216_HardhatRoboHound", displayName = "Kỹ sư Chó Cơ Giới", fileName = "Vault_216_HardhatRoboHoundSheet.png", prefix = "Vault216", grid = new Vector2(8.0f, 68.0f), padFront = 2.5f, padBack = 3.0f, isOuter88 = true, dialogue = "Công trình nào cần xây hay sửa chữa, tôi và bé chó máy sẵn sàng nhận thầu!" },
+        new Entry { goName = "Vault_217_CapMechanicDrone", displayName = "Thợ máy Drone Bạc", fileName = "Vault_217_CapMechanicDroneSheet.png", prefix = "Vault217", grid = new Vector2(12.0f, 82.0f), padFront = 7.0f, padBack = 8.0f, isOuter88 = true, dialogue = "Cần dựng căn cứ hay bảo trì trang bị? Giao hết cho tôi và chiếc drone này!" },
+        new Entry { goName = "Vault_218_BlueCapCapeOfficer", displayName = "Trưởng tàu Áo Choàng Lam", fileName = "Vault_218_BlueCapCapeOfficerSheet.png", prefix = "Vault218", grid = new Vector2(40.0f, 53.0f), padFront = 5.0f, padBack = 7.0f, isOuter88 = true, dialogue = "Xin chào! Bạn có muốn dùng một viên kẹo dâu trong lúc dạo quanh đại sảnh không?" },
+        new Entry { goName = "Vault_219_SilverDualPistolOfficer", displayName = "Cảnh vệ Song Súng Bạc", fileName = "Vault_219_SilverDualPistolOfficerSheet.png", prefix = "Vault219", grid = new Vector2(45.0f, 53.0f), padFront = 5.0f, padBack = 7.0f, isOuter88 = true, dialogue = "Đừng coi thường tôi nha — tôi giữ an ninh tuyến tuần tra cực kỳ chuyên nghiệp đấy!" },
+        new Entry { goName = "Vault_220_SilverBlueConductor", displayName = "Điều phối viên Áo Lam", fileName = "Vault_220_SilverBlueConductorSheet.png", prefix = "Vault220", grid = new Vector2(50.0f, 53.0f), padFront = 5.0f, padBack = 7.0f, isOuter88 = true, dialogue = "Lịch trình điều động nhân sự hôm nay đã được tôi kiểm tra đầy đủ trong sổ tay." },
+        new Entry { goName = "Vault_221_RedHelmetRocketeer", displayName = "Pháo thủ Mũ Đỏ", fileName = "Vault_221_RedHelmetRocketeerSheet.png", prefix = "Vault221", grid = new Vector2(53.0f, 58.0f), padFront = 4.0f, padBack = 8.0f, isOuter88 = true, dialogue = "Hộp đạn và ống phóng hỏa tiễn đã nạp đầy — sẵn sàng chi viện hỏa lực hạng nặng!" },
+        new Entry { goName = "Vault_222_SilverTwinTailCannon", displayName = "Trọng pháo Tóc Bạc", fileName = "Vault_222_SilverTwinTailCannonSheet.png", prefix = "Vault222", grid = new Vector2(80.0f, 70.0f), padFront = 5.0f, padBack = 7.0f, isOuter88 = true, dialogue = "Khẩu trọng pháo này bắn một phát là rung chuyển cả chiến trường đấy nhé!" },
+        new Entry { goName = "Vault_223_StarryCrownDiva", displayName = "Nữ thần Vương Miện Sao", fileName = "Vault_223_StarryCrownDivaSheet.png", prefix = "Vault223", grid = new Vector2(75.0f, 76.0f), padFront = 5.0f, padBack = 5.0f, isOuter88 = true, dialogue = "Xin hãy lắng nghe khúc ca ngân vang giữa đại sảnh ánh sao này." },
+        new Entry { goName = "Vault_224_PinkPopDivaMic", displayName = "Ca sĩ Tóc Hồng", fileName = "Vault_224_PinkPopDivaMicSheet.png", prefix = "Vault224", grid = new Vector2(77.0f, 84.0f), padFront = 4.0f, padBack = 6.0f, isOuter88 = true, dialogue = "Micro đã sẵn sàng — khi nào mở sân khấu âm nhạc lớn thì gọi tôi đầu tiên nhé!" },
+        new Entry { goName = "Vault_225_BlueStageIdolMic", displayName = "Thần tượng Sân Khấu Lam", fileName = "Vault_225_BlueStageIdolMicSheet.png", prefix = "Vault225", grid = new Vector2(44.0f, 68.0f), padFront = 4.0f, padBack = 7.0f, isOuter88 = true, dialogue = "Một bản tình ca dịu êm sẽ khiến cả Điện Lưu Trữ rạng rỡ hơn nhiều đấy~" },
+        // Batch 20 — Expanded 88x88 Tactical Squad & Support Troopers (direct 88x88 coords)
+        new Entry { goName = "Vault_226_NavyCapTwinTailOfficer", displayName = "Cảnh sát Mũ Xanh", fileName = "Vault_226_NavyCapTwinTailOfficerSheet.png", prefix = "Vault226", grid = new Vector2(52.0f, 36.0f), padFront = 4.5f, padBack = 6.0f, isOuter88 = true, dialogue = "Cảnh sát tuần tra có mặt! Đường đi trong Điện Lưu Trữ hôm nay thông thoáng tuyệt đối!" },
+        new Entry { goName = "Vault_227_GoldVisorCatRifle", displayName = "Xạ thủ Tai Mèo Vàng", fileName = "Vault_227_GoldVisorCatRifleSheet.png", prefix = "Vault227", grid = new Vector2(56.0f, 36.0f), padFront = 5.0f, padBack = 6.0f, isOuter88 = true, dialogue = "Kính ngắm quang học đã kích hoạt — cần yểm trợ tầm xa cứ gọi tôi." },
+        new Entry { goName = "Vault_228_OliveVisorShotgunner", displayName = "Chiến binh Kính Bạc", fileName = "Vault_228_OliveVisorShotgunnerSheet.png", prefix = "Vault228", grid = new Vector2(50.0f, 42.0f), padFront = 4.0f, padBack = 5.0f, isOuter88 = true, dialogue = "Khẩu súng trường chiến thuật này luôn sẵn sàng mở đường trong mọi địa hình." },
+        new Entry { goName = "Vault_229_DualAntennaCommando", displayName = "Biệt kích Ăng-ten Đôi", fileName = "Vault_229_DualAntennaCommandoSheet.png", prefix = "Vault229", grid = new Vector2(52.0f, 70.0f), padFront = 4.0f, padBack = 5.5f, isOuter88 = true, dialogue = "Tín hiệu liên lạc ổn định — tiểu đội biệt kích chờ lệnh điều động." },
+        new Entry { goName = "Vault_230_PinkGoldArmorTrooper", displayName = "Giáp binh Tóc Hồng Vàng", fileName = "Vault_230_PinkGoldArmorTrooperSheet.png", prefix = "Vault230", grid = new Vector2(8.0f, 78.0f), padFront = 2.0f, padBack = 4.0f, isOuter88 = true, dialogue = "Bộ giáp vàng đen tăng cường này chống chịu hỏa lực tốt lắm đấy!" },
+        new Entry { goName = "Vault_231_TacticalSupplyMedic", displayName = "Quân y Hộp Tiếp Tế", fileName = "Vault_231_TacticalSupplyMedicSheet.png", prefix = "Vault231", grid = new Vector2(80.0f, 76.0f), padFront = 7.0f, padBack = 9.0f, isOuter88 = true, dialogue = "Hai vali thuốc men và vật tư tiếp tế luôn sẵn sàng hỗ trợ cả đội hình!" },
+        // Batch 21 — Expanded 88x88 South Gallery Heavy & Night-Ops Squad (direct 88x88 coords)
+        new Entry { goName = "Vault_232_SharkMaskNVGTrooper", displayName = "Đặc nhiệm Kính Đêm", fileName = "Vault_232_SharkMaskNVGTrooperSheet.png", prefix = "Vault232", grid = new Vector2(32.0f, 78.0f), padFront = 6.0f, padBack = 7.0f, isOuter88 = true, dialogue = "Kính nhìn đêm đã bật chế độ tác chiến — bóng tối chẳng thể che giấu mục tiêu nào." },
+        new Entry { goName = "Vault_233_GoldVisorShieldTrooper", displayName = "Lính Khiên Kính Vàng", fileName = "Vault_233_GoldVisorShieldTrooperSheet.png", prefix = "Vault233", grid = new Vector2(40.0f, 80.0f), padFront = 5.5f, padBack = 8.0f, isOuter88 = true, dialogue = "Khiên chống đạn sau lưng sẵn sàng che chắn cho cả đội hình tuyến đầu!" },
+        new Entry { goName = "Vault_234_CyanReconRailgunner", displayName = "Trinh sát Súng Điện Từ", fileName = "Vault_234_CyanReconRailgunnerSheet.png", prefix = "Vault234", grid = new Vector2(48.0f, 80.0f), padFront = 7.0f, padBack = 9.5f, isOuter88 = true, dialogue = "Khẩu súng điện từ tầm xa đã khóa tọa độ — sẵn sàng yểm trợ chính xác tuyệt đối." },
+        new Entry { goName = "Vault_235_DesertBeltMGHeavy", displayName = "Trọng liên Giáp Cát", fileName = "Vault_235_DesertBeltMGHeavySheet.png", prefix = "Vault235", grid = new Vector2(56.0f, 78.0f), padFront = 6.0f, padBack = 7.5f, isOuter88 = true, dialogue = "Băng đạn súng máy đã nạp đầy — sẵn sàng áp chế hỏa lực mọi mặt trận!" },
     };
 
     static SetupReserveVaultNPCs()
@@ -291,7 +317,7 @@ public static class SetupReserveVaultNPCs
         };
     }
 
-    [MenuItem("Tools/Setup Reserve Vault NPCs (212)")]
+    [MenuItem("Tools/Setup Reserve Vault NPCs (235)")]
     public static void MenuRunSetup() => RunSetup(silent: false);
 
     public static void RunSetup(bool silent)

@@ -28,6 +28,7 @@ public class FantasiaPrisonBasementMap25D : MonoBehaviour, IWalkableMap25D
     private bool _boundsBuilt;
 
     private string GeneratedName => $"GeneratedPrisonBasement_B{floorIndex}";
+    private const string LayoutVersionTag = "__BarsFull_v2";
     private const string ResourcePrefix = "FantasiaPrison/";
 
     public int FloorIndex => floorIndex;
@@ -103,7 +104,8 @@ public class FantasiaPrisonBasementMap25D : MonoBehaviour, IWalkableMap25D
     {
         ConfigureFloor(floorIndex);
         EnsureSpritesLoaded();
-        if (transform.Find(GeneratedName) == null) BuildMap();
+        Transform gen = transform.Find(GeneratedName);
+        if (gen == null || gen.Find(LayoutVersionTag) == null) BuildMap();
         else EnsureBounds();
     }
 
@@ -146,6 +148,7 @@ public class FantasiaPrisonBasementMap25D : MonoBehaviour, IWalkableMap25D
 
         GameObject root = new GameObject(GeneratedName);
         root.transform.SetParent(transform, false);
+        new GameObject(LayoutVersionTag).transform.SetParent(root.transform, false);
         Transform terrain = new GameObject("Terrain").transform; terrain.SetParent(root.transform, false);
         Transform walls = new GameObject("Walls").transform; walls.SetParent(root.transform, false);
         Transform props = new GameObject("Props").transform; props.SetParent(root.transform, false);
@@ -212,14 +215,26 @@ public class FantasiaPrisonBasementMap25D : MonoBehaviour, IWalkableMap25D
     {
         if (floorIndex == 1)
         {
-            // B1: Khu Giam Thường — 3 north cells (middle open) + 1 east cell
-            PlaceBars(props, "Bars_N1", _barsSW, 6.5f, 3.6f);
-            PlaceBars(props, "Bars_N3", _barsSW, 13.5f, 3.6f);
-            PlaceBars(props, "Bars_ND1", _barsSE, 4.5f, 2.0f);
-            PlaceBars(props, "Bars_ND2", _barsSE, 8.5f, 2.0f);
-            PlaceBars(props, "Bars_ND3", _barsSE, 11.5f, 2.0f);
-            PlaceBars(props, "Bars_ND4", _barsSE, 15.5f, 2.0f);
-            PlaceBars(props, "Bars_E1", _barsSE, 14.8f, 8.0f);
+            // B1: Khu Giam Thường — 3 north cells (middle open) + 1 east cell (fully enclosed edge-to-edge)
+            PlaceBars(props, "Bars_N1_A", _barsSW, 5.5f, 3.5f);
+            PlaceBars(props, "Bars_N1_B", _barsSW, 7.5f, 3.5f);
+            PlaceBars(props, "Bars_N3_A", _barsSW, 12.5f, 3.5f);
+            PlaceBars(props, "Bars_N3_B", _barsSW, 14.5f, 3.5f);
+            float[] ndXs = { 4.5f, 8.5f, 11.5f, 15.5f };
+            for (int i = 0; i < ndXs.Length; i++)
+            {
+                PlaceBars(props, $"Bars_ND{i}_A", _barsSE, ndXs[i], 0.5f);
+                PlaceBars(props, $"Bars_ND{i}_B", _barsSE, ndXs[i], 2.5f);
+            }
+            float[] eYs = { 6.5f, 8.5f, 9.5f };
+            for (int i = 0; i < eYs.Length; i++)
+                PlaceBars(props, $"Bars_E_{i}", _barsSE, 14.5f, eYs[i]);
+            float[] eXs = { 15.5f, 17.5f, 18.5f };
+            for (int i = 0; i < eXs.Length; i++)
+            {
+                PlaceBars(props, $"Bars_EN_{i}", _barsSW, eXs[i], 5.5f);
+                PlaceBars(props, $"Bars_ES_{i}", _barsSW, eXs[i], 10.5f);
+            }
             CreateProp("Cot_N1", props, _cotSprite, GridToLocal(6.5f, 1.3f), 0.92f, false, Color.white);
             CreateProp("Cot_N2", props, _cotSprite, GridToLocal(10.0f, 1.3f), 0.92f, false, Color.white);
             CreateProp("Cot_N3", props, _cotSprite, GridToLocal(13.6f, 1.3f), 0.92f, false, Color.white);
@@ -230,14 +245,18 @@ public class FantasiaPrisonBasementMap25D : MonoBehaviour, IWalkableMap25D
         }
         else if (floorIndex == 2)
         {
-            // B2: Khu Thẩm Vấn — 2 north solitary cells + twin interrogation desks
-            PlaceBars(props, "Bars_N1", _barsSW, 7.6f, 3.6f);
-            PlaceBars(props, "Bars_N2", _barsSW, 11.8f, 3.6f);
-            PlaceBars(props, "Bars_ND0", _barsSE, 5.6f, 2.0f);
-            PlaceBars(props, "Bars_ND1", _barsSE, 9.7f, 2.0f);
-            PlaceBars(props, "Bars_ND2", _barsSE, 13.8f, 2.0f);
+            // B2: Khu Thẩm Vấn — 2 north solitary cells (fully enclosed edge-to-edge) + twin interrogation desks
+            float[] fXs = { 6.5f, 8.5f, 10.5f, 12.5f };
+            for (int i = 0; i < fXs.Length; i++)
+                PlaceBars(props, $"Bars_NF_{i}", _barsSW, fXs[i], 3.5f);
+            float[] dXs = { 5.5f, 9.5f, 13.5f };
+            for (int i = 0; i < dXs.Length; i++)
+            {
+                PlaceBars(props, $"Bars_ND{i}_A", _barsSE, dXs[i], 0.5f);
+                PlaceBars(props, $"Bars_ND{i}_B", _barsSE, dXs[i], 2.5f);
+            }
             CreateProp("Cot_N1", props, _cotSprite, GridToLocal(7.6f, 1.3f), 0.92f, false, Color.white);
-            CreateProp("Cot_N2", props, _cotSprite, GridToLocal(11.8f, 1.3f), 0.92f, false, Color.white);
+            CreateProp("Cot_N2", props, _cotSprite, GridToLocal(11.6f, 1.3f), 0.92f, false, Color.white);
             CreateProp("Desk_L", props, _deskSprite, GridToLocal(7.0f, 7.6f), 0.98f, false, Color.white);
             CreateProp("Desk_R", props, _deskSprite, GridToLocal(13.0f, 7.6f), 0.98f, true, Color.white);
             CreateProp("Crates_1", props, _cratesSprite, GridToLocal(17.6f, 3.0f), 0.94f, false, Color.white);
@@ -247,16 +266,27 @@ public class FantasiaPrisonBasementMap25D : MonoBehaviour, IWalkableMap25D
         }
         else if (floorIndex == 3)
         {
-            // B3: Hành Lang Cấm Kỵ — 3 north cells + 2 south cells framing central gauntlet
+            // B3: Hành Lang Cấm Kỵ — 3 north cells (middle open) + 2 south cells (fully enclosed)
+            PlaceBars(props, "Bars_N0_A", _barsSW, 5.5f, 3.5f);
+            PlaceBars(props, "Bars_N0_B", _barsSW, 7.5f, 3.5f);
+            PlaceBars(props, "Bars_N2_A", _barsSW, 13.5f, 3.5f);
+            PlaceBars(props, "Bars_N2_B", _barsSW, 15.5f, 3.5f);
             for (int c = 0; c < 3; c++)
+                CreateProp($"Cot_N{c}", props, _cotSprite, GridToLocal(6.5f + c * 4.0f, 1.3f), 0.92f, false, Color.white);
+            float[] nDivs = { 4.5f, 8.5f, 12.5f, 16.5f };
+            for (int c = 0; c < nDivs.Length; c++)
             {
-                float gx = 7.0f + c * 4.0f;
-                if (c != 1) PlaceBars(props, $"Bars_N{c}", _barsSW, gx, 3.6f);
-                CreateProp($"Cot_N{c}", props, _cotSprite, GridToLocal(gx, 1.3f), 0.92f, false, Color.white);
+                PlaceBars(props, $"Bars_ND{c}_A", _barsSE, nDivs[c], 0.5f);
+                PlaceBars(props, $"Bars_ND{c}_B", _barsSE, nDivs[c], 2.5f);
             }
-            for (int c = 0; c < 4; c++) PlaceBars(props, $"Bars_ND{c}", _barsSE, 5.0f + c * 4.0f, 2.0f);
-            PlaceBars(props, "Bars_S1", _barsSW, 8.0f, 10.8f);
-            PlaceBars(props, "Bars_S2", _barsSW, 12.2f, 10.8f);
+            float[] sFrontXs = { 6.5f, 8.5f, 10.5f, 12.5f, 13.5f };
+            for (int i = 0; i < sFrontXs.Length; i++)
+                PlaceBars(props, $"Bars_SF_{i}", _barsSW, sFrontXs[i], 10.5f);
+            float[] sDivXs = { 5.5f, 10.0f, 14.5f };
+            float[] sDivYs = { 11.5f, 13.5f, 14.5f };
+            for (int r = 0; r < sDivXs.Length; r++)
+                for (int c = 0; c < sDivYs.Length; c++)
+                    PlaceBars(props, $"Bars_SD{r}_{c}", _barsSE, sDivXs[r], sDivYs[c]);
             CreateProp("Cot_S1", props, _cotSprite, GridToLocal(8.0f, 13.0f), 0.92f, false, Color.white);
             CreateProp("Cot_S2", props, _cotSprite, GridToLocal(12.2f, 13.0f), 0.92f, false, Color.white);
             CreateProp("Desk_1", props, _deskSprite, GridToLocal(18.6f, 6.8f), 0.96f, false, Color.white);
@@ -265,11 +295,25 @@ public class FantasiaPrisonBasementMap25D : MonoBehaviour, IWalkableMap25D
         }
         else if (floorIndex == 4)
         {
-            // B4: Hầm Biệt Giam Cổ — 4 fortified corner maximum-security cells + central watch station
-            PlaceBars(props, "Bars_NW", _barsSW, 6.0f, 3.6f);
-            PlaceBars(props, "Bars_NE", _barsSW, 15.0f, 3.6f);
-            PlaceBars(props, "Bars_SW", _barsSW, 6.0f, 10.8f);
-            PlaceBars(props, "Bars_SE", _barsSW, 15.0f, 10.8f);
+            // B4: Hầm Biệt Giam Cổ — 4 fortified corner max-security cells (100% enclosed) + central watch station
+            float[] nwXs = { 4.5f, 6.5f, 7.5f };
+            float[] neXs = { 13.5f, 15.5f, 16.5f };
+            for (int i = 0; i < nwXs.Length; i++)
+            {
+                PlaceBars(props, $"Bars_NWF_{i}", _barsSW, nwXs[i], 3.5f);
+                PlaceBars(props, $"Bars_SWF_{i}", _barsSW, nwXs[i], 10.5f);
+                PlaceBars(props, $"Bars_NEF_{i}", _barsSW, neXs[i], 3.5f);
+                PlaceBars(props, $"Bars_SEF_{i}", _barsSW, neXs[i], 10.5f);
+            }
+            float[] divXs = { 3.5f, 8.5f, 12.5f, 17.5f };
+            for (int i = 0; i < divXs.Length; i++)
+            {
+                PlaceBars(props, $"Bars_ND{i}_A", _barsSE, divXs[i], 0.5f);
+                PlaceBars(props, $"Bars_ND{i}_B", _barsSE, divXs[i], 2.5f);
+                PlaceBars(props, $"Bars_SD{i}_A", _barsSE, divXs[i], 11.5f);
+                PlaceBars(props, $"Bars_SD{i}_B", _barsSE, divXs[i], 13.5f);
+                PlaceBars(props, $"Bars_SD{i}_C", _barsSE, divXs[i], 14.5f);
+            }
             CreateProp("Cot_NW", props, _cotSprite, GridToLocal(6.0f, 1.4f), 0.92f, false, Color.white);
             CreateProp("Cot_NE", props, _cotSprite, GridToLocal(15.0f, 1.4f), 0.92f, false, Color.white);
             CreateProp("Cot_SW", props, _cotSprite, GridToLocal(6.0f, 13.0f), 0.92f, false, Color.white);
@@ -281,11 +325,16 @@ public class FantasiaPrisonBasementMap25D : MonoBehaviour, IWalkableMap25D
         }
         else
         {
-            // B5: Ngục Tối Tối Cao — Boss Vault Sanctum at East End
-            PlaceBars(props, "Bars_Vault1", _barsSE, 17.8f, 5.5f);
-            PlaceBars(props, "Bars_Vault2", _barsSE, 17.8f, 9.5f);
-            PlaceBars(props, "Bars_VaultN", _barsSW, 20.4f, 3.8f);
-            PlaceBars(props, "Bars_VaultS", _barsSW, 20.4f, 11.4f);
+            // B5: Ngục Tối Tối Cao — Fully sealed Boss Vault Sanctum at East End
+            float[] vfYs = { 4.5f, 6.5f, 8.5f, 10.5f };
+            for (int i = 0; i < vfYs.Length; i++)
+                PlaceBars(props, $"Bars_VaultF_{i}", _barsSE, 17.5f, vfYs[i]);
+            float[] vXs = { 18.5f, 20.5f, 22.5f };
+            for (int i = 0; i < vXs.Length; i++)
+            {
+                PlaceBars(props, $"Bars_VaultN_{i}", _barsSW, vXs[i], 3.5f);
+                PlaceBars(props, $"Bars_VaultS_{i}", _barsSW, vXs[i], 11.5f);
+            }
             CreateProp("Cot_Vault", props, _cotSprite, GridToLocal(21.2f, 7.5f), 0.98f, false, Color.white);
             CreateProp("Desk_Sanctum", props, _deskSprite, GridToLocal(13.2f, 7.5f), 1.05f, false, Color.white);
             CreateProp("Crates_V1", props, _cratesSprite, GridToLocal(19.8f, 5.6f), 0.96f, false, Color.white);

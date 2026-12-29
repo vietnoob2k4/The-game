@@ -141,7 +141,86 @@ public class CompanyOfficeMap25D : MonoBehaviour, IWalkableMap25D
         GridToLocal(11.6f, 9.6f),
     };
 
-    private void Awake() => RefreshCollisionFromScene(true);
+    private void Awake()
+    {
+        EnsureTidyOfficeWalls();
+        RefreshCollisionFromScene(true);
+    }
+
+    /// <summary>
+    /// Restores the missing NW wall panel (Wall_L_2), closes the exit-door gap along gx=-0.5,
+    /// and snaps drifted interior dividers (Div_Srv_2, Srv_Glass_F) back onto the exact grid.
+    /// </summary>
+    private void EnsureTidyOfficeWalls()
+    {
+        Transform decor = transform.Find(GeneratedContainerName + "/FloorDecor");
+        if (decor != null)
+        {
+            Transform mat = decor.Find("Mat_Entrance");
+            if (mat != null)
+            {
+                Vector2 mp = GridToLocal(0.4f, 10.5f);
+                mat.localPosition = new Vector3(mp.x, mp.y, 0f);
+            }
+        }
+
+        Transform walls = transform.Find(GeneratedContainerName + "/Walls");
+        if (walls == null) return;
+
+        void AlignWall(string name, Sprite spr, float gx, float gy, int bias)
+        {
+            Transform t = walls.Find(name);
+            if (t == null)
+            {
+                if (spr != null) PlaceWall(name, walls, spr, gx, gy, bias);
+                return;
+            }
+            Vector2 pos = GridToLocal(gx, gy);
+            t.localPosition = new Vector3(pos.x, pos.y, 0f);
+            t.localScale = Vector3.one;
+            SpriteRenderer sr = t.GetComponent<SpriteRenderer>();
+            if (sr != null)
+            {
+                if (spr != null) sr.sprite = spr;
+                sr.sortingOrder = -Mathf.RoundToInt(pos.y * sortScale) + bias;
+            }
+        }
+
+        // Seamless NW wall (gx = -0.5, continuous gy = -0.5 .. 14.5 with ZERO gaps!)
+        AlignWall("Wall_L_0", wallPlainSE, -0.5f, 0.5f, -24);
+        AlignWall("Wall_L_Win", wallWindowSE, -0.5f, 2.5f, -24);
+        AlignWall("Wall_L_2", wallPlainSE, -0.5f, 4.5f, -24);
+        AlignWall("Wall_L_3", wallPlainSE, -0.5f, 6.5f, -24);
+        AlignWall("Wall_L_4", wallPlainSE, -0.5f, 8.5f, -24);
+        AlignWall("Door_Exit_EastStreet", wallGlassDoorSE, -0.5f, 10.5f, -24);
+        AlignWall("Wall_L_6", wallPlainSE, -0.5f, 12.5f, -24);
+        AlignWall("Wall_L_7", wallPlainSE, -0.5f, 13.5f, -28);
+
+        // Straight back-right NE wall (gy = -0.5)
+        for (int gx = 0; gx < 24; gx += 2)
+        {
+            Sprite ws = gx == 2 ? wallNoticeSW : ((gx == 8 || gx == 12 || gx == 20) ? wallWindowSW : (gx == 16 ? doorExitSW : wallPlainSW));
+            AlignWall($"Wall_R_{gx}", ws, gx + 0.5f, -0.5f, -24);
+        }
+
+        // Glass Conference Room walls
+        AlignWall("Conf_Glass_L0", wallGlassSE, 6.5f, 0.5f, -10);
+        AlignWall("Conf_Glass_L1", wallGlassSE, 6.5f, 2.5f, -10);
+        AlignWall("Conf_Glass_F0", wallGlassSW, 7.5f, 5.5f, -6);
+        AlignWall("Conf_Glass_F1", wallGlassSW, 9.5f, 5.5f, -6);
+        AlignWall("Conf_Glass_R0", wallGlassSE, 13.5f, 0.5f, -10);
+        AlignWall("Conf_Glass_R1", wallGlassSE, 13.5f, 2.5f, -10);
+
+        // Server Room glass front + low divider (snaps drifted Srv_Glass_F and Div_Srv_2 straight!)
+        AlignWall("Srv_Glass_F", wallGlassSW, 17.5f, 5.5f, -6);
+        AlignWall("Div_Srv_0", wallLowSE, 18.5f, 0.5f, -6);
+        AlignWall("Div_Srv_1", wallLowSE, 18.5f, 2.5f, -6);
+        AlignWall("Div_Srv_2", wallLowSE, 18.5f, 4.5f, -6);
+
+        // Print/Storage divider
+        AlignWall("Div_St_0", wallLowSW, 0.5f, 8.5f, -5);
+        AlignWall("Div_St_1", wallLowSW, 5.5f, 8.5f, -5);
+    }
 
     public Vector2 GridToLocal(float gx, float gy)
     {
@@ -192,16 +271,17 @@ public class CompanyOfficeMap25D : MonoBehaviour, IWalkableMap25D
             }
         }
 
-        CreateSprite("Mat_Entrance", decor, propDoormat, GridToLocal(0.4f, 11.5f), 0.96f, -15000, false);
+        CreateSprite("Mat_Entrance", decor, propDoormat, GridToLocal(0.4f, 10.5f), 0.96f, -15000, false);
 
-        // Back-left wall (gx = -0.5)
+        // Back-left wall (gx = -0.5, seamless continuous gy = -0.5 .. 14.5)
         PlaceWall("Wall_L_0", walls, wallPlainSE, -0.5f, 0.5f, -24);
         PlaceWall("Wall_L_Win", walls, wallWindowSE, -0.5f, 2.5f, -24);
         PlaceWall("Wall_L_2", walls, wallPlainSE, -0.5f, 4.5f, -24);
         PlaceWall("Wall_L_3", walls, wallPlainSE, -0.5f, 6.5f, -24);
         PlaceWall("Wall_L_4", walls, wallPlainSE, -0.5f, 8.5f, -24);
-        PlaceWall("Door_Exit_EastStreet", walls, wallGlassDoorSE, -0.5f, 11.5f, -24);
-        PlaceWall("Wall_L_6", walls, wallPlainSE, -0.5f, 13.5f, -24);
+        PlaceWall("Door_Exit_EastStreet", walls, wallGlassDoorSE, -0.5f, 10.5f, -24);
+        PlaceWall("Wall_L_6", walls, wallPlainSE, -0.5f, 12.5f, -24);
+        PlaceWall("Wall_L_7", walls, wallPlainSE, -0.5f, 13.5f, -28);
 
         // Back-right wall (gy = -0.5)
         for (int gx = 0; gx < 24; gx += 2)
@@ -349,6 +429,8 @@ public class CompanyOfficeMap25D : MonoBehaviour, IWalkableMap25D
             return TileMapLiveSync25D.WallSpec.Interior(true, 0.95f, -10, true);
         if (baseName.StartsWith("Div_Srv_"))
             return TileMapLiveSync25D.WallSpec.Interior(true, 0.95f, -6, true);
+        if (baseName == "Wall_L_7")
+            return TileMapLiveSync25D.WallSpec.Ignore(true, -28);
         if (baseName.StartsWith("Wall_") || baseName.StartsWith("Door_"))
             return TileMapLiveSync25D.WallSpec.Ignore(true, -24);
         return TileMapLiveSync25D.WallSpec.Ignore(false);

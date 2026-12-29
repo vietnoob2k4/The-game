@@ -663,7 +663,7 @@ public class GameHUD25D : MonoBehaviour
                 float statusH = 490f;
                 float invH = EstimateInventoryColumnHeight(innerW);
                 float totalH = statusH + 14f + invH;
-                _menuScroll = GUI.BeginScrollView(outer, _menuScroll, new Rect(0f, 0f, innerW, totalH));
+                _menuScroll = TouchScrollView25D.BeginScrollView(outer, _menuScroll, new Rect(0f, 0f, innerW, totalH));
                 DrawStatusColumn(new Rect(0f, 0f, innerW, statusH));
                 DrawInventoryColumn(new Rect(0f, statusH + 14f, innerW, invH));
                 GUI.EndScrollView();
@@ -753,7 +753,7 @@ public class GameHUD25D : MonoBehaviour
         Rect listOuter = new Rect(area.x + 14f, startY, area.width - 28f, availRowsH);
         float innerW = listOuter.width - (needScroll ? 18f : 0f);
         if (needScroll)
-            _statPointsScroll = GUI.BeginScrollView(listOuter, _statPointsScroll, new Rect(0f, 0f, innerW, totalRowsH));
+            _statPointsScroll = TouchScrollView25D.BeginScrollView(listOuter, _statPointsScroll, new Rect(0f, 0f, innerW, totalRowsH));
         else
             GUI.BeginGroup(listOuter);
 
@@ -861,7 +861,7 @@ public class GameHUD25D : MonoBehaviour
         int rows = Mathf.CeilToInt(PlayerSkillSystem25D.SkillDefs.Length / (float)cols);
         float totalH = rows * (cardH + gap);
 
-        _skillScroll = GUI.BeginScrollView(outer, _skillScroll, new Rect(0f, 0f, innerW, Mathf.Max(totalH, outer.height)));
+        _skillScroll = TouchScrollView25D.BeginScrollView(outer, _skillScroll, new Rect(0f, 0f, innerW, Mathf.Max(totalH, outer.height)));
         for (int i = 0; i < PlayerSkillSystem25D.SkillDefs.Length; i++)
         {
             var d = PlayerSkillSystem25D.SkillDefs[i];

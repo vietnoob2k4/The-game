@@ -743,7 +743,7 @@ public class WardrobeInteract25D : MonoBehaviour
         }
 
         Rect scrollInner = new Rect(0f, 0f, innerW, Mathf.Max(contentH, scrollOuter.height));
-        _scroll = GUI.BeginScrollView(scrollOuter, _scroll, scrollInner);
+        _scroll = TouchScrollView25D.BeginScrollView(scrollOuter, _scroll, scrollInner);
 
         for (int i = 0; i < count; i++)
         {

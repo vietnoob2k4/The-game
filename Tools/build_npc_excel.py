@@ -637,6 +637,29 @@ def build_workbook():
                 ('Vault_210_PinkVisorCheckeredFlag', 'Người dẫn Cờ Đỏ', 8.0, 26.0, 'Vault_210_PinkVisorCheckeredFlagSheet.png', 'Sẵn sàng vẫy cờ mở màn mọi giải đấu tại Đấu Trường!'),
                 ('Vault_211_BlondeFlowerSwordCoat', 'Kiếm hoa Bạch Y', 80.0, 26.0, 'Vault_211_BlondeFlowerSwordCoatSheet.png', 'Nhành hoa vàng luôn tỏa hương nhẹ quanh hành lang phía đông.'),
                 ('Vault_212_BlondeGreenArmorKatana', 'Kỵ sĩ Giáp Lục', 4.0, 30.0, 'Vault_212_BlondeGreenArmorKatanaSheet.png', 'Bộ giáp lục bảo và thanh kiếm bạc luôn sẵn sàng xuất trận!'),
+                ('Vault_213_BlackBeretSniper', 'Xạ thủ Mũ Nồi Đen', 38.0, 38.0, 'Vault_213_BlackBeretSniperSheet.png', 'Khẩu súng bắn tỉa đã căn chỉnh xong — mục tiêu ở đâu cứ chỉ tọa độ.'),
+                ('Vault_214_SilverBeretBazooka', 'Pháo thủ Mũ Nồi Bạc', 43.0, 38.0, 'Vault_214_SilverBeretBazookaSheet.png', 'Khẩu đại pháo này hơi nặng một chút, nhưng nổ cực kỳ uy lực đấy!'),
+                ('Vault_215_BeigeBeretOfficer', 'Nữ sĩ quan Mũ Nồi', 48.0, 38.0, 'Vault_215_BeigeBeretOfficerSheet.png', 'Để tôi chăm sóc và giữ tinh thần cho cả đội ở Điện Lưu Trữ nhé~'),
+                ('Vault_216_HardhatRoboHound', 'Kỹ sư Chó Cơ Giới', 8.0, 68.0, 'Vault_216_HardhatRoboHoundSheet.png', 'Công trình nào cần xây hay sửa chữa, tôi và bé chó máy sẵn sàng nhận thầu!'),
+                ('Vault_217_CapMechanicDrone', 'Thợ máy Drone Bạc', 12.0, 82.0, 'Vault_217_CapMechanicDroneSheet.png', 'Cần dựng căn cứ hay bảo trì trang bị? Giao hết cho tôi và chiếc drone này!'),
+                ('Vault_218_BlueCapCapeOfficer', 'Trưởng tàu Áo Choàng Lam', 40.0, 53.0, 'Vault_218_BlueCapCapeOfficerSheet.png', 'Xin chào! Bạn có muốn dùng một viên kẹo dâu trong lúc dạo quanh đại sảnh không?'),
+                ('Vault_219_SilverDualPistolOfficer', 'Cảnh vệ Song Súng Bạc', 45.0, 53.0, 'Vault_219_SilverDualPistolOfficerSheet.png', 'Đừng coi thường tôi nha — tôi giữ an ninh tuyến tuần tra cực kỳ chuyên nghiệp đấy!'),
+                ('Vault_220_SilverBlueConductor', 'Điều phối viên Áo Lam', 50.0, 53.0, 'Vault_220_SilverBlueConductorSheet.png', 'Lịch trình điều động nhân sự hôm nay đã được tôi kiểm tra đầy đủ trong sổ tay.'),
+                ('Vault_221_RedHelmetRocketeer', 'Pháo thủ Mũ Đỏ', 53.0, 58.0, 'Vault_221_RedHelmetRocketeerSheet.png', 'Hộp đạn và ống phóng hỏa tiễn đã nạp đầy — sẵn sàng chi viện hỏa lực hạng nặng!'),
+                ('Vault_222_SilverTwinTailCannon', 'Trọng pháo Tóc Bạc', 80.0, 70.0, 'Vault_222_SilverTwinTailCannonSheet.png', 'Khẩu trọng pháo này bắn một phát là rung chuyển cả chiến trường đấy nhé!'),
+                ('Vault_223_StarryCrownDiva', 'Nữ thần Vương Miện Sao', 75.0, 76.0, 'Vault_223_StarryCrownDivaSheet.png', 'Xin hãy lắng nghe khúc ca ngân vang giữa đại sảnh ánh sao này.'),
+                ('Vault_224_PinkPopDivaMic', 'Ca sĩ Tóc Hồng', 77.0, 84.0, 'Vault_224_PinkPopDivaMicSheet.png', 'Micro đã sẵn sàng — khi nào mở sân khấu âm nhạc lớn thì gọi tôi đầu tiên nhé!'),
+                ('Vault_225_BlueStageIdolMic', 'Thần tượng Sân Khấu Lam', 44.0, 68.0, 'Vault_225_BlueStageIdolMicSheet.png', 'Một bản tình ca dịu êm sẽ khiến cả Điện Lưu Trữ rạng rỡ hơn nhiều đấy~'),
+                ('Vault_226_NavyCapTwinTailOfficer', 'Cảnh sát Mũ Xanh', 52.0, 36.0, 'Vault_226_NavyCapTwinTailOfficerSheet.png', 'Cảnh sát tuần tra có mặt! Đường đi trong Điện Lưu Trữ hôm nay thông thoáng tuyệt đối!'),
+                ('Vault_227_GoldVisorCatRifle', 'Xạ thủ Tai Mèo Vàng', 56.0, 36.0, 'Vault_227_GoldVisorCatRifleSheet.png', 'Kính ngắm quang học đã kích hoạt — cần yểm trợ tầm xa cứ gọi tôi.'),
+                ('Vault_228_OliveVisorShotgunner', 'Chiến binh Kính Bạc', 50.0, 42.0, 'Vault_228_OliveVisorShotgunnerSheet.png', 'Khẩu súng trường chiến thuật này luôn sẵn sàng mở đường trong mọi địa hình.'),
+                ('Vault_229_DualAntennaCommando', 'Biệt kích Ăng-ten Đôi', 52.0, 70.0, 'Vault_229_DualAntennaCommandoSheet.png', 'Tín hiệu liên lạc ổn định — tiểu đội biệt kích chờ lệnh điều động.'),
+                ('Vault_230_PinkGoldArmorTrooper', 'Giáp binh Tóc Hồng Vàng', 8.0, 78.0, 'Vault_230_PinkGoldArmorTrooperSheet.png', 'Bộ giáp vàng đen tăng cường này chống chịu hỏa lực tốt lắm đấy!'),
+                ('Vault_231_TacticalSupplyMedic', 'Quân y Hộp Tiếp Tế', 80.0, 76.0, 'Vault_231_TacticalSupplyMedicSheet.png', 'Hai vali thuốc men và vật tư tiếp tế luôn sẵn sàng hỗ trợ cả đội hình!'),
+                ('Vault_232_SharkMaskNVGTrooper', 'Đặc nhiệm Kính Đêm', 32.0, 78.0, 'Vault_232_SharkMaskNVGTrooperSheet.png', 'Kính nhìn đêm đã bật chế độ tác chiến — bóng tối chẳng thể che giấu mục tiêu nào.'),
+                ('Vault_233_GoldVisorShieldTrooper', 'Lính Khiên Kính Vàng', 40.0, 80.0, 'Vault_233_GoldVisorShieldTrooperSheet.png', 'Khiên chống đạn sau lưng sẵn sàng che chắn cho cả đội hình tuyến đầu!'),
+                ('Vault_234_CyanReconRailgunner', 'Trinh sát Súng Điện Từ', 48.0, 80.0, 'Vault_234_CyanReconRailgunnerSheet.png', 'Khẩu súng điện từ tầm xa đã khóa tọa độ — sẵn sàng yểm trợ chính xác tuyệt đối.'),
+                ('Vault_235_DesertBeltMGHeavy', 'Trọng liên Giáp Cát', 56.0, 78.0, 'Vault_235_DesertBeltMGHeavySheet.png', 'Băng đạn súng máy đã nạp đầy — sẵn sàng áp chế hỏa lực mọi mặt trận!'),
             ]
             # Core #1..#71 shifted (+12, +12) inside expanded 88x88 Điện Lưu Trữ; #72..#86 use direct 88x88 coords
             all_vault = [(g, d, gx + 12.0, gy + 12.0, fn, dl) for g, d, gx, gy, fn, dl in vault_defs] + vault_defs_88
@@ -743,6 +766,29 @@ def build_workbook():
                 ('Vault_210_PinkVisorCheckeredFlag', 'Người dẫn Cờ Đỏ', 8.0, 26.0, 'Vault_210_PinkVisorCheckeredFlagSheet.png', 'Sẵn sàng vẫy cờ mở màn mọi giải đấu tại Đấu Trường!'),
                 ('Vault_211_BlondeFlowerSwordCoat', 'Kiếm hoa Bạch Y', 80.0, 26.0, 'Vault_211_BlondeFlowerSwordCoatSheet.png', 'Nhành hoa vàng luôn tỏa hương nhẹ quanh hành lang phía đông.'),
                 ('Vault_212_BlondeGreenArmorKatana', 'Kỵ sĩ Giáp Lục', 4.0, 30.0, 'Vault_212_BlondeGreenArmorKatanaSheet.png', 'Bộ giáp lục bảo và thanh kiếm bạc luôn sẵn sàng xuất trận!'),
+                ('Vault_213_BlackBeretSniper', 'Xạ thủ Mũ Nồi Đen', 38.0, 38.0, 'Vault_213_BlackBeretSniperSheet.png', 'Khẩu súng bắn tỉa đã căn chỉnh xong — mục tiêu ở đâu cứ chỉ tọa độ.'),
+                ('Vault_214_SilverBeretBazooka', 'Pháo thủ Mũ Nồi Bạc', 43.0, 38.0, 'Vault_214_SilverBeretBazookaSheet.png', 'Khẩu đại pháo này hơi nặng một chút, nhưng nổ cực kỳ uy lực đấy!'),
+                ('Vault_215_BeigeBeretOfficer', 'Nữ sĩ quan Mũ Nồi', 48.0, 38.0, 'Vault_215_BeigeBeretOfficerSheet.png', 'Để tôi chăm sóc và giữ tinh thần cho cả đội ở Điện Lưu Trữ nhé~'),
+                ('Vault_216_HardhatRoboHound', 'Kỹ sư Chó Cơ Giới', 8.0, 68.0, 'Vault_216_HardhatRoboHoundSheet.png', 'Công trình nào cần xây hay sửa chữa, tôi và bé chó máy sẵn sàng nhận thầu!'),
+                ('Vault_217_CapMechanicDrone', 'Thợ máy Drone Bạc', 12.0, 82.0, 'Vault_217_CapMechanicDroneSheet.png', 'Cần dựng căn cứ hay bảo trì trang bị? Giao hết cho tôi và chiếc drone này!'),
+                ('Vault_218_BlueCapCapeOfficer', 'Trưởng tàu Áo Choàng Lam', 40.0, 53.0, 'Vault_218_BlueCapCapeOfficerSheet.png', 'Xin chào! Bạn có muốn dùng một viên kẹo dâu trong lúc dạo quanh đại sảnh không?'),
+                ('Vault_219_SilverDualPistolOfficer', 'Cảnh vệ Song Súng Bạc', 45.0, 53.0, 'Vault_219_SilverDualPistolOfficerSheet.png', 'Đừng coi thường tôi nha — tôi giữ an ninh tuyến tuần tra cực kỳ chuyên nghiệp đấy!'),
+                ('Vault_220_SilverBlueConductor', 'Điều phối viên Áo Lam', 50.0, 53.0, 'Vault_220_SilverBlueConductorSheet.png', 'Lịch trình điều động nhân sự hôm nay đã được tôi kiểm tra đầy đủ trong sổ tay.'),
+                ('Vault_221_RedHelmetRocketeer', 'Pháo thủ Mũ Đỏ', 53.0, 58.0, 'Vault_221_RedHelmetRocketeerSheet.png', 'Hộp đạn và ống phóng hỏa tiễn đã nạp đầy — sẵn sàng chi viện hỏa lực hạng nặng!'),
+                ('Vault_222_SilverTwinTailCannon', 'Trọng pháo Tóc Bạc', 80.0, 70.0, 'Vault_222_SilverTwinTailCannonSheet.png', 'Khẩu trọng pháo này bắn một phát là rung chuyển cả chiến trường đấy nhé!'),
+                ('Vault_223_StarryCrownDiva', 'Nữ thần Vương Miện Sao', 75.0, 76.0, 'Vault_223_StarryCrownDivaSheet.png', 'Xin hãy lắng nghe khúc ca ngân vang giữa đại sảnh ánh sao này.'),
+                ('Vault_224_PinkPopDivaMic', 'Ca sĩ Tóc Hồng', 77.0, 84.0, 'Vault_224_PinkPopDivaMicSheet.png', 'Micro đã sẵn sàng — khi nào mở sân khấu âm nhạc lớn thì gọi tôi đầu tiên nhé!'),
+                ('Vault_225_BlueStageIdolMic', 'Thần tượng Sân Khấu Lam', 44.0, 68.0, 'Vault_225_BlueStageIdolMicSheet.png', 'Một bản tình ca dịu êm sẽ khiến cả Điện Lưu Trữ rạng rỡ hơn nhiều đấy~'),
+                ('Vault_226_NavyCapTwinTailOfficer', 'Cảnh sát Mũ Xanh', 52.0, 36.0, 'Vault_226_NavyCapTwinTailOfficerSheet.png', 'Cảnh sát tuần tra có mặt! Đường đi trong Điện Lưu Trữ hôm nay thông thoáng tuyệt đối!'),
+                ('Vault_227_GoldVisorCatRifle', 'Xạ thủ Tai Mèo Vàng', 56.0, 36.0, 'Vault_227_GoldVisorCatRifleSheet.png', 'Kính ngắm quang học đã kích hoạt — cần yểm trợ tầm xa cứ gọi tôi.'),
+                ('Vault_228_OliveVisorShotgunner', 'Chiến binh Kính Bạc', 50.0, 42.0, 'Vault_228_OliveVisorShotgunnerSheet.png', 'Khẩu súng trường chiến thuật này luôn sẵn sàng mở đường trong mọi địa hình.'),
+                ('Vault_229_DualAntennaCommando', 'Biệt kích Ăng-ten Đôi', 52.0, 70.0, 'Vault_229_DualAntennaCommandoSheet.png', 'Tín hiệu liên lạc ổn định — tiểu đội biệt kích chờ lệnh điều động.'),
+                ('Vault_230_PinkGoldArmorTrooper', 'Giáp binh Tóc Hồng Vàng', 8.0, 78.0, 'Vault_230_PinkGoldArmorTrooperSheet.png', 'Bộ giáp vàng đen tăng cường này chống chịu hỏa lực tốt lắm đấy!'),
+                ('Vault_231_TacticalSupplyMedic', 'Quân y Hộp Tiếp Tế', 80.0, 76.0, 'Vault_231_TacticalSupplyMedicSheet.png', 'Hai vali thuốc men và vật tư tiếp tế luôn sẵn sàng hỗ trợ cả đội hình!'),
+                ('Vault_232_SharkMaskNVGTrooper', 'Đặc nhiệm Kính Đêm', 32.0, 78.0, 'Vault_232_SharkMaskNVGTrooperSheet.png', 'Kính nhìn đêm đã bật chế độ tác chiến — bóng tối chẳng thể che giấu mục tiêu nào.'),
+                ('Vault_233_GoldVisorShieldTrooper', 'Lính Khiên Kính Vàng', 40.0, 80.0, 'Vault_233_GoldVisorShieldTrooperSheet.png', 'Khiên chống đạn sau lưng sẵn sàng che chắn cho cả đội hình tuyến đầu!'),
+                ('Vault_234_CyanReconRailgunner', 'Trinh sát Súng Điện Từ', 48.0, 80.0, 'Vault_234_CyanReconRailgunnerSheet.png', 'Khẩu súng điện từ tầm xa đã khóa tọa độ — sẵn sàng yểm trợ chính xác tuyệt đối.'),
+                ('Vault_235_DesertBeltMGHeavy', 'Trọng liên Giáp Cát', 56.0, 78.0, 'Vault_235_DesertBeltMGHeavySheet.png', 'Băng đạn súng máy đã nạp đầy — sẵn sàng áp chế hỏa lực mọi mặt trận!'),
             ]
             for go_name, dname, gx, gy, fn, dlg in batch12_defs:
                 if go_name in existing_vault_names:
@@ -768,6 +814,46 @@ def build_workbook():
                     'thumb': thumb_p,
                 })
                 pending_vault_count += 1
+
+        # Extra runtime Reserve Vault NPCs loaded from Assets/Resources/FantasiaReserveVault/extra_vault_manifest.json
+        extra_vault_manifest_path = os.path.join(PROJECT_ROOT, 'Assets', 'Resources', 'FantasiaReserveVault', 'extra_vault_manifest.json')
+        pending_extra_vault_count = 0
+        if os.path.exists(extra_vault_manifest_path):
+            import json as _json
+            existing_all_vault = {r['go_name'].replace(' (chờ Unity lưu)', '').strip() for r in npcs if r['map_key'] == 'FantasiaReserveVaultRoot'}
+            with open(extra_vault_manifest_path, 'r', encoding='utf-8') as _mf:
+                _em = _json.load(_mf)
+            for _e in _em.get('npcs', []):
+                go_name = str(_e.get('objectName', '')).strip()
+                if not go_name or go_name in existing_all_vault:
+                    continue
+                dname = str(_e.get('displayName', go_name)).strip()
+                gx = float(_e.get('gridX', 44.0))
+                gy = float(_e.get('gridY', 44.0))
+                res_path = str(_e.get('resourcePath', '')).replace('\\', '/')
+                rel_sp = f'Assets/Resources/{res_path}.png'
+                abs_sp = os.path.join(PROJECT_ROOT, rel_sp.replace('/', os.sep))
+                cx, cy = gx - 88 * 0.5, gy - 88 * 0.5
+                lx, ly = (cx - cy) * (0.94 * 0.5), -(cx + cy) * (0.47 * 0.5)
+                thumb_p = make_thumbnail(abs_sp, 'spriteMode: 2', '0', f'extra_{go_name}') if os.path.exists(abs_sp) else None
+                dlg_lines = _e.get('dialogueLines') or [f'{dname}: Xin chào!']
+                npcs.append({
+                    'go_name': go_name,
+                    'name': dname,
+                    'role': 'Người dân / Cư dân',
+                    'map_key': 'FantasiaReserveVaultRoot',
+                    'map': 'Điện Lưu Trữ (Kho Nhân Vật)',
+                    'world': 'Fantasia',
+                    'unlock': 'Mở sẵn',
+                    'pos': f'Grid ({gx:.1f}, {gy:.1f})\nLocal ({lx:.2f}, {ly:.2f})',
+                    'note': dlg_lines[0],
+                    'sprite': rel_sp,
+                    'walk_sprite': rel_sp,
+                    'attack_sprite': '—',
+                    'thumb': thumb_p,
+                })
+                existing_all_vault.add(go_name)
+                pending_extra_vault_count += 1
 
         # Pending Forest Village Elf Archer NPC (skipped automatically once Unity saves ForestElfArcher_NPC into SampleScene.unity)
         pending_forest_elf = 0
@@ -1240,6 +1326,8 @@ def build_workbook():
         pending_parts = []
         if pending_vault_count > 0:
             pending_parts.append(f'{pending_vault_count} NPC Điện Lưu Trữ từ SetupReserveVaultNPCs.cs')
+        if pending_extra_vault_count > 0:
+            pending_parts.append(f'{pending_extra_vault_count} NPC Điện Lưu Trữ mới từ extra_vault_manifest.json (runtime)')
         if pending_forest_elf > 0:
             pending_parts.append(f'{pending_forest_elf} NPC Làng rừng từ SetupForestElfArcher.cs')
         if pending_miko_count > 0:

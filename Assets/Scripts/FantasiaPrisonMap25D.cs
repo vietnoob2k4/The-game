@@ -44,6 +44,7 @@ public class FantasiaPrisonMap25D : MonoBehaviour, IWalkableMap25D
     [SerializeField] private Sprite stairsDownSprite;
 
     private const string GeneratedContainerName = "GeneratedPrisonInterior";
+    private const string LayoutVersionTag = "__BarsFull_v2";
     private const string ResourcePrefix = "FantasiaPrison/";
 
     private readonly List<Rect> _blockedRects = new List<Rect>();
@@ -76,7 +77,8 @@ public class FantasiaPrisonMap25D : MonoBehaviour, IWalkableMap25D
 
     private void EnsureGenerated()
     {
-        if (transform.Find(GeneratedContainerName) == null)
+        Transform gen = transform.Find(GeneratedContainerName);
+        if (gen == null || gen.Find(LayoutVersionTag) == null)
         {
             BuildMap();
         }
@@ -122,6 +124,7 @@ public class FantasiaPrisonMap25D : MonoBehaviour, IWalkableMap25D
 
         GameObject root = new GameObject(GeneratedContainerName);
         root.transform.SetParent(transform, false);
+        new GameObject(LayoutVersionTag).transform.SetParent(root.transform, false);
         Transform terrain = new GameObject("Terrain").transform; terrain.SetParent(root.transform, false);
         Transform walls = new GameObject("Walls").transform; walls.SetParent(root.transform, false);
         Transform props = new GameObject("Props").transform; props.SetParent(root.transform, false);
@@ -160,20 +163,29 @@ public class FantasiaPrisonMap25D : MonoBehaviour, IWalkableMap25D
         }
 
         // 3. North Holding Cell Block (3 cells: gx=[4..7], [8..11 OPEN DOOR!], [12..15], gy=[0..3])
-        // Front iron bars along gy = 3.5 (leave middle cell [8..11] open so player can walk inside!)
-        PlaceProp("Bars_N_Cell1", props, barsSW, 5.5f, 3.6f, 1.0f, flipX: false);
-        PlaceProp("Bars_N_Cell3", props, barsSW, 13.5f, 3.6f, 1.0f, flipX: false);
-        // Side dividers separating the 3 north cells
-        PlaceProp("Bars_N_Div0", props, barsSE, 3.5f, 2.0f, 1.0f, flipX: false);
-        PlaceProp("Bars_N_Div1", props, barsSE, 7.5f, 2.0f, 1.0f, flipX: false);
-        PlaceProp("Bars_N_Div2", props, barsSE, 11.5f, 2.0f, 1.0f, flipX: false);
-        PlaceProp("Bars_N_Div3", props, barsSE, 15.5f, 2.0f, 1.0f, flipX: false);
+        // Each iron bar panel spans 2 grid tiles — place continuous panels edge-to-edge so cells look fully enclosed!
+        PlaceProp("Bars_N_Cell1_A", props, barsSW, 4.5f, 3.5f, 1.0f, flipX: false);
+        PlaceProp("Bars_N_Cell1_B", props, barsSW, 6.5f, 3.5f, 1.0f, flipX: false);
+        PlaceProp("Bars_N_Cell3_A", props, barsSW, 12.5f, 3.5f, 1.0f, flipX: false);
+        PlaceProp("Bars_N_Cell3_B", props, barsSW, 14.5f, 3.5f, 1.0f, flipX: false);
+        // Full-depth side dividers (gy=-0.5..3.5 => 2 panels each at 0.5 & 2.5)
+        float[] nDivXs = { 3.5f, 7.5f, 11.5f, 15.5f };
+        for (int i = 0; i < nDivXs.Length; i++)
+        {
+            PlaceProp($"Bars_N_Div{i}_A", props, barsSE, nDivXs[i], 0.5f, 1.0f, flipX: false);
+            PlaceProp($"Bars_N_Div{i}_B", props, barsSE, nDivXs[i], 2.5f, 1.0f, flipX: false);
+        }
 
         // 4. East High-Security Cell Block (2 cells: gx=[15..19], gy=[5..8] & [9..12])
-        PlaceProp("Bars_E_Cell1", props, barsSE, 14.8f, 6.5f, 1.0f, flipX: false);
-        PlaceProp("Bars_E_Cell2", props, barsSE, 14.8f, 10.5f, 1.0f, flipX: false);
-        PlaceProp("Bars_E_Div0", props, barsSW, 17.0f, 4.6f, 1.0f, flipX: false);
-        PlaceProp("Bars_E_Div1", props, barsSW, 17.0f, 8.6f, 1.0f, flipX: false);
+        // Continuous front bars (gy=4.5..12.5 => 4 panels) & full-width dividers including south end wall (gy=12.5)
+        float[] eFrontYs = { 5.5f, 7.5f, 9.5f, 11.5f };
+        for (int i = 0; i < eFrontYs.Length; i++)
+            PlaceProp($"Bars_E_Front_{i}", props, barsSE, 14.5f, eFrontYs[i], 1.0f, flipX: false);
+        float[] eDivYs = { 4.5f, 8.5f, 12.5f };
+        float[] eDivXs = { 15.5f, 17.5f, 18.5f };
+        for (int r = 0; r < eDivYs.Length; r++)
+            for (int c = 0; c < eDivXs.Length; c++)
+                PlaceProp($"Bars_E_Div{r}_{c}", props, barsSW, eDivXs[c], eDivYs[r], 1.0f, flipX: false);
 
         // 5. Prisoner wooden bunk cots inside all 5 cells
         PlaceProp("Cot_N1", props, cotSprite, 5.6f, 1.2f, 0.92f);

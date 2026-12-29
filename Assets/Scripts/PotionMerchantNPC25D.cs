@@ -596,7 +596,7 @@ public class PotionMerchantNPC25D : MonoBehaviour
 
         Rect viewRect = new Rect(panel.x + pad, gridTop, gridW, gridH);
         Rect contentRect = new Rect(0f, 0f, needsScroll ? innerW : gridW, Mathf.Max(gridH, contentH));
-        _scroll = GUI.BeginScrollView(viewRect, _scroll, contentRect);
+        _scroll = TouchScrollView25D.BeginScrollView(viewRect, _scroll, contentRect);
 
         for (int i = 0; i < count; i++)
         {
