@@ -44,7 +44,7 @@ jobs:
           android: true
           dotnet: true
           haskell: true
-          large-storage: true
+          large-packages: true
           swap-storage: false
 
       - name: Cache Unity Library
@@ -58,103 +58,74 @@ jobs:
 
       - name: Build Android APK
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
           DEV_FLAG: ${{ inputs.build_type == 'debug' && '-devBuild' || '' }}
         run: |
-          mkdir -p "$GITHUB_WORKSPACE/Builds"
-          # Chạy trực tiếp trong image unityci/editor:6000.7.1f1-android-4.0.0:
-          # - Tránh lỗi game-ci@v4 tách sai UNITY_SERIAL=)à từ UnityEntitlementLicense.xml (Code 20110).
-          # - Nạp lại UNITY_LICENSE + services-config.json để tránh lỗi thiếu license (exit code 198).
+          mkdir -p "$GITHUB_WORKSPACE/Builds" "$RUNNER_TEMP/unity-config"
+          cat > "$RUNNER_TEMP/unity-config/services-config.json" <<'JSON'
+          {
+            "clientConnectTimeoutSec": 5,
+            "clientHandshakeTimeoutSec": 10
+          }
+          JSON
+
+          # Kích hoạt Unity 6 Personal chính thức bằng Unity.Licensing.Client (--activate-all --include-personal),
+          # build Android APK rồi giải phóng license sạch sẽ khi kết thúc container.
           docker run --rm \
             --workdir /github/workspace \
-            -e UNITY_LICENSE \
             -e UNITY_EMAIL \
             -e UNITY_PASSWORD \
             -e DEV_FLAG \
             -v "$GITHUB_WORKSPACE:/github/workspace" \
+            -v "$RUNNER_TEMP/unity-config/services-config.json:/usr/share/unity3d/config/services-config.json:ro" \
             -v /home/runner/work/_temp/_github_home:/root \
             --shm-size=1025m \
             unityci/editor:6000.7.1f1-android-4.0.0 \
             /bin/bash -c '
               set -euo pipefail
-              mkdir -p /root/.local/share/unity3d/Unity /root/.cache/unity3d /root/.config/unity3d/Unity/licenses /usr/share/unity3d/config /tmp/BlankProject/Assets
+              mkdir -p /root/.local/share/unity3d/Unity /root/.cache/unity3d /root/.config/unity3d/Unity/licenses
 
-              # Ghi services-config.json giống game-ci/unity-builder để LicensingClient không timeout sớm
-              if [ ! -f /usr/share/unity3d/config/services-config.json ]; then
-                printf '%s\n' '{"clientConnectTimeoutSec":5,"clientHandshakeTimeoutSec":10}' > /usr/share/unity3d/config/services-config.json
-              fi
-
-              # Nạp UNITY_LICENSE vào đúng vị trí theo định dạng (không in nội dung secret ra log)
-              LIC_FORMAT="empty"
-              if [ -n "${UNITY_LICENSE:-}" ]; then
-                if printf "%s" "$UNITY_LICENSE" | grep -qiE "EntitlementLicense|Entitlements|unity\.entitlement"; then
-                  printf "%s" "$UNITY_LICENSE" > /root/.config/unity3d/Unity/licenses/UnityEntitlementLicense.xml
-                  LIC_FORMAT="entitlement_xml"
-                elif printf "%s" "$UNITY_LICENSE" | grep -qiE "<DeveloperData|<License"; then
-                  printf "%s" "$UNITY_LICENSE" > /root/.local/share/unity3d/Unity/Unity_lic.ulf
-                  printf "%s" "$UNITY_LICENSE" > /tmp/Unity_lic.ulf
-                  LIC_FORMAT="ulf"
-                else
-                  printf "%s" "$UNITY_LICENSE" > /root/.config/unity3d/Unity/licenses/UnityEntitlementLicense.xml
-                  LIC_FORMAT="unknown_saved_as_xml"
-                fi
-              fi
-              echo "Detected UNITY_LICENSE format: $LIC_FORMAT"
-
+              LIC_BIN="/opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client"
               UNITY_BIN="$(command -v unity-editor || ls /opt/unity/Editor/Unity /opt/unity/editors/*/Editor/Unity 2>/dev/null | head -n 1)"
               if [ -z "$UNITY_BIN" ]; then
                 echo "Could not locate Unity editor binary" >&2
                 exit 1
               fi
               echo "Using Unity binary: $UNITY_BIN"
+              echo "Using Licensing Client: $LIC_BIN"
 
-              # Bước 1: Kích hoạt / xác thực license không truyền -serial rác (khớp luồng của game-ci nhưng sạch)
-              echo "=== Step 1: Verify / Activate Unity License ==="
+              cleanup_license() {
+                echo "=== Cleanup: Deactivating temporary CI license ==="
+                if [ -x "$LIC_BIN" ]; then
+                  "$LIC_BIN" --deactivate-all --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" >/dev/null 2>&1 || true
+                  "$LIC_BIN" --return-ulf --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" >/dev/null 2>&1 || true
+                fi
+              }
+              trap cleanup_license EXIT
+
+              # Bước 1: Kích hoạt license Unity 6 Personal qua Licensing Client chính thức
+              echo "=== Step 1: Activate Unity License (--activate-all --include-personal) ==="
               set +e
-              if [ "$LIC_FORMAT" = "ulf" ]; then
-                "$UNITY_BIN" \
-                  -logFile - \
-                  -quit \
-                  -manualLicenseFile /tmp/Unity_lic.ulf \
-                  -projectPath /tmp/BlankProject
+              "$LIC_BIN" --activate-all --include-personal --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD"
+              ACT_EXIT=$?
+              echo "activate-all exit code: $ACT_EXIT"
+              "$LIC_BIN" --showEntitlements || true
+
+              if [ "$ACT_EXIT" -ne 0 ]; then
+                echo "=== Fallback: Try --activate-ulf (Personal ULF) ==="
+                "$LIC_BIN" --activate-ulf --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD"
                 ACT_EXIT=$?
-              else
-                "$UNITY_BIN" \
-                  -logFile - \
-                  -quit \
-                  -username "$UNITY_EMAIL" \
-                  -password "$UNITY_PASSWORD" \
-                  -projectPath /tmp/BlankProject
-                ACT_EXIT=$?
+                echo "activate-ulf exit code: $ACT_EXIT"
+                "$LIC_BIN" --showEntitlements || true
               fi
               set -e
-              echo "Activation exit code: $ACT_EXIT"
+
               echo "License dir contents (names only):"
               ls -la /root/.config/unity3d/Unity/licenses/ /root/.local/share/unity3d/Unity/ 2>/dev/null || true
 
               if [ "$ACT_EXIT" -ne 0 ]; then
-                echo "=== Trying Unity.Licensing.Client diagnostics ==="
-                if [ -x /opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client ]; then
-                  /opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client --showEntitlements 2>&1 || true
-                fi
-                echo "=== Trying direct -manualLicenseFile with saved file ==="
-                if [ -f /root/.config/unity3d/Unity/licenses/UnityEntitlementLicense.xml ]; then
-                  set +e
-                  "$UNITY_BIN" \
-                    -logFile - \
-                    -quit \
-                    -manualLicenseFile /root/.config/unity3d/Unity/licenses/UnityEntitlementLicense.xml \
-                    -projectPath /tmp/BlankProject
-                  ACT_EXIT=$?
-                  set -e
-                  echo "Manual XML activation exit code: $ACT_EXIT"
-                fi
-              fi
-
-              if [ "$ACT_EXIT" -ne 0 ]; then
-                echo "::error ::Unity license activation failed with exit code $ACT_EXIT"
+                echo "::error ::Unity.Licensing.Client activation failed with exit code $ACT_EXIT"
                 exit "$ACT_EXIT"
               fi
 
