@@ -66,7 +66,7 @@ jobs:
           targetPlatform: Android
           # Unity version tự động đọc từ ProjectSettings/ProjectVersion.txt (6000.7.1f1)
           # Nếu GameCI không tự chọn được image phù hợp, bỏ comment dòng dưới:
-          # customImage: unityci/editor:6000.7.1f1-android-4.0.0
+          customImage: unityci/editor:6000.7.1f1-android-4.0.0
           buildMethod: BuildAndroidApk.BuildFromCommandLine
           versioning: None
           customParameters: ${{ inputs.build_type == 'debug' && '-devBuild' || '' }}
