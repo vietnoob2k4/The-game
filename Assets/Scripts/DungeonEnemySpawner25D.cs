@@ -147,7 +147,7 @@ public static class DungeonEnemySpawner25D
                 sr: sr,
                 player: player != null ? player.transform : null,
                 inv: inv,
-                hud: hud
+                gameHud: hud
             );
         }
     }
