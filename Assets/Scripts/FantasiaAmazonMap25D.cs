@@ -110,6 +110,8 @@ public class FantasiaAmazonMap25D : MonoBehaviour, IWalkableMap25D
     public Vector2 TeleportArrivalLocalPosition => GridToLocal(50.8f, 19.2f);
     public Vector2 MinotaurCaveLocalPosition => GridToLocal(minotaurCaveGrid.x, minotaurCaveGrid.y);
     public Vector2 MinotaurCaveExitSpawnLocalPosition => GridToLocal(minotaurCaveGrid.x, minotaurCaveGrid.y + 4.4f);
+    public Vector2 ZigguratDoorLocalPosition => GridToLocal(TempleCenter.x, TempleCenter.y + 3.8f);
+    public Vector2 ZigguratExitSpawnLocalPosition => GridToLocal(TempleCenter.x, TempleCenter.y + 6.0f);
 
     public Vector2 ExitGateLocalPosition
     {

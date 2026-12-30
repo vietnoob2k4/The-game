@@ -58,6 +58,8 @@ public class FantasiaSkeletonRealmMap25D : MonoBehaviour, IWalkableMap25D
     public int MapHeight => mapHeight;
     public Vector2 SpawnLocalPosition => GridToLocal(spawnGrid.x, spawnGrid.y);
     public Vector2 CitadelLocalPosition => GridToLocal(citadelGrid.x, citadelGrid.y);
+    public Vector2 CitadelDoorLocalPosition => GridToLocal(citadelGrid.x, citadelGrid.y + 3.0f);
+    public Vector2 CitadelExitSpawnLocalPosition => GridToLocal(citadelGrid.x, citadelGrid.y + 4.8f);
 
     public Vector2 ExitGateLocalPosition
     {

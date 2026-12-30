@@ -427,36 +427,6 @@ PlayerSettings:
   - m_BuildTarget: Android
     m_Icons:
     - m_Textures: []
-      m_Width: 432
-      m_Height: 432
-      m_Kind: 2
-      m_SubKind: 
-    - m_Textures: []
-      m_Width: 324
-      m_Height: 324
-      m_Kind: 2
-      m_SubKind: 
-    - m_Textures: []
-      m_Width: 216
-      m_Height: 216
-      m_Kind: 2
-      m_SubKind: 
-    - m_Textures: []
-      m_Width: 162
-      m_Height: 162
-      m_Kind: 2
-      m_SubKind: 
-    - m_Textures: []
-      m_Width: 108
-      m_Height: 108
-      m_Kind: 2
-      m_SubKind: 
-    - m_Textures: []
-      m_Width: 81
-      m_Height: 81
-      m_Kind: 2
-      m_SubKind: 
-    - m_Textures: []
       m_Width: 640
       m_Height: 360
       m_Kind: 3
@@ -480,6 +450,54 @@ PlayerSettings:
       m_Width: 160
       m_Height: 90
       m_Kind: 3
+      m_SubKind: 
+    - m_Textures:
+      - {fileID: 2800000, guid: 740aa32f8050466b39ff37cf121c0511, type: 3}
+      - {fileID: 2800000, guid: 4d36f46305c6590a6b09973c13817b45, type: 3}
+      - {fileID: 0}
+      m_Width: 432
+      m_Height: 432
+      m_Kind: 2
+      m_SubKind: 
+    - m_Textures:
+      - {fileID: 2800000, guid: 740aa32f8050466b39ff37cf121c0511, type: 3}
+      - {fileID: 2800000, guid: 4d36f46305c6590a6b09973c13817b45, type: 3}
+      - {fileID: 0}
+      m_Width: 324
+      m_Height: 324
+      m_Kind: 2
+      m_SubKind: 
+    - m_Textures:
+      - {fileID: 2800000, guid: 740aa32f8050466b39ff37cf121c0511, type: 3}
+      - {fileID: 2800000, guid: 4d36f46305c6590a6b09973c13817b45, type: 3}
+      - {fileID: 0}
+      m_Width: 216
+      m_Height: 216
+      m_Kind: 2
+      m_SubKind: 
+    - m_Textures:
+      - {fileID: 2800000, guid: 740aa32f8050466b39ff37cf121c0511, type: 3}
+      - {fileID: 2800000, guid: 4d36f46305c6590a6b09973c13817b45, type: 3}
+      - {fileID: 0}
+      m_Width: 162
+      m_Height: 162
+      m_Kind: 2
+      m_SubKind: 
+    - m_Textures:
+      - {fileID: 2800000, guid: 740aa32f8050466b39ff37cf121c0511, type: 3}
+      - {fileID: 2800000, guid: 4d36f46305c6590a6b09973c13817b45, type: 3}
+      - {fileID: 0}
+      m_Width: 108
+      m_Height: 108
+      m_Kind: 2
+      m_SubKind: 
+    - m_Textures:
+      - {fileID: 2800000, guid: 740aa32f8050466b39ff37cf121c0511, type: 3}
+      - {fileID: 2800000, guid: 4d36f46305c6590a6b09973c13817b45, type: 3}
+      - {fileID: 0}
+      m_Width: 81
+      m_Height: 81
+      m_Kind: 2
       m_SubKind: 
   - m_BuildTarget: VisionOS
     m_Icons:

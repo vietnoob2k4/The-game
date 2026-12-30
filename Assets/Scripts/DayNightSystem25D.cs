@@ -343,6 +343,7 @@ public class DayNightSystem25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.FantasiaHouse: return "FantasiaHouseRoot";
             case ZoneTransitionManager25D.ActiveZone.GoldShop: return "GoldShopRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaCave: return "FantasiaCaveRoot";
+            case ZoneTransitionManager25D.ActiveZone.FantasiaCaveFloor2: return "FantasiaCaveFloor2Root";
             case ZoneTransitionManager25D.ActiveZone.FantasiaCity: return "FantasiaCityRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaCastle: return "FantasiaCastleRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaArena: return "FantasiaArenaRoot";
@@ -355,12 +356,15 @@ public class DayNightSystem25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.FantasiaMikoShrine: return "FantasiaMikoShrineRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaNinjaVillage: return "FantasiaNinjaVillageRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaSkeletonRealm: return "FantasiaSkeletonRealmRoot";
+            case ZoneTransitionManager25D.ActiveZone.FantasiaSkeletonCastle: return "FantasiaSkeletonCastleRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaIceForest: return "FantasiaIceForestRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaIceCity: return "FantasiaIceCityRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaBeach: return "FantasiaBeachRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaChina: return "FantasiaChinaRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaDesert: return "FantasiaDesertRoot";
+            case ZoneTransitionManager25D.ActiveZone.FantasiaPyramidInterior: return "FantasiaPyramidInteriorRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaAmazon: return "FantasiaAmazonRoot";
+            case ZoneTransitionManager25D.ActiveZone.FantasiaAmazonPyramid: return "FantasiaAmazonPyramidRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaMinotaurCave: return "FantasiaMinotaurCaveRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaReserveVault: return "FantasiaReserveVaultRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaGrandPlains: return "FantasiaGrandPlainsRoot";
@@ -376,8 +380,10 @@ public class DayNightSystem25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.NightclubInterior:
                 return ZoneLightMode.ClubManaged;
             case ZoneTransitionManager25D.ActiveZone.FantasiaCave:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaCaveFloor2:
             case ZoneTransitionManager25D.ActiveZone.FantasiaDemonRealm:
             case ZoneTransitionManager25D.ActiveZone.FantasiaSkeletonRealm:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaSkeletonCastle:
             case ZoneTransitionManager25D.ActiveZone.FantasiaDragonCave:
             case ZoneTransitionManager25D.ActiveZone.FantasiaMinotaurCave:
                 return ZoneLightMode.TwilightRealm;
@@ -393,6 +399,8 @@ public class DayNightSystem25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.FantasiaCastle:
             case ZoneTransitionManager25D.ActiveZone.FantasiaArenaKeep:
             case ZoneTransitionManager25D.ActiveZone.FantasiaArenaBasement:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaPyramidInterior:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaAmazonPyramid:
             case ZoneTransitionManager25D.ActiveZone.FantasiaReserveVault:
                 return ZoneLightMode.IndoorCozy;
             default:

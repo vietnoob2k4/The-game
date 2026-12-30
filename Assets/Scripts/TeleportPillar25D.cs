@@ -471,6 +471,7 @@ public class TeleportPillar25D : MonoBehaviour
         FantasiaMikoShrineMap25D mikoMap = FindAnyObjectByType<FantasiaMikoShrineMap25D>(FindObjectsInactive.Include);
         FantasiaNinjaVillageMap25D ninjaMap = FindAnyObjectByType<FantasiaNinjaVillageMap25D>(FindObjectsInactive.Include);
         FantasiaSkeletonRealmMap25D skeletonMap = FindAnyObjectByType<FantasiaSkeletonRealmMap25D>(FindObjectsInactive.Include);
+        FantasiaSkeletonCastleMap25D skeletonCastleMap = FindAnyObjectByType<FantasiaSkeletonCastleMap25D>(FindObjectsInactive.Include);
         FantasiaIceForestMap25D iceForestMap = FindAnyObjectByType<FantasiaIceForestMap25D>(FindObjectsInactive.Include);
         FantasiaIceCityMap25D iceCityMap = FindAnyObjectByType<FantasiaIceCityMap25D>(FindObjectsInactive.Include);
         FantasiaBrutalCityMap25D brutalCityMap = FindAnyObjectByType<FantasiaBrutalCityMap25D>(FindObjectsInactive.Include);
@@ -479,7 +480,9 @@ public class TeleportPillar25D : MonoBehaviour
         FantasiaBeachMap25D beachMap = FindAnyObjectByType<FantasiaBeachMap25D>(FindObjectsInactive.Include);
         FantasiaChinaMap25D chinaMap = FindAnyObjectByType<FantasiaChinaMap25D>(FindObjectsInactive.Include);
         FantasiaDesertMap25D desertMap = FindAnyObjectByType<FantasiaDesertMap25D>(FindObjectsInactive.Include);
+        FantasiaPyramidInteriorMap25D pyramidInteriorMap = FindAnyObjectByType<FantasiaPyramidInteriorMap25D>(FindObjectsInactive.Include);
         FantasiaAmazonMap25D amazonMap = FindAnyObjectByType<FantasiaAmazonMap25D>(FindObjectsInactive.Include);
+        FantasiaAmazonPyramidMap25D amazonPyramidMap = FindAnyObjectByType<FantasiaAmazonPyramidMap25D>(FindObjectsInactive.Include);
         FantasiaMinotaurCaveMap25D minotaurCaveMap = FindAnyObjectByType<FantasiaMinotaurCaveMap25D>(FindObjectsInactive.Include);
         FantasiaVanXuanMap25D vanXuanMap = FindAnyObjectByType<FantasiaVanXuanMap25D>(FindObjectsInactive.Include);
         FantasiaDragonCaveMap25D dragonCaveMap = FindAnyObjectByType<FantasiaDragonCaveMap25D>(FindObjectsInactive.Include);
@@ -524,6 +527,7 @@ public class TeleportPillar25D : MonoBehaviour
         if (mikoMap != null)          AddBuiltIn("TP_Fantasia_MikoShrine",    "Đền Thờ Miko",              "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaMikoShrine,    mikoMap.GridToLocal(23.6f, 41.0f));
         if (ninjaMap != null)         AddBuiltIn("TP_Fantasia_NinjaVillage",  "Làng Ninja",                "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaNinjaVillage,  ninjaMap.GridToLocal(39.4f, 71.5f));
         if (skeletonMap != null)      AddBuiltIn("TP_Fantasia_SkeletonRealm", "Lãnh Địa Người Xương",      "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaSkeletonRealm, skeletonMap.GridToLocal(41.4f, 75.0f));
+        if (skeletonCastleMap != null) AddBuiltIn("TP_Fantasia_SkeletonCastle", "Bên trong Lâu Đài Xương", "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaSkeletonCastle, skeletonCastleMap.ExitSpawnLocal);
         if (iceForestMap != null)     AddBuiltIn("TP_Fantasia_IceForest",     "Rừng Băng Giá",             "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaIceForest,     iceForestMap.GridToLocal(35.6f, 64.5f));
         if (iceCityMap != null)       AddBuiltIn("TP_Fantasia_IceCity",       "Thành Phố Băng Giá",        "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaIceCity,       iceCityMap.GridToLocal(33.6f, 60.5f));
         if (brutalCityMap != null)    AddBuiltIn("TP_Fantasia_BrutalCity",    "Thành Phố Bê Tông",         "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaBrutalCity,    brutalCityMap.SpawnLocalPosition);
@@ -532,7 +536,9 @@ public class TeleportPillar25D : MonoBehaviour
         if (beachMap != null)         AddBuiltIn("TP_Fantasia_Beach",         "Bãi Biển Thiên Đường",      "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaBeach,         beachMap.GridToLocal(35.6f, 62.5f));
         if (chinaMap != null)         AddBuiltIn("TP_Fantasia_China",         "Trung Nguyên Cổ Đại",       "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaChina,         chinaMap.GridToLocal(37.6f, 67.5f));
         if (desertMap != null)        AddBuiltIn("TP_Fantasia_Desert",        "Sa Mạc Hoàng Kim",          "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaDesert,        desertMap.GridToLocal(16.8f, 42.0f));
+        if (pyramidInteriorMap != null) AddBuiltIn("TP_Fantasia_PyramidInterior", "Bên trong Kim Tự Tháp", "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaPyramidInterior, pyramidInteriorMap.ExitSpawnLocal);
         if (amazonMap != null)        AddBuiltIn("TP_Fantasia_Amazon",        "Rừng Rậm Amazon",           "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaAmazon,        amazonMap.TeleportArrivalLocalPosition);
+        if (amazonPyramidMap != null) AddBuiltIn("TP_Fantasia_AmazonPyramid", "Bên trong Kim Tự Tháp Amazon", "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaAmazonPyramid, amazonPyramidMap.ExitSpawnLocal);
         if (minotaurCaveMap != null)  AddBuiltIn("TP_Fantasia_MinotaurCave",  "Hang Minotaur",             "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaMinotaurCave,  minotaurCaveMap.TeleportArrivalLocalPosition);
         if (vanXuanMap != null)       AddBuiltIn("TP_Fantasia_VanXuan",       "Vạn Xuân Thành (Tết Cổ)",   "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaVanXuan,       vanXuanMap.SpawnLocalPosition);
         if (dragonCaveMap != null)    AddBuiltIn("TP_Fantasia_DragonCave",    "Hang Rồng (Hỏa Long Động)", "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaDragonCave,    dragonCaveMap.SpawnLocalPosition);

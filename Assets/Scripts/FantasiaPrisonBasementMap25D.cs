@@ -107,6 +107,59 @@ public class FantasiaPrisonBasementMap25D : MonoBehaviour, IWalkableMap25D
         Transform gen = transform.Find(GeneratedName);
         if (gen == null || gen.Find(LayoutVersionTag) == null) BuildMap();
         else EnsureBounds();
+        EnsureBasementEnemies();
+    }
+
+    private void EnsureBasementEnemies()
+    {
+        DungeonEnemySpawner25D.SpawnDef[] defs;
+        switch (floorIndex)
+        {
+            case 1:
+                defs = new[]
+                {
+                    new DungeonEnemySpawner25D.SpawnDef { objectName = "DungeonRat_B1_01", displayName = "Chuột Ngục Khổng Lồ", attackVerb = "cắn độc", sheetKey = "DungeonRat", isBoss = false, gridPos = new Vector2(8.5f, 5.5f), scale = 0.64f, hp = 70, damage = 11, exp = 45, gold = 65, speed = 1.55f, patrolRad = 1.4f, aggroRad = 3.6f, leashRad = 6.0f, hitRad = 0.72f, hitCd = 1.30f, respawnMin = 20f, respawnMax = 0f },
+                    new DungeonEnemySpawner25D.SpawnDef { objectName = "DungeonRat_B1_02", displayName = "Chuột Ngục Khổng Lồ", attackVerb = "cắn độc", sheetKey = "DungeonRat", isBoss = false, gridPos = new Vector2(11.5f, 5.5f), scale = 0.64f, hp = 70, damage = 11, exp = 45, gold = 65, speed = 1.55f, patrolRad = 1.4f, aggroRad = 3.6f, leashRad = 6.0f, hitRad = 0.72f, hitCd = 1.30f, respawnMin = 20f, respawnMax = 0f },
+                    new DungeonEnemySpawner25D.SpawnDef { objectName = "DungeonRat_B1_03", displayName = "Chuột Ngục Khổng Lồ", attackVerb = "cắn độc", sheetKey = "DungeonRat", isBoss = false, gridPos = new Vector2(8.5f, 9.2f), scale = 0.64f, hp = 70, damage = 11, exp = 45, gold = 65, speed = 1.55f, patrolRad = 1.4f, aggroRad = 3.6f, leashRad = 6.0f, hitRad = 0.72f, hitCd = 1.30f, respawnMin = 20f, respawnMax = 0f },
+                    new DungeonEnemySpawner25D.SpawnDef { objectName = "DungeonRat_B1_04", displayName = "Chuột Ngục Khổng Lồ", attackVerb = "cắn độc", sheetKey = "DungeonRat", isBoss = false, gridPos = new Vector2(12.5f, 9.2f), scale = 0.64f, hp = 70, damage = 11, exp = 45, gold = 65, speed = 1.55f, patrolRad = 1.4f, aggroRad = 3.6f, leashRad = 6.0f, hitRad = 0.72f, hitCd = 1.30f, respawnMin = 20f, respawnMax = 0f },
+                };
+                break;
+            case 2:
+                defs = new[]
+                {
+                    new DungeonEnemySpawner25D.SpawnDef { objectName = "PhantomJailer_B2_01", displayName = "Cai Ngục Ma", attackVerb = "vung đèn lồng ma", sheetKey = "PhantomJailer", isBoss = false, gridPos = new Vector2(9.2f, 5.5f), scale = 0.82f, hp = 125, damage = 16, exp = 85, gold = 125, speed = 1.35f, patrolRad = 1.4f, aggroRad = 3.8f, leashRad = 6.2f, hitRad = 0.82f, hitCd = 1.45f, respawnMin = 24f, respawnMax = 0f },
+                    new DungeonEnemySpawner25D.SpawnDef { objectName = "PhantomJailer_B2_02", displayName = "Cai Ngục Ma", attackVerb = "vung đèn lồng ma", sheetKey = "PhantomJailer", isBoss = false, gridPos = new Vector2(15.0f, 6.8f), scale = 0.82f, hp = 125, damage = 16, exp = 85, gold = 125, speed = 1.35f, patrolRad = 1.4f, aggroRad = 3.8f, leashRad = 6.2f, hitRad = 0.82f, hitCd = 1.45f, respawnMin = 24f, respawnMax = 0f },
+                    new DungeonEnemySpawner25D.SpawnDef { objectName = "PhantomJailer_B2_03", displayName = "Cai Ngục Ma", attackVerb = "vung đèn lồng ma", sheetKey = "PhantomJailer", isBoss = false, gridPos = new Vector2(10.0f, 9.5f), scale = 0.82f, hp = 125, damage = 16, exp = 85, gold = 125, speed = 1.35f, patrolRad = 1.4f, aggroRad = 3.8f, leashRad = 6.2f, hitRad = 0.82f, hitCd = 1.45f, respawnMin = 24f, respawnMax = 0f },
+                };
+                break;
+            case 3:
+                defs = new[]
+                {
+                    new DungeonEnemySpawner25D.SpawnDef { objectName = "ChainedWraith_B3_01", displayName = "Hồn Ma Xiềng Xích", attackVerb = "quất xích oan hồn", sheetKey = "ChainedWraith", isBoss = false, gridPos = new Vector2(8.5f, 6.5f), scale = 0.82f, hp = 175, damage = 22, exp = 120, gold = 175, speed = 1.42f, patrolRad = 1.5f, aggroRad = 4.0f, leashRad = 6.8f, hitRad = 0.85f, hitCd = 1.45f, respawnMin = 26f, respawnMax = 0f },
+                    new DungeonEnemySpawner25D.SpawnDef { objectName = "ChainedWraith_B3_02", displayName = "Hồn Ma Xiềng Xích", attackVerb = "quất xích oan hồn", sheetKey = "ChainedWraith", isBoss = false, gridPos = new Vector2(12.5f, 6.5f), scale = 0.82f, hp = 175, damage = 22, exp = 120, gold = 175, speed = 1.42f, patrolRad = 1.5f, aggroRad = 4.0f, leashRad = 6.8f, hitRad = 0.85f, hitCd = 1.45f, respawnMin = 26f, respawnMax = 0f },
+                    new DungeonEnemySpawner25D.SpawnDef { objectName = "ChainedWraith_B3_03", displayName = "Hồn Ma Xiềng Xích", attackVerb = "quất xích oan hồn", sheetKey = "ChainedWraith", isBoss = false, gridPos = new Vector2(10.5f, 8.8f), scale = 0.82f, hp = 175, damage = 22, exp = 120, gold = 175, speed = 1.42f, patrolRad = 1.5f, aggroRad = 4.0f, leashRad = 6.8f, hitRad = 0.85f, hitCd = 1.45f, respawnMin = 26f, respawnMax = 0f },
+                    new DungeonEnemySpawner25D.SpawnDef { objectName = "ChainedWraith_B3_04", displayName = "Hồn Ma Xiềng Xích", attackVerb = "quất xích oan hồn", sheetKey = "ChainedWraith", isBoss = false, gridPos = new Vector2(15.5f, 9.2f), scale = 0.82f, hp = 175, damage = 22, exp = 120, gold = 175, speed = 1.42f, patrolRad = 1.5f, aggroRad = 4.0f, leashRad = 6.8f, hitRad = 0.85f, hitCd = 1.45f, respawnMin = 26f, respawnMax = 0f },
+                };
+                break;
+            case 4:
+                defs = new[]
+                {
+                    new DungeonEnemySpawner25D.SpawnDef { objectName = "VenomScorpion_B4_01", displayName = "Bọ Cạp Ngục Tối", attackVerb = "chích nọc độc", sheetKey = "VenomScorpion", isBoss = false, gridPos = new Vector2(8.5f, 5.5f), scale = 0.72f, hp = 230, damage = 27, exp = 160, gold = 230, speed = 1.55f, patrolRad = 1.5f, aggroRad = 4.0f, leashRad = 6.8f, hitRad = 0.82f, hitCd = 1.35f, respawnMin = 28f, respawnMax = 0f },
+                    new DungeonEnemySpawner25D.SpawnDef { objectName = "VenomScorpion_B4_02", displayName = "Bọ Cạp Ngục Tối", attackVerb = "chích nọc độc", sheetKey = "VenomScorpion", isBoss = false, gridPos = new Vector2(13.5f, 5.5f), scale = 0.72f, hp = 230, damage = 27, exp = 160, gold = 230, speed = 1.55f, patrolRad = 1.5f, aggroRad = 4.0f, leashRad = 6.8f, hitRad = 0.82f, hitCd = 1.35f, respawnMin = 28f, respawnMax = 0f },
+                    new DungeonEnemySpawner25D.SpawnDef { objectName = "VenomScorpion_B4_03", displayName = "Bọ Cạp Ngục Tối", attackVerb = "chích nọc độc", sheetKey = "VenomScorpion", isBoss = false, gridPos = new Vector2(8.5f, 9.2f), scale = 0.72f, hp = 230, damage = 27, exp = 160, gold = 230, speed = 1.55f, patrolRad = 1.5f, aggroRad = 4.0f, leashRad = 6.8f, hitRad = 0.82f, hitCd = 1.35f, respawnMin = 28f, respawnMax = 0f },
+                    new DungeonEnemySpawner25D.SpawnDef { objectName = "VenomScorpion_B4_04", displayName = "Bọ Cạp Ngục Tối", attackVerb = "chích nọc độc", sheetKey = "VenomScorpion", isBoss = false, gridPos = new Vector2(14.5f, 9.2f), scale = 0.72f, hp = 230, damage = 27, exp = 160, gold = 230, speed = 1.55f, patrolRad = 1.5f, aggroRad = 4.0f, leashRad = 6.8f, hitRad = 0.82f, hitCd = 1.35f, respawnMin = 28f, respawnMax = 0f },
+                };
+                break;
+            default:
+                defs = new[]
+                {
+                    new DungeonEnemySpawner25D.SpawnDef { objectName = "ChainedWraith_B5_01", displayName = "Hồn Ma Xiềng Xích", attackVerb = "quất xích oan hồn", sheetKey = "ChainedWraith", isBoss = false, gridPos = new Vector2(9.2f, 5.8f), scale = 0.84f, hp = 250, damage = 28, exp = 175, gold = 250, speed = 1.45f, patrolRad = 1.4f, aggroRad = 4.2f, leashRad = 7.0f, hitRad = 0.85f, hitCd = 1.40f, respawnMin = 30f, respawnMax = 0f },
+                    new DungeonEnemySpawner25D.SpawnDef { objectName = "ChainedWraith_B5_02", displayName = "Hồn Ma Xiềng Xích", attackVerb = "quất xích oan hồn", sheetKey = "ChainedWraith", isBoss = false, gridPos = new Vector2(9.2f, 9.2f), scale = 0.84f, hp = 250, damage = 28, exp = 175, gold = 250, speed = 1.45f, patrolRad = 1.4f, aggroRad = 4.2f, leashRad = 7.0f, hitRad = 0.85f, hitCd = 1.40f, respawnMin = 30f, respawnMax = 0f },
+                    new DungeonEnemySpawner25D.SpawnDef { objectName = "ShadowWarden_Boss", displayName = "Ngục Trưởng Bóng Tối", attackVerb = "trảm kích hắc ám", sheetKey = "ShadowWardenBoss", isBoss = true, gridPos = new Vector2(15.2f, 7.5f), scale = 1.08f, hp = 1650, damage = 54, exp = 1350, gold = 2400, speed = 1.42f, patrolRad = 1.6f, aggroRad = 5.0f, leashRad = 8.5f, hitRad = 1.12f, hitCd = 1.55f, respawnMin = 180f, respawnMax = 300f },
+                };
+                break;
+        }
+        DungeonEnemySpawner25D.EnsureEnemies(transform, $"PrisonBasementB{floorIndex}Enemies", GridToLocal, spriteMaterial, defs);
     }
 
     public Vector2 GridToLocal(float gx, float gy)

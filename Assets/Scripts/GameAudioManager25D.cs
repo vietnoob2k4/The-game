@@ -694,6 +694,7 @@ public class GameAudioManager25D : MonoBehaviour
                 return "bgm_fantasia_arena";
 
             case ZoneTransitionManager25D.ActiveZone.FantasiaCave:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaCaveFloor2:
             case ZoneTransitionManager25D.ActiveZone.FantasiaPrison:
             case ZoneTransitionManager25D.ActiveZone.FantasiaPrisonB1:
             case ZoneTransitionManager25D.ActiveZone.FantasiaPrisonB2:
@@ -702,6 +703,9 @@ public class GameAudioManager25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.FantasiaPrisonB5:
             case ZoneTransitionManager25D.ActiveZone.FantasiaArenaBasement:
             case ZoneTransitionManager25D.ActiveZone.FantasiaSkeletonRealm:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaSkeletonCastle:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaPyramidInterior:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaAmazonPyramid:
             case ZoneTransitionManager25D.ActiveZone.FantasiaMinotaurCave:
             case ZoneTransitionManager25D.ActiveZone.FantasiaDragonCave:
             case ZoneTransitionManager25D.ActiveZone.FantasiaDemonRealm:

@@ -54,6 +54,7 @@ public class FantasiaCaveMap25D : MonoBehaviour, IWalkableMap25D
     [Header("Spawn & Exit (Grid Coords)")]
     [SerializeField] private Vector2Int exitGrid = new Vector2Int(6, 32);
     [SerializeField] private Vector2Int spawnGrid = new Vector2Int(9, 32);
+    [SerializeField] private Vector2 downStairsGrid = new Vector2(32.0f, 56.0f);
 
     private const string GeneratedContainerName = "GeneratedCave";
 
@@ -65,8 +66,32 @@ public class FantasiaCaveMap25D : MonoBehaviour, IWalkableMap25D
     public int MapHeight => mapHeight;
     public Vector2 SpawnLocalPosition => GridToLocal(spawnGrid.x, spawnGrid.y);
     public Vector2 ExitLocalPosition => GridToLocal(exitGrid.x, exitGrid.y);
+    public Vector2 DownStairsLocalPosition => GridToLocal(downStairsGrid.x, downStairsGrid.y);
+    public Vector2 DownStairsReturnSpawnLocalPosition => GridToLocal(downStairsGrid.x, downStairsGrid.y - 3.0f);
     public Vector2 MerchantLocalPosition => GridToLocal(15.0f, 28.6f);
     public Vector2 LeaderLocalPosition => GridToLocal(32.0f, 17.8f);
+
+    public void CopySpritesTo(FantasiaCaveFloor2Map25D target)
+    {
+        if (target == null) return;
+        target.SetSprites(
+            spriteMaterial,
+            floorSprites,
+            waterSprite,
+            propSprites,
+            exitArchSprite,
+            tableSprite,
+            rugSprite,
+            chestSprite,
+            cratesSprite,
+            bookshelfSprite,
+            runeStoneSprite,
+            barricadeSprite,
+            elfFountainSprite,
+            elfLampSprite,
+            elfTreeTealSprite,
+            elfTreeVioletSprite);
+    }
 
     private void EnsureGenerated()
     {
@@ -74,11 +99,40 @@ public class FantasiaCaveMap25D : MonoBehaviour, IWalkableMap25D
         {
             BuildCave();
         }
+        else
+        {
+            EnsureDownStairsArch();
+        }
+    }
+
+    private void EnsureDownStairsArch()
+    {
+        Transform propsGroup = transform.Find(GeneratedContainerName + "/Props");
+        if (propsGroup == null) return;
+
+        if (propsGroup.Find("Cave_Down_Arch") == null && exitArchSprite != null)
+        {
+            PlaceDepthProp("Cave_Down_Arch", propsGroup, exitArchSprite, downStairsGrid.x, downStairsGrid.y, 0.90f, true);
+        }
+        if (propsGroup.Find("DownStairs_Crystal_W") == null && propSprites != null && propSprites.Length > 1)
+        {
+            PlaceDepthProp("DownStairs_Crystal_W", propsGroup, propSprites[1], downStairsGrid.x - 2.3f, downStairsGrid.y - 0.8f, 0.86f, false);
+        }
+        if (propsGroup.Find("DownStairs_Crystal_E") == null && propSprites != null && propSprites.Length > 1)
+        {
+            PlaceDepthProp("DownStairs_Crystal_E", propsGroup, propSprites[1], downStairsGrid.x + 2.3f, downStairsGrid.y - 0.8f, 0.86f, true);
+        }
+        Transform decorGroup = transform.Find(GeneratedContainerName + "/FloorDecor");
+        if (decorGroup != null && decorGroup.Find("Rug_DownStairs") == null && rugSprite != null)
+        {
+            PlaceFloorDecor("Rug_DownStairs", decorGroup, rugSprite, downStairsGrid.x, downStairsGrid.y - 2.2f, 1.35f, false);
+        }
     }
 
     private void Awake()
     {
         EnsureGenerated();
+        EnsureDownStairsArch();
         RefreshCollisionFromScene(true);
     }
 
@@ -143,6 +197,7 @@ public class FantasiaCaveMap25D : MonoBehaviour, IWalkableMap25D
     private void EnsureCollisionTable()
     {
         if (_collisionBuilt && _waterMap != null) return;
+        EnsureDownStairsArch();
         RefreshCollisionFromScene(true);
     }
 
@@ -150,6 +205,8 @@ public class FantasiaCaveMap25D : MonoBehaviour, IWalkableMap25D
     {
         if (baseName.StartsWith("CP_") ||
             baseName.StartsWith("Cave_Exit_Arch") ||
+            baseName.StartsWith("Cave_Down_Arch") ||
+            baseName.StartsWith("DownStairs_Crystal_") ||
             baseName.StartsWith("Brazier_") ||
             baseName.StartsWith("WardCrystal_") ||
             baseName.StartsWith("ElfLamp_"))
@@ -504,6 +561,7 @@ public class FantasiaCaveMap25D : MonoBehaviour, IWalkableMap25D
             }
         }
 
+        EnsureDownStairsArch();
         RefreshCollisionFromScene(true);
     }
 

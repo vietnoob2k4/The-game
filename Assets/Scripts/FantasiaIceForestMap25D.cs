@@ -147,6 +147,25 @@ public class FantasiaIceForestMap25D : MonoBehaviour, IWalkableMap25D
         _cachedExitGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Ice_Exit_Gate");
         RelocatePreservedIceCityGate();
         EnsureBounds();
+        EnsureIceForestEnemies();
+    }
+
+    private void EnsureIceForestEnemies()
+    {
+        DungeonEnemySpawner25D.SpawnDef[] defs =
+        {
+            new DungeonEnemySpawner25D.SpawnDef { objectName = "IceWolf_01", displayName = "Sói Băng", attackVerb = "cắn băng", sheetKey = "IceWolf", isBoss = false, gridPos = new Vector2(46.0f, 12.0f), scale = 0.62f, hp = 95, damage = 14, exp = 65, gold = 95, speed = 1.65f, patrolRad = 2.2f, aggroRad = 4.2f, leashRad = 7.5f, hitRad = 0.78f, hitCd = 1.35f, respawnMin = 22f, respawnMax = 0f },
+            new DungeonEnemySpawner25D.SpawnDef { objectName = "IceWolf_02", displayName = "Sói Băng", attackVerb = "cắn băng", sheetKey = "IceWolf", isBoss = false, gridPos = new Vector2(49.0f, 15.0f), scale = 0.62f, hp = 95, damage = 14, exp = 65, gold = 95, speed = 1.65f, patrolRad = 2.2f, aggroRad = 4.2f, leashRad = 7.5f, hitRad = 0.78f, hitCd = 1.35f, respawnMin = 22f, respawnMax = 0f },
+            new DungeonEnemySpawner25D.SpawnDef { objectName = "IceWolf_03", displayName = "Sói Băng", attackVerb = "cắn băng", sheetKey = "IceWolf", isBoss = false, gridPos = new Vector2(45.0f, 18.0f), scale = 0.62f, hp = 95, damage = 14, exp = 65, gold = 95, speed = 1.65f, patrolRad = 2.2f, aggroRad = 4.2f, leashRad = 7.5f, hitRad = 0.78f, hitCd = 1.35f, respawnMin = 22f, respawnMax = 0f },
+            new DungeonEnemySpawner25D.SpawnDef { objectName = "IceWolf_04", displayName = "Sói Băng", attackVerb = "cắn băng", sheetKey = "IceWolf", isBoss = false, gridPos = new Vector2(51.0f, 21.0f), scale = 0.62f, hp = 95, damage = 14, exp = 65, gold = 95, speed = 1.65f, patrolRad = 2.2f, aggroRad = 4.2f, leashRad = 7.5f, hitRad = 0.78f, hitCd = 1.35f, respawnMin = 22f, respawnMax = 0f },
+            new DungeonEnemySpawner25D.SpawnDef { objectName = "IceWolf_05", displayName = "Sói Băng", attackVerb = "cắn băng", sheetKey = "IceWolf", isBoss = false, gridPos = new Vector2(42.0f, 20.0f), scale = 0.62f, hp = 95, damage = 14, exp = 65, gold = 95, speed = 1.65f, patrolRad = 2.2f, aggroRad = 4.2f, leashRad = 7.5f, hitRad = 0.78f, hitCd = 1.35f, respawnMin = 22f, respawnMax = 0f },
+            new DungeonEnemySpawner25D.SpawnDef { objectName = "IceGolem_01", displayName = "Golem Băng", attackVerb = "đập băng", sheetKey = "IceGolem", isBoss = false, gridPos = new Vector2(29.0f, 12.0f), scale = 0.78f, hp = 160, damage = 20, exp = 110, gold = 160, speed = 1.15f, patrolRad = 1.8f, aggroRad = 4.0f, leashRad = 7.0f, hitRad = 0.88f, hitCd = 1.65f, respawnMin = 28f, respawnMax = 0f },
+            new DungeonEnemySpawner25D.SpawnDef { objectName = "IceGolem_02", displayName = "Golem Băng", attackVerb = "đập băng", sheetKey = "IceGolem", isBoss = false, gridPos = new Vector2(32.0f, 16.0f), scale = 0.78f, hp = 160, damage = 20, exp = 110, gold = 160, speed = 1.15f, patrolRad = 1.8f, aggroRad = 4.0f, leashRad = 7.0f, hitRad = 0.88f, hitCd = 1.65f, respawnMin = 28f, respawnMax = 0f },
+            new DungeonEnemySpawner25D.SpawnDef { objectName = "IceGolem_03", displayName = "Golem Băng", attackVerb = "đập băng", sheetKey = "IceGolem", isBoss = false, gridPos = new Vector2(28.0f, 19.0f), scale = 0.78f, hp = 160, damage = 20, exp = 110, gold = 160, speed = 1.15f, patrolRad = 1.8f, aggroRad = 4.0f, leashRad = 7.0f, hitRad = 0.88f, hitCd = 1.65f, respawnMin = 28f, respawnMax = 0f },
+            new DungeonEnemySpawner25D.SpawnDef { objectName = "IceGolem_04", displayName = "Golem Băng", attackVerb = "đập băng", sheetKey = "IceGolem", isBoss = false, gridPos = new Vector2(34.0f, 21.0f), scale = 0.78f, hp = 160, damage = 20, exp = 110, gold = 160, speed = 1.15f, patrolRad = 1.8f, aggroRad = 4.0f, leashRad = 7.0f, hitRad = 0.88f, hitCd = 1.65f, respawnMin = 28f, respawnMax = 0f },
+            new DungeonEnemySpawner25D.SpawnDef { objectName = "FrostGiant_Boss", displayName = "Khổng Lồ Băng", attackVerb = "giáng búa băng", sheetKey = "FrostGiantBoss", isBoss = true, gridPos = new Vector2(38.0f, 18.5f), scale = 1.08f, hp = 920, damage = 36, exp = 680, gold = 1200, speed = 1.30f, patrolRad = 2.0f, aggroRad = 5.4f, leashRad = 10.0f, hitRad = 1.15f, hitCd = 1.70f, respawnMin = 180f, respawnMax = 300f },
+        };
+        DungeonEnemySpawner25D.EnsureEnemies(transform, "IceForestEnemies", GridToLocal, spriteMaterial, defs);
     }
 
     public Vector2 GridToLocal(float gx, float gy)
@@ -337,6 +356,7 @@ public class FantasiaIceForestMap25D : MonoBehaviour, IWalkableMap25D
 
         _boundsBuilt = false;
         EnsureBounds();
+        EnsureIceForestEnemies();
     }
 
     private void EnsureBounds()

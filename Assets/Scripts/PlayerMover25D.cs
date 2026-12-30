@@ -28,16 +28,20 @@ public class PlayerMover25D : MonoBehaviour
     [SerializeField] private FantasiaMikoShrineMap25D mikoShrineTileMap;
     [SerializeField] private FantasiaNinjaVillageMap25D ninjaTileMap;
     [SerializeField] private FantasiaSkeletonRealmMap25D skeletonTileMap;
+    [SerializeField] private FantasiaSkeletonCastleMap25D skeletonCastleTileMap;
     [SerializeField] private FantasiaIceForestMap25D iceForestTileMap;
     [SerializeField] private FantasiaIceCityMap25D iceCityTileMap;
     [SerializeField] private FantasiaBrutalCityMap25D brutalCityTileMap;
     [SerializeField] private FantasiaBeachMap25D beachTileMap;
     [SerializeField] private FantasiaChinaMap25D chinaTileMap;
     [SerializeField] private FantasiaDesertMap25D desertTileMap;
+    [SerializeField] private FantasiaPyramidInteriorMap25D pyramidInteriorTileMap;
     [SerializeField] private FantasiaAmazonMap25D amazonTileMap;
+    [SerializeField] private FantasiaAmazonPyramidMap25D amazonPyramidTileMap;
     [SerializeField] private FantasiaMinotaurCaveMap25D minotaurCaveTileMap;
     [SerializeField] private FantasiaReserveVaultMap25D reserveVaultTileMap;
     [SerializeField] private FantasiaCaveMap25D caveTileMap;
+    [SerializeField] private FantasiaCaveFloor2Map25D caveFloor2TileMap;
     [SerializeField] private FantasiaDemonRealmMap25D demonRealmTileMap;
     [SerializeField] private FantasiaForestMap25D fantasiaForestTileMap;
     [SerializeField] private FantasiaCityMap25D fantasiaCityTileMap;
@@ -192,9 +196,9 @@ public class PlayerMover25D : MonoBehaviour
         {
             houseTileMap, hallwayTileMap, gymTileMap, hospitalTileMap, bikeShopTileMap,
             nightclubTileMap, officeTileMap, groceryTileMap, cityTileMap, fantasiaHouseTileMap,
-            castleTileMap, japanTileMap, mikoShrineTileMap, ninjaTileMap, skeletonTileMap,
+            castleTileMap, japanTileMap, mikoShrineTileMap, ninjaTileMap, skeletonTileMap, skeletonCastleTileMap,
             iceForestTileMap, iceCityTileMap, brutalCityTileMap, beachTileMap, chinaTileMap,
-            desertTileMap, amazonTileMap, minotaurCaveTileMap, reserveVaultTileMap, caveTileMap,
+            desertTileMap, pyramidInteriorTileMap, amazonTileMap, amazonPyramidTileMap, minotaurCaveTileMap, reserveVaultTileMap, caveTileMap, caveFloor2TileMap,
             demonRealmTileMap, fantasiaCityTileMap, grandPlainsTileMap, centaurVillageTileMap, fantasiaArenaTileMap, arenaKeepTileMap,
             arenaBasementTileMap, prisonTileMap, prisonBasementTileMap, vanXuanTileMap, dragonCaveTileMap, gardenTileMap,
         };
@@ -232,16 +236,20 @@ public class PlayerMover25D : MonoBehaviour
     public void SetMikoShrineTileMap(FantasiaMikoShrineMap25D tileMap) => AssignMap(ref mikoShrineTileMap, tileMap);
     public void SetNinjaTileMap(FantasiaNinjaVillageMap25D tileMap) => AssignMap(ref ninjaTileMap, tileMap);
     public void SetSkeletonTileMap(FantasiaSkeletonRealmMap25D tileMap) => AssignMap(ref skeletonTileMap, tileMap);
+    public void SetSkeletonCastleTileMap(FantasiaSkeletonCastleMap25D tileMap) => AssignMap(ref skeletonCastleTileMap, tileMap);
     public void SetIceForestTileMap(FantasiaIceForestMap25D tileMap) => AssignMap(ref iceForestTileMap, tileMap);
     public void SetIceCityTileMap(FantasiaIceCityMap25D tileMap) => AssignMap(ref iceCityTileMap, tileMap);
     public void SetBrutalCityTileMap(FantasiaBrutalCityMap25D tileMap) => AssignMap(ref brutalCityTileMap, tileMap);
     public void SetBeachTileMap(FantasiaBeachMap25D tileMap) => AssignMap(ref beachTileMap, tileMap);
     public void SetChinaTileMap(FantasiaChinaMap25D tileMap) => AssignMap(ref chinaTileMap, tileMap);
     public void SetDesertTileMap(FantasiaDesertMap25D tileMap) => AssignMap(ref desertTileMap, tileMap);
+    public void SetPyramidInteriorTileMap(FantasiaPyramidInteriorMap25D tileMap) => AssignMap(ref pyramidInteriorTileMap, tileMap);
     public void SetAmazonTileMap(FantasiaAmazonMap25D tileMap) => AssignMap(ref amazonTileMap, tileMap);
+    public void SetAmazonPyramidTileMap(FantasiaAmazonPyramidMap25D tileMap) => AssignMap(ref amazonPyramidTileMap, tileMap);
     public void SetMinotaurCaveTileMap(FantasiaMinotaurCaveMap25D tileMap) => AssignMap(ref minotaurCaveTileMap, tileMap);
     public void SetReserveVaultTileMap(FantasiaReserveVaultMap25D tileMap) => AssignMap(ref reserveVaultTileMap, tileMap);
     public void SetCaveTileMap(FantasiaCaveMap25D tileMap) => AssignMap(ref caveTileMap, tileMap);
+    public void SetCaveFloor2TileMap(FantasiaCaveFloor2Map25D tileMap) => AssignMap(ref caveFloor2TileMap, tileMap);
     public void SetDemonRealmTileMap(FantasiaDemonRealmMap25D tileMap) => AssignMap(ref demonRealmTileMap, tileMap);
     public void SetFantasiaForestTileMap(FantasiaForestMap25D tileMap)
     {

@@ -79,7 +79,7 @@ MAP_SPECS = {
         [('CompanyOfficeTiles/office_desk_pod.png', 0.34, 0.46, 60), ('CompanyOfficeTiles/office_conference_table.png', 0.66, 0.48, 56), ('CompanyOfficeTiles/office_reception_desk.png', 0.52, 0.72, 48)],
     ),
     'NightclubInteriorRoot': (
-        '22×14', 'Assets/Sprites/NightclubTiles', (38, 18, 68), (18, 10, 36),
+        '32×22', 'Assets/Sprites/NightclubTiles', (38, 18, 68), (18, 10, 36),
         'NightclubTiles/club_floor_dark.png', 'NightclubTiles/club_floor_pink.png',
         [('NightclubTiles/club_dj_booth.png', 0.46, 0.40, 68), ('NightclubTiles/club_bar_counter.png', 0.72, 0.62, 54), ('NightclubTiles/club_speaker_tower.png', 0.24, 0.50, 68)],
     ),
@@ -99,7 +99,7 @@ MAP_SPECS = {
         [('FantasiaCity/city_castle_00.png', 0.48, 0.40, 92), ('FantasiaCity/city_townhouse_00.png', 0.22, 0.62, 66), ('FantasiaCity/city_fountain_00.png', 0.74, 0.64, 52)],
     ),
     'FantasiaCastleInteriorRoot': (
-        '20×14', 'Assets/Sprites/FantasiaCastle', (62, 48, 66), (34, 24, 38),
+        '32×22', 'Assets/Sprites/FantasiaCastle', (62, 48, 66), (34, 24, 38),
         'FantasiaCastle/castle_floor_marble.png', 'FantasiaCastle/castle_carpet_royal.png',
         [('FantasiaCastle/castle_throne.png', 0.50, 0.44, 78), ('FantasiaCastle/castle_window_sw.png', 0.28, 0.34, 62), ('FantasiaCastle/castle_window_se.png', 0.72, 0.34, 62)],
     ),
@@ -139,7 +139,7 @@ MAP_SPECS = {
         [('FantasiaArena/arena_royal_box.png', 0.44, 0.38, 78), ('FantasiaArena/arena_gate_00.png', 0.72, 0.56, 70), ('FantasiaArena/arena_prop_brazier.png', 0.28, 0.66, 48)],
     ),
     'FantasiaArenaKeepRoot': (
-        '20×14', 'Assets/Sprites/FantasiaArenaKeep', (78, 34, 34), (44, 18, 20),
+        '32×22', 'Assets/Sprites/FantasiaArenaKeep', (78, 34, 34), (44, 18, 20),
         'FantasiaArenaKeep/keep_floor_border.png', 'FantasiaArenaKeep/keep_carpet_crimson.png',
         [('FantasiaArenaKeep/keep_throne.png', 0.50, 0.44, 80), ('FantasiaArenaKeep/keep_window_sw.png', 0.28, 0.34, 62), ('FantasiaArenaKeep/keep_window_se.png', 0.72, 0.34, 62)],
     ),
@@ -162,6 +162,11 @@ MAP_SPECS = {
         '108×108', 'Assets/Sprites/FantasiaAmazon', (48, 108, 62), (24, 58, 34),
         'FantasiaAmazon/amazon_floor_00.png', 'FantasiaAmazon/amazon_river_00.png',
         [('FantasiaAmazon/amazon_ziggurat.png', 0.48, 0.40, 82), ('FantasiaAmazon/amazon_kapok_tree.png', 0.20, 0.50, 84), ('FantasiaAmazon/amazon_totem.png', 0.74, 0.64, 58)],
+    ),
+    'FantasiaAmazonPyramidRoot': (
+        '26×18', 'Assets/Resources/FantasiaAmazonPyramid', (38, 64, 42), (18, 30, 22),
+        'FantasiaAmazonPyramid/amz_floor_moss.png', 'FantasiaAmazonPyramid/amz_carpet_jade.png',
+        [('FantasiaAmazonPyramid/amz_sun_altar.png', 0.50, 0.38, 82), ('FantasiaAmazonPyramid/amz_jaguar_statue.png', 0.26, 0.52, 62), ('FantasiaAmazonPyramid/amz_jaguar_statue.png', 0.74, 0.52, 62), ('FantasiaAmazonPyramid/amz_brazier.png', 0.50, 0.72, 46)],
     ),
     'FantasiaMinotaurCaveRoot': (
         '56×56', 'Assets/Sprites/FantasiaMinotaurCave', (42, 36, 32), (20, 18, 16),
@@ -208,6 +213,11 @@ MAP_SPECS = {
         'FantasiaSkeleton/skeleton_ground_00.png', 'FantasiaSkeleton/skeleton_path_00.png',
         [('FantasiaSkeleton/skeleton_citadel.png', 0.48, 0.40, 88), ('FantasiaSkeleton/skeleton_gate.png', 0.24, 0.64, 62), ('FantasiaSkeleton/skeleton_tomb.png', 0.76, 0.62, 54)],
     ),
+    'FantasiaSkeletonCastleRoot': (
+        '32×22', 'Assets/Resources/FantasiaSkeletonCastle', (36, 40, 54), (16, 18, 28),
+        'FantasiaSkeletonCastle/skel_floor_stone.png', 'FantasiaSkeletonCastle/skel_carpet_crimson.png',
+        [('FantasiaSkeletonCastle/skel_throne.png', 0.50, 0.40, 82), ('FantasiaSkeletonCastle/skel_pillar.png', 0.22, 0.50, 70), ('FantasiaSkeletonCastle/skel_pillar.png', 0.78, 0.50, 70), ('FantasiaSkeletonCastle/skel_brazier.png', 0.34, 0.68, 48), ('FantasiaSkeletonCastle/skel_sarcophagus.png', 0.68, 0.70, 44)],
+    ),
     'FantasiaIceForestRoot': (
         '76×76', 'Assets/Sprites/FantasiaIceForest', (168, 208, 236), (222, 238, 250),
         'FantasiaIceForest/ice_ground_00.png', 'FantasiaIceForest/ice_ground_01.png',
@@ -236,7 +246,12 @@ MAP_SPECS = {
     'FantasiaDesertRoot': (
         '84×84', 'Assets/Sprites/FantasiaDesert', (232, 194, 128), (246, 224, 174),
         'FantasiaDesert/desert_sand_00.png', 'FantasiaDesert/desert_stone_path.png',
-        [('FantasiaDesert/desert_pyramid.png', 0.54, 0.40, 82), ('FantasiaDesert/desert_gate.png', 0.24, 0.52, 72), ('FantasiaDesert/desert_tent.png', 0.64, 0.72, 48), ('FantasiaDesert/desert_obelisk.png', 0.78, 0.48, 56)],
+        [('FantasiaDesert/desert_pyramid.png', 0.52, 0.42, 92), ('FantasiaDesert/desert_gate.png', 0.22, 0.54, 68), ('FantasiaDesert/desert_tent.png', 0.66, 0.74, 46), ('FantasiaDesert/desert_obelisk.png', 0.80, 0.50, 56)],
+    ),
+    'FantasiaPyramidInteriorRoot': (
+        '22×16', 'Assets/Resources/FantasiaPyramidInterior', (98, 72, 38), (44, 30, 18),
+        'FantasiaPyramidInterior/pyr_floor_sandstone.png', 'FantasiaPyramidInterior/pyr_carpet_royal.png',
+        [('FantasiaPyramidInterior/pyr_sarcophagus.png', 0.50, 0.40, 80), ('FantasiaPyramidInterior/pyr_anubis.png', 0.28, 0.50, 62), ('FantasiaPyramidInterior/pyr_anubis.png', 0.72, 0.50, 62), ('FantasiaPyramidInterior/pyr_pillar.png', 0.16, 0.58, 68), ('FantasiaPyramidInterior/pyr_brazier.png', 0.50, 0.72, 46)],
     ),
     'FantasiaReserveVaultRoot': (
         '88×88', 'Assets/Sprites/FantasiaReserveVault', (28, 38, 68), (18, 22, 44),

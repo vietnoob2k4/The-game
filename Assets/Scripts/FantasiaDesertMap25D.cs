@@ -48,6 +48,7 @@ public class FantasiaDesertMap25D : MonoBehaviour, IWalkableMap25D
     [SerializeField] private Vector2 spawnGrid = new Vector2(14.5f, 42f);
 
     private const string GeneratedContainerName = "GeneratedDesert";
+    private const string LayoutVersionMarker = "__GreatPyramid_v2";
     private Transform _cachedExitGate;
     private readonly List<Rect> _blockedRects = new List<Rect>();
     private bool _boundsBuilt;
@@ -55,6 +56,8 @@ public class FantasiaDesertMap25D : MonoBehaviour, IWalkableMap25D
     public int MapWidth => mapWidth;
     public int MapHeight => mapHeight;
     public Vector2 SpawnLocalPosition => GridToLocal(spawnGrid.x, spawnGrid.y);
+    public Vector2 PyramidDoorLocalPosition => GridToLocal(63.8f, 29.6f);
+    public Vector2 PyramidExitSpawnLocalPosition => GridToLocal(63.8f, 31.6f);
 
     public Vector2 ExitGateLocalPosition
     {
@@ -70,7 +73,8 @@ public class FantasiaDesertMap25D : MonoBehaviour, IWalkableMap25D
 
     private void EnsureGenerated()
     {
-        if (transform.Find(GeneratedContainerName) == null)
+        Transform gen = transform.Find(GeneratedContainerName);
+        if (gen == null || gen.Find(LayoutVersionMarker) == null)
         {
             BuildDesert();
         }
@@ -114,6 +118,7 @@ public class FantasiaDesertMap25D : MonoBehaviour, IWalkableMap25D
 
         GameObject root = new GameObject(GeneratedContainerName);
         root.transform.SetParent(transform, false);
+        new GameObject(LayoutVersionMarker).transform.SetParent(root.transform, false);
         Transform terrain = new GameObject("Terrain").transform;
         terrain.SetParent(root.transform, false);
         Transform props = new GameObject("StructuresAndFlora").transform;
@@ -169,10 +174,15 @@ public class FantasiaDesertMap25D : MonoBehaviour, IWalkableMap25D
             GateArchSplit25D.Apply(gateGo, sortScale);
         }
 
-        // 3. Great Golden Pyramid crowning the northeast sanctuary plaza
+        // 3. Monumental Great Golden Pyramid crowning the northeast sanctuary plaza
+        // Pivot (0.5, 0.085) sits at the bottom-front corner (68.5, 28.5) so the diamond base spans
+        // gx=[59..68.5], gy=[19..28.5] centered on pyrCenter (64, 24), with SW temple stairs opening onto (63.8, 29.6).
+        // Depth-sorted by center-base Y so players walking in front of SW/SE faces draw cleanly in front of the pyramid.
         if (pyramidSprite != null)
         {
-            CreateDepthSorted("Desert_Great_Pyramid", props, pyramidSprite, GridToLocal(pyrCenter.x, pyrCenter.y - 2.0f), 1.28f, false);
+            Vector2 pyrAnchor = GridToLocal(68.5f, 28.5f);
+            int pyrSortOrder = -Mathf.RoundToInt(GridToLocal(pyrCenter.x, pyrCenter.y).y * sortScale);
+            CreateSprite("Desert_Great_Pyramid", props, pyramidSprite, pyrAnchor, 1.48f, pyrSortOrder, false);
         }
 
         // 4. 4 Gleaming Golden Obelisks guarding the Pyramid Plaza
@@ -273,8 +283,8 @@ public class FantasiaDesertMap25D : MonoBehaviour, IWalkableMap25D
     private void EnsureBounds()
     {
         _blockedRects.Clear();
-        // Great Pyramid footprint
-        _blockedRects.Add(new Rect(58.5f, 17.5f, 11.0f, 8.0f));
+        // Monumental Great Pyramid diamond footprint (SW temple doorway approach at (63.8, 29.6) stays walkable!)
+        _blockedRects.Add(new Rect(59.2f, 19.2f, 9.2f, 9.0f));
         // Oasis inner water ellipse approx
         _blockedRects.Add(new Rect(34.5f, 51.8f, 11.0f, 8.4f));
         // 7 Nomad Camp Tents footprint colliders
