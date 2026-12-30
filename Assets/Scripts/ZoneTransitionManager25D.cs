@@ -379,7 +379,7 @@ public class ZoneTransitionManager25D : MonoBehaviour
         zone = ActiveZone.MainHouse;
         if (root == null) return false;
         GameObject go = root.gameObject;
-        if (go == mainHouseRoot) { zone = ActiveZone.MainHouse; return true; }
+        if (go == houseRoot) { zone = ActiveZone.MainHouse; return true; }
         if (go == hallwayRoot) { zone = ActiveZone.Hallway; return true; }
         if (go == rooftopRoot) { zone = ActiveZone.Rooftop; return true; }
         if (go == streetRoot) { zone = ActiveZone.Street; return true; }
@@ -744,6 +744,8 @@ public class ZoneTransitionManager25D : MonoBehaviour
                 fantasiaGardenRoot.SetActive(false);
             }
         }
+
+        AssignedNpcSpawner25D.EnsureAssignedNpcs(forceRetry: true);
 
         if (fantasiaGardenRoot != null && fantasiaGardenRoot.activeSelf)
             _currentZone = ActiveZone.FantasiaGarden;

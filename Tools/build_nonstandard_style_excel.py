@@ -63,10 +63,6 @@ NONSTANDARD_SPRITES = {
     # -------------------------------------------------------------------------
     # 3. FANTASIA — CÁC MAP CHÍNH (Rừng, Kinh thành, Đấu trường, Hang Elf, Đồng Bằng, Nhân Mã, Ninja)
     # -------------------------------------------------------------------------
-    'Assets/Sprites/FantasiaCave/ElfCity/ElfCity_NightElfSheet.png': (
-        CAT_CHIBI_MED, '~3.1 đầu',
-        'Đầu to mắt to kiểu chibi, chất liệu vẽ mịn kiểu illustration thay vì pixel-art sắc nét.'
-    ),
     'Assets/Sprites/FantasiaCave/ElfCity/ElfCity_HighElfWalkSheet.png': (
         CAT_CHIBI_MED, '~3.2 đầu',
         'Đầu to mắt to hơi chibi, vẽ airbrush mịn không phải pixel-art sắc nét.'
@@ -92,10 +88,6 @@ NONSTANDARD_SPRITES = {
         'Bộ ElfPack vẽ painterly/airbrush mềm, thiếu viền pixel sắc nét kiểu nhân vật chính.'
     ),
     'Assets/Sprites/FantasiaCave/ElfCity/ElfPack_05_WhiteTwinSheet.png': (
-        CAT_STYLE_DIFF, '~4.2 đầu',
-        'Bộ ElfPack vẽ painterly/airbrush mềm, thiếu viền pixel sắc nét kiểu nhân vật chính.'
-    ),
-    'Assets/Sprites/FantasiaCave/ElfCity/ElfPack_06_GoldKnightSheet.png': (
         CAT_STYLE_DIFF, '~4.2 đầu',
         'Bộ ElfPack vẽ painterly/airbrush mềm, thiếu viền pixel sắc nét kiểu nhân vật chính.'
     ),
@@ -130,21 +122,9 @@ NONSTANDARD_SPRITES = {
     # 4. ĐIỆN LƯU TRỮ (KHO NHÂN VẬT) — Vault_01..Vault_235 (Assets/Sprites)
     # -------------------------------------------------------------------------
     # --- Chibi nặng (SD / Đầu cực to ~2.2–2.8 đầu) trong Vault_01..235 ---
-    'Assets/Sprites/FantasiaReserveVault/Residents/Vault_76_CrimsonDaggerDemonSheet.png': (
-        CAT_CHIBI_HEAVY, '~2.8 đầu', 'Chibi nặng: đầu cực to so với thân ngắn.'
-    ),
-    'Assets/Sprites/FantasiaReserveVault/Residents/Vault_196_CrimsonCapWhipOfficerSheet.png': (
-        CAT_CHIBI_HEAVY, '~2.7 đầu', 'Chibi nặng: đầu cực to, thân ngắn.'
-    ),
     # Bộ SD Chibi Vault_213..Vault_235 (trừ 223, 224 đã phân loại riêng)
 
     # --- Chibi vừa / Đầu to (~2.9–3.4 đầu) trong Vault_01..235 ---
-    'Assets/Sprites/FantasiaReserveVault/Residents/Vault_03_BeachShawlGirlSheet.png': (
-        CAT_CHIBI_MED, '~3.1 đầu', 'Đầu to, mắt anime lớn, dáng chibi rõ.'
-    ),
-    'Assets/Sprites/FantasiaReserveVault/Residents/Vault_12_WhiteRibbonSwimmerSheet.png': (
-        CAT_CHIBI_MED, '~3.1 đầu', 'Đầu to tròn, tỷ lệ ~3 đầu kiểu chibi.'
-    ),
     'Assets/Sprites/FantasiaReserveVault/Residents/Vault_55_JellyfishBeachGirlSheet.png': (
         CAT_CHIBI_MED, '~3.2 đầu', 'Đầu to tròn, dáng hơi chibi.'
     ),
@@ -155,18 +135,6 @@ NONSTANDARD_SPRITES = {
     # -------------------------------------------------------------------------
     # 5. ĐIỆN LƯU TRỮ (RUNTIME EXTRA MANIFEST) — Vault_236..Vault_288 (53 nhân vật)
     # -------------------------------------------------------------------------
-    'Assets/Resources/FantasiaReserveVault/Residents/Vault_281_MintBunnyBlackSuitSheet.png': (
-        CAT_CHIBI_HEAVY, '~2.4 đầu', 'Siêu chibi SD: đầu rất to, chân ngắn, nét anime mượt.'
-    ),
-    'Assets/Resources/FantasiaReserveVault/Residents/Vault_282_PinkBunnyTwinTailSheet.png': (
-        CAT_CHIBI_HEAVY, '~2.3 đầu', 'Siêu chibi SD: đầu cực to, chân ngắn tũn, nét anime mượt.'
-    ),
-    'Assets/Resources/FantasiaReserveVault/Residents/Vault_284_SplitHairStrapDancerSheet.png': (
-        CAT_CHIBI_HEAVY, '~2.4 đầu', 'Siêu chibi SD: đầu rất to, chân ngắn, nét anime mượt.'
-    ),
-    'Assets/Resources/FantasiaReserveVault/Residents/Vault_288_WhiteTwinTailShieldsSheet.png': (
-        CAT_CHIBI_HEAVY, '~2.4 đầu', 'Siêu chibi SD: đầu rất to, chân ngắn, nét anime mượt.'
-    ),
     # -------------------------------------------------------------------------
     # 6. BỔ SUNG SAU ĐỢT QUÉT LẠI TOÀN BỘ 210 NHÂN VẬT CÒN LẠI (15 MAP CHÍNH + 46 ĐIỆN LƯU TRỮ)
     # -------------------------------------------------------------------------
@@ -196,14 +164,6 @@ NONSTANDARD_SPRITES = {
     'Assets/Sprites/FantasiaMikoShrine/MikoGuardian_WalkSheet.png': (
         CAT_CHIBI_MED, '~3.0 đầu',
         'Đầu to tròn kiểu chibi, dáng ngắn. Cần sửa đồng bộ cả MikoGuardian_AttackSheet.png.'
-    ),
-    'Assets/Sprites/FantasiaCave/ElfCity/LucieSheet.png': (
-        CAT_CHIBI_MED, '~3.0 đầu',
-        'Đầu to tròn kiểu chibi, mắt rất lớn và dáng đứng chính diện (front-view) thay vì isometric 3/4.'
-    ),
-    'Assets/Sprites/FantasiaDemonRealm/DemonCrownKnightSheet.png': (
-        CAT_CHIBI_MED, '~3.1 đầu',
-        'Đầu to kiểu chibi, góc nhìn chính diện (front-view) và nét vẽ khác hoàn toàn bộ 28 cư dân Quỷ Giới isometric.'
     ),
     'Assets/Sprites/FantasiaDemonRealm/DemonQueenSheet.png': (
         CAT_STYLE_DIFF, '~3.9 đầu',
@@ -243,9 +203,6 @@ NONSTANDARD_SPRITES = {
     ),
     'Assets/Sprites/FantasiaReserveVault/Residents/Vault_60_OliveGlaiveKnightSheet.png': (
         CAT_CHIBI_MED, '~3.0 đầu', 'Đầu to rõ, thân và chân ngắn kiểu chibi (quét bổ sung).'
-    ),
-    'Assets/Sprites/FantasiaReserveVault/Residents/Vault_70_SilverRedRibbonSheet.png': (
-        CAT_CHIBI_MED, '~3.1 đầu', 'Đầu to tròn kiểu chibi (quét bổ sung).'
     ),
     'Assets/Sprites/FantasiaReserveVault/Residents/Vault_73_CyberBladeGunnerSheet.png': (
         CAT_CHIBI_MED, '~3.1 đầu', 'Đầu to kiểu chibi, chân hơi ngắn (quét bổ sung).'
@@ -407,11 +364,11 @@ APPLIED_NEW_SPRITES = [
     ('Dien_Luu_Tru_CAO_Dot1_25_Sheet/Vault_204_OrangeCapYellowJacketSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_204_OrangeCapYellowJacketSheet.png'),
     ('Dien_Luu_Tru_CAO_Dot1_25_Sheet/Vault_206_OrangeFireArmorOrbSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_206_OrangeFireArmorOrbSheet.png'),
     ('Dien_Luu_Tru_CAO_Dot1_25_Sheet/Vault_211_BlondeFlowerSwordCoatSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_211_BlondeFlowerSwordCoatSheet.png'),
-    ('Dien_Luu_Tru_CAO_Dot1_25_Sheet/Vault_219_SilverDualPistolOfficerSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_219_SilverDualPistolOfficerSheet.png'),
-    ('Dien_Luu_Tru_CAO_Dot1_25_Sheet/Vault_226_NavyCapTwinTailOfficerSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_226_NavyCapTwinTailOfficerSheet.png'),
-    ('Dien_Luu_Tru_CAO_Dot1_25_Sheet/Vault_228_OliveVisorShotgunnerSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_228_OliveVisorShotgunnerSheet.png'),
-    ('Dien_Luu_Tru_CAO_Dot1_25_Sheet/Vault_229_DualAntennaCommandoSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_229_DualAntennaCommandoSheet.png'),
-    ('Dien_Luu_Tru_CAO_Dot1_25_Sheet/Vault_230_PinkGoldArmorTrooperSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_230_PinkGoldArmorTrooperSheet.png'),
+    ('Dien_Luu_Tru_CAO_Dot1_25_Sheet/Vault_219_SilverDualPistolOfficerSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_219_SilverDualPistolOfficerSheet.png'),
+    ('Dien_Luu_Tru_CAO_Dot1_25_Sheet/Vault_226_NavyCapTwinTailOfficerSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_226_NavyCapTwinTailOfficerSheet.png'),
+    ('Dien_Luu_Tru_CAO_Dot1_25_Sheet/Vault_228_OliveVisorShotgunnerSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_228_OliveVisorShotgunnerSheet.png'),
+    ('Dien_Luu_Tru_CAO_Dot1_25_Sheet/Vault_229_DualAntennaCommandoSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_229_DualAntennaCommandoSheet.png'),
+    ('Dien_Luu_Tru_CAO_Dot1_25_Sheet/Vault_230_PinkGoldArmorTrooperSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_230_PinkGoldArmorTrooperSheet.png'),
     ('Dien_Luu_Tru_CAO_Dot1_25_Sheet/Vault_239_PinkBunnyKnightSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_239_PinkBunnyKnightSheet.png'),
     ('Dien_Luu_Tru_CAO_Dot1_25_Sheet/Vault_253_WhiteShakoGuardSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_253_WhiteShakoGuardSheet.png'),
     ('Dien_Luu_Tru_CAO_Dot1_25_Sheet/Vault_255_EyepatchBlondeCommandoSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_255_EyepatchBlondeCommandoSheet.png'),
@@ -426,12 +383,12 @@ APPLIED_NEW_SPRITES = [
     ('Vault_190_MagentaClawSuitSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_190_MagentaClawSuitSheet.png'),
     ('Vault_207_SilverPurpleNobleWandSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_207_SilverPurpleNobleWandSheet.png'),
     ('Vault_210_PinkVisorCheckeredFlagSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_210_PinkVisorCheckeredFlagSheet.png'),
-    ('Vault_214_SilverBeretBazookaSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_214_SilverBeretBazookaSheet.png'),
-    ('Vault_215_BeigeBeretOfficerSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_215_BeigeBeretOfficerSheet.png'),
-    ('Vault_216_HardhatRoboHoundSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_216_HardhatRoboHoundSheet.png'),
-    ('Vault_221_RedHelmetRocketeerSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_221_RedHelmetRocketeerSheet.png'),
-    ('Vault_231_TacticalSupplyMedicSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_231_TacticalSupplyMedicSheet.png'),
-    ('Vault_233_GoldVisorShieldTrooperSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_233_GoldVisorShieldTrooperSheet.png'),
+    ('Vault_214_SilverBeretBazookaSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_214_SilverBeretBazookaSheet.png'),
+    ('Vault_215_BeigeBeretOfficerSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_215_BeigeBeretOfficerSheet.png'),
+    ('Vault_216_HardhatRoboHoundSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_216_HardhatRoboHoundSheet.png'),
+    ('Vault_221_RedHelmetRocketeerSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_221_RedHelmetRocketeerSheet.png'),
+    ('Vault_231_TacticalSupplyMedicSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_231_TacticalSupplyMedicSheet.png'),
+    ('Vault_233_GoldVisorShieldTrooperSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_233_GoldVisorShieldTrooperSheet.png'),
     ('Vault_236_PurpleLabCoatDoctorSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_236_PurpleLabCoatDoctorSheet.png'),
     ('Vault_238_TealVREngineerSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_238_TealVREngineerSheet.png'),
     ('Vault_242_SilverRoninKasaSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_242_SilverRoninKasaSheet.png'),
@@ -450,8 +407,8 @@ APPLIED_NEW_SPRITES = [
     ('Vault_15_OrangeFurKimonoSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_15_OrangeFurKimonoSheet.png'),
     ('Vault_181_PinkFestivalUmbrellaSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_181_PinkFestivalUmbrellaSheet.png'),
     ('Vault_201_WhiteElfOrbStaffSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_201_WhiteElfOrbStaffSheet.png'),
-    ('Vault_217_CapMechanicDroneSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_217_CapMechanicDroneSheet.png'),
-    ('Vault_225_BlueStageIdolMicSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_225_BlueStageIdolMicSheet.png'),
+    ('Vault_217_CapMechanicDroneSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_217_CapMechanicDroneSheet.png'),
+    ('Vault_225_BlueStageIdolMicSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_225_BlueStageIdolMicSheet.png'),
     ('Vault_237_SilverDetectiveSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_237_SilverDetectiveSheet.png'),
     ('Vault_240_PurpleGoldValkyrieSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_240_PurpleGoldValkyrieSheet.png'),
     ('Vault_243_GoldenHaloPaladinSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_243_GoldenHaloPaladinSheet.png'),
@@ -465,14 +422,14 @@ APPLIED_NEW_SPRITES = [
     ('Vault_121_SantaSackGlassesSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_121_SantaSackGlassesSheet.png'),
     ('Vault_187_OrangeDualBlasterSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_187_OrangeDualBlasterSheet.png'),
     ('Vault_198_BrunetteGreenSuitSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_198_BrunetteGreenSuitSheet.png'),
-    ('Vault_213_BlackBeretSniperSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_213_BlackBeretSniperSheet.png'),
-    ('Vault_218_BlueCapCapeOfficerSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_218_BlueCapCapeOfficerSheet.png'),
-    ('Vault_220_SilverBlueConductorSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_220_SilverBlueConductorSheet.png'),
-    ('Vault_222_SilverTwinTailCannonSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_222_SilverTwinTailCannonSheet.png'),
-    ('Vault_227_GoldVisorCatRifleSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_227_GoldVisorCatRifleSheet.png'),
-    ('Vault_232_SharkMaskNVGTrooperSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_232_SharkMaskNVGTrooperSheet.png'),
-    ('Vault_234_CyanReconRailgunnerSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_234_CyanReconRailgunnerSheet.png'),
-    ('Vault_235_DesertBeltMGHeavySheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_235_DesertBeltMGHeavySheet.png'),
+    ('Vault_213_BlackBeretSniperSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_213_BlackBeretSniperSheet.png'),
+    ('Vault_218_BlueCapCapeOfficerSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_218_BlueCapCapeOfficerSheet.png'),
+    ('Vault_220_SilverBlueConductorSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_220_SilverBlueConductorSheet.png'),
+    ('Vault_222_SilverTwinTailCannonSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_222_SilverTwinTailCannonSheet.png'),
+    ('Vault_227_GoldVisorCatRifleSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_227_GoldVisorCatRifleSheet.png'),
+    ('Vault_232_SharkMaskNVGTrooperSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_232_SharkMaskNVGTrooperSheet.png'),
+    ('Vault_234_CyanReconRailgunnerSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_234_CyanReconRailgunnerSheet.png'),
+    ('Vault_235_DesertBeltMGHeavySheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_235_DesertBeltMGHeavySheet.png'),
     ('Vault_241_MagentaCyberReaperSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_241_MagentaCyberReaperSheet.png'),
     ('Vault_244_WhiteTwinCannonMechSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_244_WhiteTwinCannonMechSheet.png'),
     ('Vault_245_GreenRadioSpotterSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_245_GreenRadioSpotterSheet.png'),
@@ -502,7 +459,7 @@ APPLIED_NEW_SPRITES = [
     ('Vault_138_HeteroDaggerGirlSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_138_HeteroDaggerGirlSheet.png'),
     ('Vault_170_BlondeBlueBrideSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_170_BlondeBlueBrideSheet.png'),
     ('Vault_17_OrangeHornDemonSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_17_OrangeHornDemonSheet.png'),
-    ('Vault_224_PinkPopDivaMicSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_224_PinkPopDivaMicSheet.png'),
+    ('Vault_224_PinkPopDivaMicSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_224_PinkPopDivaMicSheet.png'),
     ('Vault_29_SantaCapeGirlSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_29_SantaCapeGirlSheet.png'),
     ('Vault_46_PurpleScytheGlassesSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_46_PurpleScytheGlassesSheet.png'),
     ('Vault_47_FoxFisherGirlSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_47_FoxFisherGirlSheet.png'),
@@ -536,6 +493,19 @@ APPLIED_NEW_SPRITES = [
     ('goi9/Vault_77_OrangeCyberAgentSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_77_OrangeCyberAgentSheet.png'),
     ('goi9/Vault_94_PinkNunTomeSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_94_PinkNunTomeSheet.png'),
     ('goi9/Vault_96_GoldPistolDetectiveSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_96_GoldPistolDetectiveSheet.png'),
+    ('upload_5img/ElfCity_NightElfSheet.png', 'Assets/Sprites/FantasiaCave/ElfCity/ElfCity_NightElfSheet.png'),
+    ('upload_5img/LucieSheet.png', 'Assets/Sprites/FantasiaCave/ElfCity/LucieSheet.png'),
+    ('upload_5img/DemonCrownKnightSheet.png', 'Assets/Sprites/FantasiaDemonRealm/DemonCrownKnightSheet.png'),
+    ('upload_5img/ElfPack_06_GoldKnightSheet.png', 'Assets/Sprites/FantasiaCave/ElfCity/ElfPack_06_GoldKnightSheet.png'),
+    ('upload_9vault/Vault_76_CrimsonDaggerDemonSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_76_CrimsonDaggerDemonSheet.png'),
+    ('upload_9vault/Vault_288_WhiteTwinTailShieldsSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_288_WhiteTwinTailShieldsSheet.png'),
+    ('upload_9vault/Vault_196_CrimsonCapWhipOfficerSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_196_CrimsonCapWhipOfficerSheet.png'),
+    ('upload_9vault/Vault_281_MintBunnyBlackSuitSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_281_MintBunnyBlackSuitSheet.png'),
+    ('upload_9vault/Vault_282_PinkBunnyTwinTailSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_282_PinkBunnyTwinTailSheet.png'),
+    ('upload_9vault/Vault_284_SplitHairStrapDancerSheet.png', 'Assets/Resources/FantasiaReserveVault/Residents/Vault_284_SplitHairStrapDancerSheet.png'),
+    ('upload_9vault/Vault_12_WhiteRibbonSwimmerSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_12_WhiteRibbonSwimmerSheet.png'),
+    ('upload_9vault/Vault_03_BeachShawlGirlSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_03_BeachShawlGirlSheet.png'),
+    ('upload_9vault/Vault_70_SilverRedRibbonSheet.png', 'Assets/Sprites/FantasiaReserveVault/Residents/Vault_70_SilverRedRibbonSheet.png'),
 ]
 
 REJECTED_NEW_SPRITES = {}
@@ -836,9 +806,9 @@ def build_report():
         ex_chibi_h_png = os.path.join(thumb_dir, 'ex_chibi_h.png')
         ex_chibi_m_png = os.path.join(thumb_dir, 'ex_chibi_m.png')
         ex_style_png = os.path.join(thumb_dir, 'ex_style.png')
-        make_card_thumbnail(os.path.join(PROJECT_ROOT, 'Assets/Resources/FantasiaReserveVault/Residents/Vault_282_PinkBunnyTwinTailSheet.png'),
+        make_card_thumbnail(os.path.join(PROJECT_ROOT, 'Assets/Sprites/StreetGirlSheet.png'),
                             ex_chibi_h_png, border_rgba=border_by_cat[CAT_CHIBI_HEAVY], cw=92, ch=98)
-        make_card_thumbnail(os.path.join(PROJECT_ROOT, 'Assets/Sprites/FantasiaCave/ElfCity/ElfCity_NightElfSheet.png'),
+        make_card_thumbnail(os.path.join(PROJECT_ROOT, 'Assets/Sprites/FantasiaCave/ElfCity/ElfCity_HighElfWalkSheet.png'),
                             ex_chibi_m_png, border_rgba=border_by_cat[CAT_CHIBI_MED], cw=92, ch=98)
         make_card_thumbnail(os.path.join(PROJECT_ROOT, 'Assets/Sprites/FantasiaCave/ElfCity/ElfPack_04_MintGoldSheet.png'),
                             ex_style_png, border_rgba=border_by_cat[CAT_STYLE_DIFF], cw=92, ch=98)
@@ -899,7 +869,7 @@ def build_report():
         style_banner(
             ws_sum, 9,
             'FANTASIA CHRONICLES — THỐNG KÊ NHÂN VẬT STYLE KHÔNG CHUẨN & TIẾN ĐỘ CẬP NHẬT SPRITE',
-            f'Quét kỹ toàn bộ {total_npcs} NPC ({total_npcs - added_runtime_count} danh mục + {added_runtime_count} runtime) — Đã áp dụng {total_applied} NPC (234 Walk + 7 Attack/Heal = 241 sheet), đã xong 6/6 Attack/Heal khẩn cấp!'
+            f'Quét kỹ toàn bộ {total_npcs} NPC ({total_npcs - added_runtime_count} danh mục + {added_runtime_count} runtime) — Đã áp dụng {total_applied} NPC (247 Walk + 7 Attack/Heal = 254 sheet), đã xong 6/6 Attack/Heal khẩn cấp!'
         )
 
         # KPI Row (rows 4-5)
@@ -987,7 +957,7 @@ def build_report():
 
         # Table 1: Batch Processing Summary (rows 11-16)
         ws_sum.merge_cells('A11:I11')
-        t0 = ws_sum.cell(11, 1, '1. TỔNG HỢP KẾT QUẢ CẬP NHẬT SPRITE MỚI (10 ĐỢT: 234 WALK + 7 ATTACK/HEAL = 241 SHEET) & XÓA DJ KAI')
+        t0 = ws_sum.cell(11, 1, '1. TỔNG HỢP KẾT QUẢ CẬP NHẬT SPRITE MỚI (12 ĐỢT: 247 WALK + 7 ATTACK/HEAL = 254 SHEET) & XÓA DJ KAI')
         t0.font = Font(name='Segoe UI', size=10, bold=True, color='FFFFFF')
         t0.fill = PatternFill('solid', fgColor=GREEN_HDR)
         t0.alignment = Alignment(horizontal='left', vertical='center')
@@ -1011,7 +981,7 @@ def build_report():
         full_rng_prio = f"'NV Style Không Chuẩn'!E5:E{4+total_nonstd}"
 
         batch_rows = [
-            (1, 'Sprite Di Chuyển ĐẠT CHUẨN (10 đợt — 234 sheet)', 'Đã áp dụng vào game', f"=COUNTA('Đã Áp Dụng ({total_applied} NV)'!A5:A{4+total_applied})", f"=COUNTIF('Đã Áp Dụng ({total_applied} NV)'!D5:D{4+total_applied}, \"<>Điện Lưu Trữ (Kho Nhân Vật)\")", f"=COUNTIF('Đã Áp Dụng ({total_applied} NV)'!D5:D{4+total_applied}, \"Điện Lưu Trữ (Kho Nhân Vật)\")", f'Đã Áp Dụng ({total_applied} NV)',
+            (1, 'Sprite Di Chuyển ĐẠT CHUẨN (12 đợt — 247 sheet)', 'Đã áp dụng vào game', f"=COUNTA('Đã Áp Dụng ({total_applied} NV)'!A5:A{4+total_applied})", f"=COUNTIF('Đã Áp Dụng ({total_applied} NV)'!D5:D{4+total_applied}, \"<>Điện Lưu Trữ (Kho Nhân Vật)\")", f"=COUNTIF('Đã Áp Dụng ({total_applied} NV)'!D5:D{4+total_applied}, \"Điện Lưu Trữ (Kho Nhân Vật)\")", f'Đã Áp Dụng ({total_applied} NV)',
              'Chuyển đổi chuẩn 1344×756 (8×4, 168×189/ô) RGBA trong suốt, xóa watermark, áp dụng trực tiếp vào Assets/ & cập nhật Danh_Sach_NPC.', FILL_STD),
             (2, 'File Tấn Công / Hỗ Trợ của Đồng Hành', '0 khẩn cấp + 2 đồng bộ', f"=COUNTA('Đồng Hành - Sprite Tấn Công'!A5:A{4+len(COMPANION_COMBAT_SHEETS_PENDING)})", f"=COUNTA('Đồng Hành - Sprite Tấn Công'!A5:A{4+len(COMPANION_COMBAT_SHEETS_PENDING)})", 0, 'Đồng Hành - Sprite Tấn Công',
              'Đã hoàn tất 6/6 file Attack/Heal khẩn cấp + CentaurCompanion (7 file)! Chỉ còn 2 đồng hành (Darkness & Hộ Vệ Đền Miko) cần sửa đồng bộ cả WalkSheet lẫn AttackSheet.', FILL_REJECT),

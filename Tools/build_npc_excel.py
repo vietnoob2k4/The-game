@@ -857,6 +857,80 @@ def build_workbook():
                 existing_all_vault.add(go_name)
                 pending_extra_vault_count += 1
 
+        # Apply runtime NPC reassignments from Assets/Resources/FantasiaReserveVault/assigned_npcs_manifest.json
+        assigned_manifest_path = os.path.join(PROJECT_ROOT, 'Assets', 'Resources', 'FantasiaReserveVault', 'assigned_npcs_manifest.json')
+        assigned_map_names = set()
+        reassigned_npc_count = 0
+        if os.path.exists(assigned_manifest_path):
+            import json as _json
+            with open(assigned_manifest_path, 'r', encoding='utf-8') as _af:
+                _am = _json.load(_af)
+            _am_by_name = {str(_e.get('objectName', '')).strip(): _e for _e in _am.get('npcs', []) if _e.get('objectName')}
+            assigned_map_names = set(_am_by_name.keys())
+            matched_assigned = set()
+            for r in npcs:
+                clean_go = r['go_name'].replace(' (chờ Unity lưu)', '').replace(' (runtime)', '').strip()
+                if clean_go not in _am_by_name:
+                    continue
+                _e = _am_by_name[clean_go]
+                matched_assigned.add(clean_go)
+                t_root = str(_e.get('targetRootName', r['map_key']))
+                mlabel, wlabel, ulabel, _ = MAP_INFO.get(t_root, (_e.get('targetMapName', t_root), 'Khác', 'Mở sẵn', None))
+                gx = float(_e.get('gridX', 0.0))
+                gy = float(_e.get('gridY', 0.0))
+                lx = float(_e.get('localX', 0.0))
+                ly = float(_e.get('localY', 0.0))
+                r['go_name'] = clean_go
+                r['map_key'] = t_root
+                r['map'] = mlabel
+                r['world'] = wlabel
+                r['unlock'] = ulabel
+                r['pos'] = f'Grid ({gx:.1f}, {gy:.1f})\nLocal ({lx:.2f}, {ly:.2f})'
+                dlg_lines = _e.get('dialogueLines') or []
+                if dlg_lines:
+                    r['note'] = dlg_lines[0]
+                res_path = str(_e.get('resourcePath', '')).replace('\\', '/')
+                if res_path:
+                    rel_sp = f'Assets/Resources/{res_path}.png'
+                    r['sprite'] = rel_sp
+                    r['walk_sprite'] = rel_sp
+                    abs_sp = os.path.join(PROJECT_ROOT, rel_sp.replace('/', os.sep))
+                    if os.path.exists(abs_sp):
+                        r['thumb'] = make_thumbnail(abs_sp, 'spriteMode: 2', '0', f'assigned_{clean_go}')
+                reassigned_npc_count += 1
+            for go_name, _e in _am_by_name.items():
+                if go_name in matched_assigned:
+                    continue
+                t_root = str(_e.get('targetRootName', 'FantasiaReserveVaultRoot'))
+                mlabel, wlabel, ulabel, _ = MAP_INFO.get(t_root, (_e.get('targetMapName', t_root), 'Khác', 'Mở sẵn', None))
+                dname = str(_e.get('displayName', go_name)).strip()
+                role = str(_e.get('role', 'Người dân / Cư dân')).strip()
+                gx = float(_e.get('gridX', 0.0))
+                gy = float(_e.get('gridY', 0.0))
+                lx = float(_e.get('localX', 0.0))
+                ly = float(_e.get('localY', 0.0))
+                res_path = str(_e.get('resourcePath', '')).replace('\\', '/')
+                rel_sp = f'Assets/Resources/{res_path}.png' if res_path else ''
+                abs_sp = os.path.join(PROJECT_ROOT, rel_sp.replace('/', os.sep)) if rel_sp else ''
+                thumb_p = make_thumbnail(abs_sp, 'spriteMode: 2', '0', f'assigned_{go_name}') if (abs_sp and os.path.exists(abs_sp)) else None
+                dlg_lines = _e.get('dialogueLines') or [f'{dname}: Chào mừng bạn!']
+                npcs.append({
+                    'go_name': go_name,
+                    'name': dname,
+                    'role': role,
+                    'map_key': t_root,
+                    'map': mlabel,
+                    'world': wlabel,
+                    'unlock': ulabel,
+                    'pos': f'Grid ({gx:.1f}, {gy:.1f})\nLocal ({lx:.2f}, {ly:.2f})',
+                    'note': dlg_lines[0],
+                    'sprite': rel_sp,
+                    'walk_sprite': rel_sp or '—',
+                    'attack_sprite': '—',
+                    'thumb': thumb_p,
+                })
+                reassigned_npc_count += 1
+
         # Pending Forest Village Elf Archer NPC (skipped automatically once Unity saves ForestElfArcher_NPC into SampleScene.unity)
         pending_forest_elf = 0
         if not any(r['go_name'] == 'ForestElfArcher_NPC' for r in npcs):
@@ -1200,9 +1274,11 @@ def build_workbook():
         npcs.sort(key=lambda r: (map_idx(r['map_key']), role_priority.get(r['role'], 5), r['name'].lower()))
         enemies.sort(key=lambda r: (map_idx(r['map_key']), 0 if r['type'] == 'Boss' else 1, r['name'].lower()))
 
-        # Preserve any user-entered map assignments ("Địa điểm muốn gán") from the previous workbook
-        # so re-running this script never wipes out the user's planning work.
+        # Preserve any user-entered planning columns ("Địa điểm muốn gán", "Đường link Avatar",
+        # "Tên muốn đổi") from the previous workbook so re-running this script never wipes out user work.
         saved_assignments = {}
+        saved_avatars = {}
+        saved_renames = {}
         UNASSIGNED_MAP_LABEL = 'Điện Lưu Trữ (Kho Nhân Vật)'
         ASSIGNED_PLACEHOLDER = '— (đã phân)'
         if os.path.exists(OUT_XLSX):
@@ -1210,25 +1286,43 @@ def build_workbook():
                 prev_wb = openpyxl.load_workbook(OUT_XLSX, data_only=True)
                 if 'Danh Sách NPC' in prev_wb.sheetnames:
                     prev_ws = prev_wb['Danh Sách NPC']
-                    assign_col = None
-                    go_col = None
+                    assign_col = avatar_col = rename_col = go_col = None
                     for ci in range(1, prev_ws.max_column + 1):
                         hv = str(prev_ws.cell(4, ci).value or '').strip()
                         if hv == 'Địa điểm muốn gán':
                             assign_col = ci
+                        elif hv == 'Đường link Avatar':
+                            avatar_col = ci
+                        elif hv == 'Tên muốn đổi':
+                            rename_col = ci
                         elif hv == 'Mã GameObject':
                             go_col = ci
-                    if assign_col and go_col:
+                    if go_col:
                         for rr in range(5, prev_ws.max_row + 1):
                             go_v = str(prev_ws.cell(rr, go_col).value or '').strip()
-                            val = prev_ws.cell(rr, assign_col).value
-                            if go_v and val is not None:
-                                s_val = str(val).strip()
-                                if s_val and s_val != ASSIGNED_PLACEHOLDER:
-                                    saved_assignments[go_v] = s_val
+                            if not go_v:
+                                continue
+                            if assign_col:
+                                val = prev_ws.cell(rr, assign_col).value
+                                if val is not None:
+                                    s_val = str(val).strip()
+                                    if s_val and s_val != ASSIGNED_PLACEHOLDER:
+                                        saved_assignments[go_v] = s_val
+                            if avatar_col:
+                                val = prev_ws.cell(rr, avatar_col).value
+                                if val is not None:
+                                    s_val = str(val).strip()
+                                    if s_val:
+                                        saved_avatars[go_v] = s_val
+                            if rename_col:
+                                val = prev_ws.cell(rr, rename_col).value
+                                if val is not None:
+                                    s_val = str(val).strip()
+                                    if s_val:
+                                        saved_renames[go_v] = s_val
                 prev_wb.close()
             except Exception as ex:
-                print(f'WARN: Could not read previous assignments from {OUT_XLSX}: {ex}')
+                print(f'WARN: Could not read previous planning columns from {OUT_XLSX}: {ex}')
 
         wb = openpyxl.Workbook()
         NAVY, SLATE_HDR, GOLD = '16213E', '223254', 'E2B857'
@@ -1267,6 +1361,8 @@ def build_workbook():
             pending_parts.append(f'{pending_vault_count} NPC Điện Lưu Trữ từ SetupReserveVaultNPCs.cs')
         if pending_extra_vault_count > 0:
             pending_parts.append(f'{pending_extra_vault_count} NPC Điện Lưu Trữ mới từ extra_vault_manifest.json (runtime)')
+        if reassigned_npc_count > 0:
+            pending_parts.append(f'{reassigned_npc_count} NPC đã phân vào 34 map từ assigned_npcs_manifest.json')
         if pending_forest_elf > 0:
             pending_parts.append(f'{pending_forest_elf} NPC Làng rừng từ SetupForestElfArcher.cs')
         if pending_miko_count > 0:
@@ -1446,18 +1542,20 @@ def build_workbook():
         unassigned_count = sum(1 for r in npcs if r['map'] == UNASSIGNED_MAP_LABEL)
         ws_npc = wb.create_sheet('Danh Sách NPC')
         style_banner(
-            ws_npc, 12,
+            ws_npc, 14,
             f'DANH SÁCH TOÀN BỘ NPC TRONG GAME ({n_npc} NHÂN VẬT)',
-            f'Bao gồm ảnh trích xuất thực tế, tọa độ, Sprite Di Chuyển/Chiến Đấu — {unassigned_count} nhân vật chưa phân trong Điện Lưu Trữ có dropdown chọn ở cột L ("Địa điểm muốn gán")'
+            f'{unassigned_count} NV chưa phân có dropdown ở cột L ("Địa điểm muốn gán") • Cột M ("Đường link Avatar"): để trống dùng avatar mặc định • Cột N ("Tên muốn đổi"): nhập tên mới nếu cần'
         )
         npc_headers = ['STT', 'Hình ảnh', 'Tên NPC', 'Vai trò / Phân loại', 'Bản đồ (Map)',
                        'Thế giới', 'Vị trí (Grid / Local)', 'Tương tác / Thoại mẫu', 'Mã GameObject',
-                       'Sprite Di Chuyển', 'Sprite Chiến Đấu', 'Địa điểm muốn gán']
+                       'Sprite Di Chuyển', 'Sprite Chiến Đấu', 'Địa điểm muốn gán',
+                       'Đường link Avatar', 'Tên muốn đổi']
         ws_npc.row_dimensions[4].height = 30
         for ci, h in enumerate(npc_headers, 1):
             c = ws_npc.cell(4, ci, h)
-            c.font = Font(name='Segoe UI', size=10, bold=True, color=GOLD if ci == 12 else 'FFFFFF')
-            c.fill = PatternFill('solid', fgColor='1B5E3A' if ci == 12 else SLATE_HDR)
+            c.font = Font(name='Segoe UI', size=10, bold=True, color=GOLD if ci >= 12 else 'FFFFFF')
+            hdr_bg = '1B5E3A' if ci == 12 else ('1F4E78' if ci == 13 else ('6C3483' if ci == 14 else SLATE_HDR))
+            c.fill = PatternFill('solid', fgColor=hdr_bg)
             c.alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
             c.border = border_hdr
 
@@ -1475,7 +1573,7 @@ def build_workbook():
         ws_npc.add_data_validation(dv_assign)
 
         unassigned_rows = []
-        preserved_count = 0
+        preserved_count = preserved_avatar_count = preserved_rename_count = 0
         for i, r in enumerate(npcs, 1):
             er = 4 + i
             ws_npc.row_dimensions[er].height = 78
@@ -1492,10 +1590,19 @@ def build_workbook():
                 if assign_val:
                     preserved_count += 1
                 unassigned_rows.append(er)
+            elif r['go_name'] in assigned_map_names:
+                assign_val = ASSIGNED_PLACEHOLDER
             else:
                 assign_val = saved_assignments.get(r['go_name'], ASSIGNED_PLACEHOLDER)
 
-            vals = [i, '', r['name'], r['role'], r['map'], r['world'], r['pos'], r['note'], r['go_name'], r['walk_sprite'], r['attack_sprite'], assign_val]
+            avatar_val = saved_avatars.get(r['go_name'], '')
+            if avatar_val:
+                preserved_avatar_count += 1
+            rename_val = saved_renames.get(r['go_name'], '')
+            if rename_val:
+                preserved_rename_count += 1
+
+            vals = [i, '', r['name'], r['role'], r['map'], r['world'], r['pos'], r['note'], r['go_name'], r['walk_sprite'], r['attack_sprite'], assign_val, avatar_val, rename_val]
             for ci, v in enumerate(vals, 1):
                 c = ws_npc.cell(er, ci, v)
                 c.border = border_cell
@@ -1510,14 +1617,38 @@ def build_workbook():
                         c.font = Font(name='Segoe UI', size=9, bold=bool(has_custom), italic=not has_custom,
                                       color='145A32' if has_custom else '8A94A6')
                         c.alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
+                elif ci == 13:
+                    c.fill = PatternFill('solid', fgColor='D4F5E2' if v else 'F0F8FF')
+                    c.font = Font(name='Segoe UI', size=9, color='1B4F72' if v else TEXT_MUTED)
+                    c.alignment = Alignment(horizontal='left', vertical='center', wrap_text=True)
+                elif ci == 14:
+                    c.fill = PatternFill('solid', fgColor='D4F5E2' if v else 'FAF5FF')
+                    c.font = Font(name='Segoe UI', size=10, bold=bool(v), color='145A32' if v else TEXT_DARK)
+                    c.alignment = Alignment(horizontal='left', vertical='center', wrap_text=True)
                 else:
                     c.fill = PatternFill('solid', fgColor=map_bg if ci == 5 else (role_bg if ci == 4 else alt_bg))
                     c.font = Font(name='Segoe UI', size=10 if ci in (1, 3, 4, 5, 6) else 9,
                                   bold=(ci in (1, 3)), color=TEXT_MUTED if ci in (9, 10, 11) else TEXT_DARK)
                     c.alignment = Alignment(horizontal='center' if (ci in (1, 2, 4, 6, 7) or (ci == 11 and v == '—')) else 'left',
                                             vertical='center', wrap_text=True)
-            if r['thumb'] and os.path.exists(r['thumb']):
-                img = XLImage(r['thumb'])
+
+            # Use custom avatar file if provided and exists locally; otherwise fallback to default sprite thumb
+            thumb_to_use = r['thumb']
+            if avatar_val and not avatar_val.lower().startswith(('http://', 'https://')):
+                cand = avatar_val if os.path.isabs(avatar_val) else os.path.join(PROJECT_ROOT, avatar_val)
+                if os.path.isfile(cand):
+                    try:
+                        av_im = Image.open(cand).convert('RGBA')
+                        av_im.thumbnail((86, 90), Image.LANCZOS)
+                        av_card = Image.new('RGBA', (90, 94), (38, 46, 62, 255))
+                        av_card.alpha_composite(av_im, ((90 - av_im.width) // 2, (94 - av_im.height) // 2))
+                        av_out = os.path.join(thumb_dir, f'custom_av_{i:04d}.png')
+                        av_card.save(av_out)
+                        thumb_to_use = av_out
+                    except Exception as ex:
+                        print(f'WARN: Could not load custom avatar "{avatar_val}" for {r["name"]}: {ex}')
+            if thumb_to_use and os.path.exists(thumb_to_use):
+                img = XLImage(thumb_to_use)
                 img.width, img.height = 86, 90
                 ws_npc.add_image(img, f'B{er}')
 
@@ -1542,12 +1673,31 @@ def build_workbook():
                 )
             )
 
-        for ci, w in enumerate([6, 14, 24, 22, 26, 15, 22, 36, 28, 40, 40, 32], 1):
+        # Highlight filled Avatar URL (M) & Rename (N) cells automatically in green
+        if n_npc > 0:
+            ws_npc.conditional_formatting.add(
+                f'M5:M{4+n_npc}',
+                FormulaRule(
+                    formula=['LEN(TRIM(M5))>0'],
+                    fill=PatternFill('solid', fgColor='D4F5E2'),
+                    font=Font(name='Segoe UI', size=9, color='145A32'),
+                )
+            )
+            ws_npc.conditional_formatting.add(
+                f'N5:N{4+n_npc}',
+                FormulaRule(
+                    formula=['LEN(TRIM(N5))>0'],
+                    fill=PatternFill('solid', fgColor='D4F5E2'),
+                    font=Font(name='Segoe UI', size=10, bold=True, color='145A32'),
+                )
+            )
+
+        for ci, w in enumerate([6, 14, 24, 22, 26, 15, 22, 36, 28, 40, 40, 30, 38, 26], 1):
             ws_npc.column_dimensions[get_column_letter(ci)].width = w
         ws_npc.freeze_panes = 'D5'
-        ws_npc.auto_filter.ref = f'A4:L{4+n_npc}'
-        if preserved_count > 0:
-            print(f'Preserved {preserved_count} existing assignment(s) in column L ("Địa điểm muốn gán").')
+        ws_npc.auto_filter.ref = f'A4:N{4+n_npc}'
+        if preserved_count > 0 or preserved_avatar_count > 0 or preserved_rename_count > 0:
+            print(f'Preserved planning columns: {preserved_count} map assignment(s), {preserved_avatar_count} custom avatar(s), {preserved_rename_count} rename(s).')
 
         ws_en = wb.create_sheet('Quái Vật')
         en_sub = 'HP hiển thị theo chế độ Dễ (HP×2, ATK×1) | Vừa: HP×3, ATK×1.5 | Khó: HP×4.5, ATK×2 | Cực Khó: HP×7, ATK×3'

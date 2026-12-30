@@ -357,10 +357,17 @@ public static class SetupReserveVaultNPCs
         GameHUD25D hud = Object.FindAnyObjectByType<GameHUD25D>(FindObjectsInactive.Include);
         Material spriteMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Sprite25D_Unlit.mat");
 
+        System.Collections.Generic.HashSet<string> reassigned = LoadReassignedNpcNames();
         int placed = 0;
         for (int i = 0; i < Entries.Length; i++)
         {
             Entry e = Entries[i];
+            if (reassigned.Contains(e.goName))
+            {
+                Transform stale = vaultRoot.transform.Find(e.goName);
+                if (stale != null) Object.DestroyImmediate(stale.gameObject);
+                continue;
+            }
             string path = $"{Folder}/{e.fileName}";
             if (!File.Exists(path)) continue;
 
@@ -415,6 +422,29 @@ public static class SetupReserveVaultNPCs
 
         Debug.Log($"[SetupReserveVaultNPCs] Placed {placed}/{Entries.Length} reserve NPCs neatly in Điện Lưu Trữ.");
     }
+
+    private static System.Collections.Generic.HashSet<string> LoadReassignedNpcNames()
+    {
+        var set = new System.Collections.Generic.HashSet<string>();
+        TextAsset asset = Resources.Load<TextAsset>("FantasiaReserveVault/assigned_npcs_manifest");
+        if (asset == null || string.IsNullOrEmpty(asset.text)) return set;
+        var parsed = JsonUtility.FromJson<ReassignedManifestLite>(asset.text);
+        if (parsed != null && parsed.npcs != null)
+        {
+            for (int i = 0; i < parsed.npcs.Length; i++)
+            {
+                if (parsed.npcs[i] != null && !string.IsNullOrEmpty(parsed.npcs[i].objectName))
+                    set.Add(parsed.npcs[i].objectName);
+            }
+        }
+        return set;
+    }
+
+    [System.Serializable]
+    private class ReassignedEntryLite { public string objectName; }
+
+    [System.Serializable]
+    private class ReassignedManifestLite { public ReassignedEntryLite[] npcs; }
 
     private static Sprite[][] SliceSheet(string assetPath, string prefix, float padFront, float padBack)
     {

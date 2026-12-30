@@ -876,6 +876,7 @@ public class GameArchiveUI25D
         _skillSys = UnityEngine.Object.FindAnyObjectByType<PlayerSkillSystem25D>(FindObjectsInactive.Include);
         FantasiaReserveVaultMap25D vaultMap = UnityEngine.Object.FindAnyObjectByType<FantasiaReserveVaultMap25D>(FindObjectsInactive.Include);
         if (vaultMap != null) vaultMap.EnsureExtraVaultNPCs();
+        AssignedNpcSpawner25D.EnsureAssignedNpcs();
 
         ScanEnemies();
         ScanNpcs();

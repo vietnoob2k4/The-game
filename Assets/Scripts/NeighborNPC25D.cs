@@ -71,6 +71,28 @@ public class NeighborNPC25D : MonoBehaviour
         _walkNE = walkNE;
         _walkNW = walkNW;
     }
+
+    public void ReassignToMap(
+        Transform player,
+        PlayerInventoryStatus25D inv,
+        GameHUD25D gameHud,
+        string displayName,
+        string[] lines,
+        DefaultFacing facing,
+        float radius = 0.95f)
+    {
+        if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
+        if (player != null) playerTransform = player;
+        if (inv != null) inventory = inv;
+        if (gameHud != null) hud = gameHud;
+        if (!string.IsNullOrEmpty(displayName)) promptLabel = $"[E] {displayName}";
+        if (lines != null && lines.Length > 0) dialogueLines = lines;
+        defaultFacing = facing;
+        interactRadius = Mathf.Max(0.2f, radius);
+        _lineIndex = 0;
+        UpdateDepthSort();
+        SetIdleSprite(GetDefaultIdleSprite());
+    }
     private Vector2[] _patrolWaypointsLocal;
     private float _patrolSpeed = 0.85f;
     private float _patrolFps = 8.5f;
