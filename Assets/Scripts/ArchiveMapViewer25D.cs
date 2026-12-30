@@ -369,8 +369,8 @@ public class ArchiveMapViewer25D : MonoBehaviour
                     objectName = w.gameObject.name,
                     role = boss ? "BOSS" : "Quái thường",
                     attackVerb = GameArchiveUI25D.GetStr(w, "attackVerb", "tấn công"),
-                    hp = GameArchiveUI25D.GetInt(w, "maxHp", w.MaxHp),
-                    atk = GameArchiveUI25D.GetInt(w, "attackDamage", 8),
+                    hp = GameSaveSystem25D.ScaleEnemyHp(GameArchiveUI25D.GetInt(w, "maxHp", w.BaseMaxHp)),
+                    atk = GameSaveSystem25D.ScaleEnemyAtk(GameArchiveUI25D.GetInt(w, "attackDamage", w.BaseAttackDamage)),
                     exp = GameArchiveUI25D.GetInt(w, "expReward", 25),
                     gold = GameArchiveUI25D.GetInt(w, "goldReward", 50),
                     moveSpeed = GameArchiveUI25D.GetFloat(w, "moveSpeed", 1.45f),
@@ -424,8 +424,12 @@ public class ArchiveMapViewer25D : MonoBehaviour
                 objectName = mb.gameObject.name,
                 role = role,
                 dialogue = GameArchiveUI25D.FirstDialogue(mb),
-                hp = GameArchiveUI25D.GetInt(mb, "duelMaxHp", GameArchiveUI25D.GetInt(mb, "selfDuelHp", 0)),
-                atk = GameArchiveUI25D.GetInt(mb, "attackDamage", GameArchiveUI25D.GetInt(mb, "selfDuelAttack", 0)),
+                hp = GameArchiveUI25D.GetInt(mb, "duelMaxHp", GameArchiveUI25D.GetInt(mb, "selfDuelHp", 0)) > 0
+                    ? GameSaveSystem25D.ScaleEnemyHp(GameArchiveUI25D.GetInt(mb, "duelMaxHp", GameArchiveUI25D.GetInt(mb, "selfDuelHp", 0)))
+                    : 0,
+                atk = mb is ArenaLeaderRebeccaNPC25D
+                    ? GameSaveSystem25D.ScaleEnemyAtk(GameArchiveUI25D.GetInt(mb, "selfDuelAttack", 0))
+                    : GameArchiveUI25D.GetInt(mb, "attackDamage", 0),
                 moveSpeed = GameArchiveUI25D.GetFloat(mb, "moveSpeed", GameArchiveUI25D.GetFloat(mb, "selfDuelSpeed", 0f)),
                 interactRadius = GameArchiveUI25D.GetFloat(mb, "interactRadius", 0f),
                 portrait = portrait ?? GameArchiveUI25D.FirstAnySprite(nwDirs),

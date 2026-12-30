@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 /// <summary>
 /// Full-screen RPG Archive / Encyclopedia (Bách Khoa Toàn Thư) opened from Main Menu or Pause Menu:
@@ -154,8 +155,15 @@ public class GameArchiveUI25D
     private float _treeZoom = 0.88f;
     private Vector2 _treePan = Vector2.zero;
     private bool _treeInitialized;
+    private Vector2 _lastTreeCanvasSize;
     private bool _treeDragging;
+    private bool _treeMoved;
+    private Vector2 _treePressPos;
     private Vector2 _treeLastMouse;
+    private int _treePinchId0 = -1;
+    private int _treePinchId1 = -1;
+    private float _treePrevPinchDist;
+    private bool _treePinching;
     private ZoneTransitionManager25D.ActiveZone _treeSelectedZone = ZoneTransitionManager25D.ActiveZone.FantasiaForest;
     private float _treeLastClickTime;
     private ZoneTransitionManager25D.ActiveZone _treeLastClickZone;
@@ -303,33 +311,59 @@ public class GameArchiveUI25D
             }
         }
 
-        // Search + sub-filter bar
+        // Search + sub-filter bar (wraps cleanly to 2 rows on narrow mobile screens!)
         float barY = tabY + tabRows * 34f + 4f;
-        float searchW = Mathf.Min(250f, pw * 0.28f);
-        GUI.Label(new Rect(panel.x + 18f, barY + 4f, 44f, 20f), "Tìm:", _mutedSt);
-        string newSearch = GUI.TextField(new Rect(panel.x + 52f, barY, searchW, 26f), _search ?? "", _searchSt);
-        if (newSearch != _search)
-        {
-            _search = newSearch;
-            _selectedIndex = 0;
-            _listScroll = Vector2.zero;
-        }
-
-        if (_tab != ArchiveTab.Achievements)
-            DrawFilterPills(new Rect(panel.x + 62f + searchW, barY, Mathf.Max(60f, panel.xMax - 18f - (panel.x + 62f + searchW) - (_tab == ArchiveTab.Maps ? 196f : 0f)), 26f));
-
-        // Right-aligned view toggle on Maps tab: Danh sách | Cây bản đồ
-        if (_tab == ArchiveTab.Maps)
+        bool wrapMapBar = _tab == ArchiveTab.Maps && pw < 760f;
+        float bodyY;
+        if (wrapMapBar)
         {
             float swX = panel.xMax - 18f - 190f;
+            float searchW = Mathf.Max(90f, swX - (panel.x + 58f));
+            GUI.Label(new Rect(panel.x + 18f, barY + 4f, 40f, 20f), "Tìm:", _mutedSt);
+            string newSearch = GUI.TextField(new Rect(panel.x + 52f, barY, searchW, 26f), _search ?? "", _searchSt);
+            if (newSearch != _search)
+            {
+                _search = newSearch;
+                _selectedIndex = 0;
+                _listScroll = Vector2.zero;
+            }
             if (GUI.Button(new Rect(swX, barY, 88f, 26f), "Danh sách", _mapsSubMode == 0 ? _tabSelSt : _tabSt))
                 _mapsSubMode = 0;
             if (GUI.Button(new Rect(swX + 92f, barY, 98f, 26f), "Cây bản đồ", _mapsSubMode == 1 ? _tabSelSt : _tabSt))
                 _mapsSubMode = 1;
+
+            float pillY = barY + 32f;
+            DrawFilterPills(new Rect(panel.x + 18f, pillY, pw - 36f, 26f));
+            bodyY = pillY + 34f;
+        }
+        else
+        {
+            float searchW = Mathf.Min(250f, pw * 0.28f);
+            GUI.Label(new Rect(panel.x + 18f, barY + 4f, 44f, 20f), "Tìm:", _mutedSt);
+            string newSearch = GUI.TextField(new Rect(panel.x + 52f, barY, searchW, 26f), _search ?? "", _searchSt);
+            if (newSearch != _search)
+            {
+                _search = newSearch;
+                _selectedIndex = 0;
+                _listScroll = Vector2.zero;
+            }
+
+            if (_tab != ArchiveTab.Achievements)
+                DrawFilterPills(new Rect(panel.x + 62f + searchW, barY, Mathf.Max(60f, panel.xMax - 18f - (panel.x + 62f + searchW) - (_tab == ArchiveTab.Maps ? 196f : 0f)), 26f));
+
+            // Right-aligned view toggle on Maps tab: Danh sách | Cây bản đồ
+            if (_tab == ArchiveTab.Maps)
+            {
+                float swX = panel.xMax - 18f - 190f;
+                if (GUI.Button(new Rect(swX, barY, 88f, 26f), "Danh sách", _mapsSubMode == 0 ? _tabSelSt : _tabSt))
+                    _mapsSubMode = 0;
+                if (GUI.Button(new Rect(swX + 92f, barY, 98f, 26f), "Cây bản đồ", _mapsSubMode == 1 ? _tabSelSt : _tabSt))
+                    _mapsSubMode = 1;
+            }
+            bodyY = barY + 34f;
         }
 
         // Body layout: full-width graph when Maps -> Cây bản đồ, otherwise split list + detail
-        float bodyY = barY + 34f;
         float bodyH = panel.yMax - bodyY - 14f;
         string q = (_search ?? "").Trim().ToLowerInvariant();
         if (_tab == ArchiveTab.Achievements)
@@ -913,8 +947,8 @@ public class GameArchiveUI25D
             WolfEnemy25D w = wolves[i];
             if (w == null) continue;
             string mapName = ResolveZoneDisplayName(w.transform, out _);
-            int mhp = GetInt(w, "maxHp", w.MaxHp);
-            int atk = GetInt(w, "attackDamage", 8);
+            int mhp = GameSaveSystem25D.ScaleEnemyHp(GetInt(w, "maxHp", w.BaseMaxHp));
+            int atk = GameSaveSystem25D.ScaleEnemyAtk(GetInt(w, "attackDamage", w.BaseAttackDamage));
             int exp = GetInt(w, "expReward", 25);
             int gold = GetInt(w, "goldReward", 50);
             float spd = GetFloat(w, "moveSpeed", 1.45f);
@@ -971,8 +1005,8 @@ public class GameArchiveUI25D
             string mapName = ResolveZoneDisplayName(l.transform, out _);
             SpriteRenderer lsr = l.SpriteRenderer != null ? l.SpriteRenderer : l.GetComponentInChildren<SpriteRenderer>(true);
             string rebeccaName = GetStr(l, "npcName", "Rebecca");
-            int selfHp = GetInt(l, "selfDuelHp", 160);
-            int selfAtk = GetInt(l, "selfDuelAttack", 16);
+            int selfHp = GameSaveSystem25D.ScaleEnemyHp(GetInt(l, "selfDuelHp", 160));
+            int selfAtk = GameSaveSystem25D.ScaleEnemyAtk(GetInt(l, "selfDuelAttack", 16));
             int selfExp = GetInt(l, "selfDuelExpReward", 90);
             int selfGold = GetInt(l, "selfDuelGoldReward", 150);
             CaptureAnimSets(l, out Sprite[][] rwDirs, out Sprite[][] raDirs, out _, out bool rHasW, out bool rHasA, out _);
@@ -1011,8 +1045,8 @@ public class GameArchiveUI25D
                     if (f == null) continue;
                     string fn = GetStr(f, "displayName", "");
                     if (string.IsNullOrEmpty(fn)) continue;
-                    int fh = GetInt(f, "maxHp", 120);
-                    int fa = GetInt(f, "attackDamage", 12);
+                    int fh = GameSaveSystem25D.ScaleEnemyHp(GetInt(f, "maxHp", 120));
+                    int fa = GameSaveSystem25D.ScaleEnemyAtk(GetInt(f, "attackDamage", 12));
                     float fspd = GetFloat(f, "moveSpeed", 1.95f);
                     CaptureAnimSets(f, out Sprite[][] fwDirs, out Sprite[][] faDirs, out _, out bool fHasW, out bool fHasA, out _);
                     Sprite fspr = FirstSprite(f, "walkSE") ?? FirstAnySprite(fwDirs);
@@ -1478,37 +1512,114 @@ public class GameArchiveUI25D
     {
         const float graphW = 1260f;
         const float graphH = 790f;
-        float zX = (canvasRect.width - 24f) / graphW;
-        float zY = (canvasRect.height - 24f) / graphH;
-        _treeZoom = Mathf.Clamp(Mathf.Min(zX, zY), 0.45f, 1.25f);
+        float zX = (canvasRect.width - 20f) / graphW;
+        float zY = (canvasRect.height - 20f) / graphH;
+        _treeZoom = Mathf.Clamp(Mathf.Min(zX, zY), 0.28f, 1.25f);
         _treePan = new Vector2(
             (canvasRect.width - graphW * _treeZoom) * 0.5f,
             (canvasRect.height - graphH * _treeZoom) * 0.5f);
+        _lastTreeCanvasSize = new Vector2(canvasRect.width, canvasRect.height);
         _treeInitialized = true;
+    }
+
+    private void UpdateMapTreePinchZoom(Rect canvasRect)
+    {
+        Touchscreen ts = Touchscreen.current;
+        if (ts == null)
+        {
+            _treePinching = false;
+            _treePinchId0 = _treePinchId1 = -1;
+            return;
+        }
+
+        int activeCount = 0;
+        int id0 = -1, id1 = -1;
+        Vector2 p0 = Vector2.zero, p1 = Vector2.zero;
+        var touches = ts.touches;
+        for (int i = 0; i < touches.Count; i++)
+        {
+            var t = touches[i];
+            if (!t.press.isPressed) continue;
+            Vector2 vp = ResponsiveGUI25D.ScreenToVirtual(t.position.ReadValue());
+            if (!canvasRect.Contains(vp) && !_treePinching) continue;
+            if (activeCount == 0) { id0 = t.touchId.ReadValue(); p0 = vp; }
+            else if (activeCount == 1) { id1 = t.touchId.ReadValue(); p1 = vp; }
+            activeCount++;
+        }
+
+        if (activeCount >= 2)
+        {
+            float dist = Vector2.Distance(p0, p1);
+            Vector2 midLocal = (p0 + p1) * 0.5f - canvasRect.position;
+            if (!_treePinching || id0 != _treePinchId0 || id1 != _treePinchId1)
+            {
+                _treePinching = true;
+                _treeDragging = false;
+                _treePinchId0 = id0;
+                _treePinchId1 = id1;
+                _treePrevPinchDist = dist;
+            }
+            else if (_treePrevPinchDist > 8f && dist > 8f)
+            {
+                float oldZ = _treeZoom;
+                float newZ = Mathf.Clamp(oldZ * (dist / _treePrevPinchDist), 0.28f, 1.95f);
+                if (Mathf.Abs(newZ - oldZ) > 0.0005f)
+                {
+                    Vector2 gPt = (midLocal - _treePan) / oldZ;
+                    _treeZoom = newZ;
+                    _treePan = midLocal - gPt * newZ;
+                }
+                _treePrevPinchDist = dist;
+            }
+        }
+        else
+        {
+            _treePinching = false;
+            _treePinchId0 = _treePinchId1 = -1;
+        }
     }
 
     private void DrawMapTreeView(Rect fullBody, string q, GameSaveSystem25D saveSystem)
     {
-        const float infoH = 104f;
-        Rect canvasRect = new Rect(fullBody.x, fullBody.y, fullBody.width, Mathf.Max(160f, fullBody.height - infoH - 8f));
+        bool narrowInfo = fullBody.width < 620f;
+        float infoH = narrowInfo ? 116f : 104f;
+        Rect canvasRect = new Rect(fullBody.x, fullBody.y, fullBody.width, Mathf.Max(150f, fullBody.height - infoH - 8f));
         Rect infoRect = new Rect(fullBody.x, canvasRect.yMax + 8f, fullBody.width, infoH);
 
         DrawFrame(canvasRect, _texStatBg, _texBorder, 1.2f);
         DrawFrame(infoRect, _texCard, _texGoldDim, 1.2f);
 
-        if (!_treeInitialized) FitMapTree(canvasRect);
+        if (!_treeInitialized ||
+            Mathf.Abs(canvasRect.width - _lastTreeCanvasSize.x) > 2f ||
+            Mathf.Abs(canvasRect.height - _lastTreeCanvasSize.y) > 2f)
+        {
+            FitMapTree(canvasRect);
+        }
 
-        // Handle zoom & pan input inside canvas
+        // Compute overlay button exclusion rect so pan/tap ignores legend & zoom buttons
+        bool stackOverlay = canvasRect.width < 620f;
+        Rect zoomBarRect = new Rect(canvasRect.xMax - 196f, canvasRect.y + 6f, 188f, 26f);
+        Rect legRect = stackOverlay
+            ? new Rect(canvasRect.x + 8f, zoomBarRect.yMax + 4f, Mathf.Min(330f, canvasRect.width - 16f), 22f)
+            : new Rect(canvasRect.x + 8f, canvasRect.y + 7f, Mathf.Min(342f, zoomBarRect.x - canvasRect.x - 16f), 24f);
+
+        // Two-finger pinch-to-zoom on mobile
+        UpdateMapTreePinchZoom(canvasRect);
+
+        // Handle pan, zoom & clean tap-vs-drag selection inside canvas
+        bool releaseWasTap = false;
+        Vector2 releaseLocalPos = Vector2.zero;
         Event ev = Event.current;
-        if (ev != null)
+        if (ev != null && !_treePinching)
         {
             Vector2 localMouse = ev.mousePosition - new Vector2(canvasRect.x, canvasRect.y);
-            bool inCanvas = canvasRect.Contains(ev.mousePosition);
-            if (ev.type == EventType.ScrollWheel && inCanvas)
+            bool overControls = zoomBarRect.Contains(ev.mousePosition) || legRect.Contains(ev.mousePosition);
+            bool inCanvas = canvasRect.Contains(ev.mousePosition) && !overControls;
+            if (ev.type == EventType.ScrollWheel && canvasRect.Contains(ev.mousePosition))
             {
                 float oldZ = _treeZoom;
                 float factor = ev.delta.y > 0f ? 0.88f : 1.14f;
-                float newZ = Mathf.Clamp(oldZ * factor, 0.42f, 1.90f);
+                float newZ = Mathf.Clamp(oldZ * factor, 0.28f, 1.95f);
                 if (Mathf.Abs(newZ - oldZ) > 0.001f)
                 {
                     Vector2 gPt = (localMouse - _treePan) / oldZ;
@@ -1517,20 +1628,32 @@ public class GameArchiveUI25D
                 }
                 ev.Use();
             }
-            else if (ev.type == EventType.MouseDown && inCanvas && (ev.button == 2 || ev.button == 1 || ev.button == 0))
+            else if (ev.type == EventType.MouseDown && inCanvas && (ev.button == 0 || ev.button == 1 || ev.button == 2))
             {
                 _treeDragging = true;
+                _treeMoved = false;
+                _treePressPos = ev.mousePosition;
                 _treeLastMouse = ev.mousePosition;
+                ev.Use();
             }
             else if (ev.type == EventType.MouseDrag && _treeDragging)
             {
-                _treePan += ev.mousePosition - _treeLastMouse;
-                _treeLastMouse = ev.mousePosition;
+                if (!_treeMoved && Vector2.Distance(ev.mousePosition, _treePressPos) >= 10f)
+                    _treeMoved = true;
+                if (_treeMoved)
+                {
+                    _treePan += ev.mousePosition - _treeLastMouse;
+                    _treeLastMouse = ev.mousePosition;
+                }
                 ev.Use();
             }
             else if (ev.type == EventType.MouseUp && _treeDragging)
             {
+                releaseWasTap = !_treeMoved && inCanvas;
+                releaseLocalPos = localMouse;
                 _treeDragging = false;
+                _treeMoved = false;
+                ev.Use();
             }
         }
 
@@ -1556,6 +1679,17 @@ public class GameArchiveUI25D
             Rect nr = new Rect(p.x - nodeW * 0.5f, p.y - nodeH * 0.5f, nodeW, nodeH);
             if (canvasRect.Contains(ev != null ? ev.mousePosition : Vector2.zero) && nr.Contains(canvasMouse))
                 hoveredZone = n.zone;
+            if (releaseWasTap && nr.Contains(releaseLocalPos))
+            {
+                releaseWasTap = false;
+                float now = Time.realtimeSinceStartup;
+                bool dbl = (n.zone == _treeLastClickZone) && (now - _treeLastClickTime < 0.38f);
+                _treeLastClickTime = now;
+                _treeLastClickZone = n.zone;
+                _treeSelectedZone = n.zone;
+                MapRecord rec = FindMapRecord(n.zone);
+                if (dbl && rec != null) OpenDetailedMapViewer(rec);
+            }
         }
 
         ZoneTransitionManager25D.ActiveZone focusZone = hoveredZone ?? _treeSelectedZone;
@@ -1574,27 +1708,27 @@ public class GameArchiveUI25D
 
         // Subtle realm background frames
         Rect realFrame = new Rect(_treePan.x + 18f * _treeZoom, _treePan.y + 32f * _treeZoom, 480f * _treeZoom, 690f * _treeZoom);
-        Rect fanFrame = new Rect(_treePan.x + 516f * _treeZoom, _treePan.y + 32f * _treeZoom, 718f * _treeZoom, 728f * _treeZoom);
+        Rect fanFrame = new Rect(_treePan.x + 516f * _treeZoom, _treePan.y + 32f * _treeZoom, 726f * _treeZoom, 728f * _treeZoom);
         GUI.color = new Color(0.11f, 0.22f, 0.36f, _subFilter == 2 ? 0.14f : 0.42f);
         GUI.DrawTexture(realFrame, Texture2D.whiteTexture);
         GUI.color = new Color(0.26f, 0.18f, 0.11f, _subFilter == 1 ? 0.14f : 0.42f);
         GUI.DrawTexture(fanFrame, Texture2D.whiteTexture);
         GUI.color = prev;
-        if (_treeZoom >= 0.55f)
+        if (_treeZoom >= 0.45f)
         {
             GUI.Label(new Rect(realFrame.x + 10f, realFrame.y + 4f, 260f, 18f), "THẾ GIỚI THỰC", _rowTitleSt);
             GUI.Label(new Rect(fanFrame.x + 10f, fanFrame.y + 4f, 260f, 18f), "THẾ GIỚI FANTASIA", _rowTitleSt);
         }
 
-        // 1. Draw connection edges behind nodes (focus node edges glow bright!)
+        // 1. Draw axis-aligned orthogonal connection edges behind nodes (100% immune to GUI.matrix scale bugs on mobile!)
         for (int i = 0; i < edges.Length; i++)
         {
             var e = edges[i];
             if (!nodePosMap.TryGetValue(e.a, out Vector2 pa) || !nodePosMap.TryGetValue(e.b, out Vector2 pb)) continue;
             bool bothMatch = nodeMatchMap[e.a] && nodeMatchMap[e.b];
             bool touchesFocus = (e.a == focusZone || e.b == focusZone);
-            float alpha = touchesFocus ? 0.96f : (bothMatch ? 0.40f : 0.10f);
-            float thickness = touchesFocus ? Mathf.Max(2.5f, 3.4f * _treeZoom) : (e.isPortal ? 2.1f : 1.4f);
+            float alpha = touchesFocus ? 0.96f : (bothMatch ? 0.44f : 0.12f);
+            float thickness = touchesFocus ? Mathf.Max(2.4f, 3.2f * _treeZoom) : (e.isPortal ? 2.0f : 1.4f);
 
             Color lc;
             if (e.isPortal) lc = touchesFocus ? new Color(1.0f, 0.80f, 0.26f, alpha) : new Color(0.92f, 0.66f, 0.22f, alpha);
@@ -1613,7 +1747,7 @@ public class GameArchiveUI25D
         }
 
         // 2. Draw map nodes
-        GUIStyle nLbl = new GUIStyle(_badgeSt) { fontSize = Mathf.Clamp(Mathf.RoundToInt(10.5f * _treeZoom), 8, 12) };
+        GUIStyle nLbl = new GUIStyle(_badgeSt) { fontSize = Mathf.Clamp(Mathf.RoundToInt(10.5f * _treeZoom), 7, 12), clipping = TextClipping.Clip };
         for (int i = 0; i < nodes.Length; i++)
         {
             var n = nodes[i];
@@ -1638,7 +1772,7 @@ public class GameArchiveUI25D
             // Left biome color bar
             Color strip = n.isFantasia ? new Color(0.92f, 0.66f, 0.28f, dim) : new Color(0.36f, 0.78f, 0.96f, dim);
             GUI.color = strip;
-            GUI.DrawTexture(new Rect(nr.x + 2f, nr.y + 2f, Mathf.Max(3f, 4f * _treeZoom), nr.height - 4f), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(nr.x + 2f, nr.y + 2f, Mathf.Max(2.5f, 4f * _treeZoom), nr.height - 4f), Texture2D.whiteTexture);
 
             if (vis)
             {
@@ -1646,63 +1780,75 @@ public class GameArchiveUI25D
                 GUI.DrawTexture(new Rect(nr.xMax - 7f, nr.y + 3f, 4f, 4f), Texture2D.whiteTexture);
             }
             GUI.color = new Color(1f, 1f, 1f, dim);
-            GUI.Label(new Rect(nr.x + 6f, nr.y + 1f, nr.width - 10f, nr.height - 2f), n.shortName, nLbl);
+            GUI.Label(new Rect(nr.x + 5f, nr.y + 1f, nr.width - 8f, nr.height - 2f), n.shortName, nLbl);
             GUI.color = prev;
-
-            if (GUI.Button(nr, GUIContent.none, GUIStyle.none))
-            {
-                _treeDragging = false;
-                float now = Time.realtimeSinceStartup;
-                bool dbl = (n.zone == _treeLastClickZone) && (now - _treeLastClickTime < 0.35f);
-                _treeLastClickTime = now;
-                _treeLastClickZone = n.zone;
-                _treeSelectedZone = n.zone;
-                MapRecord rec = FindMapRecord(n.zone);
-                if (dbl && rec != null) OpenDetailedMapViewer(rec);
-            }
         }
         GUI.EndGroup();
 
-        // Floating Legend (top-left of canvas)
-        Rect leg = new Rect(canvasRect.x + 10f, canvasRect.y + 8f, 342f, 24f);
-        DrawFrame(leg, _texPanel, _texBorder, 1f);
-        GUI.color = new Color(0.58f, 0.78f, 0.96f); GUI.DrawTexture(new Rect(leg.x + 10f, leg.y + 11f, 18f, 2f), Texture2D.whiteTexture);
-        GUI.color = prev; GUI.Label(new Rect(leg.x + 32f, leg.y + 4f, 92f, 16f), "Lối đi thường", _statLblSt);
-        GUI.color = new Color(1f, 0.78f, 0.24f); GUI.DrawTexture(new Rect(leg.x + 128f, leg.y + 11f, 18f, 2.5f), Texture2D.whiteTexture);
-        GUI.color = prev; GUI.Label(new Rect(leg.x + 150f, leg.y + 4f, 98f, 16f), "Cổng dịch chuyển", _statLblSt);
-        GUI.color = new Color(0.36f, 0.92f, 0.56f); GUI.DrawTexture(new Rect(leg.x + 256f, leg.y + 10f, 5f, 5f), Texture2D.whiteTexture);
-        GUI.color = prev; GUI.Label(new Rect(leg.x + 266f, leg.y + 4f, 70f, 16f), "Đã khám phá", _statLblSt);
+        // Floating Legend (responsive, never overlaps Zoom bar on narrow mobile!)
+        DrawFrame(legRect, _texPanel, _texBorder, 1f);
+        float lx = legRect.x + 8f;
+        float ly = legRect.y + (legRect.height - 16f) * 0.5f;
+        bool tightLeg = legRect.width < 320f;
+        GUI.color = new Color(0.58f, 0.78f, 0.96f); GUI.DrawTexture(new Rect(lx, ly + 7f, 14f, 2f), Texture2D.whiteTexture);
+        GUI.color = prev; GUI.Label(new Rect(lx + 17f, ly, tightLeg ? 60f : 86f, 16f), tightLeg ? "Lối đi" : "Lối đi thường", _statLblSt);
+        lx += tightLeg ? 80f : 108f;
+        GUI.color = new Color(1f, 0.78f, 0.24f); GUI.DrawTexture(new Rect(lx, ly + 7f, 14f, 2.5f), Texture2D.whiteTexture);
+        GUI.color = prev; GUI.Label(new Rect(lx + 17f, ly, tightLeg ? 56f : 98f, 16f), tightLeg ? "Cổng TP" : "Cổng dịch chuyển", _statLblSt);
+        lx += tightLeg ? 76f : 120f;
+        GUI.color = new Color(0.36f, 0.92f, 0.56f); GUI.DrawTexture(new Rect(lx, ly + 6f, 5f, 5f), Texture2D.whiteTexture);
+        GUI.color = prev; GUI.Label(new Rect(lx + 8f, ly, Mathf.Max(36f, legRect.xMax - lx - 10f), 16f), tightLeg ? "Đã đi" : "Đã khám phá", _statLblSt);
 
         // Floating Zoom controls (top-right of canvas)
-        float zx = canvasRect.xMax - 10f;
-        if (GUI.Button(new Rect(zx - 78f, canvasRect.y + 8f, 78f, 24f), "Vừa khung", _btnSt)) FitMapTree(canvasRect);
-        zx -= 84f;
-        if (GUI.Button(new Rect(zx - 28f, canvasRect.y + 8f, 28f, 24f), "+", _btnSt)) _treeZoom = Mathf.Clamp(_treeZoom * 1.18f, 0.42f, 1.90f);
-        zx -= 32f;
-        GUI.Label(new Rect(zx - 46f, canvasRect.y + 8f, 46f, 24f), $"{Mathf.RoundToInt(_treeZoom * 100f)}%", _statValSt);
-        zx -= 50f;
-        if (GUI.Button(new Rect(zx - 28f, canvasRect.y + 8f, 28f, 24f), "−", _btnSt)) _treeZoom = Mathf.Clamp(_treeZoom * 0.85f, 0.42f, 1.90f);
+        float zx = zoomBarRect.xMax;
+        if (GUI.Button(new Rect(zx - 74f, zoomBarRect.y, 74f, zoomBarRect.height), "Vừa khung", _btnSt)) FitMapTree(canvasRect);
+        zx -= 78f;
+        if (GUI.Button(new Rect(zx - 28f, zoomBarRect.y, 28f, zoomBarRect.height), "+", _btnSt)) _treeZoom = Mathf.Clamp(_treeZoom * 1.18f, 0.28f, 1.95f);
+        zx -= 30f;
+        GUI.Label(new Rect(zx - 46f, zoomBarRect.y, 46f, zoomBarRect.height), $"{Mathf.RoundToInt(_treeZoom * 100f)}%", _statValSt);
+        zx -= 48f;
+        if (GUI.Button(new Rect(zx - 28f, zoomBarRect.y, 28f, zoomBarRect.height), "−", _btnSt)) _treeZoom = Mathf.Clamp(_treeZoom * 0.85f, 0.28f, 1.95f);
 
-        // Selected Map Info Bar (bottom of Cây bản đồ)
+        // Selected Map Info Bar (responsive bottom panel!)
         MapRecord selRec = FindMapRecord(_treeSelectedZone);
         if (selRec == null && _maps.Count > 0) selRec = _maps[0];
         if (selRec == null) return;
 
         Texture2D sThumb = LoadArchiveMapThumb(selRec.rootName);
-        Rect sThumbR = new Rect(infoRect.x + 10f, infoRect.y + 12f, 142f, 80f);
-        DrawFrame(sThumbR, _texStatBg, _texGoldDim, 1.2f);
-        if (sThumb != null) GUI.DrawTexture(new Rect(sThumbR.x + 1f, sThumbR.y + 1f, sThumbR.width - 2f, sThumbR.height - 2f), sThumb, ScaleMode.ScaleAndCrop);
-        if (GUI.Button(sThumbR, GUIContent.none, GUIStyle.none)) OpenDetailedMapViewer(selRec);
+        if (narrowInfo)
+        {
+            Rect sThumbR = new Rect(infoRect.x + 8f, infoRect.y + 8f, 96f, 54f);
+            DrawFrame(sThumbR, _texStatBg, _texGoldDim, 1.2f);
+            if (sThumb != null) GUI.DrawTexture(new Rect(sThumbR.x + 1f, sThumbR.y + 1f, sThumbR.width - 2f, sThumbR.height - 2f), sThumb, ScaleMode.ScaleAndCrop);
+            if (GUI.Button(sThumbR, GUIContent.none, GUIStyle.none)) OpenDetailedMapViewer(selRec);
 
-        float tx = sThumbR.xMax + 14f;
-        float tw = infoRect.xMax - tx - 210f;
-        GUI.Label(new Rect(tx, infoRect.y + 8f, tw, 24f), selRec.name, _rowTitleSt);
-        GUI.Label(new Rect(tx, infoRect.y + 30f, tw, 18f),
+            float tx = sThumbR.xMax + 10f;
+            float tw = Mathf.Max(80f, infoRect.xMax - tx - 10f);
+            GUI.Label(new Rect(tx, infoRect.y + 6f, tw, 22f), selRec.name, _rowTitleSt);
+            GUI.Label(new Rect(tx, infoRect.y + 28f, tw, 34f),
+                $"{(selRec.isFantasia ? "Fantasia" : "Thế giới thực")} • {selRec.sizeTag} • NPC: {selRec.npcCount} • Quái: {selRec.enemyCount}", _rowSubSt);
+
+            if (GUI.Button(new Rect(infoRect.x + 8f, infoRect.yMax - 42f, infoRect.width - 16f, 34f), "✦ Xem bản đồ chi tiết (1:1)", _tabSelSt))
+            {
+                OpenDetailedMapViewer(selRec);
+            }
+            return;
+        }
+
+        Rect dThumbR = new Rect(infoRect.x + 10f, infoRect.y + 12f, 142f, 80f);
+        DrawFrame(dThumbR, _texStatBg, _texGoldDim, 1.2f);
+        if (sThumb != null) GUI.DrawTexture(new Rect(dThumbR.x + 1f, dThumbR.y + 1f, dThumbR.width - 2f, dThumbR.height - 2f), sThumb, ScaleMode.ScaleAndCrop);
+        if (GUI.Button(dThumbR, GUIContent.none, GUIStyle.none)) OpenDetailedMapViewer(selRec);
+
+        float dtx = dThumbR.xMax + 14f;
+        float dtw = Mathf.Max(120f, infoRect.xMax - dtx - 210f);
+        GUI.Label(new Rect(dtx, infoRect.y + 8f, dtw, 24f), selRec.name, _rowTitleSt);
+        GUI.Label(new Rect(dtx, infoRect.y + 30f, dtw, 18f),
             $"{(selRec.isFantasia ? "Fantasia" : "Thế giới thực")}  •  {selRec.sizeTag}  •  NPC: {selRec.npcCount}  •  Quái: {selRec.enemyCount}{(selRec.bossCount > 0 ? $" ({selRec.bossCount} Boss)" : "")}", _rowSubSt);
 
         // Clickable connected neighbor buttons!
-        GUI.Label(new Rect(tx, infoRect.y + 52f, 64f, 20f), "Liên kết:", _mutedSt);
-        float nx = tx + 60f;
+        GUI.Label(new Rect(dtx, infoRect.y + 52f, 64f, 20f), "Liên kết:", _mutedSt);
+        float nx = dtx + 60f;
         int nDrawn = 0;
         for (int i = 0; i < edges.Length; i++)
         {
@@ -1722,9 +1868,9 @@ public class GameArchiveUI25D
             nDrawn++;
         }
         if (nDrawn == 0)
-            GUI.Label(new Rect(nx, infoRect.y + 52f, tw - 64f, 20f), "Chỉ đến bằng Trụ dịch chuyển [TP]", _mutedSt);
+            GUI.Label(new Rect(nx, infoRect.y + 52f, dtw - 64f, 20f), "Chỉ đến bằng Trụ dịch chuyển [TP]", _mutedSt);
 
-        GUI.Label(new Rect(tx, infoRect.y + 77f, tw, 18f), "Nhấp đúp node hoặc bấm nút bên phải để mở bản đồ chi tiết 1:1 (zoom & kéo xem)", _mutedSt);
+        GUI.Label(new Rect(dtx, infoRect.y + 77f, dtw, 18f), "Chạm đúp node hoặc bấm nút bên phải để mở bản đồ chi tiết 1:1 (zoom & kéo xem)", _mutedSt);
 
         if (GUI.Button(new Rect(infoRect.xMax - 196f, infoRect.y + 30f, 182f, 44f), "✦ Xem bản đồ\nchi tiết (1:1)", _tabSelSt))
         {
@@ -1734,16 +1880,38 @@ public class GameArchiveUI25D
 
     private static void DrawGraphLine(Vector2 a, Vector2 b, float width, Color col)
     {
-        Vector2 d = b - a;
-        float len = d.magnitude;
-        if (len < 1f) return;
-        float ang = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
-        Matrix4x4 prevM = GUI.matrix;
+        // Axis-aligned orthogonal elbow connectors using pure GUI.DrawTexture:
+        // completely immune to Unity IMGUI GUIUtility.RotateAroundPivot bugs under ResponsiveGUI25D scaling on mobile!
         Color prevC = GUI.color;
         GUI.color = col;
-        GUIUtility.RotateAroundPivot(ang, a);
-        GUI.DrawTexture(new Rect(a.x, a.y - width * 0.5f, len, width), Texture2D.whiteTexture);
-        GUI.matrix = prevM;
+        float half = width * 0.5f;
+        float dx = Mathf.Abs(b.x - a.x);
+        float dy = Mathf.Abs(b.y - a.y);
+
+        if (dy < 1.5f)
+        {
+            float x0 = Mathf.Min(a.x, b.x);
+            GUI.DrawTexture(new Rect(x0, a.y - half, dx, width), Texture2D.whiteTexture);
+        }
+        else if (dx < 1.5f)
+        {
+            float y0 = Mathf.Min(a.y, b.y);
+            GUI.DrawTexture(new Rect(a.x - half, y0, width, dy), Texture2D.whiteTexture);
+        }
+        else if (dx >= dy)
+        {
+            float midX = (a.x + b.x) * 0.5f;
+            GUI.DrawTexture(new Rect(Mathf.Min(a.x, midX) - half, a.y - half, Mathf.Abs(midX - a.x) + width, width), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(midX - half, Mathf.Min(a.y, b.y) - half, width, dy + width), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(Mathf.Min(midX, b.x) - half, b.y - half, Mathf.Abs(b.x - midX) + width, width), Texture2D.whiteTexture);
+        }
+        else
+        {
+            float midY = (a.y + b.y) * 0.5f;
+            GUI.DrawTexture(new Rect(a.x - half, Mathf.Min(a.y, midY) - half, width, Mathf.Abs(midY - a.y) + width), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(Mathf.Min(a.x, b.x) - half, midY - half, dx + width, width), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(b.x - half, Mathf.Min(midY, b.y) - half, width, Mathf.Abs(b.y - midY) + width), Texture2D.whiteTexture);
+        }
         GUI.color = prevC;
     }
 

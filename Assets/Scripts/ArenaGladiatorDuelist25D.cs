@@ -26,6 +26,8 @@ public class ArenaGladiatorDuelist25D : MonoBehaviour
     private Sprite[] _attackNE;
     private Sprite[] _attackNW;
 
+    private int _baseMaxHp = 120;
+    private int _baseAttackDamage = 12;
     private int _maxHp = 120;
     private int _hp = 120;
     private int _attackDamage = 12;
@@ -112,9 +114,11 @@ public class ArenaGladiatorDuelist25D : MonoBehaviour
         _fighterName = string.IsNullOrEmpty(fighterName) ? "Đấu sĩ" : fighterName;
         _walkSE = walkSE; _walkSW = walkSW; _walkNE = walkNE; _walkNW = walkNW;
         _attackSE = atkSE; _attackSW = atkSW; _attackNE = atkNE; _attackNW = atkNW;
-        _maxHp = Mathf.Max(1, maxHp);
+        _baseMaxHp = Mathf.Max(1, maxHp);
+        _baseAttackDamage = Mathf.Max(1, attackDamage);
+        _maxHp = GameSaveSystem25D.ScaleEnemyHp(_baseMaxHp);
         _hp = _maxHp;
-        _attackDamage = Mathf.Max(1, attackDamage);
+        _attackDamage = GameSaveSystem25D.ScaleEnemyAtk(_baseAttackDamage);
         _moveSpeed = Mathf.Max(0.4f, moveSpeed);
         _attackRange = Mathf.Max(0.5f, attackRange);
         _attackCooldown = Mathf.Max(0.4f, attackCooldown);
@@ -148,6 +152,29 @@ public class ArenaGladiatorDuelist25D : MonoBehaviour
     {
         if (!_active) return;
         FinishMatch(won: false, notify: false);
+    }
+
+    private void OnEnable()
+    {
+        GameSaveSystem25D.OnDifficultyChanged += HandleDifficultyChanged;
+    }
+
+    private void OnDisable()
+    {
+        GameSaveSystem25D.OnDifficultyChanged -= HandleDifficultyChanged;
+    }
+
+    private void HandleDifficultyChanged(GameSaveSystem25D.GameDifficulty _)
+    {
+        int oldMax = Mathf.Max(1, _maxHp);
+        int newMax = GameSaveSystem25D.ScaleEnemyHp(_baseMaxHp);
+        _attackDamage = GameSaveSystem25D.ScaleEnemyAtk(_baseAttackDamage);
+        if (_maxHp != newMax)
+        {
+            float ratio = Mathf.Clamp01(_hp / (float)oldMax);
+            _maxHp = newMax;
+            _hp = _hp >= oldMax ? newMax : Mathf.Clamp(Mathf.RoundToInt(newMax * ratio), 1, newMax);
+        }
     }
 
     private void OnDestroy()
@@ -258,9 +285,15 @@ public class ArenaGladiatorDuelist25D : MonoBehaviour
         UpdateDepthSort();
     }
 
+    private PlayerSpriteAnimator25D _cachedPlayerAnimator;
+
     private bool CheckPlayerHit(Vector2 toPlayer, float dist)
     {
-        if (_playerAttackCooldown > 0f || dist > 1.52f) return false;
+        if (_playerAttackCooldown > 0f) return false;
+        if (_cachedPlayerAnimator == null && _playerTransform != null)
+            _cachedPlayerAnimator = _playerTransform.GetComponent<PlayerSpriteAnimator25D>();
+        float maxReach = _cachedPlayerAnimator != null ? _cachedPlayerAnimator.GetEffectiveMeleeReach(false) : 0.72f;
+        if (dist > maxReach) return false;
         if (_hud != null && _hud.IsAnyPanelOpen) return false;
         if (TargetLockSystem25D.ConsumedWorldClickThisFrame || TargetLockSystem25D.ShouldIgnoreManualHitFor(this)) return false;
 

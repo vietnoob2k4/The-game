@@ -58,15 +58,15 @@ public class WeaponDefinition25D : ScriptableObject
     public AttackMotionStyle motionStyle = AttackMotionStyle.Slash1H;
     public int attackBonus = 8;
     [Min(0.3f)] public float attackSpeedMultiplier = 1.0f;
-    [Min(0.8f)] public float attackRange = 1.55f;
+    [Min(0.5f)] public float attackRange = 1.05f;
     public int priceGold = 80;
     public Texture2D icon;
 
     [Header("Visual Presentation")]
-    [Min(0.1f)] public float visualScale = 1.35f;
+    [Min(0.1f)] public float visualScale = 0.90f;
     public Color visualTint = Color.white;
     public Color slashTrailColor = new Color(0.92f, 0.96f, 1.0f, 0.85f);
-    [Min(0.2f)] public float slashArcRadius = 0.88f;
+    [Min(0.2f)] public float slashArcRadius = 0.62f;
     public bool showSlashTrail = true;
 
     [Header("4-Direction Sprites & Hand Anchors")]
@@ -260,7 +260,7 @@ public class WeaponDefinition25D : ScriptableObject
         float attackRange,
         float attackSpeed,
         Sprite se, Sprite sw, Sprite ne, Sprite nw,
-        float slashArcRadius = 0.88f)
+        float slashArcRadius = 0.62f)
     {
         WeaponDefinition25D def = CreateInstance<WeaponDefinition25D>();
         def.hideFlags = HideFlags.HideAndDontSave;

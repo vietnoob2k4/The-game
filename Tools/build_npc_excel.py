@@ -9,6 +9,8 @@ import openpyxl
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.drawing.image import Image as XLImage
+from openpyxl.worksheet.datavalidation import DataValidation
+from openpyxl.formatting.rule import FormulaRule
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from map_thumb_builder import MAP_SPECS, build_map_thumbnail
@@ -906,6 +908,30 @@ def build_workbook():
             })
             pending_forest_cave_guard = 1
 
+        # Pending Village White Healer Companion (runtime-spawned by FantasiaForestMap25D.EnsurePriestessHealer or baked via SetupPriestessCompanion.cs)
+        if not any(r['go_name'] == 'PriestessLyra_NPC' for r in npcs):
+            rel_walk = 'Assets/Resources/FantasiaForest/PriestessWalkSheet.png'
+            rel_heal = 'Assets/Resources/FantasiaForest/PriestessHealSheet.png'
+            abs_walk = os.path.join(PROJECT_ROOT, rel_walk.replace('/', os.sep))
+            cx, cy = 48.8 - 96 * 0.5, 44.2 - 72 * 0.5
+            lx, ly = (cx - cy) * (0.94 * 0.5), -(cx + cy) * (0.47 * 0.5)
+            thumb_p = make_thumbnail(abs_walk, 'spriteMode: 2', '0', 'pending_PriestessLyra') if os.path.exists(abs_walk) else None
+            npcs.append({
+                'go_name': 'PriestessLyra_NPC (runtime)',
+                'name': 'Nữ Tu Sĩ Lyra',
+                'role': 'Đồng hành hồi máu',
+                'map_key': 'FantasiaForestRoot',
+                'map': 'Fantasia - Khu rừng & Làng',
+                'world': 'Fantasia',
+                'unlock': 'Mở sẵn',
+                'pos': f'Grid (48.8, 44.2)\nLocal ({lx:.2f}, {ly:.2f})',
+                'note': 'Đồng hành hồi máu (đứng trước cây đa đầu làng, cách nhà thợ rèn 1.50m, không làm mờ nhà thợ rèn).',
+                'sprite': rel_walk,
+                'walk_sprite': rel_walk,
+                'attack_sprite': rel_heal,
+                'thumb': thumb_p,
+            })
+
         # Pending Arena Paladin Companion (runtime-spawned by FantasiaArenaMap25D.EnsureArenaPaladinCompanion or baked via SetupArenaPaladin.cs)
         if not any(r['go_name'] == 'ArenaPaladin_NPC' for r in npcs):
             rel_walk = 'Assets/Resources/FantasiaArena/ArenaPaladin_WalkSheet.png'
@@ -1039,85 +1065,7 @@ def build_workbook():
             })
             pending_miko_count = 1
 
-        # Pending Hospital staff NPCs (skipped automatically once Unity saves HospitalInteriorRoot into SampleScene.unity)
-        pending_hospital_count = 0
-        if not any(r['map_key'] == 'HospitalInteriorRoot' for r in npcs):
-            def hosp_g2l(gx, gy):
-                cx, cy = gx - 22 * 0.5, gy - 14 * 0.5
-                return ((cx - cy) * (1.26 * 0.5), -(cx + cy) * (0.63 * 0.5))
-
-            hosp_defs = [
-                ('HospitalDoctor_NPC (chờ Unity lưu)', 'Bác sĩ Minh', 'Dịch vụ y tế / Hồi HP', 3.3, 2.75,
-                 'Khám & hồi đầy HP (-50,000đ), phục hồi HP+TL (-80,000đ), bán Túi sơ cứu (+60 HP).',
-                 'Assets/Sprites/HospitalInteriorTiles/HospitalDoctor_Sheet.png', 'pending_HospitalDoctor'),
-                ('HospitalNurse_NPC (chờ Unity lưu)', 'Y tá Linh', 'Dịch vụ y tế / Tiếp đón', 3.2, 10.75,
-                 'Sơ cứu nhanh (+45 HP, -20,000đ), bán Thuốc bổ phòng khám (+35 HP/+25 TL), nhận cà phê.',
-                 'Assets/Sprites/HospitalInteriorTiles/HospitalNurse_Sheet.png', 'pending_HospitalNurse'),
-            ]
-            for go_n, nm, rl, gx, gy, nt, rel_sp, ck in hosp_defs:
-                abs_sp = os.path.join(PROJECT_ROOT, rel_sp.replace('/', os.sep))
-                lx, ly = hosp_g2l(gx, gy)
-                # Crop first 160x224 frame (SE facing) for thumbnail
-                tp = None
-                if os.path.exists(abs_sp):
-                    fake_meta = 'spriteMode: 2\n  rect:\n    x: 0\n    y: 0\n    width: 160\n    height: 224\n'
-                    tp = make_thumbnail(abs_sp, fake_meta, '0', ck)
-                npcs.append({
-                    'go_name': go_n,
-                    'name': nm,
-                    'role': rl,
-                    'map_key': 'HospitalInteriorRoot',
-                    'map': 'Bệnh viện',
-                    'world': 'Thế giới thực',
-                    'unlock': 'Mở sẵn',
-                    'pos': f'Grid ({gx:.1f}, {gy:.2f})\nLocal ({lx:.2f}, {ly:.2f})',
-                    'note': nt,
-                    'sprite': rel_sp,
-                    'walk_sprite': rel_sp,
-                    'attack_sprite': '—',
-                    'thumb': tp,
-                })
-            pending_hospital_count = len(hosp_defs)
-
-        # Pending Bike Shop staff NPCs (skipped automatically once Unity saves BikeShopInteriorRoot into SampleScene.unity)
-        pending_bikeshop_count = 0
-        if not any(r['map_key'] == 'BikeShopInteriorRoot' for r in npcs):
-            def bs_g2l(gx, gy):
-                cx, cy = gx - 20 * 0.5, gy - 13 * 0.5
-                return ((cx - cy) * (1.26 * 0.5), -(cx + cy) * (0.63 * 0.5))
-
-            bs_defs = [
-                ('MechanicHung_NPC (chờ Unity lưu)', 'Thợ máy Hùng', 'Dịch vụ sửa xe / Độ xe', 6.0, 3.8,
-                 'Độ động cơ xe máy (Cấp 1–3, tăng tốc độ), bảo dưỡng & rửa xe (-25,000đ), bán Cờ-lê hạng nặng (+12 ATK).',
-                 'Assets/Sprites/BikeShopTiles/MechanicHung_Sheet.png', 'pending_MechanicHung'),
-                ('PartsClerkVy_NPC (chờ Unity lưu)', 'Vy phụ tùng', 'Thương nhân / Dịch vụ', 3.2, 9.8,
-                 'Bán Nước bổ gara (+20 HP/+40 TL, 30,000đ), nước tăng lực (+100 TL, 20,000đ), nhận cà phê.',
-                 'Assets/Sprites/BikeShopTiles/PartsClerkVy_Sheet.png', 'pending_PartsClerkVy'),
-            ]
-            for go_n, nm, rl, gx, gy, nt, rel_sp, ck in bs_defs:
-                abs_sp = os.path.join(PROJECT_ROOT, rel_sp.replace('/', os.sep))
-                lx, ly = bs_g2l(gx, gy)
-                tp = None
-                if os.path.exists(abs_sp):
-                    fake_meta = 'spriteMode: 2\n  rect:\n    x: 0\n    y: 0\n    width: 160\n    height: 224\n'
-                    tp = make_thumbnail(abs_sp, fake_meta, '0', ck)
-                npcs.append({
-                    'go_name': go_n,
-                    'name': nm,
-                    'role': rl,
-                    'map_key': 'BikeShopInteriorRoot',
-                    'map': 'Tiệm sửa xe',
-                    'world': 'Thế giới thực',
-                    'unlock': 'Mở sẵn',
-                    'pos': f'Grid ({gx:.1f}, {gy:.1f})\nLocal ({lx:.2f}, {ly:.2f})',
-                    'note': nt,
-                    'sprite': rel_sp,
-                    'walk_sprite': rel_sp,
-                    'attack_sprite': '—',
-                    'thumb': tp,
-                })
-            pending_bikeshop_count = len(bs_defs)
-
+        # Hospital & BikeShop staff NPCs were removed completely per user request.
         # Pending Office Thảo NPC (skipped automatically once Unity saves OfficeThao_NPC into SampleScene.unity)
         pending_office_thao = 0
         if not any(r['map_key'] == 'CompanyOfficeRoot' and 'Thảo' in r['name'] for r in npcs):
@@ -1145,45 +1093,6 @@ def build_workbook():
                 'thumb': tp,
             })
             pending_office_thao = 1
-
-        # Pending Nightclub Bar NPCs (skipped automatically once Unity saves NightclubInteriorRoot into SampleScene.unity)
-        pending_club_count = 0
-        if not any(r['map_key'] == 'NightclubInteriorRoot' for r in npcs):
-            def nc_g2l(gx, gy):
-                cx, cy = gx - 22 * 0.5, gy - 14 * 0.5
-                return ((cx - cy) * (1.26 * 0.5), -(cx + cy) * (0.63 * 0.5))
-
-            nc_defs = [
-                ('NightclubBartender_NPC (chờ Unity lưu)', 'Bartender Luna', 'Thương nhân / Pha chế', 3.0, 3.8,
-                 'Bán Cocktail Neon (-60,000đ, +35 HP/+80 TL), Champagne VIP (-200,000đ, +70 HP/+100 TL/+20 Đói), nhận cà phê.',
-                 'Assets/Sprites/NightclubTiles/BartenderLuna_Sheet.png', 'pending_ClubLuna'),
-                ('NightclubDJ_NPC (chờ Unity lưu)', 'DJ Kai', 'Điều khiển đèn & Nhạc', 11.0, 2.3,
-                 'Đổi chế độ đèn sân khấu disco (Tím Neon / Cyan Disco / Cầu Vồng Party / Tắt đèn quét).',
-                 'Assets/Sprites/NightclubTiles/DJKai_Sheet.png', 'pending_ClubDJ'),
-            ]
-            for go_n, nm, rl, gx, gy, nt, rel_sp, ck in nc_defs:
-                abs_sp = os.path.join(PROJECT_ROOT, rel_sp.replace('/', os.sep))
-                lx, ly = nc_g2l(gx, gy)
-                tp = None
-                if os.path.exists(abs_sp):
-                    fake_meta = 'spriteMode: 2\n  rect:\n    x: 0\n    y: 0\n    width: 160\n    height: 224\n'
-                    tp = make_thumbnail(abs_sp, fake_meta, '0', ck)
-                npcs.append({
-                    'go_name': go_n,
-                    'name': nm,
-                    'role': rl,
-                    'map_key': 'NightclubInteriorRoot',
-                    'map': 'Quán Bar Vũ Trường',
-                    'world': 'Thế giới thực',
-                    'unlock': 'Mở sẵn',
-                    'pos': f'Grid ({gx:.1f}, {gy:.1f})\nLocal ({lx:.2f}, {ly:.2f})',
-                    'note': nt,
-                    'sprite': rel_sp,
-                    'walk_sprite': rel_sp,
-                    'attack_sprite': '—',
-                    'thumb': tp,
-                })
-            pending_club_count = len(nc_defs)
 
         # If SetupSkeletonRealm.cs has not been executed/saved into SampleScene.unity yet,
         # append the 21 pending Skeleton Realm enemies so the catalog stays up-to-date.
@@ -1291,6 +1200,36 @@ def build_workbook():
         npcs.sort(key=lambda r: (map_idx(r['map_key']), role_priority.get(r['role'], 5), r['name'].lower()))
         enemies.sort(key=lambda r: (map_idx(r['map_key']), 0 if r['type'] == 'Boss' else 1, r['name'].lower()))
 
+        # Preserve any user-entered map assignments ("Địa điểm muốn gán") from the previous workbook
+        # so re-running this script never wipes out the user's planning work.
+        saved_assignments = {}
+        UNASSIGNED_MAP_LABEL = 'Điện Lưu Trữ (Kho Nhân Vật)'
+        ASSIGNED_PLACEHOLDER = '— (đã phân)'
+        if os.path.exists(OUT_XLSX):
+            try:
+                prev_wb = openpyxl.load_workbook(OUT_XLSX, data_only=True)
+                if 'Danh Sách NPC' in prev_wb.sheetnames:
+                    prev_ws = prev_wb['Danh Sách NPC']
+                    assign_col = None
+                    go_col = None
+                    for ci in range(1, prev_ws.max_column + 1):
+                        hv = str(prev_ws.cell(4, ci).value or '').strip()
+                        if hv == 'Địa điểm muốn gán':
+                            assign_col = ci
+                        elif hv == 'Mã GameObject':
+                            go_col = ci
+                    if assign_col and go_col:
+                        for rr in range(5, prev_ws.max_row + 1):
+                            go_v = str(prev_ws.cell(rr, go_col).value or '').strip()
+                            val = prev_ws.cell(rr, assign_col).value
+                            if go_v and val is not None:
+                                s_val = str(val).strip()
+                                if s_val and s_val != ASSIGNED_PLACEHOLDER:
+                                    saved_assignments[go_v] = s_val
+                prev_wb.close()
+            except Exception as ex:
+                print(f'WARN: Could not read previous assignments from {OUT_XLSX}: {ex}')
+
         wb = openpyxl.Workbook()
         NAVY, SLATE_HDR, GOLD = '16213E', '223254', 'E2B857'
         ROW_ALT, BORDER_COL = 'F4F7FC', 'C9D3E6'
@@ -1332,14 +1271,8 @@ def build_workbook():
             pending_parts.append(f'{pending_forest_elf} NPC Làng rừng từ SetupForestElfArcher.cs')
         if pending_miko_count > 0:
             pending_parts.append(f'{pending_miko_count} NPC Đền Thờ Miko từ SetupMikoShrine.cs')
-        if pending_hospital_count > 0:
-            pending_parts.append(f'{pending_hospital_count} NPC Bệnh viện từ SetupHospital.cs')
-        if pending_bikeshop_count > 0:
-            pending_parts.append(f'{pending_bikeshop_count} NPC Tiệm sửa xe từ SetupBikeShop.cs')
         if pending_office_thao > 0:
             pending_parts.append(f'{pending_office_thao} NPC Công ty từ SetupOfficeThao.cs')
-        if pending_club_count > 0:
-            pending_parts.append(f'{pending_club_count} NPC Quán Bar Vũ Trường từ SetupNightclub.cs')
         if pending_skeleton_count > 0:
             pending_parts.append(f'{pending_skeleton_count} quái Lãnh địa Người Xương từ SetupSkeletonRealm.cs')
         if pending_desert_count > 0:
@@ -1443,19 +1376,20 @@ def build_workbook():
         for ci, w in enumerate([7, 32, 16, 20, 11, 13, 18, 11], 1):
             ws_sum.column_dimensions[get_column_letter(ci)].width = w
 
-        # New sheet: Danh Sách Map (all 33 maps with real isometric diorama preview thumbnails!)
+        # New sheet: Danh Sách Map (all maps with real isometric diorama preview thumbnails!)
         ws_map = wb.create_sheet('Danh Sách Map')
-        style_banner(ws_map, 11, f'DANH SÁCH TOÀN BỘ BẢN ĐỒ ({n_maps} KHU VỰC)',
+        style_banner(ws_map, 12, f'DANH SÁCH TOÀN BỘ BẢN ĐỒ ({n_maps} KHU VỰC)',
                      'Ảnh minh hoạ isometric ghép trực tiếp từ tile nền & kiến trúc thực tế của từng bản đồ trong Assets/Sprites/')
         map_headers = [
             'STT', 'Hình ảnh Map', 'Tên bản đồ', 'Thế giới', 'Mở khóa', 'Kích thước',
-            'Số NPC', 'Số Quái / Boss', 'Mã Root (GameObject)', 'Script Map', 'Thư mục Sprite'
+            'Số NPC', 'Số Quái / Boss', 'Mã Root (GameObject)', 'Script Map', 'Thư mục Sprite',
+            'NV muốn gán thêm'
         ]
         ws_map.row_dimensions[4].height = 30
         for ci, h in enumerate(map_headers, 1):
             c = ws_map.cell(4, ci, h)
             c.font = Font(name='Segoe UI', size=10, bold=True, color='FFFFFF')
-            c.fill = PatternFill('solid', fgColor='1F4E5F')
+            c.fill = PatternFill('solid', fgColor='1B5E3A' if ci == 12 else '1F4E5F')
             c.alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
             c.border = border_hdr
 
@@ -1474,16 +1408,18 @@ def build_workbook():
                 i, '', mlabel, wlabel, ulabel, size_lbl,
                 f"=COUNTIF('Danh Sách NPC'!E5:E{4+n_npc}, C{mr})",
                 f"=COUNTIF('Quái Vật'!E5:E{4+n_en}, C{mr})",
-                mk, script_lbl, sp_folder
+                mk, script_lbl, sp_folder,
+                f"=COUNTIF('Danh Sách NPC'!$L$5:$L${4+n_npc}, C{mr})"
             ]
             ws_map.row_dimensions[mr].height = 108
             for ci, v in enumerate(vals, 1):
                 c = ws_map.cell(mr, ci, v)
                 c.border = border_cell
-                c.fill = PatternFill('solid', fgColor=w_bg if ci in (3, 4, 5) else alt_bg)
-                c.font = Font(name='Segoe UI', size=10 if ci <= 8 else 9,
-                              bold=(ci in (1, 3, 7, 8)), color=TEXT_MUTED if ci >= 9 else TEXT_DARK)
-                c.alignment = Alignment(horizontal='center' if ci in (1, 2, 4, 5, 6, 7, 8) else 'left',
+                c.fill = PatternFill('solid', fgColor=w_bg if ci in (3, 4, 5) else ('FFFBEB' if ci == 12 else alt_bg))
+                c.font = Font(name='Segoe UI', size=10 if ci in (1, 2, 3, 4, 5, 6, 7, 8, 12) else 9,
+                              bold=(ci in (1, 3, 7, 8, 12)),
+                              color='196F3D' if ci == 12 else (TEXT_MUTED if ci in (9, 10, 11) else TEXT_DARK))
+                c.alignment = Alignment(horizontal='center' if ci in (1, 2, 4, 5, 6, 7, 8, 12) else 'left',
                                         vertical='center', wrap_text=True)
 
             out_map_png = os.path.join(thumb_dir, f'map_{mk}.png')
@@ -1494,25 +1430,52 @@ def build_workbook():
                 ws_map.add_image(mimg, f'B{mr}')
                 map_thumb_count += 1
 
-        for ci, w in enumerate([6, 35, 29, 15, 20, 12, 10, 14, 28, 30, 36], 1):
+        ws_map.conditional_formatting.add(
+            f'L5:L{4+n_maps}',
+            FormulaRule(
+                formula=['L5>0'],
+                fill=PatternFill('solid', fgColor='D4F5E2'),
+                font=Font(name='Segoe UI', size=10, bold=True, color='145A32'),
+            )
+        )
+        for ci, w in enumerate([6, 35, 29, 15, 20, 12, 10, 14, 28, 30, 36, 18], 1):
             ws_map.column_dimensions[get_column_letter(ci)].width = w
         ws_map.freeze_panes = 'A5'
-        ws_map.auto_filter.ref = f'A4:K{4+n_maps}'
+        ws_map.auto_filter.ref = f'A4:L{4+n_maps}'
 
+        unassigned_count = sum(1 for r in npcs if r['map'] == UNASSIGNED_MAP_LABEL)
         ws_npc = wb.create_sheet('Danh Sách NPC')
-        style_banner(ws_npc, 11, f'DANH SÁCH TOÀN BỘ NPC TRONG GAME ({n_npc} NHÂN VẬT)',
-                     'Bao gồm ảnh trích xuất thực tế, tên, vai trò, bản đồ, tọa độ (Grid/Local), Sprite Di Chuyển và Sprite Chiến Đấu')
+        style_banner(
+            ws_npc, 12,
+            f'DANH SÁCH TOÀN BỘ NPC TRONG GAME ({n_npc} NHÂN VẬT)',
+            f'Bao gồm ảnh trích xuất thực tế, tọa độ, Sprite Di Chuyển/Chiến Đấu — {unassigned_count} nhân vật chưa phân trong Điện Lưu Trữ có dropdown chọn ở cột L ("Địa điểm muốn gán")'
+        )
         npc_headers = ['STT', 'Hình ảnh', 'Tên NPC', 'Vai trò / Phân loại', 'Bản đồ (Map)',
                        'Thế giới', 'Vị trí (Grid / Local)', 'Tương tác / Thoại mẫu', 'Mã GameObject',
-                       'Sprite Di Chuyển', 'Sprite Chiến Đấu']
+                       'Sprite Di Chuyển', 'Sprite Chiến Đấu', 'Địa điểm muốn gán']
         ws_npc.row_dimensions[4].height = 30
         for ci, h in enumerate(npc_headers, 1):
             c = ws_npc.cell(4, ci, h)
-            c.font = Font(name='Segoe UI', size=10, bold=True, color='FFFFFF')
-            c.fill = PatternFill('solid', fgColor=SLATE_HDR)
+            c.font = Font(name='Segoe UI', size=10, bold=True, color=GOLD if ci == 12 else 'FFFFFF')
+            c.fill = PatternFill('solid', fgColor='1B5E3A' if ci == 12 else SLATE_HDR)
             c.alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
             c.border = border_hdr
 
+        dv_assign = DataValidation(
+            type='list',
+            formula1=f"'Danh Sách Map'!$C$5:$C${4+n_maps}",
+            allow_blank=True,
+            showDropDown=False,
+        )
+        dv_assign.errorStyle = 'information'
+        dv_assign.errorTitle = 'Tên địa điểm tự nhập'
+        dv_assign.error = 'Bạn có thể chọn từ danh sách 48 bản đồ có sẵn hoặc giữ ghi chú tự nhập.'
+        dv_assign.promptTitle = 'Địa điểm muốn gán'
+        dv_assign.prompt = 'Chọn bản đồ đích từ danh sách thả xuống (hoặc nhập tên map mới).'
+        ws_npc.add_data_validation(dv_assign)
+
+        unassigned_rows = []
+        preserved_count = 0
         for i, r in enumerate(npcs, 1):
             er = 4 + i
             ws_npc.row_dimensions[er].height = 78
@@ -1523,27 +1486,71 @@ def build_workbook():
                     'E8DAEF' if r['role'] == 'Thương nhân / Dịch vụ' else alt_bg
                 )
             )
-            vals = [i, '', r['name'], r['role'], r['map'], r['world'], r['pos'], r['note'], r['go_name'], r['walk_sprite'], r['attack_sprite']]
+            is_unassigned = (r['map'] == UNASSIGNED_MAP_LABEL)
+            if is_unassigned:
+                assign_val = saved_assignments.get(r['go_name'], '')
+                if assign_val:
+                    preserved_count += 1
+                unassigned_rows.append(er)
+            else:
+                assign_val = saved_assignments.get(r['go_name'], ASSIGNED_PLACEHOLDER)
+
+            vals = [i, '', r['name'], r['role'], r['map'], r['world'], r['pos'], r['note'], r['go_name'], r['walk_sprite'], r['attack_sprite'], assign_val]
             for ci, v in enumerate(vals, 1):
                 c = ws_npc.cell(er, ci, v)
                 c.border = border_cell
-                c.fill = PatternFill('solid', fgColor=map_bg if ci == 5 else (role_bg if ci == 4 else alt_bg))
-                c.font = Font(name='Segoe UI', size=10 if ci in (1, 3, 4, 5, 6) else 9,
-                              bold=(ci in (1, 3)), color=TEXT_MUTED if ci in (9, 10, 11) else TEXT_DARK)
-                c.alignment = Alignment(horizontal='center' if (ci in (1, 2, 4, 6, 7) or (ci == 11 and v == '—')) else 'left',
-                                        vertical='center', wrap_text=True)
+                if ci == 12:
+                    if is_unassigned:
+                        c.fill = PatternFill('solid', fgColor='D4F5E2' if v else 'FFF8DC')
+                        c.font = Font(name='Segoe UI', size=10, bold=bool(v), color='145A32' if v else TEXT_DARK)
+                        c.alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
+                    else:
+                        has_custom = (v and v != ASSIGNED_PLACEHOLDER)
+                        c.fill = PatternFill('solid', fgColor='D4F5E2' if has_custom else 'F2F4F8')
+                        c.font = Font(name='Segoe UI', size=9, bold=bool(has_custom), italic=not has_custom,
+                                      color='145A32' if has_custom else '8A94A6')
+                        c.alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
+                else:
+                    c.fill = PatternFill('solid', fgColor=map_bg if ci == 5 else (role_bg if ci == 4 else alt_bg))
+                    c.font = Font(name='Segoe UI', size=10 if ci in (1, 3, 4, 5, 6) else 9,
+                                  bold=(ci in (1, 3)), color=TEXT_MUTED if ci in (9, 10, 11) else TEXT_DARK)
+                    c.alignment = Alignment(horizontal='center' if (ci in (1, 2, 4, 6, 7) or (ci == 11 and v == '—')) else 'left',
+                                            vertical='center', wrap_text=True)
             if r['thumb'] and os.path.exists(r['thumb']):
                 img = XLImage(r['thumb'])
                 img.width, img.height = 86, 90
                 ws_npc.add_image(img, f'B{er}')
 
-        for ci, w in enumerate([6, 14, 24, 22, 26, 15, 22, 36, 28, 42, 42], 1):
+        # Attach dropdown validation to all unassigned NPC rows (grouped into contiguous ranges)
+        if unassigned_rows:
+            s_r = prev_r = unassigned_rows[0]
+            for rr in unassigned_rows[1:] + [None]:
+                if rr is not None and rr == prev_r + 1:
+                    prev_r = rr
+                    continue
+                dv_assign.add(f'L{s_r}:L{prev_r}')
+                if rr is not None:
+                    s_r = prev_r = rr
+
+            # Highlight newly filled cells green automatically in Excel/Calc
+            ws_npc.conditional_formatting.add(
+                f'L{min(unassigned_rows)}:L{max(unassigned_rows)}',
+                FormulaRule(
+                    formula=[f'AND(LEN(TRIM(L{min(unassigned_rows)}))>0, L{min(unassigned_rows)}<>"{ASSIGNED_PLACEHOLDER}")'],
+                    fill=PatternFill('solid', fgColor='D4F5E2'),
+                    font=Font(name='Segoe UI', size=10, bold=True, color='145A32'),
+                )
+            )
+
+        for ci, w in enumerate([6, 14, 24, 22, 26, 15, 22, 36, 28, 40, 40, 32], 1):
             ws_npc.column_dimensions[get_column_letter(ci)].width = w
-        ws_npc.freeze_panes = 'A5'
-        ws_npc.auto_filter.ref = f'A4:K{4+n_npc}'
+        ws_npc.freeze_panes = 'D5'
+        ws_npc.auto_filter.ref = f'A4:L{4+n_npc}'
+        if preserved_count > 0:
+            print(f'Preserved {preserved_count} existing assignment(s) in column L ("Địa điểm muốn gán").')
 
         ws_en = wb.create_sheet('Quái Vật')
-        en_sub = 'Các thực thể WolfEnemy25D có thể chiến đấu trong game'
+        en_sub = 'HP hiển thị theo chế độ Dễ (HP×2, ATK×1) | Vừa: HP×3, ATK×1.5 | Khó: HP×4.5, ATK×2 | Cực Khó: HP×7, ATK×3'
         pending_notes = []
         if pending_skeleton_count > 0:
             pending_notes.append(f'{pending_skeleton_count} quái Lãnh địa Người Xương từ SetupSkeletonRealm.cs')
@@ -1565,7 +1572,17 @@ def build_workbook():
             er = 4 + i
             ws_en.row_dimensions[er].height = 78
             alt_bg = 'FFFFFF' if i % 2 == 1 else 'FDF2F2'
-            vals = [i, '', e['name'], e['type'], e['map'], e['world'], e['pos'], e['hp'], f"ATK {e['atk']}  |  XP {e['xp']}", e['go_name'], e['walk_sprite'], e['attack_sprite']]
+            base_hp = int(round(float(e['hp']))) if str(e['hp']).strip() != '' else 0
+            base_atk = int(round(float(e['atk']))) if str(e['atk']).strip() != '' else 0
+            hp_easy = base_hp * 2 if base_hp > 0 else e['hp']
+            atk_easy = base_atk if base_atk > 0 else e['atk']
+            hp_med = int(round(base_hp * 3.0)) if base_hp > 0 else ''
+            hp_hard = int(round(base_hp * 4.5)) if base_hp > 0 else ''
+            hp_ext = int(round(base_hp * 7.0)) if base_hp > 0 else ''
+            atk_note = f"ATK {atk_easy}  |  XP {e['xp']}"
+            if base_hp > 0:
+                atk_note += f"\n(Vừa: {hp_med}/{int(round(base_atk*1.5))} • Khó: {hp_hard}/{int(round(base_atk*2.0))} • Cực Khó: {hp_ext}/{int(round(base_atk*3.0))})"
+            vals = [i, '', e['name'], e['type'], e['map'], e['world'], e['pos'], hp_easy, atk_note, e['go_name'], e['walk_sprite'], e['attack_sprite']]
             for ci, v in enumerate(vals, 1):
                 c = ws_en.cell(er, ci, v)
                 c.border = border_cell
@@ -1578,7 +1595,7 @@ def build_workbook():
                 img.width, img.height = 86, 90
                 ws_en.add_image(img, f'B{er}')
 
-        for ci, w in enumerate([6, 14, 24, 15, 26, 14, 22, 10, 18, 22, 42, 42], 1):
+        for ci, w in enumerate([6, 14, 24, 15, 26, 14, 22, 10, 32, 22, 42, 42], 1):
             ws_en.column_dimensions[get_column_letter(ci)].width = w
         ws_en.freeze_panes = 'A5'
         ws_en.auto_filter.ref = f'A4:L{4+n_en}'

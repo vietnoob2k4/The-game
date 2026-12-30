@@ -411,8 +411,16 @@ public class PlayerInventoryStatus25D : MonoBehaviour
                 description = "Chìa khoá mở cửa chính căn hộ ra hành lang chung cư.",
                 category = ItemCategory.KeyItem,
                 quantity = 1,
-                icon = null
+                icon = ResolveItemIconFallback("room_key")
             });
+        }
+        else
+        {
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (items[i] != null && items[i].icon == null)
+                    items[i].icon = ResolveItemIconFallback(items[i].id);
+            }
         }
     }
 
@@ -1083,6 +1091,8 @@ public class PlayerInventoryStatus25D : MonoBehaviour
 
     public static Texture2D ResolveItemIconFallback(string itemId)
     {
+        if (itemId == "room_key")
+            return Resources.Load<Texture2D>("Items/RoomKey_Icon");
         return EquipmentCatalog25D.LoadIcon(itemId);
     }
 
@@ -1153,7 +1163,7 @@ public class PlayerInventoryStatus25D : MonoBehaviour
             description = "Chìa khoá mở cửa chính căn hộ ra hành lang chung cư.",
             category = ItemCategory.KeyItem,
             quantity = 1,
-            icon = null
+            icon = ResolveItemIconFallback("room_key")
         });
     }
 }

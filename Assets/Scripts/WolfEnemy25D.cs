@@ -60,6 +60,8 @@ public class WolfEnemy25D : MonoBehaviour
     private float _playerAttackCooldown;
     private float _respawnTimer;
     private int _hp;
+    private int _effectiveMaxHp;
+    private int _effectiveAttackDamage;
     private bool _dead;
     private int _facing; // 0=SE, 1=SW, 2=NE, 3=NW
     private Color _baseColor = Color.white;
@@ -69,7 +71,10 @@ public class WolfEnemy25D : MonoBehaviour
     public bool IsAlive => !_dead && gameObject.activeInHierarchy;
     public string EnemyName => enemyName;
     public int CurrentHp => _hp;
-    public int MaxHp => maxHp;
+    public int MaxHp => _effectiveMaxHp > 0 ? _effectiveMaxHp : GameSaveSystem25D.ScaleEnemyHp(maxHp);
+    public int EffectiveAttackDamage => _effectiveAttackDamage > 0 ? _effectiveAttackDamage : GameSaveSystem25D.ScaleEnemyAtk(attackDamage);
+    public int BaseMaxHp => maxHp;
+    public int BaseAttackDamage => attackDamage;
     public bool IsBoss => isBoss;
     public SpriteRenderer SpriteRenderer => spriteRenderer;
     public static event System.Action<string, string, bool> OnAnyEnemyDefeated;
@@ -107,8 +112,10 @@ public class WolfEnemy25D : MonoBehaviour
         attackVerb = verb;
         isBoss = boss;
         maxHp = Mathf.Max(1, hp);
-        _hp = maxHp;
         attackDamage = Mathf.Max(1, damage);
+        _effectiveMaxHp = GameSaveSystem25D.ScaleEnemyHp(maxHp);
+        _effectiveAttackDamage = GameSaveSystem25D.ScaleEnemyAtk(attackDamage);
+        _hp = _effectiveMaxHp;
         expReward = Mathf.Max(0, exp);
         goldReward = Mathf.Max(0, gold);
         moveSpeed = speed;
@@ -185,11 +192,51 @@ public class WolfEnemy25D : MonoBehaviour
 
         _homePos = new Vector2(transform.localPosition.x, transform.localPosition.y);
         _patrolTarget = _homePos;
-        _hp = maxHp;
+        _effectiveMaxHp = GameSaveSystem25D.ScaleEnemyHp(maxHp);
+        _effectiveAttackDamage = GameSaveSystem25D.ScaleEnemyAtk(attackDamage);
+        _hp = _effectiveMaxHp;
 
         _barBgTex = MakeTex(new Color(0.08f, 0.08f, 0.10f, 0.85f));
         _barFillTex = MakeTex(new Color(0.86f, 0.24f, 0.22f, 0.95f));
         UpdateDepthSort();
+    }
+
+    private void OnEnable()
+    {
+        GameSaveSystem25D.OnDifficultyChanged += HandleDifficultyChanged;
+        ApplyDifficultyScaling(preserveRatio: true);
+    }
+
+    private void OnDisable()
+    {
+        GameSaveSystem25D.OnDifficultyChanged -= HandleDifficultyChanged;
+    }
+
+    private void HandleDifficultyChanged(GameSaveSystem25D.GameDifficulty _)
+    {
+        ApplyDifficultyScaling(preserveRatio: true);
+    }
+
+    public void ApplyDifficultyScaling(bool preserveRatio)
+    {
+        int oldMax = _effectiveMaxHp > 0 ? _effectiveMaxHp : GameSaveSystem25D.ScaleEnemyHp(maxHp);
+        int newMax = GameSaveSystem25D.ScaleEnemyHp(maxHp);
+        int newAtk = GameSaveSystem25D.ScaleEnemyAtk(attackDamage);
+        if (_effectiveMaxHp == newMax && _effectiveAttackDamage == newAtk) return;
+
+        _effectiveMaxHp = newMax;
+        _effectiveAttackDamage = newAtk;
+
+        if (_dead) return;
+        if (!preserveRatio || oldMax <= 0 || _hp >= oldMax)
+        {
+            _hp = newMax;
+        }
+        else
+        {
+            float ratio = Mathf.Clamp01(_hp / (float)oldMax);
+            _hp = Mathf.Clamp(Mathf.RoundToInt(newMax * ratio), 1, newMax);
+        }
     }
 
     private void OnDestroy()
@@ -265,7 +312,7 @@ public class WolfEnemy25D : MonoBehaviour
                         if (inventory != null)
                         {
                             GameAudioManager25D.PlayEnemyAttack();
-                            int dmg = inventory.TakeDamage(attackDamage);
+                            int dmg = inventory.TakeDamage(EffectiveAttackDamage);
                             string tag = inventory.FormatIncomingHitTag();
                             if (hud != null) hud.ShowToast($"{enemyName} {attackVerb} bạn (-{dmg} HP){tag}!");
                         }
@@ -310,9 +357,17 @@ public class WolfEnemy25D : MonoBehaviour
         return dir;
     }
 
+    private PlayerSpriteAnimator25D _cachedPlayerAnimator;
+
     private void CheckPlayerHit(Vector2 toPlayer, float dist)
     {
-        if (_playerAttackCooldown > 0f || dist > 1.32f) return;
+        if (_playerAttackCooldown > 0f) return;
+        if (_cachedPlayerAnimator == null && playerTransform != null)
+            _cachedPlayerAnimator = playerTransform.GetComponent<PlayerSpriteAnimator25D>();
+        float maxReach = _cachedPlayerAnimator != null
+            ? _cachedPlayerAnimator.GetEffectiveMeleeReach(isBoss)
+            : (isBoss ? 0.97f : 0.72f);
+        if (dist > maxReach) return;
         if (hud != null && hud.IsAnyPanelOpen) return;
         if (TargetLockSystem25D.ConsumedWorldClickThisFrame || TargetLockSystem25D.ShouldIgnoreManualHitFor(this)) return;
 
@@ -377,7 +432,9 @@ public class WolfEnemy25D : MonoBehaviour
     private void Respawn()
     {
         _dead = false;
-        _hp = maxHp;
+        _effectiveMaxHp = GameSaveSystem25D.ScaleEnemyHp(maxHp);
+        _effectiveAttackDamage = GameSaveSystem25D.ScaleEnemyAtk(attackDamage);
+        _hp = _effectiveMaxHp;
         float jitter = isBoss ? 0.15f : 0.45f;
         Vector2 spawnPos = _homePos + new Vector2(Random.Range(-jitter, jitter), Random.Range(-jitter * 0.5f, jitter * 0.5f));
         transform.localPosition = new Vector3(spawnPos.x, spawnPos.y, 0f);
@@ -472,7 +529,8 @@ public class WolfEnemy25D : MonoBehaviour
     private void OnGUI()
     {
         if (_dead || !gameObject.activeInHierarchy) return;
-        if (!isBoss && _hp >= maxHp) return;
+        int curMaxHp = MaxHp;
+        if (!isBoss && _hp >= curMaxHp) return;
         Camera cam = Camera.main;
         if (cam == null) return;
 
@@ -488,7 +546,7 @@ public class WolfEnemy25D : MonoBehaviour
             }
             Vector2 pPos = GetPlayerPosInEnemyParentSpace();
             float dist = Vector2.Distance(pPos, new Vector2(transform.localPosition.x, transform.localPosition.y));
-            if (dist > aggroRadius * 2.2f && _hp >= maxHp)
+            if (dist > aggroRadius * 2.2f && _hp >= curMaxHp)
             {
                 ResponsiveGUI25D.End(prevMatrix);
                 return;
@@ -498,7 +556,7 @@ public class WolfEnemy25D : MonoBehaviour
             float bhBoss = 18f;
             float sxBoss = safe.x + (safe.width - bwBoss) * 0.5f;
             float syBoss = safe.y + 24f;
-            float ratioBoss = Mathf.Clamp01(_hp / (float)maxHp);
+            float ratioBoss = Mathf.Clamp01(_hp / (float)curMaxHp);
 
             GUI.DrawTexture(new Rect(sxBoss - 2f, syBoss - 2f, bwBoss + 4f, bhBoss + 4f), _barBgTex);
             GUI.DrawTexture(new Rect(sxBoss, syBoss, bwBoss * ratioBoss, bhBoss), _barFillTex);
@@ -509,7 +567,8 @@ public class WolfEnemy25D : MonoBehaviour
                 fontStyle = FontStyle.Bold,
                 normal = { textColor = new Color(1f, 0.92f, 0.65f) }
             };
-            GUI.Label(new Rect(sxBoss, syBoss - 18f, bwBoss, 18f), $"BOSS: {enemyName}  ({_hp}/{maxHp})", bossLabel);
+            string diffTag = GameSaveSystem25D.GetDifficultyLabel(GameSaveSystem25D.CurrentDifficulty);
+            GUI.Label(new Rect(sxBoss, syBoss - 18f, bwBoss, 18f), $"BOSS: {enemyName} [{diffTag}]  ({_hp}/{curMaxHp})", bossLabel);
             ResponsiveGUI25D.End(prevMatrix);
             return;
         }
@@ -525,7 +584,7 @@ public class WolfEnemy25D : MonoBehaviour
         float bh = 6f;
         float sx = vPos.x - bw * 0.5f;
         float sy = vPos.y - 10f;
-        float ratio = Mathf.Clamp01(_hp / (float)maxHp);
+        float ratio = Mathf.Clamp01(_hp / (float)curMaxHp);
 
         GUI.DrawTexture(new Rect(sx - 1f, sy - 1f, bw + 2f, bh + 2f), _barBgTex);
         GUI.DrawTexture(new Rect(sx, sy, bw * ratio, bh), _barFillTex);

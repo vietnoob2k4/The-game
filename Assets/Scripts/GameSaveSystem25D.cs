@@ -14,6 +14,14 @@ public class GameSaveSystem25D : MonoBehaviour
     public const int TotalSlots = 6; // 0 = AUTO, 1..5 = Manual
     public const int AutoSaveSlotIndex = 0;
 
+    public enum GameDifficulty
+    {
+        Easy = 0,    // Dễ: HP x2.0, ATK x1.0
+        Medium = 1,  // Vừa: HP x3.0, ATK x1.5
+        Hard = 2,    // Khó: HP x4.5, ATK x2.0
+        Extreme = 3  // Cực Khó: HP x7.0, ATK x3.0
+    }
+
     [Serializable]
     public class CompanionSaveRecord
     {
@@ -71,6 +79,7 @@ public class GameSaveSystem25D : MonoBehaviour
         public int touchControlMode = 0; // 0=Auto, 1=AlwaysOn, 2=Off
         public bool allowContents = false;
         public bool autoSelectTarget = false;
+        public int difficulty = (int)GameDifficulty.Easy;
     }
 
     private struct CompanionInitialState
@@ -100,11 +109,89 @@ public class GameSaveSystem25D : MonoBehaviour
     private const string PrefTouchMode = "Fantasia_TouchMode";
     private const string PrefAllowContents = "Fantasia_AllowContents";
     private const string PrefAutoSelectTarget = "Fantasia_AutoSelectTarget";
+    private const string PrefDifficulty = "Fantasia_Difficulty";
 
     private static bool _allowContentsLoaded;
     private static bool _allowContentsCached;
     private static bool _autoSelectTargetLoaded;
     private static bool _autoSelectTargetCached;
+    private static bool _difficultyLoaded;
+    private static GameDifficulty _difficultyCached = GameDifficulty.Easy;
+
+    public static event Action<GameDifficulty> OnDifficultyChanged;
+
+    public static GameDifficulty CurrentDifficulty
+    {
+        get
+        {
+            if (!_difficultyLoaded)
+            {
+                _difficultyCached = (GameDifficulty)Mathf.Clamp(PlayerPrefs.GetInt(PrefDifficulty, (int)GameDifficulty.Easy), 0, 3);
+                _difficultyLoaded = true;
+            }
+            return _difficultyCached;
+        }
+        private set
+        {
+            bool changed = !_difficultyLoaded || _difficultyCached != value;
+            _difficultyCached = value;
+            _difficultyLoaded = true;
+            if (changed) OnDifficultyChanged?.Invoke(_difficultyCached);
+        }
+    }
+
+    public static float EnemyHpMultiplier => GetEnemyHpMultiplier(CurrentDifficulty);
+    public static float EnemyAtkMultiplier => GetEnemyAtkMultiplier(CurrentDifficulty);
+
+    public static float GetEnemyHpMultiplier(GameDifficulty d)
+    {
+        switch (d)
+        {
+            case GameDifficulty.Medium: return 3.0f;
+            case GameDifficulty.Hard: return 4.5f;
+            case GameDifficulty.Extreme: return 7.0f;
+            default: return 2.0f; // Easy = doubled original HP
+        }
+    }
+
+    public static float GetEnemyAtkMultiplier(GameDifficulty d)
+    {
+        switch (d)
+        {
+            case GameDifficulty.Medium: return 1.5f;
+            case GameDifficulty.Hard: return 2.0f;
+            case GameDifficulty.Extreme: return 3.0f;
+            default: return 1.0f;
+        }
+    }
+
+    public static int ScaleEnemyHp(int baseHp)
+    {
+        return Mathf.Max(1, Mathf.RoundToInt(Mathf.Max(1, baseHp) * EnemyHpMultiplier));
+    }
+
+    public static int ScaleEnemyAtk(int baseAtk)
+    {
+        return Mathf.Max(1, Mathf.RoundToInt(Mathf.Max(1, baseAtk) * EnemyAtkMultiplier));
+    }
+
+    public static string GetDifficultyLabel(GameDifficulty d)
+    {
+        switch (d)
+        {
+            case GameDifficulty.Medium: return "Vừa";
+            case GameDifficulty.Hard: return "Khó";
+            case GameDifficulty.Extreme: return "Cực Khó";
+            default: return "Dễ";
+        }
+    }
+
+    public static string GetDifficultySummary(GameDifficulty d)
+    {
+        float hp = GetEnemyHpMultiplier(d);
+        float atk = GetEnemyAtkMultiplier(d);
+        return $"HP ×{hp:0.0}  •  ATK ×{atk:0.0}";
+    }
 
     public static bool IsAllowContentsEnabled
     {
@@ -618,10 +705,12 @@ public class GameSaveSystem25D : MonoBehaviour
             showHotkeys = PlayerPrefs.GetInt(PrefShowHotkeys, 1) == 1,
             touchControlMode = Mathf.Clamp(PlayerPrefs.GetInt(PrefTouchMode, 0), 0, 2),
             allowContents = PlayerPrefs.GetInt(PrefAllowContents, 0) == 1,
-            autoSelectTarget = PlayerPrefs.GetInt(PrefAutoSelectTarget, 0) == 1
+            autoSelectTarget = PlayerPrefs.GetInt(PrefAutoSelectTarget, 0) == 1,
+            difficulty = Mathf.Clamp(PlayerPrefs.GetInt(PrefDifficulty, (int)GameDifficulty.Easy), 0, 3)
         };
         IsAllowContentsEnabled = Settings.allowContents;
         IsAutoSelectTargetEnabled = Settings.autoSelectTarget;
+        CurrentDifficulty = (GameDifficulty)Settings.difficulty;
     }
 
     public void SaveSettings()
@@ -638,6 +727,7 @@ public class GameSaveSystem25D : MonoBehaviour
         PlayerPrefs.SetInt(PrefTouchMode, Mathf.Clamp(Settings.touchControlMode, 0, 2));
         PlayerPrefs.SetInt(PrefAllowContents, Settings.allowContents ? 1 : 0);
         PlayerPrefs.SetInt(PrefAutoSelectTarget, Settings.autoSelectTarget ? 1 : 0);
+        PlayerPrefs.SetInt(PrefDifficulty, Mathf.Clamp(Settings.difficulty, 0, 3));
         PlayerPrefs.Save();
         ApplySettings();
     }
@@ -652,6 +742,7 @@ public class GameSaveSystem25D : MonoBehaviour
     {
         IsAllowContentsEnabled = Settings.allowContents;
         IsAutoSelectTargetEnabled = Settings.autoSelectTarget;
+        CurrentDifficulty = (GameDifficulty)Mathf.Clamp(Settings.difficulty, 0, 3);
         AudioListener.volume = Mathf.Clamp01(Settings.masterVolume);
         GameAudioManager25D.SetBusVolumes(Settings.masterVolume, Settings.musicVolume, Settings.sfxVolume, Settings.ambientVolume);
         ResponsiveGUI25D.UserScaleMultiplier = Mathf.Clamp(Settings.uiScale, 0.85f, 1.20f);

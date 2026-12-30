@@ -7,7 +7,6 @@ using UnityEngine.SceneManagement;
 /// <summary>
 /// Non-destructively adds the Motorbike Repair Shop facade on Đường phố (StreetRoot) at gx=12.5,
 /// creates the 20x13 BikeShopInteriorRoot (Fantasia-style modular 2:1 isometric garage),
-/// places Thợ máy Hùng and Vy phụ tùng (engine speed upgrades, service, heavy wrench),
 /// and wires ZoneTransitionManager25D.
 /// </summary>
 // [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
@@ -83,10 +82,6 @@ public static class SetupBikeShop
         Sprite propCompressor = ConfigureTile($"{BikeTiles}/bikeshop_compressor.png", new Vector2(0.5f, 0.14f));
         Sprite propWorkbench = ConfigureTile($"{BikeTiles}/bikeshop_workbench.png", new Vector2(0.5f, 0.14f));
         Sprite propSignWrench = ConfigureTile($"{BikeTiles}/bikeshop_sign_wrench.png", new Vector2(0.5f, 0.50f));
-
-        // 3. Configure 4-direction character sheets (SE, SW, NE, NW)
-        Sprite[] hungFrames = ConfigureCharSheet($"{BikeTiles}/MechanicHung_Sheet.png", "MechanicHung");
-        Sprite[] vyFrames = ConfigureCharSheet($"{BikeTiles}/PartsClerkVy_Sheet.png", "PartsClerkVy");
 
         // Shared walls & utility props
         Sprite wallPlainSE = AssetDatabase.LoadAssetAtPath<Sprite>($"{MainTiles}/wall_plain_se.png");
@@ -173,7 +168,7 @@ public static class SetupBikeShop
         bSo.ApplyModifiedPropertiesWithoutUndo();
         shopMap.BuildBikeShop();
 
-        // NPCs removed per user request (Thợ máy Hùng & Vy phụ tùng no longer spawned here).
+        // NPCs removed completely per user request.
         shopRoot.SetActive(false);
 
         // 7. Wire ZoneTransitionManager25D
@@ -191,60 +186,7 @@ public static class SetupBikeShop
         Directory.CreateDirectory(Path.GetDirectoryName(MarkerPath));
         File.WriteAllText(MarkerPath, "ok");
 
-        Debug.Log("[SetupBikeShop] Added Motorbike Repair Shop on Đường phố and built 20x13 BikeShopInteriorRoot with Thợ máy Hùng & Vy phụ tùng.");
-    }
-
-    private static void PlaceStaffNpc(
-        Transform parent,
-        string objName,
-        Vector2 localPos,
-        float scale,
-        Material mat,
-        Sprite[] frames,
-        BikeMechanicNPC25D.StaffRole role,
-        BikeMechanicNPC25D.DefaultFacing facing,
-        string promptLabel,
-        string[] lines,
-        Transform playerTf,
-        PlayerInventoryStatus25D inv,
-        MotorcycleRide25D moto,
-        GameHUD25D hud)
-    {
-        Transform old = parent.Find(objName);
-        if (old != null) Object.DestroyImmediate(old.gameObject);
-
-        GameObject go = new GameObject(objName);
-        go.transform.SetParent(parent, false);
-        go.transform.localPosition = new Vector3(localPos.x, localPos.y, 0f);
-        go.transform.localScale = Vector3.one * scale;
-
-        SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
-        if (mat != null) sr.sharedMaterial = mat;
-        if (frames != null && frames.Length > 0 && frames[0] != null) sr.sprite = frames[0];
-
-        BikeMechanicNPC25D npc = go.AddComponent<BikeMechanicNPC25D>();
-        SerializedObject so = new SerializedObject(npc);
-        so.FindProperty("spriteRenderer").objectReferenceValue = sr;
-        so.FindProperty("playerTransform").objectReferenceValue = playerTf;
-        so.FindProperty("inventory").objectReferenceValue = inv;
-        so.FindProperty("motorcycle").objectReferenceValue = moto;
-        so.FindProperty("hud").objectReferenceValue = hud;
-        so.FindProperty("staffRole").enumValueIndex = (int)role;
-        so.FindProperty("defaultFacing").enumValueIndex = (int)facing;
-        so.FindProperty("promptLabel").stringValue = promptLabel;
-        if (frames != null && frames.Length >= 4)
-        {
-            so.FindProperty("idleSE").objectReferenceValue = frames[0];
-            so.FindProperty("idleSW").objectReferenceValue = frames[1];
-            so.FindProperty("idleNE").objectReferenceValue = frames[2];
-            so.FindProperty("idleNW").objectReferenceValue = frames[3];
-        }
-        SerializedProperty arr = so.FindProperty("dialogueLines");
-        arr.arraySize = lines.Length;
-        for (int i = 0; i < lines.Length; i++)
-            arr.GetArrayElementAtIndex(i).stringValue = lines[i];
-        so.ApplyModifiedPropertiesWithoutUndo();
-        npc.UpdateDepthSort();
+        Debug.Log("[SetupBikeShop] Added Motorbike Repair Shop on Đường phố and built 20x13 BikeShopInteriorRoot.");
     }
 
     private static Sprite ConfigureTile(string assetPath, Vector2 pivot)

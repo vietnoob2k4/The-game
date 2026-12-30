@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// Dynamic pulsing nightclub spotlight beams & ambient disco glow overlay.
-/// Controlled directly by DJ Kai (Neon Purple / Cyan Disco / Rainbow Party / Off).
+/// Supports Neon Purple / Cyan Disco / Rainbow Party / Off modes.
 /// </summary>
 [DisallowMultipleComponent]
 public class NightclubLights25D : MonoBehaviour

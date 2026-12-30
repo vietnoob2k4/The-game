@@ -39,7 +39,7 @@ public static class SetupPriestessCompanion
 
         GameObject go = new GameObject("PriestessLyra_NPC");
         go.transform.SetParent(forestMap.transform, false);
-        Vector2 lp = forestMap.GridToLocal(47.8f, 37.2f);
+        Vector2 lp = forestMap.GridToLocal(48.8f, 44.2f);
         go.transform.localPosition = new Vector3(lp.x, lp.y, 0f);
         go.transform.localScale = Vector3.one * 0.44f;
 
@@ -63,7 +63,7 @@ public static class SetupPriestessCompanion
         EditorUtility.SetDirty(go);
         EditorSceneManager.MarkSceneDirty(forestMap.gameObject.scene);
         Selection.activeGameObject = go;
-        EditorUtility.DisplayDialog("Setup Priestess", "Đã thêm Nữ Tu Sĩ Lyra vào Làng Khởi Đầu (Grid 47.8, 37.2). Nhớ nhấn Ctrl+S để lưu scene!", "OK");
+        EditorUtility.DisplayDialog("Setup Priestess", "Đã thêm Nữ Tu Sĩ Lyra vào Làng Khởi Đầu (Grid 48.8, 44.2 — trước cây đa đầu làng). Nhớ nhấn Ctrl+S để lưu scene!", "OK");
     }
 
     private static void ConfigureSheet(string assetPath)

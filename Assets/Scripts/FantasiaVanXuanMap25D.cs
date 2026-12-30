@@ -59,6 +59,7 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
     [SerializeField] private Vector2 palaceGrid = new Vector2(15.5f, 54f);
 
     private const string GeneratedContainerName = "GeneratedVanXuan";
+    private const string LayoutVersionMarker = "__CityWalls_v2";
     private Transform _cachedExitGate;
     private readonly List<Rect> _blockedRects = new List<Rect>();
     private bool _boundsBuilt;
@@ -82,7 +83,8 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
 
     private void EnsureGenerated()
     {
-        if (transform.Find(GeneratedContainerName) == null)
+        Transform gen = transform.Find(GeneratedContainerName);
+        if (gen == null || gen.Find(LayoutVersionMarker) == null)
         {
             BuildVanXuanMap();
         }
@@ -126,6 +128,7 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
 
         GameObject root = new GameObject(GeneratedContainerName);
         root.transform.SetParent(transform, false);
+        new GameObject(LayoutVersionMarker).transform.SetParent(root.transform, false);
         Transform terrain = new GameObject("Terrain").transform;
         terrain.SetParent(root.transform, false);
         Transform props = new GameObject("StructuresAndFlora").transform;
@@ -353,6 +356,14 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
             }
         }
 
+        // 8b. Ancient Vietnamese Imperial Citadel Walls (Tường Thành Cổ Vạn Xuân) & Curved-Eave Vọng Lâu Watchtowers
+        BuildVanXuanPerimeterWalls(props);
+        // Reserve the entire perimeter wall strip so Đào/Mai/Quất orchard trees never clip into the brick walls
+        MarkRect(isReserved, 3.0f, 3.0f, 5.2f, mapHeight - 6.0f);
+        MarkRect(isReserved, 99.0f, 3.0f, 5.2f, mapHeight - 6.0f);
+        MarkRect(isReserved, 3.0f, 3.0f, mapWidth - 6.0f, 5.2f);
+        MarkRect(isReserved, 3.0f, 99.0f, mapWidth - 6.0f, 5.2f);
+
         // 9. Massive Surrounding Spring Orchards dominated by Đào (Phai & Bích), Mai Vàng, and Quất Tết!
         Sprite[] treePool = BuildTreePool();
         for (int gx = 2; gx < mapWidth - 2; gx += 2)
@@ -404,6 +415,75 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
         // Build collision boxes cleanly after placing houses/stalls/palace
         _boundsBuilt = false;
         EnsureBounds();
+    }
+
+    private void BuildVanXuanPerimeterWalls(Transform parent)
+    {
+        Sprite wSW = Resources.Load<Sprite>("FantasiaVanXuan/vx_wall_sw");
+        Sprite wSE = Resources.Load<Sprite>("FantasiaVanXuan/vx_wall_se");
+        Sprite wbSW = Resources.Load<Sprite>("FantasiaVanXuan/vx_wall_banner_sw") ?? wSW;
+        Sprite wbSE = Resources.Load<Sprite>("FantasiaVanXuan/vx_wall_banner_se") ?? wSE;
+        Sprite tower = Resources.Load<Sprite>("FantasiaVanXuan/vx_wall_tower");
+        if (wSW == null || wSE == null) return;
+
+        const float xW = 5.5f;
+        const float xE = 101.5f;
+        const float yN = 5.5f;
+        const float yS = 101.5f;
+
+        // North & South ancient terracotta brick walls (SW-facing, 48 seamless 2-tile segments)
+        // Clean openings for NW Citadel Moat (gx=28..31) & Cổng Tam Quan Vạn Xuân (gx=54 on North wall)
+        int seg = 0;
+        for (float gx = xW + 1.0f; gx <= xE - 0.5f; gx += 2.0f)
+        {
+            bool inWestMoat = gx > 27.2f && gx < 31.8f;
+            if (inWestMoat) { seg++; continue; }
+
+            Sprite ns = (seg % 3 == 1) ? wbSW : wSW;
+            if (!(gx > 48.0f && gx < 60.0f))
+            {
+                CreateDepthSortedObject($"VX_Wall_N_{seg}", parent, ns, GridToLocal(gx, yN), 1.0f, false);
+            }
+            CreateDepthSortedObject($"VX_Wall_S_{seg}", parent, ns, GridToLocal(gx, yS), 1.0f, false);
+            seg++;
+        }
+
+        // West & East ancient brick walls (SE-facing, 48 seamless 2-tile segments)
+        seg = 0;
+        for (float gy = yN + 1.0f; gy <= yS - 0.5f; gy += 2.0f)
+        {
+            Sprite ew = (seg % 3 == 1) ? wbSE : wSE;
+            CreateDepthSortedObject($"VX_Wall_W_{seg}", parent, ew, GridToLocal(xW, gy), 1.0f, false);
+            CreateDepthSortedObject($"VX_Wall_E_{seg}", parent, ew, GridToLocal(xE, gy), 1.0f, false);
+            seg++;
+        }
+
+        // Corner, Tam Quan barbican, moat-gate & interval curved-eave Vọng Lâu watchtowers (+32 sort bias)
+        if (tower != null)
+        {
+            Vector2[] towers =
+            {
+                // 4 grand citadel corners
+                new Vector2(xW, yN), new Vector2(xE, yN),
+                new Vector2(xW, yS), new Vector2(xE, yS),
+                // Flanking Cổng Tam Quan Vạn Xuân (North gate opening)
+                new Vector2(48.5f, yN), new Vector2(59.5f, yN),
+                // Flanking NW Imperial Moat water-gates (North & South)
+                new Vector2(27.5f, yN), new Vector2(31.5f, yN),
+                new Vector2(27.5f, yS), new Vector2(31.5f, yS),
+                // Interval Vọng Lâu bastions along North & South walls
+                new Vector2(16.5f, yN), new Vector2(73.5f, yN), new Vector2(87.5f, yN),
+                new Vector2(16.5f, yS), new Vector2(53.5f, yS), new Vector2(73.5f, yS), new Vector2(87.5f, yS),
+                // Interval Vọng Lâu bastions along West & East walls
+                new Vector2(xW, 25.5f), new Vector2(xW, 53.5f), new Vector2(xW, 81.5f),
+                new Vector2(xE, 25.5f), new Vector2(xE, 53.5f), new Vector2(xE, 81.5f),
+            };
+            for (int i = 0; i < towers.Length; i++)
+            {
+                Vector2 tp = GridToLocal(towers[i].x, towers[i].y);
+                CreateSpriteObject($"VX_Wall_Tower_{i + 1}", parent, tower, tp, 1.02f, -Mathf.RoundToInt(tp.y * sortScale) + 32, false);
+            }
+        }
     }
 
     private Sprite[] BuildTreePool()
@@ -536,7 +616,9 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
     {
         EnsureBounds();
         Vector2 g = LocalToGrid(localPos);
-        if (g.x < 3.0f || g.x > mapWidth - 3.0f || g.y < 3.0f || g.y > mapHeight - 3.0f) return false;
+        bool inNorthGateCorridor = Mathf.Abs(g.x - entryGateGrid.x) <= 4.5f;
+        float minY = inNorthGateCorridor ? 4.5f : 6.4f;
+        if (g.x < 6.4f || g.x > 100.6f || g.y < minY || g.y > 100.6f) return false;
 
         // Block deep water of Hồ Xuân Thủy (except island & bridges)
         float cx = mapWidth * 0.5f;

@@ -31,7 +31,8 @@ public class VehicleTexturePostprocessor : AssetPostprocessor
         TextureImporterSettings settings = new TextureImporterSettings();
         importer.ReadTextureSettings(settings);
         settings.spriteAlignment = (int)SpriteAlignment.Custom;
-        settings.spritePivot = new Vector2(0.5f, 0.22f);
+        bool isScooter = normalized.Contains("/scooter_");
+        settings.spritePivot = isScooter ? new Vector2(0.5f, 0.18f) : new Vector2(0.5f, 0.22f);
         importer.SetTextureSettings(settings);
     }
 }

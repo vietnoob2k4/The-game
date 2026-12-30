@@ -606,11 +606,11 @@ Transform:
   m_GameObject: {fileID: 228906}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 18.565, y: 5.5225, z: 0}
+  m_LocalPosition: {x: 28.2, y: 1.88, z: 0}
   m_LocalScale: {x: 0.45, y: 0.45, z: 0.45}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &228908
 MonoBehaviour:
@@ -665,11 +665,7 @@ MonoBehaviour:
   - {fileID: 817333995, guid: beed2848582b5ec40af519fdcd11c7cf, type: 3}
   - {fileID: -986524784, guid: beed2848582b5ec40af519fdcd11c7cf, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: 18.565, y: 5.5225}
-  - {x: 22.09, y: 3.76}
-  - {x: 20.914999, y: 3.1725}
-  - {x: 17.39, y: 4.935}
+  waypointsLocal: []
   moveSpeed: 0.78
   frameRate: 9
   pauseMin: 1
@@ -728,7 +724,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -552
+  m_SortingOrder: -188
   m_MaskInteraction: 0
   m_Sprite: {fileID: 2010908813, guid: beed2848582b5ec40af519fdcd11c7cf, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -48021,6 +48017,12 @@ MonoBehaviour:
   idlePatrolSpeed: 1.05
   idlePatrolPauseMin: 0.8
   idlePatrolPauseMax: 1.8
+  isHealerOnly: 0
+  healAmount: 28
+  healStaminaAmount: 12
+  healCooldown: 6.5
+  healHpThresholdRatio: 0.85
+  healFps: 10
 --- !u!212 &51424433
 SpriteRenderer:
   serializedVersion: 3
@@ -56242,6 +56244,12 @@ MonoBehaviour:
   idlePatrolSpeed: 1.05
   idlePatrolPauseMin: 0.8
   idlePatrolPauseMax: 1.8
+  isHealerOnly: 0
+  healAmount: 28
+  healStaminaAmount: 12
+  healCooldown: 6.5
+  healHpThresholdRatio: 0.85
+  healFps: 10
 --- !u!212 &59658272
 SpriteRenderer:
   serializedVersion: 3
@@ -73897,11 +73905,11 @@ Transform:
   m_GameObject: {fileID: 79096922}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -7.1440005, y: -7.238, z: 0}
+  m_LocalPosition: {x: 13.16, y: 7.52, z: 0}
   m_LocalScale: {x: 0.46, y: 0.46, z: 0.46}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &79096924
 MonoBehaviour:
@@ -73956,11 +73964,7 @@ MonoBehaviour:
   - {fileID: -219287978, guid: c2542663546ed7845852363e0a376f9e, type: 3}
   - {fileID: -1328815308, guid: c2542663546ed7845852363e0a376f9e, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: -7.1440005, y: -7.238}
-  - {x: -3.525, y: -9.0475}
-  - {x: -5.17, y: -9.87}
-  - {x: -8.7890005, y: -8.0605}
+  waypointsLocal: []
   moveSpeed: 0.82
   frameRate: 9
   pauseMin: 1
@@ -74019,7 +74023,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 724
+  m_SortingOrder: -752
   m_MaskInteraction: 0
   m_Sprite: {fileID: -699661424, guid: c2542663546ed7845852363e0a376f9e, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -139734,7 +139738,7 @@ Sprite:
         format: 0
         dimension: 0
       m_DataSize: 80
-      _typelessdata: 000000000512743f0000000052b8de3f0512743f0000000000000000c1a8e4be0000000052b8de3fc1a8e4be000000000000000000000000000000000000000000000000000000000000000000000000
+      _typelessdata: 000000000512743f0000000052b8de3f0512743f0000000000000000c1a8e4be0000000052b8de3fc1a8e4be000000000000003fc3b3e03e0000803fc3b3e03e0000003f000000000000803f00000000
     m_Bindpose: []
     m_BlendShapes:
       vertices: []
@@ -139830,7 +139834,7 @@ Sprite:
         format: 0
         dimension: 0
       m_DataSize: 80
-      _typelessdata: 000000000512743f0000000052b8de3f0512743f0000000000000000c1a8e4be0000000052b8de3fc1a8e4be000000000000000000000000000000000000000000000000000000000000000000000000
+      _typelessdata: 000000000512743f0000000052b8de3f0512743f0000000000000000c1a8e4be0000000052b8de3fc1a8e4be000000000000003fc3b3e03e0000803fc3b3e03e0000003f000000000000803f00000000
     m_Bindpose: []
     m_BlendShapes:
       vertices: []
@@ -309715,11 +309719,11 @@ Transform:
   m_GameObject: {fileID: 318053780}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -8.836, y: 4.7939997, z: 0}
+  m_LocalPosition: {x: 8.46, y: 11.75, z: 0}
   m_LocalScale: {x: 0.45, y: 0.45, z: 0.45}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &318053782
 MonoBehaviour:
@@ -309774,11 +309778,7 @@ MonoBehaviour:
   - {fileID: 706837780, guid: 4f42dc17eb92020409b826c5e784744e, type: 3}
   - {fileID: 236005050, guid: 4f42dc17eb92020409b826c5e784744e, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: -8.836, y: 4.7939997}
-  - {x: -6.392, y: 3.5719998}
-  - {x: -7.1439996, y: 3.196}
-  - {x: -9.587999, y: 4.418}
+  waypointsLocal: []
   moveSpeed: 0.78
   frameRate: 9
   pauseMin: 1
@@ -309837,7 +309837,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -479
+  m_SortingOrder: -1175
   m_MaskInteraction: 0
   m_Sprite: {fileID: 1154516112, guid: 4f42dc17eb92020409b826c5e784744e, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -328150,6 +328150,12 @@ MonoBehaviour:
   idlePatrolSpeed: 1.05
   idlePatrolPauseMin: 0.8
   idlePatrolPauseMax: 1.8
+  isHealerOnly: 0
+  healAmount: 28
+  healStaminaAmount: 12
+  healCooldown: 6.5
+  healHpThresholdRatio: 0.85
+  healFps: 10
 --- !u!212 &338171024
 SpriteRenderer:
   serializedVersion: 3
@@ -445872,6 +445878,41 @@ Transform:
   - {fileID: 1802095132}
   - {fileID: 156412438}
   - {fileID: 1615889659}
+  - {fileID: 958761732}
+  - {fileID: 1800952879}
+  - {fileID: 891135163}
+  - {fileID: 592126938}
+  - {fileID: 1094872500}
+  - {fileID: 1437689155}
+  - {fileID: 1721637850}
+  - {fileID: 1145361904}
+  - {fileID: 1128986019}
+  - {fileID: 2045333175}
+  - {fileID: 1200402065}
+  - {fileID: 734366086}
+  - {fileID: 318053781}
+  - {fileID: 507778021}
+  - {fileID: 1050298363}
+  - {fileID: 628334417}
+  - {fileID: 1127866521}
+  - {fileID: 688991713}
+  - {fileID: 228907}
+  - {fileID: 2046032885}
+  - {fileID: 1242827473}
+  - {fileID: 1526626467}
+  - {fileID: 1766984564}
+  - {fileID: 79096923}
+  - {fileID: 736584639}
+  - {fileID: 781431195}
+  - {fileID: 851179074}
+  - {fileID: 1733891309}
+  - {fileID: 474162769}
+  - {fileID: 1104920058}
+  - {fileID: 683647264}
+  - {fileID: 1759670373}
+  - {fileID: 1719101013}
+  - {fileID: 1013624054}
+  - {fileID: 1662284071}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &457204736
@@ -463360,11 +463401,11 @@ Transform:
   m_GameObject: {fileID: 474162768}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -3.995, y: 11.8675, z: 0}
+  m_LocalPosition: {x: -4.7, y: 15.51, z: 0}
   m_LocalScale: {x: 0.44, y: 0.44, z: 0.44}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &474162770
 MonoBehaviour:
@@ -463419,11 +463460,7 @@ MonoBehaviour:
   - {fileID: -1746833782, guid: 55e79726dc683f74bb7e2846cdd178e0, type: 3}
   - {fileID: -1695132256, guid: 55e79726dc683f74bb7e2846cdd178e0, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: -3.995, y: 11.8675}
-  - {x: -1.41, y: 10.575}
-  - {x: -2.4440002, y: 10.058}
-  - {x: -5.0290003, y: 11.3505}
+  waypointsLocal: []
   moveSpeed: 0.88
   frameRate: 9
   pauseMin: 1
@@ -463482,7 +463519,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -1187
+  m_SortingOrder: -1551
   m_MaskInteraction: 0
   m_Sprite: {fileID: -1951810117, guid: 55e79726dc683f74bb7e2846cdd178e0, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -497391,11 +497428,11 @@ Transform:
   m_GameObject: {fileID: 507778020}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -15.369, y: 4.7704997, z: 0}
+  m_LocalPosition: {x: 12.22, y: 9.87, z: 0}
   m_LocalScale: {x: 0.44, y: 0.44, z: 0.44}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &507778022
 MonoBehaviour:
@@ -497450,11 +497487,7 @@ MonoBehaviour:
   - {fileID: -598478453, guid: 537024f079c8d424b82439c40525c198, type: 3}
   - {fileID: -221496918, guid: 537024f079c8d424b82439c40525c198, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: -15.369, y: 4.7704997}
-  - {x: -9.259001, y: 1.7154998}
-  - {x: -10.481, y: 1.1045002}
-  - {x: -16.591, y: 4.1595}
+  waypointsLocal: []
   moveSpeed: 0.88
   frameRate: 9
   pauseMin: 1
@@ -497513,7 +497546,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -477
+  m_SortingOrder: -987
   m_MaskInteraction: 0
   m_Sprite: {fileID: 289434098, guid: 537024f079c8d424b82439c40525c198, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -509884,7 +509917,7 @@ Transform:
   m_GameObject: {fileID: 519420028}
   serializedVersion: 2
   m_LocalRotation: {x: 0.23911761, y: 0.36964384, z: -0.09904577, w: 0.8923991}
-  m_LocalPosition: {x: -20.532055, y: 15.418549, z: -12.602559}
+  m_LocalPosition: {x: -20.203516, y: 15.623147, z: -12.764045}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -583193,11 +583226,11 @@ Transform:
   m_GameObject: {fileID: 592126937}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 5.7809997, y: 7.8255, z: 0}
+  m_LocalPosition: {x: 17.86, y: 8.93, z: 0}
   m_LocalScale: {x: 0.45, y: 0.45, z: 0.45}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &592126939
 MonoBehaviour:
@@ -583252,11 +583285,7 @@ MonoBehaviour:
   - {fileID: 1241663938, guid: d307c4fad46036f48aeb17017adfd8c5, type: 3}
   - {fileID: 1336964359, guid: d307c4fad46036f48aeb17017adfd8c5, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: 5.7809997, y: 7.8255}
-  - {x: 7.52, y: 6.956}
-  - {x: 5.8280005, y: 6.11}
-  - {x: 4.089, y: 6.9795003}
+  waypointsLocal: []
   moveSpeed: 0.88
   frameRate: 9
   pauseMin: 1
@@ -583315,7 +583344,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -783
+  m_SortingOrder: -893
   m_MaskInteraction: 0
   m_Sprite: {fileID: 549906416, guid: d307c4fad46036f48aeb17017adfd8c5, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -616944,11 +616973,11 @@ Transform:
   m_GameObject: {fileID: 628334416}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 14.1, y: -1.5040003, z: 0}
+  m_LocalPosition: {x: 18.8, y: 6.58, z: 0}
   m_LocalScale: {x: 0.45, y: 0.45, z: 0.45}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &628334418
 MonoBehaviour:
@@ -617003,11 +617032,7 @@ MonoBehaviour:
   - {fileID: 2079042970, guid: 2e9ae7ac5db003a499b8d0929c062892, type: 3}
   - {fileID: 959355087, guid: 2e9ae7ac5db003a499b8d0929c062892, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: 14.1, y: -1.5040003}
-  - {x: 15.791999, y: -2.35}
-  - {x: 14.7109995, y: -2.8904998}
-  - {x: 13.019, y: -2.0445}
+  waypointsLocal: []
   moveSpeed: 0.84
   frameRate: 9
   pauseMin: 1
@@ -617066,7 +617091,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 150
+  m_SortingOrder: -658
   m_MaskInteraction: 0
   m_Sprite: {fileID: 2096429976, guid: 2e9ae7ac5db003a499b8d0929c062892, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -675477,11 +675502,11 @@ Transform:
   m_GameObject: {fileID: 683647263}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 16.779, y: -6.2744994, z: 0}
+  m_LocalPosition: {x: 1.88, y: 12.22, z: 0}
   m_LocalScale: {x: 0.44, y: 0.44, z: 0.44}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &683647265
 MonoBehaviour:
@@ -675536,11 +675561,7 @@ MonoBehaviour:
   - {fileID: 2145576200, guid: 5c46716b3c5bf8d46928add4a9249096, type: 3}
   - {fileID: -2115218165, guid: 5c46716b3c5bf8d46928add4a9249096, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: 16.779, y: -6.2744994}
-  - {x: 18.189, y: -6.9794993}
-  - {x: 15.227999, y: -8.459999}
-  - {x: 13.817999, y: -7.754999}
+  waypointsLocal: []
   moveSpeed: 0.9
   frameRate: 9
   pauseMin: 1
@@ -675599,7 +675620,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 627
+  m_SortingOrder: -1222
   m_MaskInteraction: 0
   m_Sprite: {fileID: -1308479964, guid: 5c46716b3c5bf8d46928add4a9249096, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -681603,11 +681624,11 @@ Transform:
   m_GameObject: {fileID: 688991712}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 7.52, y: 11.045, z: 0}
+  m_LocalPosition: {x: 25.38, y: 3.29, z: 0}
   m_LocalScale: {x: 0.45, y: 0.45, z: 0.45}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &688991714
 MonoBehaviour:
@@ -681662,11 +681683,7 @@ MonoBehaviour:
   - {fileID: 966321682, guid: 83f4f53c887b1ba4c96f650b51412f16, type: 3}
   - {fileID: 10354439, guid: 83f4f53c887b1ba4c96f650b51412f16, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: 7.52, y: 11.045}
-  - {x: 11.045, y: 9.2825}
-  - {x: 9.87, y: 8.695}
-  - {x: 6.345, y: 10.4574995}
+  waypointsLocal: []
   moveSpeed: 0.8
   frameRate: 9
   pauseMin: 1
@@ -681725,7 +681742,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -1104
+  m_SortingOrder: -329
   m_MaskInteraction: 0
   m_Sprite: {fileID: -1293807421, guid: 83f4f53c887b1ba4c96f650b51412f16, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -698814,7 +698831,7 @@ Sprite:
         format: 0
         dimension: 0
       m_DataSize: 80
-      _typelessdata: 52b8debfdd932f400000000052b8de3fdd932f400000000052b8debf0512743f0000000052b8de3f0512743f000000000000000000000000000000000000000000000000000000000000000000000000
+      _typelessdata: 52b8debfdd932f400000000052b8de3fdd932f400000000052b8debf0512743f0000000052b8de3f0512743f00000000000000000000803f0000803f0000803f00000000c3b3e03e0000803fc3b3e03e
     m_Bindpose: []
     m_BlendShapes:
       vertices: []
@@ -698910,7 +698927,7 @@ Sprite:
         format: 0
         dimension: 0
       m_DataSize: 80
-      _typelessdata: 52b8debfdd932f400000000052b8de3fdd932f400000000052b8debf0512743f0000000052b8de3f0512743f000000000000000000000000000000000000000000000000000000000000000000000000
+      _typelessdata: 52b8debfdd932f400000000052b8de3fdd932f400000000052b8debf0512743f0000000052b8de3f0512743f00000000000000000000803f0000803f0000803f00000000c3b3e03e0000803fc3b3e03e
     m_Bindpose: []
     m_BlendShapes:
       vertices: []
@@ -725704,11 +725721,11 @@ Transform:
   m_GameObject: {fileID: 734366085}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -13.019, y: 6.8855, z: 0}
+  m_LocalPosition: {x: 2.82, y: 14.57, z: 0}
   m_LocalScale: {x: 0.44, y: 0.44, z: 0.44}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &734366087
 MonoBehaviour:
@@ -725763,11 +725780,7 @@ MonoBehaviour:
   - {fileID: -701325798, guid: f22c95373d315cf43bb23b7e160e8f0b, type: 3}
   - {fileID: 1061479020, guid: f22c95373d315cf43bb23b7e160e8f0b, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: -13.019, y: 6.8855}
-  - {x: -10.998001, y: 5.875}
-  - {x: -11.75, y: 5.4990005}
-  - {x: -13.771, y: 6.5095}
+  waypointsLocal: []
   moveSpeed: 0.86
   frameRate: 9
   pauseMin: 1
@@ -725826,7 +725839,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -689
+  m_SortingOrder: -1457
   m_MaskInteraction: 0
   m_Sprite: {fileID: -1980436797, guid: f22c95373d315cf43bb23b7e160e8f0b, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -727890,11 +727903,11 @@ Transform:
   m_GameObject: {fileID: 736584638}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -11.515, y: 0.5875, z: 0}
+  m_LocalPosition: {x: 16.92, y: 5.64, z: 0}
   m_LocalScale: {x: 0.46, y: 0.46, z: 0.46}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &736584640
 MonoBehaviour:
@@ -727949,11 +727962,7 @@ MonoBehaviour:
   - {fileID: -1264238392, guid: de2ae5f7686995c4d99ef3cde4f2de58, type: 3}
   - {fileID: 1573127789, guid: de2ae5f7686995c4d99ef3cde4f2de58, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: -11.515, y: 0.5875}
-  - {x: -9.635, y: -0.3525}
-  - {x: -11.28, y: -1.175}
-  - {x: -13.16, y: -0.235}
+  waypointsLocal: []
   moveSpeed: 0.84
   frameRate: 9
   pauseMin: 1
@@ -728012,7 +728021,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -59
+  m_SortingOrder: -564
   m_MaskInteraction: 0
   m_Sprite: {fileID: -1943971498, guid: de2ae5f7686995c4d99ef3cde4f2de58, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -773008,11 +773017,11 @@ Transform:
   m_GameObject: {fileID: 781431194}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.23, y: 5.9690003, z: 0}
+  m_LocalPosition: {x: 19.74, y: 4.23, z: 0}
   m_LocalScale: {x: 0.45, y: 0.45, z: 0.45}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &781431196
 MonoBehaviour:
@@ -773067,11 +773076,7 @@ MonoBehaviour:
   - {fileID: -933044906, guid: 5837b066058d00548abce5ad4c2ac754, type: 3}
   - {fileID: 1502923317, guid: 5837b066058d00548abce5ad4c2ac754, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: -4.23, y: 5.9690003}
-  - {x: 0.32900035, y: 3.6895}
-  - {x: -0.7990004, y: 3.1254997}
-  - {x: -5.3580008, y: 5.405}
+  waypointsLocal: []
   moveSpeed: 0.94
   frameRate: 9
   pauseMin: 1
@@ -773130,7 +773135,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -597
+  m_SortingOrder: -423
   m_MaskInteraction: 0
   m_Sprite: {fileID: -1552269393, guid: 5837b066058d00548abce5ad4c2ac754, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -845917,11 +845922,11 @@ Transform:
   m_GameObject: {fileID: 851179073}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.3159996, y: 13.818, z: 0}
+  m_LocalPosition: {x: 23.5, y: 2.35, z: 0}
   m_LocalScale: {x: 0.45, y: 0.45, z: 0.45}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &851179075
 MonoBehaviour:
@@ -845976,11 +845981,7 @@ MonoBehaviour:
   - {fileID: 264851673, guid: f232646b4806ede4393cf495dbc8f176, type: 3}
   - {fileID: 2114439287, guid: f232646b4806ede4393cf495dbc8f176, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: 1.3159996, y: 13.818}
-  - {x: 4.23, y: 12.361}
-  - {x: 3.5720003, y: 12.032}
-  - {x: 0.6579998, y: 13.489}
+  waypointsLocal: []
   moveSpeed: 0.78
   frameRate: 9
   pauseMin: 1
@@ -846039,7 +846040,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -1382
+  m_SortingOrder: -235
   m_MaskInteraction: 0
   m_Sprite: {fileID: 1998665969, guid: f232646b4806ede4393cf495dbc8f176, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -888139,11 +888140,11 @@ Transform:
   m_GameObject: {fileID: 891135162}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -11.28, y: -4.6059995, z: 0}
+  m_LocalPosition: {x: 15.04, y: 10.34, z: 0}
   m_LocalScale: {x: 0.45, y: 0.45, z: 0.45}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &891135164
 MonoBehaviour:
@@ -888198,11 +888199,7 @@ MonoBehaviour:
   - {fileID: 1063813926, guid: 715f694d2bd52534c9a1bf4213a539f5, type: 3}
   - {fileID: -591349741, guid: 715f694d2bd52534c9a1bf4213a539f5, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: -11.28, y: -4.6059995}
-  - {x: -9.211999, y: -5.64}
-  - {x: -11.279998, y: -6.6739993}
-  - {x: -13.347999, y: -5.639999}
+  waypointsLocal: []
   moveSpeed: 0.9
   frameRate: 9
   pauseMin: 1
@@ -888261,7 +888258,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 461
+  m_SortingOrder: -1034
   m_MaskInteraction: 0
   m_Sprite: {fileID: 1070376446, guid: 715f694d2bd52534c9a1bf4213a539f5, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -955645,11 +955642,11 @@ Transform:
   m_GameObject: {fileID: 958761731}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 8.46, y: 6.956, z: 0}
+  m_LocalPosition: {x: 9.4, y: 13.16, z: 0}
   m_LocalScale: {x: 0.45, y: 0.45, z: 0.45}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &958761733
 MonoBehaviour:
@@ -955704,11 +955701,7 @@ MonoBehaviour:
   - {fileID: -1830578990, guid: 797af1b499f1ac0489b02b3bb925059e, type: 3}
   - {fileID: -1247977807, guid: 797af1b499f1ac0489b02b3bb925059e, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: 8.46, y: 6.956}
-  - {x: 13.912, y: 4.23}
-  - {x: 12.596, y: 3.5720003}
-  - {x: 7.1440005, y: 6.298}
+  waypointsLocal: []
   moveSpeed: 0.88
   frameRate: 9
   pauseMin: 1
@@ -955767,7 +955760,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -696
+  m_SortingOrder: -1316
   m_MaskInteraction: 0
   m_Sprite: {fileID: 432160504, guid: 797af1b499f1ac0489b02b3bb925059e, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -995516,6 +995509,12 @@ MonoBehaviour:
   idlePatrolSpeed: 1.05
   idlePatrolPauseMin: 0.8
   idlePatrolPauseMax: 1.8
+  isHealerOnly: 0
+  healAmount: 28
+  healStaminaAmount: 12
+  healCooldown: 6.5
+  healHpThresholdRatio: 0.85
+  healFps: 10
 --- !u!212 &996822992
 SpriteRenderer:
   serializedVersion: 3
@@ -1011178,11 +1011177,11 @@ Transform:
   m_GameObject: {fileID: 1013624053}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -23.265, y: 0.8225, z: 0}
+  m_LocalPosition: {x: 20.68, y: 2.82, z: 0}
   m_LocalScale: {x: 0.45, y: 0.45, z: 0.45}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1013624055
 MonoBehaviour:
@@ -1011237,11 +1011236,7 @@ MonoBehaviour:
   - {fileID: -541342986, guid: ce9dc79f6c5b8e143afbb68804126a0f, type: 3}
   - {fileID: -1184984759, guid: ce9dc79f6c5b8e143afbb68804126a0f, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: -23.265, y: 0.8225}
-  - {x: -19.27, y: -1.175}
-  - {x: -20.914999, y: -1.9975}
-  - {x: -24.91, y: -0}
+  waypointsLocal: []
   moveSpeed: 0.82
   frameRate: 9
   pauseMin: 1
@@ -1011300,7 +1011295,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -82
+  m_SortingOrder: -282
   m_MaskInteraction: 0
   m_Sprite: {fileID: -992547743, guid: ce9dc79f6c5b8e143afbb68804126a0f, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1030784,7 +1030779,7 @@ Sprite:
         format: 0
         dimension: 0
       m_DataSize: 80
-      _typelessdata: 52b8debf0512743f00000000000000000512743f0000000052b8debfc1a8e4be0000000000000000c1a8e4be000000000000000000000000000000000000000000000000000000000000000000000000
+      _typelessdata: 52b8debf0512743f00000000000000000512743f0000000052b8debfc1a8e4be0000000000000000c1a8e4be0000000000000000c3b3e03e0000003fc3b3e03e00000000000000000000003f00000000
     m_Bindpose: []
     m_BlendShapes:
       vertices: []
@@ -1030880,7 +1030875,7 @@ Sprite:
         format: 0
         dimension: 0
       m_DataSize: 80
-      _typelessdata: 52b8debf0512743f00000000000000000512743f0000000052b8debfc1a8e4be0000000000000000c1a8e4be000000000000000000000000000000000000000000000000000000000000000000000000
+      _typelessdata: 52b8debf0512743f00000000000000000512743f0000000052b8debfc1a8e4be0000000000000000c1a8e4be0000000000000000c3b3e03e0000003fc3b3e03e00000000000000000000003f00000000
     m_Bindpose: []
     m_BlendShapes:
       vertices: []
@@ -1043156,6 +1043151,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1049283803}
   - component: {fileID: 1049283802}
+  - component: {fileID: 1049283804}
   m_Layer: 0
   m_Name: Directional Light
   m_TagString: Untagged
@@ -1043243,6 +1043239,35 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1049283804
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1049283801}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &1049499618
 GameObject:
   m_ObjectHideFlags: 0
@@ -1043638,11 +1043663,11 @@ Transform:
   m_GameObject: {fileID: 1050298362}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -17.625, y: -1.9975, z: 0}
+  m_LocalPosition: {x: 15.04, y: 8.46, z: 0}
   m_LocalScale: {x: 0.44, y: 0.44, z: 0.44}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1050298364
 MonoBehaviour:
@@ -1043697,11 +1043722,7 @@ MonoBehaviour:
   - {fileID: -2019059388, guid: c8a6fbd141b795845999fd937d85e0be, type: 3}
   - {fileID: -698830347, guid: c8a6fbd141b795845999fd937d85e0be, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: -17.625, y: -1.9975}
-  - {x: -14.805, y: -3.4075}
-  - {x: -16.45, y: -4.23}
-  - {x: -19.27, y: -2.82}
+  waypointsLocal: []
   moveSpeed: 0.88
   frameRate: 9
   pauseMin: 1
@@ -1043760,7 +1043781,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 200
+  m_SortingOrder: -846
   m_MaskInteraction: 0
   m_Sprite: {fileID: -1433238655, guid: c8a6fbd141b795845999fd937d85e0be, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1083635,11 +1083656,11 @@ Transform:
   m_GameObject: {fileID: 1094872499}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 17.202, y: 5.405, z: 0}
+  m_LocalPosition: {x: 20.68, y: 7.52, z: 0}
   m_LocalScale: {x: 0.45, y: 0.45, z: 0.45}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1094872501
 MonoBehaviour:
@@ -1083694,11 +1083715,7 @@ MonoBehaviour:
   - {fileID: -63330590, guid: 70fdff781798d894986b42ff8ca62895, type: 3}
   - {fileID: 919188077, guid: 70fdff781798d894986b42ff8ca62895, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: 17.202, y: 5.405}
-  - {x: 18.706, y: 4.653}
-  - {x: 17.765999, y: 4.1829996}
-  - {x: 16.262, y: 4.935}
+  waypointsLocal: []
   moveSpeed: 0.84
   frameRate: 9
   pauseMin: 1
@@ -1083757,7 +1083774,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -540
+  m_SortingOrder: -752
   m_MaskInteraction: 0
   m_Sprite: {fileID: -1017289515, guid: 70fdff781798d894986b42ff8ca62895, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1093671,11 +1093688,11 @@ Transform:
   m_GameObject: {fileID: 1104920057}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 20.68, y: -0.47, z: 0}
+  m_LocalPosition: {x: 0.0, y: 13.16, z: 0}
   m_LocalScale: {x: 0.45, y: 0.45, z: 0.45}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1104920059
 MonoBehaviour:
@@ -1093730,11 +1093747,7 @@ MonoBehaviour:
   - {fileID: -1243860657, guid: d26c36f98d79ff246973f8b91afde1a9, type: 3}
   - {fileID: 435329087, guid: d26c36f98d79ff246973f8b91afde1a9, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: 20.68, y: -0.47}
-  - {x: 23.735, y: -1.9975}
-  - {x: 22.701, y: -2.5145001}
-  - {x: 19.646, y: -0.98700017}
+  waypointsLocal: []
   moveSpeed: 0.86
   frameRate: 9
   pauseMin: 1
@@ -1093793,7 +1093806,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 47
+  m_SortingOrder: -1316
   m_MaskInteraction: 0
   m_Sprite: {fileID: -2049562121, guid: d26c36f98d79ff246973f8b91afde1a9, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1094959,10 +1094972,13 @@ MonoBehaviour:
   demonRealmTileMap: {fileID: 0}
   fantasiaForestTileMap: {fileID: 0}
   fantasiaCityTileMap: {fileID: 0}
+  grandPlainsTileMap: {fileID: 0}
+  centaurVillageTileMap: {fileID: 0}
   fantasiaArenaTileMap: {fileID: 0}
   arenaKeepTileMap: {fileID: 0}
   arenaBasementTileMap: {fileID: 0}
   prisonTileMap: {fileID: 0}
+  prisonBasementTileMap: {fileID: 0}
   gardenTileMap: {fileID: 0}
   vanXuanTileMap: {fileID: 0}
   dragonCaveTileMap: {fileID: 0}
@@ -1116121,11 +1116137,11 @@ Transform:
   m_GameObject: {fileID: 1127866520}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.7, y: 7.8959994, z: 0}
+  m_LocalPosition: {x: 21.62, y: 5.17, z: 0}
   m_LocalScale: {x: 0.45, y: 0.45, z: 0.45}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1127866522
 MonoBehaviour:
@@ -1116180,11 +1116196,7 @@ MonoBehaviour:
   - {fileID: -1789832202, guid: 6e8b42b31d9fe454c9111270157e0912, type: 3}
   - {fileID: -1777203713, guid: 6e8b42b31d9fe454c9111270157e0912, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: -4.7, y: 7.8959994}
-  - {x: -3.0080006, y: 7.05}
-  - {x: -4.089, y: 6.5095}
-  - {x: -5.7809997, y: 7.3554997}
+  waypointsLocal: []
   moveSpeed: 0.82
   frameRate: 9
   pauseMin: 1
@@ -1116243,7 +1116255,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -790
+  m_SortingOrder: -517
   m_MaskInteraction: 0
   m_Sprite: {fileID: 143662416, guid: 6e8b42b31d9fe454c9111270157e0912, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1118061,11 +1118073,11 @@ Transform:
   m_GameObject: {fileID: 1128986018}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 4.23, y: 3.1490004, z: 0}
+  m_LocalPosition: {x: 33.84, y: -0.0, z: 0}
   m_LocalScale: {x: 0.46, y: 0.46, z: 0.46}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1128986020
 MonoBehaviour:
@@ -1118120,11 +1118132,7 @@ MonoBehaviour:
   - {fileID: 1098622382, guid: 87539926759c73a4abfed6949c66e8a8, type: 3}
   - {fileID: 682686772, guid: 87539926759c73a4abfed6949c66e8a8, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: 4.23, y: 3.1490004}
-  - {x: 6.298001, y: 2.115}
-  - {x: 3.29, y: 0.61099964}
-  - {x: 1.2219993, y: 1.645}
+  waypointsLocal: []
   moveSpeed: 0.82
   frameRate: 9
   pauseMin: 1
@@ -1118183,7 +1118191,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -315
+  m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: -277042728, guid: 87539926759c73a4abfed6949c66e8a8, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1136180,11 +1136188,11 @@ Transform:
   m_GameObject: {fileID: 1145361903}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 10.245999, y: -1.0810006, z: 0}
+  m_LocalPosition: {x: 5.64, y: 14.1, z: 0}
   m_LocalScale: {x: 0.45, y: 0.45, z: 0.45}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1145361905
 MonoBehaviour:
@@ -1136239,11 +1136247,7 @@ MonoBehaviour:
   - {fileID: -1148292212, guid: 00ff8543979e6a0459020d590d73c2d5, type: 3}
   - {fileID: -1307581537, guid: 00ff8543979e6a0459020d590d73c2d5, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: 10.245999, y: -1.0810006}
-  - {x: 17.671999, y: -4.794}
-  - {x: 17.014, y: -5.1229997}
-  - {x: 9.588, y: -1.41}
+  waypointsLocal: []
   moveSpeed: 0.9
   frameRate: 9
   pauseMin: 1
@@ -1136302,7 +1136306,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 108
+  m_SortingOrder: -1410
   m_MaskInteraction: 0
   m_Sprite: {fileID: 4001994, guid: 00ff8543979e6a0459020d590d73c2d5, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1188827,11 +1188831,11 @@ Transform:
   m_GameObject: {fileID: 1200402064}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -5.5459995, y: -1.7389995, z: 0}
+  m_LocalPosition: {x: 0.94, y: 15.51, z: 0}
   m_LocalScale: {x: 0.43, y: 0.43, z: 0.43}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1200402066
 MonoBehaviour:
@@ -1188886,11 +1188890,7 @@ MonoBehaviour:
   - {fileID: 1505281797, guid: 9a6feab4333c15244b9a05489dbebb72, type: 3}
   - {fileID: 616662619, guid: 9a6feab4333c15244b9a05489dbebb72, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: -5.5459995, y: -1.7389995}
-  - {x: -3.477999, y: -2.7729998}
-  - {x: -5.0759997, y: -3.5720003}
-  - {x: -7.1440005, y: -2.5379999}
+  waypointsLocal: []
   moveSpeed: 0.96
   frameRate: 9
   pauseMin: 1
@@ -1188949,7 +1188949,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 174
+  m_SortingOrder: -1551
   m_MaskInteraction: 0
   m_Sprite: {fileID: -2108782645, guid: 9a6feab4333c15244b9a05489dbebb72, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1228482,11 +1228482,11 @@ Transform:
   m_GameObject: {fileID: 1242827472}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.0809996, y: -3.4545002, z: 0}
+  m_LocalPosition: {x: 31.96, y: -0.94, z: 0}
   m_LocalScale: {x: 0.44, y: 0.44, z: 0.44}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1242827474
 MonoBehaviour:
@@ -1228541,11 +1228541,7 @@ MonoBehaviour:
   - {fileID: -1557694305, guid: 19d6595567ae46c4e8e4059eaaeb37db, type: 3}
   - {fileID: -522814288, guid: 19d6595567ae46c4e8e4059eaaeb37db, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: 1.0809996, y: -3.4545002}
-  - {x: 3.29, y: -4.5590005}
-  - {x: 2.0680008, y: -5.17}
-  - {x: -0.14099964, y: -4.0655}
+  waypointsLocal: []
   moveSpeed: 0.84
   frameRate: 9
   pauseMin: 1
@@ -1228604,7 +1228600,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 345
+  m_SortingOrder: 94
   m_MaskInteraction: 0
   m_Sprite: {fileID: 337918054, guid: 19d6595567ae46c4e8e4059eaaeb37db, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1336842,6 +1336838,18 @@ MonoBehaviour:
   fantasiaCastleMap: {fileID: 550214004}
   fantasiaPrisonRoot: {fileID: 0}
   fantasiaPrisonMap: {fileID: 0}
+  fantasiaPrisonBasementRoots:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  fantasiaPrisonBasementMaps:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
   fantasiaGardenRoot: {fileID: 0}
   fantasiaGardenMap: {fileID: 0}
   castleCameraOrthoSize: 5.4
@@ -1336872,6 +1336880,10 @@ MonoBehaviour:
   fantasiaIceCityMap: {fileID: 195094434}
   fantasiaBrutalCityRoot: {fileID: 0}
   fantasiaBrutalCityMap: {fileID: 0}
+  fantasiaGrandPlainsRoot: {fileID: 0}
+  fantasiaGrandPlainsMap: {fileID: 0}
+  fantasiaCentaurVillageRoot: {fileID: 0}
+  fantasiaCentaurVillageMap: {fileID: 0}
   fantasiaBeachRoot: {fileID: 930313961}
   fantasiaBeachMap: {fileID: 930313962}
   fantasiaChinaRoot: {fileID: 2006352959}
@@ -1336910,6 +1336922,7 @@ MonoBehaviour:
   parkMap: {fileID: 528918204}
   eastStreetMap: {fileID: 988098545}
   goldShopCameraOrthoSize: 4.6
+  fantasiaHouseCameraOrthoSize: 5.4
   rooftopCameraOrthoSize: 4.6
   cityCameraOrthoSize: 5
   parkCameraOrthoSize: 5.2
@@ -1382936,6 +1382949,12 @@ MonoBehaviour:
   idlePatrolSpeed: 1.05
   idlePatrolPauseMin: 0.8
   idlePatrolPauseMax: 1.8
+  isHealerOnly: 0
+  healAmount: 28
+  healStaminaAmount: 12
+  healCooldown: 6.5
+  healHpThresholdRatio: 0.85
+  healFps: 10
 --- !u!212 &1393961921
 SpriteRenderer:
   serializedVersion: 3
@@ -1394775,6 +1394794,12 @@ MonoBehaviour:
   idlePatrolSpeed: 1.05
   idlePatrolPauseMin: 0.8
   idlePatrolPauseMax: 1.8
+  isHealerOnly: 0
+  healAmount: 28
+  healStaminaAmount: 12
+  healCooldown: 6.5
+  healHpThresholdRatio: 0.85
+  healFps: 10
 --- !u!212 &1406884385
 SpriteRenderer:
   serializedVersion: 3
@@ -1421743,11 +1421768,11 @@ Transform:
   m_GameObject: {fileID: 1437689154}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 17.39, y: 2.115, z: 0}
+  m_LocalPosition: {x: 23.5, y: 6.11, z: 0}
   m_LocalScale: {x: 0.44, y: 0.44, z: 0.44}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1437689156
 MonoBehaviour:
@@ -1421802,11 +1421827,7 @@ MonoBehaviour:
   - {fileID: -665585861, guid: c9f5f93b8c5a21c4b9e5e57643cac404, type: 3}
   - {fileID: -993431939, guid: c9f5f93b8c5a21c4b9e5e57643cac404, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: 17.39, y: 2.115}
-  - {x: 19.975, y: 0.8225}
-  - {x: 18.282999, y: -0.02350009}
-  - {x: 15.698, y: 1.2689999}
+  waypointsLocal: []
   moveSpeed: 0.86
   frameRate: 9
   pauseMin: 1
@@ -1421865,7 +1421886,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -212
+  m_SortingOrder: -611
   m_MaskInteraction: 0
   m_Sprite: {fileID: 1884436168, guid: c9f5f93b8c5a21c4b9e5e57643cac404, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1508853,11 +1508874,11 @@ Transform:
   m_GameObject: {fileID: 1526626466}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 7.05, y: -5.0290003, z: 0}
+  m_LocalPosition: {x: 6.58, y: 10.81, z: 0}
   m_LocalScale: {x: 0.45, y: 0.45, z: 0.45}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1526626468
 MonoBehaviour:
@@ -1508912,11 +1508933,7 @@ MonoBehaviour:
   - {fileID: -748102466, guid: 0361d8e0deeb30f48a151ffc2fcd196c, type: 3}
   - {fileID: 1772911988, guid: 0361d8e0deeb30f48a151ffc2fcd196c, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: 7.05, y: -5.0290003}
-  - {x: 10.152001, y: -6.580001}
-  - {x: 9.118001, y: -7.097001}
-  - {x: 6.016, y: -5.5460005}
+  waypointsLocal: []
   moveSpeed: 0.8
   frameRate: 9
   pauseMin: 1
@@ -1508975,7 +1508992,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 503
+  m_SortingOrder: -1081
   m_MaskInteraction: 0
   m_Sprite: {fileID: 1643779932, guid: 0361d8e0deeb30f48a151ffc2fcd196c, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1645848,11 +1645865,11 @@ Transform:
   m_GameObject: {fileID: 1662284070}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -9.118001, y: 8.601, z: 0}
+  m_LocalPosition: {x: 27.26, y: -0.47, z: 0}
   m_LocalScale: {x: 0.44, y: 0.44, z: 0.44}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1662284072
 MonoBehaviour:
@@ -1645907,11 +1645924,7 @@ MonoBehaviour:
   - {fileID: 2063208512, guid: 1868c06edaf4bef44ba8955aefd9eef8, type: 3}
   - {fileID: -1848282249, guid: 1868c06edaf4bef44ba8955aefd9eef8, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: -9.118001, y: 8.601}
-  - {x: -7.0500007, y: 7.567}
-  - {x: -8.366, y: 6.909}
-  - {x: -10.434, y: 7.943}
+  waypointsLocal: []
   moveSpeed: 0.86
   frameRate: 9
   pauseMin: 1
@@ -1645970,7 +1645983,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -860
+  m_SortingOrder: 47
   m_MaskInteraction: 0
   m_Sprite: {fileID: 1647936204, guid: 1868c06edaf4bef44ba8955aefd9eef8, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1702321,11 +1702334,11 @@ Transform:
   m_GameObject: {fileID: 1719101012}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2.115, y: -9.7525, z: 0}
+  m_LocalPosition: {x: 14.1, y: 6.11, z: 0}
   m_LocalScale: {x: 0.45, y: 0.45, z: 0.45}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1719101014
 MonoBehaviour:
@@ -1702380,11 +1702393,7 @@ MonoBehaviour:
   - {fileID: 1822060014, guid: eb6607dc31edd1a4990f56838c858580, type: 3}
   - {fileID: 967302232, guid: eb6607dc31edd1a4990f56838c858580, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: -2.115, y: -9.7525}
-  - {x: 1.645, y: -11.6325}
-  - {x: 0, y: -12.455}
-  - {x: -3.76, y: -10.575}
+  waypointsLocal: []
   moveSpeed: 0.8
   frameRate: 9
   pauseMin: 1
@@ -1702443,7 +1702452,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 975
+  m_SortingOrder: -611
   m_MaskInteraction: 0
   m_Sprite: {fileID: 1968778262, guid: eb6607dc31edd1a4990f56838c858580, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1704507,11 +1704516,11 @@ Transform:
   m_GameObject: {fileID: 1721637849}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.645, y: 9.9875, z: 0}
+  m_LocalPosition: {x: 26.32, y: 4.7, z: 0}
   m_LocalScale: {x: 0.45, y: 0.45, z: 0.45}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1721637851
 MonoBehaviour:
@@ -1704566,11 +1704575,7 @@ MonoBehaviour:
   - {fileID: -300686911, guid: 81698d1d4e8dafe43826ea58d1279f2f, type: 3}
   - {fileID: 306913353, guid: 81698d1d4e8dafe43826ea58d1279f2f, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: 1.645, y: 9.9875}
-  - {x: 4.23, y: 8.695}
-  - {x: 2.5379999, y: 7.849}
-  - {x: -0.04700018, y: 9.1414995}
+  waypointsLocal: []
   moveSpeed: 0.82
   frameRate: 9
   pauseMin: 1
@@ -1704629,7 +1704634,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -999
+  m_SortingOrder: -470
   m_MaskInteraction: 0
   m_Sprite: {fileID: 1966229948, guid: 81698d1d4e8dafe43826ea58d1279f2f, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1717434,11 +1717439,11 @@ Transform:
   m_GameObject: {fileID: 1733891308}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 25.192001, y: 1.879999, z: 0}
+  m_LocalPosition: {x: 26.32, y: 0.94, z: 0}
   m_LocalScale: {x: 0.44, y: 0.44, z: 0.44}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1733891310
 MonoBehaviour:
@@ -1717493,11 +1717498,7 @@ MonoBehaviour:
   - {fileID: 1590077243, guid: c75e7f525b883eb4a8a9d3287dc9928f, type: 3}
   - {fileID: 2092858965, guid: c75e7f525b883eb4a8a9d3287dc9928f, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: 25.192001, y: 1.879999}
-  - {x: 28.341, y: 0.30549982}
-  - {x: 27.119, y: -0.30549982}
-  - {x: 23.970001, y: 1.2689995}
+  waypointsLocal: []
   moveSpeed: 0.92
   frameRate: 9
   pauseMin: 1
@@ -1717556,7 +1717557,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -188
+  m_SortingOrder: -94
   m_MaskInteraction: 0
   m_Sprite: {fileID: 214909876, guid: c75e7f525b883eb4a8a9d3287dc9928f, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1741402,11 +1741403,11 @@ Transform:
   m_GameObject: {fileID: 1759670372}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 8.930002, y: -9.071, z: 0}
+  m_LocalPosition: {x: 3.76, y: 11.28, z: 0}
   m_LocalScale: {x: 0.44, y: 0.44, z: 0.44}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1759670374
 MonoBehaviour:
@@ -1741461,11 +1741462,7 @@ MonoBehaviour:
   - {fileID: -430685204, guid: 86eed7ce222fee34888902ae36b3b7d8, type: 3}
   - {fileID: -639171905, guid: 86eed7ce222fee34888902ae36b3b7d8, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: 8.930002, y: -9.071}
-  - {x: 10.810001, y: -10.011001}
-  - {x: 8.836001, y: -10.998001}
-  - {x: 6.9560013, y: -10.058001}
+  waypointsLocal: []
   moveSpeed: 0.82
   frameRate: 9
   pauseMin: 1
@@ -1741524,7 +1741521,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 907
+  m_SortingOrder: -1128
   m_MaskInteraction: 0
   m_Sprite: {fileID: 2105286475, guid: 86eed7ce222fee34888902ae36b3b7d8, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1749471,11 +1749468,11 @@ Transform:
   m_GameObject: {fileID: 1766984563}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3.9480007, y: -7.05, z: 0}
+  m_LocalPosition: {x: 10.34, y: 8.93, z: 0}
   m_LocalScale: {x: 0.44, y: 0.44, z: 0.44}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1766984565
 MonoBehaviour:
@@ -1749530,11 +1749527,7 @@ MonoBehaviour:
   - {fileID: -177662077, guid: e71b0c19e84b1734ebd51c39419d4a8f, type: 3}
   - {fileID: -215208053, guid: e71b0c19e84b1734ebd51c39419d4a8f, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: 3.9480007, y: -7.05}
-  - {x: 5.357999, y: -7.754999}
-  - {x: 3.759998, y: -8.554}
-  - {x: 2.35, y: -7.8490005}
+  waypointsLocal: []
   moveSpeed: 0.86
   frameRate: 9
   pauseMin: 1
@@ -1749593,7 +1749586,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 705
+  m_SortingOrder: -893
   m_MaskInteraction: 0
   m_Sprite: {fileID: 2130110498, guid: e71b0c19e84b1734ebd51c39419d4a8f, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1784085,11 +1784078,11 @@ Transform:
   m_GameObject: {fileID: 1800952878}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -3.102001, y: -0.42299983, z: 0}
+  m_LocalPosition: {x: 12.22, y: 11.75, z: 0}
   m_LocalScale: {x: 0.44, y: 0.44, z: 0.44}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1800952880
 MonoBehaviour:
@@ -1784144,11 +1784137,7 @@ MonoBehaviour:
   - {fileID: -1946668611, guid: edf1c74752d23d748a996482770468e7, type: 3}
   - {fileID: -1737355359, guid: edf1c74752d23d748a996482770468e7, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: -3.102001, y: -0.42299983}
-  - {x: -0.84599966, y: -1.5510005}
-  - {x: -2.6319993, y: -2.4440002}
-  - {x: -4.8880005, y: -1.3159996}
+  waypointsLocal: []
   moveSpeed: 0.92
   frameRate: 9
   pauseMin: 1
@@ -1784207,7 +1784196,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 42
+  m_SortingOrder: -1175
   m_MaskInteraction: 0
   m_Sprite: {fileID: 105847162, guid: edf1c74752d23d748a996482770468e7, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1818923,6 +1818912,12 @@ MonoBehaviour:
   idlePatrolSpeed: 1.05
   idlePatrolPauseMin: 0.8
   idlePatrolPauseMax: 1.8
+  isHealerOnly: 0
+  healAmount: 28
+  healStaminaAmount: 12
+  healCooldown: 6.5
+  healHpThresholdRatio: 0.85
+  healFps: 10
 --- !u!212 &1831882903
 SpriteRenderer:
   serializedVersion: 3
@@ -1853599,41 +1853594,6 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 958761732}
-  - {fileID: 1800952879}
-  - {fileID: 891135163}
-  - {fileID: 592126938}
-  - {fileID: 1094872500}
-  - {fileID: 1437689155}
-  - {fileID: 1721637850}
-  - {fileID: 1145361904}
-  - {fileID: 1128986019}
-  - {fileID: 2045333175}
-  - {fileID: 1200402065}
-  - {fileID: 734366086}
-  - {fileID: 318053781}
-  - {fileID: 507778021}
-  - {fileID: 1050298363}
-  - {fileID: 628334417}
-  - {fileID: 1127866521}
-  - {fileID: 688991713}
-  - {fileID: 228907}
-  - {fileID: 2046032885}
-  - {fileID: 1242827473}
-  - {fileID: 1526626467}
-  - {fileID: 1766984564}
-  - {fileID: 79096923}
-  - {fileID: 736584639}
-  - {fileID: 781431195}
-  - {fileID: 851179074}
-  - {fileID: 1733891309}
-  - {fileID: 474162769}
-  - {fileID: 1104920058}
-  - {fileID: 683647264}
-  - {fileID: 1759670373}
-  - {fileID: 1719101013}
-  - {fileID: 1013624054}
-  - {fileID: 1662284071}
   - {fileID: 1124361129}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -1920969,7 +1920929,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &1932900785
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2030587,11 +2030547,11 @@ Transform:
   m_GameObject: {fileID: 2045333174}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.6580007, y: 0.705, z: 0}
+  m_LocalPosition: {x: -1.88, y: 16.92, z: 0}
   m_LocalScale: {x: 0.44, y: 0.44, z: 0.44}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2045333176
 MonoBehaviour:
@@ -2030646,11 +2030606,7 @@ MonoBehaviour:
   - {fileID: -628049901, guid: 0643ca03a8f60c3469e72335029280a4, type: 3}
   - {fileID: -731256350, guid: 0643ca03a8f60c3469e72335029280a4, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: -0.6580007, y: 0.705}
-  - {x: 1.41, y: -0.32900035}
-  - {x: 0, y: -1.0340004}
-  - {x: -2.0680008, y: -0}
+  waypointsLocal: []
   moveSpeed: 0.84
   frameRate: 9
   pauseMin: 1
@@ -2030709,7 +2030665,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -70
+  m_SortingOrder: -1692
   m_MaskInteraction: 0
   m_Sprite: {fileID: -1890064049, guid: 0643ca03a8f60c3469e72335029280a4, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -2031577,11 +2031533,11 @@ Transform:
   m_GameObject: {fileID: 2046032884}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 5.875, y: 0.8225, z: 0}
+  m_LocalPosition: {x: 3.76, y: 13.16, z: 0}
   m_LocalScale: {x: 0.44, y: 0.44, z: 0.44}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1866286301}
+  m_Father: {fileID: 457141676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2046032886
 MonoBehaviour:
@@ -2031636,11 +2031592,7 @@ MonoBehaviour:
   - {fileID: 1357785533, guid: fd8d699050f50f2498be95f80ee08d76, type: 3}
   - {fileID: 1611836090, guid: fd8d699050f50f2498be95f80ee08d76, type: 3}
   waypointsPx: []
-  waypointsLocal:
-  - {x: 5.875, y: 0.8225}
-  - {x: 8.695, y: -0.5875}
-  - {x: 7.379, y: -1.2454998}
-  - {x: 4.5590005, y: 0.16450018}
+  waypointsLocal: []
   moveSpeed: 0.82
   frameRate: 9
   pauseMin: 1
@@ -2031699,7 +2031651,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -82
+  m_SortingOrder: -1316
   m_MaskInteraction: 0
   m_Sprite: {fileID: 627160046, guid: fd8d699050f50f2498be95f80ee08d76, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}

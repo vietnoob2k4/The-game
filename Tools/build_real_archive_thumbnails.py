@@ -507,31 +507,77 @@ def g_tile(gx, gy):
     return g1 if ((gx*13+gy*7)%100<38) else g0
 if proc_grid(36, 36, g_tile, g_props, "FantasiaGardenRoot", (320, 180)): done += 1
 
-# 3B. Centaur Village (64x64 — REAL redesigned sprites!)
+# 3B. Centaur Village (64x64 — REAL redesigned pixel-art v2 sprites & layout!)
 CP = "Assets/Resources/FantasiaCentaur/"
-c_g0, c_g1 = load_sp(CP+"centaur_grass_00.png",(0.5,0.5),136), load_sp(CP+"centaur_grass_01.png",(0.5,0.5),136)
-c_pt, c_pz = load_sp(CP+"centaur_path_00.png",(0.5,0.5),136), load_sp(CP+"centaur_plaza_00.png",(0.5,0.5),136)
-c_wt = load_sp(GP+"garden_water_00.png")
-c_gt, c_yt, c_ch = load_sp(CP+"centaur_gate_ne.png",(0.5,0.14),80), load_sp(CP+"centaur_yurt_00.png",(0.5,0.18),82), load_sp(CP+"centaur_chief_hall.png",(0.5,0.19),80)
-c_tm, c_cf, c_tr = load_sp(CP+"centaur_totem_00.png",(0.5,0.09),96), load_sp(CP+"centaur_campfire_00.png",(0.5,0.25),88), load_sp(CP+"centaur_trough_00.png",(0.5,0.22),98)
-c_pl, c_br, c_st = load_sp(CP+"centaur_palisade_00.png",(0.5,0.15),84), load_sp(CP+"centaur_brazier_00.png",(0.5,0.11),96), load_sp(CP+"centaur_stall_00.png",(0.5,0.16),88)
-c_props = [(c_gt,32,6,1.05,False),(c_cf,32,30,1.08,False),(c_tm,26.2,27.6,0.96,False),(c_tm,37.8,27.6,0.96,False),
-           (c_ch,19.5,20.5,1.08,False),(c_st,40.2,24.8,0.94,False),(c_st,42.6,31.8,0.94,False)]
-for x in (21.5,24,26.5,28.8,35.2,37.5,40,42.5): c_props.append((c_pl, x, 6, 1.0, False))
-for x,y in [(44.5,17.5),(48,30.5),(17.5,37.5),(34.5,47),(45.5,43)]: c_props.append((c_yt, x, y, 0.98, False))
-for x,y in [(42,21),(20.5,40.5),(42.5,46.2)]: c_props.append((c_tr, x, y, 0.86, False))
-for x,y in [(29.2,9.2),(34.8,9.2),(26.5,33.8),(37.5,33.8),(29.2,23.5),(34.8,23.5)]: c_props.append((c_br, x, y, 0.88, False))
+c_g0 = load_sp(CP+"centaur_grass_00.png",(0.5,0.5),100)
+c_g1 = load_sp(CP+"centaur_grass_01.png",(0.5,0.5),100)
+c_g2 = load_sp(CP+"centaur_grass_02.png",(0.5,0.5),100)
+c_pt = load_sp(CP+"centaur_path_00.png",(0.5,0.5),100)
+c_pz = load_sp(CP+"centaur_plaza_00.png",(0.5,0.5),100)
+c_bk = load_sp(CP+"centaur_bank_00.png",(0.5,0.5),100)
+c_wt = load_sp(CP+"centaur_water_00.png",(0.5,0.5),100)
+c_gt = load_sp(CP+"centaur_gate_ne.png",(0.5,0.14),102)
+c_yt0 = load_sp(CP+"centaur_yurt_00.png",(0.5,0.17),100)
+c_yt1 = load_sp(CP+"centaur_yurt_01.png",(0.5,0.17),100)
+c_ch = load_sp(CP+"centaur_chief_hall.png",(0.5,0.17),100)
+c_tm = load_sp(CP+"centaur_totem_00.png",(0.5,0.08),100)
+c_cf = load_sp(CP+"centaur_campfire_00.png",(0.5,0.24),92)
+c_tr = load_sp(CP+"centaur_trough_00.png",(0.5,0.22),102)
+c_pl = load_sp(CP+"centaur_palisade_00.png",(0.5,0.28),104)
+c_br = load_sp(CP+"centaur_brazier_00.png",(0.5,0.10),104)
+c_st = load_sp(CP+"centaur_stall_00.png",(0.5,0.16),100)
+c_hy = load_sp(CP+"centaur_haystack_00.png",(0.5,0.15),108)
+c_dm = load_sp(CP+"centaur_dummy_00.png",(0.5,0.12),105)
+c_ac = load_sp(CP+"centaur_tree_acacia.png",(0.5,0.10),100)
+c_ok = load_sp(CP+"centaur_tree_oak.png",(0.5,0.11),100)
+c_props = [(c_gt,32,6,1.08,False),(c_cf,32,30,1.08,False),(c_tm,26.6,28.0,0.96,False),(c_tm,37.4,28.0,0.96,False),
+           (c_ch,18.2,19.2,1.10,False),(c_st,40.2,24.4,0.94,False),(c_st,44.8,31.8,0.94,False)]
+for x in (19.6,22.0,24.4,26.8,29.0,35.0,37.2,39.6,42.0,44.4): c_props.append((c_pl, x, 6, 1.02, False))
+c_yurts = [(46.2,17.2),(50.2,30.2),(15.8,36.2),(35.8,50.2),(47.2,44.5)]
+for idx_y, (x,y) in enumerate(c_yurts): c_props.append((c_yt1 if idx_y%2==1 else c_yt0, x, y, 0.98, False))
+for x,y in [(43.2,20.4),(19.2,39.4),(43.8,47.4),(23.2,47.2)]: c_props.append((c_tr, x, y, 0.88, False))
+for x,y in [(29.2,9.2),(34.8,9.2),(26.5,33.8),(37.5,33.8),(29.2,23.5),(34.8,23.5),(18.5,24.0),(24.0,19.5)]: c_props.append((c_br, x, y, 0.88, False))
+for x,y in [(14.5,23.0),(49.5,22.0),(49.8,36.2),(39.8,49.5),(26.5,46.8)]: c_props.append((c_hy, x, y, 0.84, False))
+for x,y in [(28.2,42.5),(31.2,44.8),(36.2,42.8)]: c_props.append((c_dm, x, y, 0.88, False))
+for x,y in [(25.8,14.5),(42.2,13.0),(13.5,45.5),(25.5,52.8),(52.5,23.2),(52.5,38.0)]: c_props.append((c_ac, x, y, 1.02, False))
+def _c_in_spring(gx, gy):
+    return ((gx-17.2)/4.2)**2 + ((gy-49.5)/3.0)**2 <= 1 or ((gx-20.4)/3.0)**2 + ((gy-51.0)/2.4)**2 <= 1
+def _c_in_bank(gx, gy):
+    if _c_in_spring(gx, gy): return False
+    return ((gx-17.2)/5.4)**2 + ((gy-49.5)/4.1)**2 <= 1 or ((gx-20.4)/4.2)**2 + ((gy-51.0)/3.5)**2 <= 1
+def _c_is_road(gx, gy):
+    if abs(gx-32)<=2.3 and 6<=gy<=24: return True
+    if math.hypot(gx-32, gy-30) <= 8.4: return True
+    if 18<=gx<=29 and 21<=gy<=29 and abs((gx-23.5)-(gy-25.0)*1.15)<=3.0: return True
+    if math.hypot(gx-21.5, gy-23.5) <= 4.4: return True
+    if 37<=gx<=48 and abs(gy-29.2)<=2.6: return True
+    if math.hypot(gx-41.5, gy-28.0) <= 4.8: return True
+    if 37<=gx<=45 and 19<=gy<=25 and abs((gx-41)+(gy-22))<=2.4: return True
+    if ((gx-32.5)/6.2)**2 + ((gy-41.0)/5.0)**2 <= 1: return True
+    if 19<=gx<=27 and abs(gy-(33.5+(27-gx)*0.55))<=1.8: return True
+    if 17<=gx<=23 and 38<=gy<=46 and abs(gx-20.5)<=1.8: return True
+    return False
 rng = random.Random(20261299)
+c_trees = [c_ac, c_ok]
 for gx in range(2, 62, 3):
     for gy in range(2, 62, 3):
-        if not (gx<=7 or gx>=56 or gy<=6 or gy>=57): continue
-        if 20<=gx<=44 and gy<=10: continue
-        c_props.append((g_oak, gx+rng.uniform(-0.4,0.4), gy+rng.uniform(-0.4,0.4), rng.uniform(1.15,1.50), rng.randrange(2)==0))
+        outer = (gx<=7 or gx>=56 or gy<=6 or gy>=57)
+        inner = (gx<=13 and gy<=14) or (gx>=50 and gy<=14) or (gx<=12 and 26<=gy<=44) or (gx>=52 and gy>=37) or (gx<=13 and gy>=51)
+        if not (outer or inner): continue
+        if 18<=gx<=46 and gy<=10: continue
+        if _c_in_spring(gx, gy) or _c_in_bank(gx, gy) or _c_is_road(gx, gy): continue
+        if math.hypot(gx-18.2, gy-19.2) < 7.8: continue
+        if any(math.hypot(gx-yx, gy-yy) < 6.0 for yx, yy in c_yurts): continue
+        if inner and not outer and rng.randrange(100) < 42: continue
+        tsp = c_trees[rng.randrange(len(c_trees))]
+        c_props.append((tsp, gx+rng.uniform(-0.4,0.4), gy+rng.uniform(-0.4,0.4), rng.uniform(0.96,1.22), rng.randrange(2)==0))
 def c_tile(gx, gy):
-    if ((gx-18)/4.8)**2 + ((gy-49.5)/3.2)**2 <= 1: return c_wt
-    if math.hypot(gx-32, gy-30) <= 6.8: return c_pz
-    if (abs(gx-32)<=2.2 and 6<=gy<=47) or (abs(gy-30)<=2 and 14<=gx<=48) or math.hypot(gx-22.5,gy-25)<=4: return c_pt
-    return c_g1 if ((gx*7+gy*11)%100<46) else c_g0
+    if _c_in_spring(gx, gy): return c_wt
+    if _c_in_bank(gx, gy): return c_bk
+    if math.hypot(gx-32, gy-30) <= 7.0 or math.hypot(gx-21.2, gy-23.0) <= 3.0 or (abs(gx-32)<=2.2 and 5<=gy<=9): return c_pz
+    if _c_is_road(gx, gy): return c_pt
+    r = (gx*7+gy*11)%100
+    return c_g1 if r<36 else (c_g2 if r<64 else c_g0)
 if proc_grid(64, 64, c_tile, c_props, "FantasiaCentaurVillageRoot", (480, 270)): done += 1
 
 # 3C. Helper for all remaining 19 procedural maps using their REAL tiles & landmarks!

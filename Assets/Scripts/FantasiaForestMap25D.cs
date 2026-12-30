@@ -127,9 +127,25 @@ public class FantasiaForestMap25D : MonoBehaviour
         EnsureBounds();
     }
 
+    private static readonly Vector2 PriestessDefaultGrid = new Vector2(48.8f, 44.2f);
+    private static readonly Vector2 PriestessLegacyGrid = new Vector2(47.8f, 37.2f);
+
     private void EnsurePriestessHealer()
     {
-        if (transform.Find("PriestessLyra_NPC") != null) return;
+        Transform existing = transform.Find("PriestessLyra_NPC");
+        if (existing != null)
+        {
+            Vector2 legacyLp = GridToLocal(PriestessLegacyGrid.x, PriestessLegacyGrid.y);
+            Vector2 curLp = new Vector2(existing.localPosition.x, existing.localPosition.y);
+            if (Vector2.Distance(curLp, legacyLp) < 0.85f)
+            {
+                Vector2 movedLp = GridToLocal(PriestessDefaultGrid.x, PriestessDefaultGrid.y);
+                existing.localPosition = new Vector3(movedLp.x, movedLp.y, 0f);
+                SpriteRenderer esr = existing.GetComponent<SpriteRenderer>();
+                if (esr != null) esr.sortingOrder = -Mathf.RoundToInt(movedLp.y * sortScale);
+            }
+            return;
+        }
         Texture2D walkTex = Resources.Load<Texture2D>("FantasiaForest/PriestessWalkSheet");
         Texture2D healTex = Resources.Load<Texture2D>("FantasiaForest/PriestessHealSheet");
         if (walkTex == null || healTex == null) return;
@@ -139,7 +155,9 @@ public class FantasiaForestMap25D : MonoBehaviour
 
         GameObject go = new GameObject("PriestessLyra_NPC");
         go.transform.SetParent(transform, false);
-        Vector2 lp = GridToLocal(47.8f, 37.2f);
+        // Clear open spot in front of Village_Banyan_2 (48.6, 42.8), 1.50m clear of Village_Blacksmith
+        // so her default position never triggers SpriteOcclusionFader25D on the blacksmith house.
+        Vector2 lp = GridToLocal(PriestessDefaultGrid.x, PriestessDefaultGrid.y);
         go.transform.localPosition = new Vector3(lp.x, lp.y, 0f);
         go.transform.localScale = Vector3.one * 0.44f;
 

@@ -169,8 +169,19 @@ public class PlayerSpriteAnimator25D : MonoBehaviour
         get
         {
             WeaponDefinition25D w = ActiveWeaponDef;
-            return w != null ? w.attackRange : 1.35f;
+            return w != null ? w.attackRange : 0.72f;
         }
+    }
+
+    /// <summary>
+    /// Single source of truth for player melee/punch hit reach (world units).
+    /// Adds modest body-radius padding only for oversized Boss enemies.
+    /// </summary>
+    public float GetEffectiveMeleeReach(bool isBoss = false)
+    {
+        float r = CurrentWeaponAttackRange;
+        if (isBoss) r += 0.25f;
+        return Mathf.Clamp(r, 0.68f, 1.72f);
     }
 
     public float CurrentWeaponAttackSpeed
@@ -302,23 +313,23 @@ public class PlayerSpriteAnimator25D : MonoBehaviour
         // Default built-in weapon definitions (overridden seamlessly if defined in EquipmentDatabase25D!)
         _builtinWeapons["knife"] = WeaponDefinition25D.CreateRuntime(
             "knife", "Dao găm", WeaponDefinition25D.WeaponKind.Dagger, WeaponDefinition25D.AttackMotionStyle.Slash1H,
-            4, 1.35f, Color.white, new Color(0.95f, 0.98f, 1.0f, 0.85f), 1.35f, 1.15f,
-            knifeSE, knifeSW, knifeNE, knifeNW, 0.72f);
+            4, 0.58f, Color.white, new Color(0.95f, 0.98f, 1.0f, 0.85f), 0.82f, 1.15f,
+            knifeSE, knifeSW, knifeNE, knifeNW, 0.46f);
 
         _builtinWeapons["iron_sword"] = WeaponDefinition25D.CreateRuntime(
             "iron_sword", "Kiếm Sắt", WeaponDefinition25D.WeaponKind.Sword, WeaponDefinition25D.AttackMotionStyle.Slash1H,
-            8, 1.58f, new Color(0.84f, 0.90f, 0.96f, 1f), new Color(0.82f, 0.90f, 1.0f, 0.88f), 1.55f, 1.0f,
-            knifeSE, knifeSW, knifeNE, knifeNW, 0.90f);
+            8, 0.90f, new Color(0.84f, 0.90f, 0.96f, 1f), new Color(0.82f, 0.90f, 1.0f, 0.88f), 1.05f, 1.0f,
+            knifeSE, knifeSW, knifeNE, knifeNW, 0.62f);
 
         _builtinWeapons["steel_longsword"] = WeaponDefinition25D.CreateRuntime(
             "steel_longsword", "Trường Kiếm Thép", WeaponDefinition25D.WeaponKind.Katana, WeaponDefinition25D.AttackMotionStyle.Slash1H,
-            14, 1.74f, new Color(0.92f, 0.97f, 1.0f, 1f), new Color(0.90f, 0.96f, 1.0f, 0.92f), 1.70f, 1.06f,
-            knifeSE, knifeSW, knifeNE, knifeNW, 1.02f);
+            14, 1.10f, new Color(0.92f, 0.97f, 1.0f, 1f), new Color(0.90f, 0.96f, 1.0f, 0.92f), 1.20f, 1.06f,
+            knifeSE, knifeSW, knifeNE, knifeNW, 0.72f);
 
         _builtinWeapons["wolfking_greatsword"] = WeaponDefinition25D.CreateRuntime(
             "wolfking_greatsword", "Đại Kiếm Vua Sói", WeaponDefinition25D.WeaponKind.Greatsword, WeaponDefinition25D.AttackMotionStyle.HeavySwing2H,
-            24, 1.95f, new Color(0.70f, 0.92f, 1.0f, 1f), new Color(0.45f, 0.86f, 1.0f, 0.95f), 2.00f, 0.86f,
-            knifeSE, knifeSW, knifeNE, knifeNW, 1.24f);
+            24, 1.35f, new Color(0.70f, 0.92f, 1.0f, 1f), new Color(0.45f, 0.86f, 1.0f, 0.95f), 1.42f, 0.86f,
+            knifeSE, knifeSW, knifeNE, knifeNW, 0.90f);
     }
 
     public OutfitDefinition25D GetOutfitDefinition(string outfitId)
@@ -851,7 +862,7 @@ public class PlayerSpriteAnimator25D : MonoBehaviour
                 return;
             }
             Color c = weapon != null ? weapon.slashTrailColor : new Color(0.92f, 0.96f, 1f, 0.85f);
-            float rad = weapon != null ? weapon.slashArcRadius : 0.88f;
+            float rad = weapon != null ? weapon.slashArcRadius : 0.62f;
             _slashVfxRenderer.sprite = _slashArcSprite;
             _slashVfxRenderer.color = new Color(c.r, c.g, c.b, c.a * alpha);
             _slashVfxRenderer.transform.localScale = Vector3.one * (rad * scaleBoost);

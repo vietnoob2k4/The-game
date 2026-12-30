@@ -450,11 +450,26 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
         _towerSprite = Resources.Load<Sprite>("FantasiaCity/city_wall_tower");
 
         Texture2D cgTex = Resources.Load<Texture2D>("FantasiaCentaur/centaur_gate_ne");
-        if (cgTex != null) _centaurGateSprite = Sprite.Create(cgTex, new Rect(0, 0, cgTex.width, cgTex.height), new Vector2(0.5f, 0.14f), 80f);
+        if (cgTex != null)
+        {
+            cgTex.filterMode = FilterMode.Point;
+            _centaurGateSprite = Sprite.Create(cgTex, new Rect(0, 0, cgTex.width, cgTex.height), new Vector2(0.5f, 0.14f), 102f);
+            _centaurGateSprite.name = "centaur_gate_ne";
+        }
         Texture2D cpTex = Resources.Load<Texture2D>("FantasiaCentaur/centaur_palisade_00");
-        if (cpTex != null) _centaurPalisadeSprite = Sprite.Create(cpTex, new Rect(0, 0, cpTex.width, cpTex.height), new Vector2(0.5f, 0.15f), 84f);
+        if (cpTex != null)
+        {
+            cpTex.filterMode = FilterMode.Point;
+            _centaurPalisadeSprite = Sprite.Create(cpTex, new Rect(0, 0, cpTex.width, cpTex.height), new Vector2(0.5f, 0.28f), 104f);
+            _centaurPalisadeSprite.name = "centaur_palisade_00";
+        }
         Texture2D cbTex = Resources.Load<Texture2D>("FantasiaCentaur/centaur_brazier_00");
-        if (cbTex != null) _centaurBrazierSprite = Sprite.Create(cbTex, new Rect(0, 0, cbTex.width, cbTex.height), new Vector2(0.5f, 0.11f), 96f);
+        if (cbTex != null)
+        {
+            cbTex.filterMode = FilterMode.Point;
+            _centaurBrazierSprite = Sprite.Create(cbTex, new Rect(0, 0, cbTex.width, cbTex.height), new Vector2(0.5f, 0.10f), 104f);
+            _centaurBrazierSprite.name = "centaur_brazier_00";
+        }
 
         _grassA = gardenGrass0 ?? (cityMap != null ? cityMap.GrassSprite : null);
         _grassB = gardenGrass1 ?? (cityMap != null ? cityMap.GrassAltSprite : _grassA);

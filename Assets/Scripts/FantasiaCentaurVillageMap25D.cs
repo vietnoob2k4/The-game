@@ -27,7 +27,7 @@ public class FantasiaCentaurVillageMap25D : MonoBehaviour, IWalkableMap25D
     [SerializeField] private Vector2 spawnGrid = new Vector2(32f, 11.5f);
 
     private const string GeneratedContainerName = "GeneratedCentaurVillage";
-    private const string LayoutVersionTag = "CentaurVillage_v1";
+    private const string LayoutVersionTag = "CentaurVillage_v2";
 
     private struct BlockedEllipse
     {
@@ -42,9 +42,10 @@ public class FantasiaCentaurVillageMap25D : MonoBehaviour, IWalkableMap25D
         }
     }
 
-    private Sprite _grass0, _grass1, _pathTile, _plazaTile, _waterTile;
-    private Sprite _gateSprite, _yurtSprite, _chiefHallSprite, _totemSprite;
+    private Sprite _grass0, _grass1, _grass2, _pathTile, _plazaTile, _bankTile, _waterTile;
+    private Sprite _gateSprite, _yurtSprite, _yurtAltSprite, _chiefHallSprite, _totemSprite;
     private Sprite _campfireSprite, _troughSprite, _palisadeSprite, _brazierSprite, _stallSprite;
+    private Sprite _haystackSprite, _dummySprite, _acaciaTreeSprite, _oakTreeSprite;
     private Sprite[] _treeSprites;
     private Sprite[] _bushSprites;
     private Sprite[] _reedSprites;
@@ -109,58 +110,75 @@ public class FantasiaCentaurVillageMap25D : MonoBehaviour, IWalkableMap25D
         }
     }
 
-    private static Sprite LoadResSprite(string path, Vector2 pivot, float ppu = 100f, FilterMode filter = FilterMode.Bilinear)
+    private static Sprite LoadResSprite(string path, Vector2 pivot, float ppu = 100f, FilterMode filter = FilterMode.Point)
     {
         Texture2D tex = Resources.Load<Texture2D>(path);
         if (tex == null) return null;
         tex.filterMode = filter;
         tex.wrapMode = TextureWrapMode.Clamp;
-        return Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), pivot, ppu);
+        Sprite sp = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), pivot, ppu);
+        sp.name = tex.name;
+        return sp;
     }
 
     private void LoadSprites()
     {
-        _grass0 = LoadResSprite("FantasiaCentaur/centaur_grass_00", new Vector2(0.5f, 0.5f), 136f, FilterMode.Point);
-        _grass1 = LoadResSprite("FantasiaCentaur/centaur_grass_01", new Vector2(0.5f, 0.5f), 136f, FilterMode.Point);
-        _pathTile = LoadResSprite("FantasiaCentaur/centaur_path_00", new Vector2(0.5f, 0.5f), 136f, FilterMode.Point);
-        _plazaTile = LoadResSprite("FantasiaCentaur/centaur_plaza_00", new Vector2(0.5f, 0.5f), 136f, FilterMode.Point);
-        _gateSprite = LoadResSprite("FantasiaCentaur/centaur_gate_ne", new Vector2(0.5f, 0.14f), 80f);
-        _yurtSprite = LoadResSprite("FantasiaCentaur/centaur_yurt_00", new Vector2(0.5f, 0.18f), 82f);
-        _chiefHallSprite = LoadResSprite("FantasiaCentaur/centaur_chief_hall", new Vector2(0.5f, 0.19f), 80f);
-        _totemSprite = LoadResSprite("FantasiaCentaur/centaur_totem_00", new Vector2(0.5f, 0.09f), 96f);
-        _campfireSprite = LoadResSprite("FantasiaCentaur/centaur_campfire_00", new Vector2(0.5f, 0.25f), 88f);
-        _troughSprite = LoadResSprite("FantasiaCentaur/centaur_trough_00", new Vector2(0.5f, 0.22f), 98f);
-        _palisadeSprite = LoadResSprite("FantasiaCentaur/centaur_palisade_00", new Vector2(0.5f, 0.15f), 84f);
-        _brazierSprite = LoadResSprite("FantasiaCentaur/centaur_brazier_00", new Vector2(0.5f, 0.11f), 96f);
-        _stallSprite = LoadResSprite("FantasiaCentaur/centaur_stall_00", new Vector2(0.5f, 0.16f), 88f);
+        // Authentic 95x65 3D-beveled isometric pixel-art tiles (PPU 100 matches FantasiaForest & FantasiaAmazon!)
+        _grass0 = LoadResSprite("FantasiaCentaur/centaur_grass_00", new Vector2(0.5f, 0.5f), 100f, FilterMode.Point);
+        _grass1 = LoadResSprite("FantasiaCentaur/centaur_grass_01", new Vector2(0.5f, 0.5f), 100f, FilterMode.Point);
+        _grass2 = LoadResSprite("FantasiaCentaur/centaur_grass_02", new Vector2(0.5f, 0.5f), 100f, FilterMode.Point);
+        _pathTile = LoadResSprite("FantasiaCentaur/centaur_path_00", new Vector2(0.5f, 0.5f), 100f, FilterMode.Point);
+        _plazaTile = LoadResSprite("FantasiaCentaur/centaur_plaza_00", new Vector2(0.5f, 0.5f), 100f, FilterMode.Point);
+        _bankTile = LoadResSprite("FantasiaCentaur/centaur_bank_00", new Vector2(0.5f, 0.5f), 100f, FilterMode.Point);
+        _waterTile = LoadResSprite("FantasiaCentaur/centaur_water_00", new Vector2(0.5f, 0.5f), 100f, FilterMode.Point);
+
+        // Bespoke pixel-art Centaur Village architecture & props (Point filtered for crisp pixel art!)
+        _gateSprite = LoadResSprite("FantasiaCentaur/centaur_gate_ne", new Vector2(0.5f, 0.14f), 102f, FilterMode.Point);
+        _yurtSprite = LoadResSprite("FantasiaCentaur/centaur_yurt_00", new Vector2(0.5f, 0.17f), 100f, FilterMode.Point);
+        _yurtAltSprite = LoadResSprite("FantasiaCentaur/centaur_yurt_01", new Vector2(0.5f, 0.17f), 100f, FilterMode.Point);
+        _chiefHallSprite = LoadResSprite("FantasiaCentaur/centaur_chief_hall", new Vector2(0.5f, 0.17f), 100f, FilterMode.Point);
+        _totemSprite = LoadResSprite("FantasiaCentaur/centaur_totem_00", new Vector2(0.5f, 0.08f), 100f, FilterMode.Point);
+        _campfireSprite = LoadResSprite("FantasiaCentaur/centaur_campfire_00", new Vector2(0.5f, 0.24f), 92f, FilterMode.Point);
+        _troughSprite = LoadResSprite("FantasiaCentaur/centaur_trough_00", new Vector2(0.5f, 0.22f), 102f, FilterMode.Point);
+        _palisadeSprite = LoadResSprite("FantasiaCentaur/centaur_palisade_00", new Vector2(0.5f, 0.28f), 104f, FilterMode.Point);
+        _brazierSprite = LoadResSprite("FantasiaCentaur/centaur_brazier_00", new Vector2(0.5f, 0.10f), 104f, FilterMode.Point);
+        _stallSprite = LoadResSprite("FantasiaCentaur/centaur_stall_00", new Vector2(0.5f, 0.16f), 100f, FilterMode.Point);
+        _haystackSprite = LoadResSprite("FantasiaCentaur/centaur_haystack_00", new Vector2(0.5f, 0.15f), 108f, FilterMode.Point);
+        _dummySprite = LoadResSprite("FantasiaCentaur/centaur_dummy_00", new Vector2(0.5f, 0.12f), 105f, FilterMode.Point);
+        _acaciaTreeSprite = LoadResSprite("FantasiaCentaur/centaur_tree_acacia", new Vector2(0.5f, 0.10f), 100f, FilterMode.Point);
+        _oakTreeSprite = LoadResSprite("FantasiaCentaur/centaur_tree_oak", new Vector2(0.5f, 0.11f), 100f, FilterMode.Point);
 
         FantasiaForestMap25D forestMap = FindAnyObjectByType<FantasiaForestMap25D>(FindObjectsInactive.Include);
         FantasiaCityMap25D cityMap = FindAnyObjectByType<FantasiaCityMap25D>(FindObjectsInactive.Include);
-        _waterTile = (forestMap != null && forestMap.WaterSprites != null && forestMap.WaterSprites.Length > 0)
-            ? forestMap.WaterSprites[0]
-            : Resources.Load<Sprite>("FantasiaGarden/garden_water_00");
+        if (_waterTile == null && forestMap != null && forestMap.WaterSprites != null && forestMap.WaterSprites.Length > 0)
+            _waterTile = forestMap.WaterSprites[0];
 
+        // 100% authentic pixel-art trees (Steppe Acacia + Prairie Oak + Forest pixel trees — NO vector Garden trees!)
         var trees = new List<Sprite>();
-        Sprite oak = Resources.Load<Sprite>("FantasiaGarden/garden_tree_oak");
-        if (oak != null) trees.Add(oak);
+        if (_acaciaTreeSprite != null) { trees.Add(_acaciaTreeSprite); trees.Add(_acaciaTreeSprite); }
+        if (_oakTreeSprite != null) { trees.Add(_oakTreeSprite); trees.Add(_oakTreeSprite); }
         if (forestMap != null && forestMap.TreeSprites != null)
         {
-            int[] picks = { 0, 1, 6, 7 };
+            int[] picks = { 1, 6, 7 };
             for (int i = 0; i < picks.Length; i++)
                 if (picks[i] < forestMap.TreeSprites.Length && forestMap.TreeSprites[picks[i]] != null)
                     trees.Add(forestMap.TreeSprites[picks[i]]);
         }
         _treeSprites = trees.ToArray();
 
+        // Authentic pixel-art prairie bushes, wildflowers, reeds & rocks from FantasiaForest
         var bushes = new List<Sprite>();
-        Sprite gb = Resources.Load<Sprite>("FantasiaGarden/garden_bush_empty");
-        Sprite gbe = Resources.Load<Sprite>("FantasiaGarden/garden_bush_berry");
-        if (gb != null) bushes.Add(gb);
-        if (gbe != null) bushes.Add(gbe);
+        if (forestMap != null && forestMap.DecorSprites != null)
+        {
+            int[] bushPicks = { 0, 1, 2, 3, 5, 6, 7 };
+            for (int i = 0; i < bushPicks.Length; i++)
+                if (bushPicks[i] < forestMap.DecorSprites.Length && forestMap.DecorSprites[bushPicks[i]] != null)
+                    bushes.Add(forestMap.DecorSprites[bushPicks[i]]);
+            if (forestMap.DecorSprites.Length > 9)
+                _reedSprites = new[] { forestMap.DecorSprites[8], forestMap.DecorSprites[9] };
+        }
         _bushSprites = bushes.ToArray();
 
-        if (forestMap != null && forestMap.DecorSprites != null && forestMap.DecorSprites.Length > 9)
-            _reedSprites = new[] { forestMap.DecorSprites[8], forestMap.DecorSprites[9] };
         if (forestMap != null && forestMap.PropSprites != null)
             _rockSprites = forestMap.PropSprites;
 
@@ -173,9 +191,42 @@ public class FantasiaCentaurVillageMap25D : MonoBehaviour, IWalkableMap25D
 
     private static bool IsInSpring(float gx, float gy)
     {
-        float dx = (gx - 18f) / 4.8f;
-        float dy = (gy - 49.5f) / 3.2f;
-        return dx * dx + dy * dy <= 1f;
+        // Organic twin-lobed oasis spring in the SW prairie glade
+        float d1 = ((gx - 17.2f) / 4.2f) * ((gx - 17.2f) / 4.2f) + ((gy - 49.5f) / 3.0f) * ((gy - 49.5f) / 3.0f);
+        float d2 = ((gx - 20.4f) / 3.0f) * ((gx - 20.4f) / 3.0f) + ((gy - 51.0f) / 2.4f) * ((gy - 51.0f) / 2.4f);
+        return d1 <= 1f || d2 <= 1f;
+    }
+
+    private static bool IsInSpringBank(float gx, float gy)
+    {
+        if (IsInSpring(gx, gy)) return false;
+        float d1 = ((gx - 17.2f) / 5.4f) * ((gx - 17.2f) / 5.4f) + ((gy - 49.5f) / 4.1f) * ((gy - 49.5f) / 4.1f);
+        float d2 = ((gx - 20.4f) / 4.2f) * ((gx - 20.4f) / 4.2f) + ((gy - 51.0f) / 3.5f) * ((gy - 51.0f) / 3.5f);
+        return d1 <= 1f || d2 <= 1f;
+    }
+
+    private static bool IsVillageRoadOrClearing(float gx, float gy)
+    {
+        // 1. Grand NE Entry Avenue from gate (32,6) to plaza (32,24)
+        if (Mathf.Abs(gx - 32f) <= 2.3f && gy >= 6f && gy <= 24f) return true;
+        // 2. Outer packed-earth ring around the central sandstone plaza
+        float dPlaza = Vector2.Distance(new Vector2(gx, gy), new Vector2(32f, 30f));
+        if (dPlaza <= 8.4f) return true;
+        // 3. Diagonal ceremonial approach to NW Grand Chieftain Pavilion (18.2, 19.2)
+        if (gx >= 18f && gx <= 29f && gy >= 21f && gy <= 29f && Mathf.Abs((gx - 23.5f) - (gy - 25.0f) * 1.15f) <= 3.0f) return true;
+        if (Vector2.Distance(new Vector2(gx, gy), new Vector2(21.5f, 23.5f)) <= 4.4f) return true;
+        // 4. East Nomad Bazaar lane & courtyard (serving Stalls + NE/E Yurts)
+        if (gx >= 37f && gx <= 48f && Mathf.Abs(gy - 29.2f) <= 2.6f) return true;
+        if (Vector2.Distance(new Vector2(gx, gy), new Vector2(41.5f, 28.0f)) <= 4.8f) return true;
+        if (gx >= 37f && gx <= 45f && gy >= 19f && gy <= 25f && Mathf.Abs((gx - 41f) + (gy - 22f)) <= 2.4f) return true;
+        // 5. South Cavalry Training Grounds oval (around Kỵ Sĩ Giải Đấu at 32, 38.5)
+        float trDx = (gx - 32.5f) / 6.2f;
+        float trDy = (gy - 41.0f) / 5.0f;
+        if (trDx * trDx + trDy * trDy <= 1f) return true;
+        // 6. Winding SW footpath to West Yurt & Oasis Spring
+        if (gx >= 19f && gx <= 27f && Mathf.Abs(gy - (33.5f + (27f - gx) * 0.55f)) <= 1.8f) return true;
+        if (gx >= 17f && gx <= 23f && gy >= 38f && gy <= 46f && Mathf.Abs(gx - 20.5f) <= 1.8f) return true;
+        return false;
     }
 
     public void BuildVillage()
@@ -206,7 +257,7 @@ public class FantasiaCentaurVillageMap25D : MonoBehaviour, IWalkableMap25D
 
         System.Random rng = new System.Random(seed);
 
-        // 1. Isometric painter's order terrain
+        // 1. Isometric painter's order terrain with natural multi-zone prairie layout
         for (int sum = 0; sum <= (mapWidth - 1) + (mapHeight - 1); sum++)
         {
             int startX = Mathf.Max(0, sum - (mapHeight - 1));
@@ -218,46 +269,64 @@ public class FantasiaCentaurVillageMap25D : MonoBehaviour, IWalkableMap25D
                 int order = -20000 + sum * 2;
 
                 float dPlaza = Vector2.Distance(new Vector2(gx, gy), new Vector2(32f, 30f));
-                bool isEntryRoad = Mathf.Abs(gx - 32f) <= 2.2f && gy >= 6 && gy <= 47;
-                bool isCrossRoad = Mathf.Abs(gy - 30f) <= 2.0f && gx >= 14 && gx <= 48;
-                bool isChiefPath = Vector2.Distance(new Vector2(gx, gy), new Vector2(22.5f, 25f)) <= 4.0f;
+                float dChiefCourt = Vector2.Distance(new Vector2(gx, gy), new Vector2(21.2f, 23.0f));
+                bool isGateThreshold = Mathf.Abs(gx - 32f) <= 2.2f && gy >= 5 && gy <= 9;
 
                 Sprite tile;
-                if (IsInSpring(gx, gy) && _waterTile != null) tile = _waterTile;
-                else if (dPlaza <= 6.8f && _plazaTile != null) tile = _plazaTile;
-                else if ((isEntryRoad || isCrossRoad || isChiefPath) && _pathTile != null) tile = _pathTile;
-                else tile = (rng.Next(100) < 46 && _grass1 != null) ? _grass1 : _grass0;
+                if (IsInSpring(gx, gy) && _waterTile != null)
+                {
+                    tile = _waterTile;
+                }
+                else if (IsInSpringBank(gx, gy) && _bankTile != null)
+                {
+                    tile = _bankTile;
+                }
+                else if ((dPlaza <= 7.0f || dChiefCourt <= 3.0f || isGateThreshold) && _plazaTile != null)
+                {
+                    tile = _plazaTile;
+                }
+                else if (IsVillageRoadOrClearing(gx, gy) && _pathTile != null)
+                {
+                    tile = _pathTile;
+                }
+                else
+                {
+                    int roll = rng.Next(100);
+                    if (roll < 36 && _grass1 != null) tile = _grass1;
+                    else if (roll < 64 && _grass2 != null) tile = _grass2;
+                    else tile = _grass0;
+                }
 
                 CreateSpriteObject($"CV_{gx}_{gy}", terrain.transform, tile, pos, 1f, order);
             }
         }
 
-        // 2. NE Tribal Entrance Gate back to Đại Đồng Bằng Fantasia
+        // 2. Monumental 2:1 NW-SE Tribal Entrance Gate back to Đại Đồng Bằng Fantasia
         if (_gateSprite != null)
         {
-            GameObject gateGo = CreateSpriteObject("Centaur_To_Plains_Gate", props.transform, _gateSprite, GridToLocal(entryGateGrid.x, entryGateGrid.y), 1.05f, 0);
+            GameObject gateGo = CreateSpriteObject("Centaur_To_Plains_Gate", props.transform, _gateSprite, GridToLocal(entryGateGrid.x, entryGateGrid.y), 1.08f, 0);
             GateArchSplit25D.Apply(gateGo, sortScale);
             _cachedExitGate = gateGo.transform;
         }
 
-        // Flanking timber palisade walls framing the NE entrance
+        // Seamless interlocking 2:1 NW-SE Fortified Timber Palisade walls framing the NE entrance
         if (_palisadeSprite != null)
         {
-            float[] leftXs = { 21.5f, 24.0f, 26.5f, 28.8f };
-            float[] rightXs = { 35.2f, 37.5f, 40.0f, 42.5f };
+            float[] leftXs = { 19.6f, 22.0f, 24.4f, 26.8f, 29.0f };
+            float[] rightXs = { 35.0f, 37.2f, 39.6f, 42.0f, 44.4f };
             for (int i = 0; i < leftXs.Length; i++)
-                CreateDepthSortedObject($"Palisade_L_{i}", props.transform, _palisadeSprite, GridToLocal(leftXs[i], entryGateGrid.y), 1.0f);
+                CreateDepthSortedObject($"Palisade_L_{i}", props.transform, _palisadeSprite, GridToLocal(leftXs[i], entryGateGrid.y), 1.02f);
             for (int i = 0; i < rightXs.Length; i++)
-                CreateDepthSortedObject($"Palisade_R_{i}", props.transform, _palisadeSprite, GridToLocal(rightXs[i], entryGateGrid.y), 1.0f);
+                CreateDepthSortedObject($"Palisade_R_{i}", props.transform, _palisadeSprite, GridToLocal(rightXs[i], entryGateGrid.y), 1.02f);
         }
 
-        // 3. Central Sacred Plaza: Bonfire, Twin Horse-Spirit Totems & Braziers
+        // 3. Central Sacred Plaza: Roaring Bonfire, Twin Horse-Spirit Totems & Ceremonial Braziers
         if (_campfireSprite != null)
             CreateDepthSortedObject("Sacred_Bonfire", props.transform, _campfireSprite, GridToLocal(32.0f, 30.0f), 1.08f);
         if (_totemSprite != null)
         {
-            CreateDepthSortedObject("Totem_W", props.transform, _totemSprite, GridToLocal(26.2f, 27.6f), 0.96f);
-            CreateDepthSortedObject("Totem_E", props.transform, _totemSprite, GridToLocal(37.8f, 27.6f), 0.96f);
+            CreateDepthSortedObject("Totem_W", props.transform, _totemSprite, GridToLocal(26.6f, 28.0f), 0.96f);
+            CreateDepthSortedObject("Totem_E", props.transform, _totemSprite, GridToLocal(37.4f, 28.0f), 0.96f);
         }
         if (_brazierSprite != null)
         {
@@ -266,100 +335,180 @@ public class FantasiaCentaurVillageMap25D : MonoBehaviour, IWalkableMap25D
                 new Vector2(29.2f, 9.2f), new Vector2(34.8f, 9.2f),
                 new Vector2(26.5f, 33.8f), new Vector2(37.5f, 33.8f),
                 new Vector2(29.2f, 23.5f), new Vector2(34.8f, 23.5f),
+                new Vector2(18.5f, 24.0f), new Vector2(24.0f, 19.5f),
             };
             for (int i = 0; i < braziers.Length; i++)
                 CreateDepthSortedObject($"Centaur_Brazier_{i + 1}", props.transform, _brazierSprite, GridToLocal(braziers[i].x, braziers[i].y), 0.88f);
         }
 
-        // 4. Grand Chieftain Pavilion (NW terrace overlooking the sacred plaza)
+        // 4. Grand Chieftain Pavilion (NW Ceremonial Terrace — clear behind Commander & Princess!)
         if (_chiefHallSprite != null)
-            CreateDepthSortedObject("Centaur_Chief_Hall", props.transform, _chiefHallSprite, GridToLocal(19.5f, 20.5f), 1.08f);
+            CreateDepthSortedObject("Centaur_Chief_Hall", props.transform, _chiefHallSprite, GridToLocal(18.2f, 19.2f), 1.10f);
 
-        // 5. Five Tribal Round Yurt Lodges spaced around the prairie clearing
+        // 5. Five Varied Tribal Round Yurt Lodges (mixing crimson & turquoise variants!)
         Vector2[] yurts =
         {
-            new Vector2(44.5f, 17.5f),
-            new Vector2(48.0f, 30.5f),
-            new Vector2(17.5f, 37.5f),
-            new Vector2(34.5f, 47.0f),
-            new Vector2(45.5f, 43.0f),
+            new Vector2(46.2f, 17.2f), // NE Guest Lodge (clear of Noble Maid at 39.2, 21.0)
+            new Vector2(50.2f, 30.2f), // E Bazaar Lodge
+            new Vector2(15.8f, 36.2f), // W Meadow Lodge (clear of SilverFlower at 23.6, 35.0)
+            new Vector2(35.8f, 50.2f), // S Training Lodge
+            new Vector2(47.2f, 44.5f), // SE Veteran Lodge
         };
         if (_yurtSprite != null)
         {
             for (int i = 0; i < yurts.Length; i++)
-                CreateDepthSortedObject($"Centaur_Yurt_{i + 1}", props.transform, _yurtSprite, GridToLocal(yurts[i].x, yurts[i].y), 0.98f);
+            {
+                Sprite ysp = (i % 2 == 1 && _yurtAltSprite != null) ? _yurtAltSprite : _yurtSprite;
+                CreateDepthSortedObject($"Centaur_Yurt_{i + 1}", props.transform, ysp, GridToLocal(yurts[i].x, yurts[i].y), 0.98f);
+            }
         }
 
-        // 6. Rustic drinking troughs beside lodges
+        // 6. Isometric wooden horse watering troughs beside lodges & oasis
         if (_troughSprite != null)
         {
             Vector2[] troughs =
             {
-                new Vector2(42.0f, 21.0f),
-                new Vector2(20.5f, 40.5f),
-                new Vector2(42.5f, 46.2f),
+                new Vector2(43.2f, 20.4f),
+                new Vector2(19.2f, 39.4f),
+                new Vector2(43.8f, 47.4f),
+                new Vector2(23.2f, 47.2f),
             };
             for (int i = 0; i < troughs.Length; i++)
-                CreateDepthSortedObject($"Centaur_Trough_{i + 1}", props.transform, _troughSprite, GridToLocal(troughs[i].x, troughs[i].y), 0.86f);
+                CreateDepthSortedObject($"Centaur_Trough_{i + 1}", props.transform, _troughSprite, GridToLocal(troughs[i].x, troughs[i].y), 0.88f);
         }
 
-        // 7. Nomad Market Stalls on the east side of the plaza
+        // 7. Nomad Market Stalls on the east bazaar clearing (clear of Sứ Giả Thảo Nguyên at 40.6, 27.6!)
         if (_stallSprite != null)
         {
-            CreateDepthSortedObject("Centaur_Stall_1", props.transform, _stallSprite, GridToLocal(40.2f, 24.8f), 0.94f);
-            CreateDepthSortedObject("Centaur_Stall_2", props.transform, _stallSprite, GridToLocal(42.6f, 31.8f), 0.94f);
+            CreateDepthSortedObject("Centaur_Stall_1", props.transform, _stallSprite, GridToLocal(40.2f, 24.4f), 0.94f);
+            CreateDepthSortedObject("Centaur_Stall_2", props.transform, _stallSprite, GridToLocal(44.8f, 31.8f), 0.94f);
         }
 
-        // 8. Reeds around the crystal oasis spring
+        // 8. Village life details: Golden Haystacks & South Cavalry Training Dummies
+        if (_haystackSprite != null)
+        {
+            Vector2[] haystacks =
+            {
+                new Vector2(14.5f, 23.0f),
+                new Vector2(49.5f, 22.0f),
+                new Vector2(49.8f, 36.2f),
+                new Vector2(39.8f, 49.5f),
+                new Vector2(26.5f, 46.8f),
+            };
+            for (int i = 0; i < haystacks.Length; i++)
+                CreateDepthSortedObject($"Centaur_Haystack_{i + 1}", props.transform, _haystackSprite, GridToLocal(haystacks[i].x, haystacks[i].y), 0.84f);
+        }
+        if (_dummySprite != null)
+        {
+            Vector2[] dummies =
+            {
+                new Vector2(28.2f, 42.5f),
+                new Vector2(31.2f, 44.8f),
+                new Vector2(36.2f, 42.8f),
+            };
+            for (int i = 0; i < dummies.Length; i++)
+                CreateDepthSortedObject($"Centaur_Dummy_{i + 1}", props.transform, _dummySprite, GridToLocal(dummies[i].x, dummies[i].y), 0.88f);
+        }
+
+        // 9. Reeds & mossy rocks framing the organic SW Crystal Oasis Spring
         if (_reedSprites != null && _reedSprites.Length > 0)
         {
-            for (int i = 0; i < 12; i++)
+            for (int i = 0; i < 16; i++)
             {
-                float ang = i * Mathf.PI * 2f / 12f;
-                float rx = 18f + Mathf.Cos(ang) * 5.2f;
-                float ry = 49.5f + Mathf.Sin(ang) * 3.6f;
+                float ang = i * Mathf.PI * 2f / 16f;
+                float rx = 18.2f + Mathf.Cos(ang) * 5.6f;
+                float ry = 50.0f + Mathf.Sin(ang) * 3.9f;
+                if (IsInSpring(rx, ry)) continue;
                 Sprite rsp = _reedSprites[i % _reedSprites.Length];
                 if (rsp != null)
-                    CreateDepthSortedObject($"Spring_Reed_{i}", props.transform, rsp, GridToLocal(rx, ry), 0.62f + (float)rng.NextDouble() * 0.16f);
+                    CreateDepthSortedObject($"Spring_Reed_{i}", props.transform, rsp, GridToLocal(rx, ry), 0.70f + (float)rng.NextDouble() * 0.16f);
             }
         }
 
-        // 9. Natural oak treeline bordering the village (open at NE gate apron)
+        // NPC & Spawn clearance zones so no random tree/bush/rock ever occludes a character!
+        Vector2[] npcClearZones =
+        {
+            entryGateGrid, spawnGrid, new Vector2(27.5f, 32.5f), // Gate, Spawn, Teleport Pillar
+            new Vector2(28.5f, 11.2f), new Vector2(35.5f, 11.2f),
+            new Vector2(22.5f, 25.5f), new Vector2(25.8f, 23.0f),
+            new Vector2(40.6f, 27.6f), new Vector2(32.0f, 38.5f),
+            new Vector2(43.2f, 34.8f), new Vector2(23.6f, 35.0f),
+            new Vector2(39.2f, 21.0f), new Vector2(32.0f, 34.4f),
+            new Vector2(34.0f, 17.5f),
+        };
+
+        bool IsNearProtected(float gx, float gy, float minDist)
+        {
+            Vector2 p = new Vector2(gx, gy);
+            for (int i = 0; i < npcClearZones.Length; i++)
+                if (Vector2.Distance(p, npcClearZones[i]) < minDist) return true;
+            if (Vector2.Distance(p, new Vector2(18.2f, 19.2f)) < 7.8f) return true;
+            for (int i = 0; i < yurts.Length; i++)
+                if (Vector2.Distance(p, yurts[i]) < 6.0f) return true;
+            return false;
+        }
+
+        // 10. Rich organic multi-layer Steppe Acacia & Prairie Oak perimeter forest + corner groves
         if (_treeSprites != null && _treeSprites.Length > 0)
         {
             for (int gx = 2; gx < mapWidth - 2; gx += 3)
             {
                 for (int gy = 2; gy < mapHeight - 2; gy += 3)
                 {
-                    bool onBorder = gx <= 7 || gx >= mapWidth - 8 || gy <= 6 || gy >= mapHeight - 7;
-                    if (!onBorder) continue;
-                    if (gx >= 20 && gx <= 44 && gy <= 10) continue; // Keep NE palisade & gate open
-                    float jx = (float)(rng.NextDouble() - 0.5) * 0.9f;
-                    float jy = (float)(rng.NextDouble() - 0.5) * 0.9f;
-                    CreateDepthSortedObject($"BorderTree_{gx}_{gy}", props.transform, _treeSprites[rng.Next(_treeSprites.Length)], GridToLocal(gx + jx, gy + jy), 1.15f + (float)rng.NextDouble() * 0.38f);
+                    bool outerRing = gx <= 7 || gx >= mapWidth - 8 || gy <= 6 || gy >= mapHeight - 7;
+                    bool innerGrove =
+                        (gx <= 13 && gy <= 14) ||                      // NW corner grove
+                        (gx >= mapWidth - 14 && gy <= 14) ||           // NE corner grove
+                        (gx <= 12 && gy >= 26 && gy <= 44) ||          // West meadow fringe
+                        (gx >= mapWidth - 12 && gy >= 37) ||           // SE shade grove
+                        (gx <= 13 && gy >= mapHeight - 13);            // SW oasis canopy
+
+                    if (!outerRing && !innerGrove) continue;
+                    if (gx >= 18 && gx <= 46 && gy <= 10) continue; // Keep NE palisade & gate open
+                    if (IsInSpring(gx, gy) || IsInSpringBank(gx, gy)) continue;
+                    if (IsVillageRoadOrClearing(gx, gy)) continue;
+                    if (IsNearProtected(gx, gy, 5.2f)) continue;
+                    if (innerGrove && !outerRing && rng.Next(100) < 42) continue;
+
+                    float jx = (float)(rng.NextDouble() - 0.5) * 1.1f;
+                    float jy = (float)(rng.NextDouble() - 0.5) * 1.1f;
+                    Sprite tsp = _treeSprites[rng.Next(_treeSprites.Length)];
+                    float baseScale = (tsp == _acaciaTreeSprite) ? 0.96f : 1.08f;
+                    CreateDepthSortedObject($"BorderTree_{gx}_{gy}", props.transform, tsp, GridToLocal(gx + jx, gy + jy), baseScale + (float)rng.NextDouble() * 0.24f);
                 }
+            }
+
+            // Signature scenic Steppe Acacia trees framing village landmarks (checked clear of all NPCs!)
+            Vector2[] accentAcacias =
+            {
+                new Vector2(25.8f, 14.5f),
+                new Vector2(42.2f, 13.0f),
+                new Vector2(13.5f, 45.5f),
+                new Vector2(25.5f, 52.8f),
+                new Vector2(52.5f, 23.2f),
+                new Vector2(52.5f, 38.0f),
+            };
+            for (int i = 0; i < accentAcacias.Length; i++)
+            {
+                Sprite tsp = _acaciaTreeSprite != null ? _acaciaTreeSprite : _treeSprites[0];
+                CreateDepthSortedObject($"AccentAcacia_{i + 1}", props.transform, tsp, GridToLocal(accentAcacias[i].x, accentAcacias[i].y), 1.02f);
             }
         }
 
-        // Scattered meadow bushes & small boulders away from roads/plaza/buildings
-        for (int gx = 10; gx < mapWidth - 10; gx += 7)
+        // 11. Scattered pixel-art prairie ferns, wildflower tufts, stumps, mossy logs & boulders
+        for (int gx = 9; gx < mapWidth - 9; gx += 4)
         {
-            for (int gy = 14; gy < mapHeight - 10; gy += 7)
+            for (int gy = 11; gy < mapHeight - 9; gy += 4)
             {
-                if (Mathf.Abs(gx - 32f) <= 7f || Mathf.Abs(gy - 30f) <= 6f) continue;
-                if (Vector2.Distance(new Vector2(gx, gy), new Vector2(19.5f, 20.5f)) < 8f) continue;
-                if (IsInSpring(gx, gy)) continue;
-                bool nearYurt = false;
-                for (int y = 0; y < yurts.Length; y++)
-                    if (Vector2.Distance(new Vector2(gx, gy), yurts[y]) < 6.5f) { nearYurt = true; break; }
-                if (nearYurt) continue;
+                if (IsVillageRoadOrClearing(gx, gy) || IsInSpring(gx, gy)) continue;
+                if (IsNearProtected(gx, gy, 4.2f)) continue;
 
                 int roll = rng.Next(100);
                 Vector2 p = GridToLocal(gx + (float)(rng.NextDouble() - 0.5) * 1.4f, gy + (float)(rng.NextDouble() - 0.5) * 1.4f);
                 if (roll < 30 && _bushSprites != null && _bushSprites.Length > 0)
-                    CreateDepthSortedObject($"Bush_{gx}_{gy}", props.transform, _bushSprites[rng.Next(_bushSprites.Length)], p, 0.68f);
-                else if (roll >= 30 && roll < 48 && _rockSprites != null && _rockSprites.Length > 0)
-                    CreateDepthSortedObject($"Rock_{gx}_{gy}", props.transform, _rockSprites[rng.Next(_rockSprites.Length)], p, 0.68f);
+                    CreateDepthSortedObject($"Bush_{gx}_{gy}", props.transform, _bushSprites[rng.Next(_bushSprites.Length)], p, 0.72f + (float)rng.NextDouble() * 0.16f);
+                else if (roll >= 30 && roll < 44 && _rockSprites != null && _rockSprites.Length > 0)
+                    CreateDepthSortedObject($"Rock_{gx}_{gy}", props.transform, _rockSprites[rng.Next(_rockSprites.Length)], p, 0.70f + (float)rng.NextDouble() * 0.14f);
             }
         }
 
@@ -610,8 +759,8 @@ public class FantasiaCentaurVillageMap25D : MonoBehaviour, IWalkableMap25D
         _blockedEllipses.Clear();
 
         // Flanking NE palisade walls (leave gate corridor gx 29.2..34.8 wide open!)
-        _blockedRects.Add(new Rect(20.0f, 4.8f, 9.4f, 2.4f));
-        _blockedRects.Add(new Rect(34.6f, 4.8f, 9.4f, 2.4f));
+        _blockedRects.Add(new Rect(18.4f, 4.8f, 11.0f, 2.4f));
+        _blockedRects.Add(new Rect(34.6f, 4.8f, 11.0f, 2.4f));
 
         List<Vector2> protectedPts = new List<Vector2> { SpawnLocalPosition, ExitGateLocalPosition, GridToLocal(27.5f, 32.5f) };
         for (int i = 0; i < transform.childCount; i++)
@@ -646,7 +795,11 @@ public class FantasiaCentaurVillageMap25D : MonoBehaviour, IWalkableMap25D
                     TryAddEllipse(p + new Vector2(0f, 0.05f * s), 0.45f * s, 0.22f * s, protectedPts);
                 else if (n.StartsWith("Centaur_Brazier_"))
                     TryAddEllipse(p + new Vector2(0f, 0.03f * s), 0.20f * s, 0.11f * s, protectedPts);
-                else if (n.StartsWith("BorderTree_"))
+                else if (n.StartsWith("Centaur_Haystack_"))
+                    TryAddEllipse(p + new Vector2(0f, 0.08f * s), 0.48f * s, 0.24f * s, protectedPts);
+                else if (n.StartsWith("Centaur_Dummy_"))
+                    TryAddEllipse(p + new Vector2(0f, 0.04f * s), 0.22f * s, 0.12f * s, protectedPts);
+                else if (n.StartsWith("BorderTree_") || n.StartsWith("AccentAcacia_"))
                     TryAddEllipse(p + new Vector2(0f, 0.05f * s), 0.34f * s, 0.18f * s, protectedPts);
                 else if (n.StartsWith("Bush_") || n.StartsWith("Rock_"))
                     TryAddEllipse(p + new Vector2(0f, 0.04f * s), 0.28f * s, 0.15f * s, protectedPts);

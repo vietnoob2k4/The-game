@@ -612,10 +612,8 @@ public class TargetLockSystem25D : MonoBehaviour
 
     private float GetAttackReach(Component target)
     {
-        float weaponReach = _playerAnimator != null ? _playerAnimator.CurrentWeaponAttackRange : 1.35f;
-        float clamped = Mathf.Clamp(weaponReach * 0.85f, 1.05f, 1.48f);
-        if (target is WolfEnemy25D w && w.IsBoss) clamped = Mathf.Max(clamped, 1.38f);
-        return clamped;
+        bool isBoss = target is WolfEnemy25D w && w.IsBoss;
+        return _playerAnimator != null ? _playerAnimator.GetEffectiveMeleeReach(isBoss) : (isBoss ? 0.97f : 0.72f);
     }
 
     private bool IsValidTarget(Component target)

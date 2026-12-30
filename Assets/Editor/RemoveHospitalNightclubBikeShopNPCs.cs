@@ -64,9 +64,6 @@ public static class RemoveHospitalNightclubBikeShopNPCs
 
                 string typeName = b.GetType().Name;
                 bool isNpc =
-                    b is HospitalDoctorNPC25D ||
-                    b is NightclubNPC25D ||
-                    b is BikeMechanicNPC25D ||
                     b is NeighborNPC25D ||
                     b is ShopNPC25D ||
                     b is GoldShopNPC25D ||

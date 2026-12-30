@@ -83,6 +83,8 @@ public class CompanionNPC25D : MonoBehaviour
     private Vector2 _homePos;
     private Transform _originalParent;
     private Vector2 _originalHomePos;
+    private float _originalScale;
+    private float _originalHomePlayerScale;
     private bool _originalHomeCaptured;
     private int _patrolIndex;
     private float _patrolPauseTimer;
@@ -156,7 +158,7 @@ public class CompanionNPC25D : MonoBehaviour
     public bool IsWaiting => _waiting;
     public bool IsInDuel => _inDuel;
     public int DuelHp => _duelHp;
-    public int DuelMaxHp => duelMaxHp;
+    public int DuelMaxHp => GameSaveSystem25D.ScaleEnemyHp(duelMaxHp);
     public SpriteRenderer SpriteRenderer => spriteRenderer;
     public string NpcName => npcName;
     public string GameObjectName => gameObject.name;
@@ -356,6 +358,11 @@ public class CompanionNPC25D : MonoBehaviour
     {
         _originalParent = originalParent;
         _originalHomePos = originalHomePos;
+        if (_originalScale <= 0.01f && transform.parent == originalParent)
+        {
+            _originalScale = Mathf.Abs(transform.localScale.x);
+        }
+        _originalHomePlayerScale = ZoneTransitionManager25D.GetExpectedPlayerScaleForRoot(originalParent, 0.38f);
         _originalHomeCaptured = true;
     }
 
@@ -364,6 +371,8 @@ public class CompanionNPC25D : MonoBehaviour
         if (_originalHomeCaptured) return;
         _originalParent = transform.parent;
         _originalHomePos = new Vector2(transform.localPosition.x, transform.localPosition.y);
+        _originalScale = Mathf.Abs(transform.localScale.x);
+        _originalHomePlayerScale = ZoneTransitionManager25D.GetExpectedPlayerScaleForRoot(_originalParent, 0.38f);
         _originalHomeCaptured = true;
     }
 
@@ -385,6 +394,8 @@ public class CompanionNPC25D : MonoBehaviour
             transform.SetParent(_originalParent, false);
         }
         transform.localPosition = new Vector3(_originalHomePos.x, _originalHomePos.y, 0f);
+        if (_originalScale > 0.01f)
+            transform.localScale = new Vector3(_originalScale, _originalScale, 1f);
         _homePos = _originalHomePos;
         if (spriteRenderer != null) spriteRenderer.color = _baseColor;
         ApplyWalkFrame(0);
@@ -399,6 +410,8 @@ public class CompanionNPC25D : MonoBehaviour
             transform.SetParent(originalParent, false);
         }
         transform.localPosition = new Vector3(originalHomePos.x, originalHomePos.y, 0f);
+        if (_originalScale > 0.01f)
+            transform.localScale = new Vector3(_originalScale, _originalScale, 1f);
         _homePos = originalHomePos;
         _recruited = false;
         _waiting = false;
@@ -433,9 +446,18 @@ public class CompanionNPC25D : MonoBehaviour
     public void RelocateToZone(Transform newParent, Vector2 newLocalPos)
     {
         if (newParent == null) return;
+        EnsureOriginalHomeCaptured();
         transform.SetParent(newParent, false);
         transform.localPosition = new Vector3(newLocalPos.x, newLocalPos.y, 0f);
         transform.localRotation = Quaternion.identity;
+        // Keep each companion's height ratio relative to the player identical across all maps
+        // (e.g. FantasiaCity 0.38 <-> FantasiaCastle/ArenaKeep/Prison 0.64).
+        float destPlayerScale = ZoneTransitionManager25D.GetExpectedPlayerScaleForRoot(newParent, _originalHomePlayerScale);
+        if (destPlayerScale > 0.01f && _originalHomePlayerScale > 0.01f && _originalScale > 0.01f)
+        {
+            float scaled = _originalScale * (destPlayerScale / _originalHomePlayerScale);
+            transform.localScale = new Vector3(scaled, scaled, 1f);
+        }
         _homePos = newLocalPos;
         _currentTarget = null;
         _isAttacking = false;
@@ -930,7 +952,7 @@ public class CompanionNPC25D : MonoBehaviour
         _inDuel = true;
         _recruited = false;
         _waiting = false;
-        _duelHp = Mathf.Max(1, duelMaxHp);
+        _duelHp = GameSaveSystem25D.ScaleEnemyHp(duelMaxHp);
         _isAttacking = false;
         _attackAnimTime = 0f;
         _hitAppliedThisSwing = false;
@@ -952,7 +974,7 @@ public class CompanionNPC25D : MonoBehaviour
         _inDuel = false;
         _isAttacking = false;
         _attackAnimTime = 0f;
-        _duelHp = Mathf.Max(1, duelMaxHp);
+        _duelHp = GameSaveSystem25D.ScaleEnemyHp(duelMaxHp);
         _duelHitFlashTimer = 0f;
         if (spriteRenderer != null) spriteRenderer.color = _baseColor;
         transform.localPosition = new Vector3(_homePos.x, _homePos.y, 0f);
@@ -1000,7 +1022,7 @@ public class CompanionNPC25D : MonoBehaviour
                 );
                 if (hitDist <= duelAttackRange * 1.40f && inventory != null && !inventory.IsDead)
                 {
-                    int dmg = inventory.TakeDamage(duelAttackDamage);
+                    int dmg = inventory.TakeDamage(GameSaveSystem25D.ScaleEnemyAtk(duelAttackDamage));
                     if (hud != null) hud.ShowToast($"{npcName} tấn công (-{dmg} HP){inventory.FormatIncomingHitTag()}!");
                 }
             }
@@ -1046,9 +1068,15 @@ public class CompanionNPC25D : MonoBehaviour
         }
     }
 
+    private PlayerSpriteAnimator25D _cachedPlayerAnimator;
+
     private bool CheckPlayerDuelHit(Vector2 toPlayer, float dist, NPCDrawer25D drawer)
     {
-        if (_playerAttackCooldown > 0f || dist > 1.48f) return false;
+        if (_playerAttackCooldown > 0f) return false;
+        if (_cachedPlayerAnimator == null && playerTransform != null)
+            _cachedPlayerAnimator = playerTransform.GetComponent<PlayerSpriteAnimator25D>();
+        float maxReach = _cachedPlayerAnimator != null ? _cachedPlayerAnimator.GetEffectiveMeleeReach(false) : 0.72f;
+        if (dist > maxReach) return false;
         if (hud != null && hud.IsAnyPanelOpen) return false;
         if (TargetLockSystem25D.ConsumedWorldClickThisFrame || TargetLockSystem25D.ShouldIgnoreManualHitFor(this)) return false;
 
@@ -1518,7 +1546,8 @@ public class CompanionNPC25D : MonoBehaviour
         float bh = 18f;
         float sx = safe.x + (safe.width - bw) * 0.5f;
         float sy = safe.y + 28f;
-        float ratio = Mathf.Clamp01(_duelHp / (float)Mathf.Max(1, duelMaxHp));
+        int curDuelMaxHp = GameSaveSystem25D.ScaleEnemyHp(duelMaxHp);
+        float ratio = Mathf.Clamp01(_duelHp / (float)Mathf.Max(1, curDuelMaxHp));
 
         if (_duelBarBorderTex != null) GUI.DrawTexture(new Rect(sx - 3f, sy - 3f, bw + 6f, bh + 6f), _duelBarBorderTex);
         if (_duelBarBgTex != null) GUI.DrawTexture(new Rect(sx - 1f, sy - 1f, bw + 2f, bh + 2f), _duelBarBgTex);
@@ -1531,7 +1560,7 @@ public class CompanionNPC25D : MonoBehaviour
             fontStyle = FontStyle.Bold,
             normal = { textColor = new Color(1f, 0.92f, 0.72f) }
         };
-        GUI.Label(new Rect(sx, sy - 20f, bw, 19f), $"THÁCH ĐẤU: {npcName}  ({_duelHp}/{duelMaxHp})", lbl);
+        GUI.Label(new Rect(sx, sy - 20f, bw, 19f), $"THÁCH ĐẤU: {npcName}  ({_duelHp}/{curDuelMaxHp})", lbl);
         ResponsiveGUI25D.End(prevMatrix);
     }
 }

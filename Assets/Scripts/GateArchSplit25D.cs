@@ -139,6 +139,22 @@ public class GateArchSplit25D : MonoBehaviour
             };
         }
 
+        // Centaur Village 2:1 NW-SE carved stone & thatched timber tribal archway
+        if (n.Contains("centaur_gate"))
+        {
+            return new GateProfile
+            {
+                archSplitY = 0.57f,
+                pillarSplitX = 0.49f,
+                leftFootY = 0.28f,
+                rightFootY = 0.03f,
+                stepTopY = 0f,
+                stepMinX = 0.34f,
+                stepMaxX = 0.66f,
+                overheadFrontBias = 0.26f
+            };
+        }
+
         // Ancient Chinese Imperial 4-pillar Paifang archway
         if (n.Contains("china_gate"))
         {

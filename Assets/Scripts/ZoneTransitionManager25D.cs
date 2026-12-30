@@ -351,6 +351,125 @@ public class ZoneTransitionManager25D : MonoBehaviour
     public bool IsInFantasiaCombatZone => IsFantasiaCombatZone(_currentZone);
     public Transform CurrentPlayerZoneRoot => playerMover != null ? playerMover.transform.parent : null;
 
+    public static float GetExpectedPlayerScaleForRoot(Transform root, float fallback = 0.38f)
+    {
+        if (root == null) return fallback;
+        ZoneTransitionManager25D zm = FindAnyObjectByType<ZoneTransitionManager25D>(FindObjectsInactive.Include);
+        if (zm != null && zm.TryGetZoneForRoot(root, out ActiveZone zone))
+            return zm.GetPlayerScaleForZone(zone);
+
+        string rn = root.name;
+        if (rn == "FantasiaCastleInteriorRoot" || rn == "FantasiaArenaKeepRoot" ||
+            rn == "FantasiaArenaBasementRoot" || rn == "FantasiaPrisonRoot" ||
+            rn.StartsWith("FantasiaPrisonB"))
+            return zm != null ? zm.castlePlayerScale : 0.64f;
+        if (rn == "FantasiaHouseRoot") return 0.66f;
+        if (rn == "MainHouseRoot") return zm != null ? zm.housePlayerScale : 0.66f;
+        if (rn == "HallwayRoot" || rn == "GroceryStoreRoot") return 0.66f;
+        if (rn == "RooftopRoot" || rn == "GoldShopRoot") return 0.64f;
+        if (rn == "GymInteriorRoot" || rn == "HospitalInteriorRoot" || rn == "BikeShopInteriorRoot" || rn == "NightclubInteriorRoot") return 0.60f;
+        if (rn == "CompanyOfficeRoot") return 0.58f;
+        if (rn == "StreetRoot" || rn == "NeighborhoodRoot" || rn == "GymStreetRoot" || rn == "ParkRoot" || rn == "EastStreetRoot") return 0.48f;
+        if (rn.StartsWith("Fantasia")) return zm != null ? zm.fantasiaPlayerScale : 0.38f;
+        return fallback;
+    }
+
+    public bool TryGetZoneForRoot(Transform root, out ActiveZone zone)
+    {
+        zone = ActiveZone.MainHouse;
+        if (root == null) return false;
+        GameObject go = root.gameObject;
+        if (go == mainHouseRoot) { zone = ActiveZone.MainHouse; return true; }
+        if (go == hallwayRoot) { zone = ActiveZone.Hallway; return true; }
+        if (go == rooftopRoot) { zone = ActiveZone.Rooftop; return true; }
+        if (go == streetRoot) { zone = ActiveZone.Street; return true; }
+        if (go == neighborhoodRoot) { zone = ActiveZone.Neighborhood; return true; }
+        if (go == groceryRoot) { zone = ActiveZone.GroceryStore; return true; }
+        if (go == gymStreetRoot) { zone = ActiveZone.GymStreet; return true; }
+        if (go == gymInteriorRoot) { zone = ActiveZone.GymInterior; return true; }
+        if (go == hospitalInteriorRoot) { zone = ActiveZone.HospitalInterior; return true; }
+        if (go == bikeShopInteriorRoot) { zone = ActiveZone.BikeShopInterior; return true; }
+        if (go == parkRoot) { zone = ActiveZone.Park; return true; }
+        if (go == eastStreetRoot) { zone = ActiveZone.EastStreet; return true; }
+        if (go == companyOfficeRoot) { zone = ActiveZone.CompanyOffice; return true; }
+        if (go == nightclubInteriorRoot) { zone = ActiveZone.NightclubInterior; return true; }
+        if (go == goldShopRoot) { zone = ActiveZone.GoldShop; return true; }
+        if (go == fantasiaHouseRoot) { zone = ActiveZone.FantasiaHouse; return true; }
+        if (go == fantasiaForestRoot) { zone = ActiveZone.FantasiaForest; return true; }
+        if (go == fantasiaCaveRoot) { zone = ActiveZone.FantasiaCave; return true; }
+        if (go == fantasiaCityRoot) { zone = ActiveZone.FantasiaCity; return true; }
+        if (go == fantasiaCastleRoot) { zone = ActiveZone.FantasiaCastle; return true; }
+        if (go == fantasiaPrisonRoot) { zone = ActiveZone.FantasiaPrison; return true; }
+        EnsurePrisonBasementArrays();
+        for (int i = 0; i < 5; i++)
+        {
+            if (fantasiaPrisonBasementRoots[i] != null && go == fantasiaPrisonBasementRoots[i])
+            {
+                zone = GetPrisonBasementZone(i + 1);
+                return true;
+            }
+        }
+        if (go == fantasiaGardenRoot) { zone = ActiveZone.FantasiaGarden; return true; }
+        if (go == fantasiaArenaRoot) { zone = ActiveZone.FantasiaArena; return true; }
+        if (go == fantasiaArenaKeepRoot) { zone = ActiveZone.FantasiaArenaKeep; return true; }
+        if (go == fantasiaArenaBasementRoot) { zone = ActiveZone.FantasiaArenaBasement; return true; }
+        if (go == fantasiaVanXuanRoot) { zone = ActiveZone.FantasiaVanXuan; return true; }
+        if (go == fantasiaDragonCaveRoot) { zone = ActiveZone.FantasiaDragonCave; return true; }
+        if (go == fantasiaDemonRealmRoot) { zone = ActiveZone.FantasiaDemonRealm; return true; }
+        if (go == fantasiaJapanRoot) { zone = ActiveZone.FantasiaJapan; return true; }
+        if (go == fantasiaMikoShrineRoot) { zone = ActiveZone.FantasiaMikoShrine; return true; }
+        if (go == fantasiaNinjaRoot) { zone = ActiveZone.FantasiaNinjaVillage; return true; }
+        if (go == fantasiaSkeletonRoot) { zone = ActiveZone.FantasiaSkeletonRealm; return true; }
+        if (go == fantasiaIceForestRoot) { zone = ActiveZone.FantasiaIceForest; return true; }
+        if (go == fantasiaIceCityRoot) { zone = ActiveZone.FantasiaIceCity; return true; }
+        if (go == fantasiaBrutalCityRoot) { zone = ActiveZone.FantasiaBrutalCity; return true; }
+        if (go == fantasiaBeachRoot) { zone = ActiveZone.FantasiaBeach; return true; }
+        if (go == fantasiaChinaRoot) { zone = ActiveZone.FantasiaChina; return true; }
+        if (go == fantasiaDesertRoot) { zone = ActiveZone.FantasiaDesert; return true; }
+        if (go == fantasiaAmazonRoot) { zone = ActiveZone.FantasiaAmazon; return true; }
+        if (go == fantasiaMinotaurCaveRoot) { zone = ActiveZone.FantasiaMinotaurCave; return true; }
+        if (go == fantasiaGrandPlainsRoot) { zone = ActiveZone.FantasiaGrandPlains; return true; }
+        if (go == fantasiaCentaurVillageRoot) { zone = ActiveZone.FantasiaCentaurVillage; return true; }
+        if (go == fantasiaReserveVaultRoot) { zone = ActiveZone.FantasiaReserveVault; return true; }
+        return false;
+    }
+
+    public float GetPlayerScaleForZone(ActiveZone targetZone)
+    {
+        switch (targetZone)
+        {
+            case ActiveZone.Hallway: return hallwayMap != null ? 0.66f : hallwayPlayerScale;
+            case ActiveZone.Rooftop: return rooftopMap != null ? 0.64f : rooftopPlayerScale;
+            case ActiveZone.Street: return streetMap != null ? 0.48f : streetPlayerScale;
+            case ActiveZone.Neighborhood: return neighborhoodMap != null ? 0.48f : neighborhoodPlayerScale;
+            case ActiveZone.GroceryStore: return groceryMap != null ? 0.66f : groceryPlayerScale;
+            case ActiveZone.GymStreet: return gymStreetMap != null ? 0.48f : gymStreetPlayerScale;
+            case ActiveZone.GymInterior: return gymInteriorMap != null ? 0.60f : gymInteriorPlayerScale;
+            case ActiveZone.HospitalInterior: return hospitalPlayerScale;
+            case ActiveZone.BikeShopInterior: return bikeShopPlayerScale;
+            case ActiveZone.Park: return parkMap != null ? 0.48f : parkPlayerScale;
+            case ActiveZone.EastStreet: return eastStreetMap != null ? 0.48f : eastStreetPlayerScale;
+            case ActiveZone.CompanyOffice: return companyOfficeMap != null ? 0.58f : companyOfficePlayerScale;
+            case ActiveZone.NightclubInterior: return nightclubPlayerScale;
+            case ActiveZone.FantasiaHouse: return fantasiaHouseMap != null ? 0.66f : fantasiaHousePlayerScale;
+            case ActiveZone.GoldShop: return goldShopMap != null ? 0.64f : goldShopPlayerScale;
+            case ActiveZone.FantasiaCastle:
+            case ActiveZone.FantasiaPrison:
+            case ActiveZone.FantasiaPrisonB1:
+            case ActiveZone.FantasiaPrisonB2:
+            case ActiveZone.FantasiaPrisonB3:
+            case ActiveZone.FantasiaPrisonB4:
+            case ActiveZone.FantasiaPrisonB5:
+            case ActiveZone.FantasiaArenaKeep:
+            case ActiveZone.FantasiaArenaBasement:
+                return castlePlayerScale;
+            case ActiveZone.MainHouse:
+                return housePlayerScale;
+            default:
+                return fantasiaPlayerScale;
+        }
+    }
+
     public static bool IsFantasiaCombatZone(ActiveZone targetZone)
     {
         return targetZone == ActiveZone.FantasiaForest ||
@@ -479,6 +598,9 @@ public class ZoneTransitionManager25D : MonoBehaviour
     private bool _isTransitioning;
     private bool _isRespawning;
     private float _cooldownTimer;
+    private Vector2 _lastRoadLandLocal;
+    private bool _roadExitNeedsMove;
+    private GameHUD25D _cachedHud;
     private float _fadeAlpha;
     private float _deathBannerAlpha;
     private Color _fadeColor = Color.black;
@@ -1908,10 +2030,23 @@ public class ZoneTransitionManager25D : MonoBehaviour
     private void HandleRoadExit(string key, string label, Vector2 triggerLocal, Vector2 playerLocal, bool canPrompt, System.Action onEnter)
     {
         if (_isTransitioning || onEnter == null || !canPrompt) return;
-        float dist = Vector2.Distance(playerLocal, triggerLocal);
-        if (dist <= 1.85f)
+        if (_cachedHud == null) _cachedHud = FindAnyObjectByType<GameHUD25D>();
+        if (_cachedHud != null && _cachedHud.IsAnyPanelOpen) return;
+
+        if (_roadExitNeedsMove)
         {
-            InteractionMenu25D.EnsureInstance().Register(key, label, onEnter);
+            if (Vector2.Distance(playerLocal, _lastRoadLandLocal) < 0.25f) return;
+            _roadExitNeedsMove = false;
+        }
+
+        // Auto-transition directly between outdoor modern city streets without confirmation.
+        // Only entering houses/buildings (HandleDoor) asks the player to confirm.
+        float dist = Vector2.Distance(playerLocal, triggerLocal);
+        if (dist <= 0.88f)
+        {
+            _roadExitNeedsMove = true;
+            _lastRoadLandLocal = playerLocal;
+            onEnter();
         }
     }
 
@@ -2415,6 +2550,8 @@ public class ZoneTransitionManager25D : MonoBehaviour
         }
         playerMover.transform.localRotation = Quaternion.identity;
         playerMover.transform.localScale = Vector3.one * targetScale;
+        _lastRoadLandLocal = new Vector2(playerMover.transform.localPosition.x, playerMover.transform.localPosition.y);
+        _roadExitNeedsMove = true;
         playerMover.SetWalkBounds(targetBounds);
         playerMover.SetHouseTileMap(useMainHouseTileMap ? mainHouseMap : null);
         playerMover.SetHallwayTileMap(useHallwayTileMap ? hallwayMap : null);

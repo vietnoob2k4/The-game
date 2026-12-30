@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 /// <summary>
 /// Non-destructively adds the Neon Nightclub & Bar facade on Khu phố Đông (EastStreetRoot) at gx=10.5,
 /// builds the 22x14 NightclubInteriorRoot with dynamic disco lights (NightclubLights25D),
-/// places Bartender Luna and DJ Kai, and wires ZoneTransitionManager25D.
+/// and wires ZoneTransitionManager25D.
 /// </summary>
 // [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
 public static class SetupNightclub
@@ -79,9 +79,6 @@ public static class SetupNightclub
         Sprite propBarStool = ConfigureTile($"{ClubTiles}/club_bar_stool.png", new Vector2(0.5f, 0.12f));
         Sprite propBottleShelf = ConfigureTile($"{ClubTiles}/club_bottle_shelf.png", new Vector2(0.5f, 0.50f));
         Sprite propNeonSign = ConfigureTile($"{ClubTiles}/club_neon_sign.png", new Vector2(0.5f, 0.50f));
-
-        Sprite[] djFrames = ConfigureCharSheet($"{ClubTiles}/DJKai_Sheet.png", "DJKai");
-        Sprite[] lunaFrames = ConfigureCharSheet($"{ClubTiles}/BartenderLuna_Sheet.png", "BartenderLuna");
 
         Sprite wallPlainSE = AssetDatabase.LoadAssetAtPath<Sprite>($"{MainTiles}/wall_plain_se.png");
         Sprite wallPlainSW = AssetDatabase.LoadAssetAtPath<Sprite>($"{MainTiles}/wall_plain_sw.png");
@@ -162,7 +159,7 @@ public static class SetupNightclub
         cSo.ApplyModifiedPropertiesWithoutUndo();
         clubMap.BuildNightclub();
 
-        // NPCs removed per user request (Bartender Luna & DJ Kai no longer spawned here).
+        // NPCs removed per user request (no longer spawned here).
         clubRoot.SetActive(false);
 
         // 6. Wire ZoneTransitionManager25D
@@ -180,60 +177,7 @@ public static class SetupNightclub
         Directory.CreateDirectory(Path.GetDirectoryName(MarkerPath));
         File.WriteAllText(MarkerPath, "ok");
 
-        Debug.Log("[SetupNightclub] Added Neon Club facade on Khu phố Đông and built 22x14 NightclubInteriorRoot with Bartender Luna & DJ Kai.");
-    }
-
-    private static void PlaceStaffNpc(
-        Transform parent,
-        string objName,
-        Vector2 localPos,
-        float scale,
-        Material mat,
-        Sprite[] frames,
-        NightclubNPC25D.StaffRole role,
-        NightclubNPC25D.DefaultFacing facing,
-        string promptLabel,
-        string[] lines,
-        Transform playerTf,
-        PlayerInventoryStatus25D inv,
-        NightclubLights25D lights,
-        GameHUD25D hud)
-    {
-        Transform old = parent.Find(objName);
-        if (old != null) Object.DestroyImmediate(old.gameObject);
-
-        GameObject go = new GameObject(objName);
-        go.transform.SetParent(parent, false);
-        go.transform.localPosition = new Vector3(localPos.x, localPos.y, 0f);
-        go.transform.localScale = Vector3.one * scale;
-
-        SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
-        if (mat != null) sr.sharedMaterial = mat;
-        if (frames != null && frames.Length > 0 && frames[0] != null) sr.sprite = frames[0];
-
-        NightclubNPC25D npc = go.AddComponent<NightclubNPC25D>();
-        SerializedObject so = new SerializedObject(npc);
-        so.FindProperty("spriteRenderer").objectReferenceValue = sr;
-        so.FindProperty("playerTransform").objectReferenceValue = playerTf;
-        so.FindProperty("inventory").objectReferenceValue = inv;
-        so.FindProperty("clubLights").objectReferenceValue = lights;
-        so.FindProperty("hud").objectReferenceValue = hud;
-        so.FindProperty("staffRole").enumValueIndex = (int)role;
-        so.FindProperty("defaultFacing").enumValueIndex = (int)facing;
-        so.FindProperty("promptLabel").stringValue = promptLabel;
-        if (frames != null && frames.Length >= 4)
-        {
-            so.FindProperty("idleSE").objectReferenceValue = frames[0];
-            so.FindProperty("idleSW").objectReferenceValue = frames[1];
-            so.FindProperty("idleNE").objectReferenceValue = frames[2];
-            so.FindProperty("idleNW").objectReferenceValue = frames[3];
-        }
-        SerializedProperty arr = so.FindProperty("dialogueLines");
-        arr.arraySize = lines.Length;
-        for (int i = 0; i < lines.Length; i++)
-            arr.GetArrayElementAtIndex(i).stringValue = lines[i];
-        so.ApplyModifiedPropertiesWithoutUndo();
-        npc.UpdateDepthSort();
+        Debug.Log("[SetupNightclub] Added Neon Club facade on Khu phố Đông and built 22x14 NightclubInteriorRoot.");
     }
 
     private static Sprite ConfigureTile(string assetPath, Vector2 pivot)
@@ -258,55 +202,6 @@ public static class SetupNightclub
             imp.SaveAndReimport();
         }
         return AssetDatabase.LoadAssetAtPath<Sprite>(assetPath);
-    }
-
-    private static Sprite[] ConfigureCharSheet(string assetPath, string prefix)
-    {
-        if (!File.Exists(assetPath)) return null;
-        TextureImporter imp = AssetImporter.GetAtPath(assetPath) as TextureImporter;
-        if (imp != null)
-        {
-            imp.textureType = TextureImporterType.Sprite;
-            imp.spriteImportMode = SpriteImportMode.Multiple;
-            imp.spritePixelsPerUnit = 100f;
-            imp.wrapMode = TextureWrapMode.Clamp;
-            imp.alphaIsTransparency = true;
-            imp.mipmapEnabled = false;
-            imp.filterMode = FilterMode.Bilinear;
-            imp.textureCompression = TextureImporterCompression.Uncompressed;
-
-            int cellW = 160;
-            int cellH = 224;
-            string[] dirs = { "SE", "SW", "NE", "NW" };
-            SpriteMetaData[] metas = new SpriteMetaData[4];
-            for (int i = 0; i < 4; i++)
-            {
-                metas[i] = new SpriteMetaData
-                {
-                    name = $"{prefix}_{dirs[i]}",
-                    rect = new Rect(i * cellW, 0, cellW, cellH),
-                    alignment = (int)SpriteAlignment.Custom,
-                    pivot = new Vector2(0.5f, 0.04f)
-                };
-            }
-#pragma warning disable CS0618
-            imp.spritesheet = metas;
-#pragma warning restore CS0618
-            imp.SaveAndReimport();
-        }
-
-        Object[] all = AssetDatabase.LoadAllAssetsAtPath(assetPath);
-        Sprite[] ordered = new Sprite[4];
-        string[] dnames = { "_SE", "_SW", "_NE", "_NW" };
-        foreach (Object o in all)
-        {
-            if (o is Sprite sp)
-            {
-                for (int i = 0; i < 4; i++)
-                    if (sp.name.EndsWith(dnames[i])) ordered[i] = sp;
-            }
-        }
-        return ordered;
     }
 
     private static GameObject FindByNameInScene(string targetName)

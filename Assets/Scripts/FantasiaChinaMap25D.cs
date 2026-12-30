@@ -47,7 +47,7 @@ public class FantasiaChinaMap25D : MonoBehaviour, IWalkableMap25D
     [SerializeField] private Vector2 palaceGrid = new Vector2(40f, 13.5f);
 
     private const string GeneratedContainerName = "GeneratedChina";
-    private const string LayoutVersionMarker = "__SyncGate_v1";
+    private const string LayoutVersionMarker = "__CityWalls_v2";
     private static readonly Vector2 SyncedEntryGateGrid = new Vector2(7.5f, 42.0f);
     private static readonly Vector2 SyncedSpawnGrid = new Vector2(11.5f, 42.0f);
     private Transform _cachedExitGate;
@@ -249,7 +249,9 @@ public class FantasiaChinaMap25D : MonoBehaviour, IWalkableMap25D
                                   Vector2.Distance(new Vector2(gx, gy), new Vector2(62f, 15f)) <= 4.0f ||
                                   Vector2.Distance(new Vector2(gx, gy), new Vector2(28f, 64f)) <= 4.0f ||
                                   Vector2.Distance(new Vector2(gx, gy), new Vector2(52f, 64f)) <= 4.0f;
-                if (isCanal || inDistrict) continue;
+                bool onWallStrip = Mathf.Abs(gx - 7.5f) <= 2.2f || Mathf.Abs(gx - 73.5f) <= 2.2f ||
+                                   Mathf.Abs(gy - 5.5f) <= 2.2f || Mathf.Abs(gy - 75.5f) <= 2.2f;
+                if (isCanal || inDistrict || onWallStrip) continue;
 
                 int roll = rng.Next(100);
                 Vector2 pos = GridToLocal(gx + (float)(rng.NextDouble() - 0.5f) * 0.35f, gy + (float)(rng.NextDouble() - 0.5f) * 0.25f);
@@ -271,8 +273,80 @@ public class FantasiaChinaMap25D : MonoBehaviour, IWalkableMap25D
             }
         }
 
+        // 8. Imperial Vermilion-and-Gold City Walls & Corner Watchtowers (Giác Lâu)
+        BuildChinaPerimeterWalls(props);
+
         _boundsBuilt = false;
         EnsureBounds();
+    }
+
+    private void BuildChinaPerimeterWalls(Transform parent)
+    {
+        Sprite wSW = Resources.Load<Sprite>("FantasiaChina/china_wall_sw");
+        Sprite wSE = Resources.Load<Sprite>("FantasiaChina/china_wall_se");
+        Sprite wbSW = Resources.Load<Sprite>("FantasiaChina/china_wall_banner_sw") ?? wSW;
+        Sprite wbSE = Resources.Load<Sprite>("FantasiaChina/china_wall_banner_se") ?? wSE;
+        Sprite tower = Resources.Load<Sprite>("FantasiaChina/china_wall_tower");
+        if (wSW == null || wSE == null) return;
+
+        const float xW = 7.5f;
+        const float xE = 73.5f;
+        const float yN = 5.5f;
+        const float yS = 75.5f;
+
+        // North & South imperial vermilion curtain walls (SW-facing, 33 seamless 2-tile segments)
+        int seg = 0;
+        for (float gx = xW + 1.0f; gx <= xE - 0.5f; gx += 2.0f)
+        {
+            Sprite ns = (seg % 3 == 1) ? wbSW : wSW;
+            CreateDepthSorted($"China_Wall_N_{seg}", parent, ns, GridToLocal(gx, yN), 1.0f);
+            CreateDepthSorted($"China_Wall_S_{seg}", parent, ns, GridToLocal(gx, yS), 1.0f);
+            seg++;
+        }
+
+        // West & East imperial walls (SE-facing; clean openings for both lotus canals & Paifang Entry Gate at gy=42!)
+        seg = 0;
+        for (float gy = yN + 1.0f; gy <= yS - 0.5f; gy += 2.0f)
+        {
+            bool inNorthCanal = gy > 23.2f && gy < 27.8f;
+            bool inSouthCanal = gy > 54.2f && gy < 58.8f;
+            if (inNorthCanal || inSouthCanal) { seg++; continue; }
+
+            Sprite ew = (seg % 3 == 1) ? wbSE : wSE;
+            if (!(gy > 37.8f && gy < 46.2f))
+            {
+                CreateDepthSorted($"China_Wall_W_{seg}", parent, ew, GridToLocal(xW, gy), 1.0f);
+            }
+            CreateDepthSorted($"China_Wall_E_{seg}", parent, ew, GridToLocal(xE, gy), 1.0f);
+            seg++;
+        }
+
+        // Corner, Paifang-flanking, lotus-canal & interval Golden-Roofed Giác Lâu Watchtowers (+32 sort bias)
+        if (tower != null)
+        {
+            Vector2[] towers =
+            {
+                // 4 grand imperial corners
+                new Vector2(xW, yN), new Vector2(xE, yN),
+                new Vector2(xW, yS), new Vector2(xE, yS),
+                // Flanking West Paifang Entry Gate (gy=42)
+                new Vector2(xW, 38.0f), new Vector2(xW, 46.0f),
+                // Flanking both lotus canal water-gates (West & East)
+                new Vector2(xW, 23.5f), new Vector2(xW, 27.5f),
+                new Vector2(xW, 54.5f), new Vector2(xW, 58.5f),
+                new Vector2(xE, 23.5f), new Vector2(xE, 27.5f),
+                new Vector2(xE, 54.5f), new Vector2(xE, 58.5f),
+                // Interval Giác Lâu bastions
+                new Vector2(23.5f, yN), new Vector2(57.5f, yN),
+                new Vector2(23.5f, yS), new Vector2(40.5f, yS), new Vector2(57.5f, yS),
+                new Vector2(xE, 41.5f),
+            };
+            for (int i = 0; i < towers.Length; i++)
+            {
+                Vector2 tp = GridToLocal(towers[i].x, towers[i].y);
+                CreateSprite($"China_Wall_Tower_{i + 1}", parent, tower, tp, 1.02f, -Mathf.RoundToInt(tp.y * sortScale) + 32);
+            }
+        }
     }
 
     private void EnsureBounds()
@@ -308,7 +382,9 @@ public class FantasiaChinaMap25D : MonoBehaviour, IWalkableMap25D
     {
         EnsureBounds();
         Vector2 g = LocalToGrid(localPos);
-        if (g.x < 4.0f || g.x > mapWidth - 4.0f || g.y < 4.0f || g.y > mapHeight - 4.0f)
+        bool inWestGateCorridor = Mathf.Abs(g.y - entryGateGrid.y) <= 3.2f;
+        float minX = inWestGateCorridor ? 5.5f : 8.4f;
+        if (g.x < minX || g.x > 72.6f || g.y < 6.4f || g.y > 74.6f)
             return false;
         for (int i = 0; i < _blockedRects.Count; i++)
         {

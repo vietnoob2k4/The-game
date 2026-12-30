@@ -531,7 +531,7 @@ public class ArenaLeaderRebeccaNPC25D : MonoBehaviour
             _homeInitialized = true;
         }
         _selfEntry = entry;
-        _selfMaxHp = Mathf.Max(1, entry.maxHp);
+        _selfMaxHp = GameSaveSystem25D.ScaleEnemyHp(entry.maxHp);
         _selfHp = _selfMaxHp;
         _inSelfDuel = true;
         _isAttacking = false;
@@ -607,7 +607,7 @@ public class ArenaLeaderRebeccaNPC25D : MonoBehaviour
         float walkFps = _selfEntry != null ? Mathf.Max(1f, _selfEntry.walkFps) : 9f;
         float atkRange = _selfEntry != null ? _selfEntry.attackRange : 1.18f;
         float atkCd = _selfEntry != null ? _selfEntry.attackCooldown : 1.08f;
-        int atkDmg = _selfEntry != null ? _selfEntry.attackDamage : 17;
+        int atkDmg = GameSaveSystem25D.ScaleEnemyAtk(_selfEntry != null ? _selfEntry.attackDamage : 17);
         float moveSpd = _selfEntry != null ? _selfEntry.moveSpeed : 2.05f;
 
         if (_isAttacking)
@@ -668,9 +668,15 @@ public class ArenaLeaderRebeccaNPC25D : MonoBehaviour
         }
     }
 
+    private PlayerSpriteAnimator25D _cachedPlayerAnimator;
+
     private bool CheckPlayerHitOnRebecca(Vector2 toPlayer, float dist)
     {
-        if (_playerAttackCooldown > 0f || dist > 1.52f) return false;
+        if (_playerAttackCooldown > 0f) return false;
+        if (_cachedPlayerAnimator == null && playerTransform != null)
+            _cachedPlayerAnimator = playerTransform.GetComponent<PlayerSpriteAnimator25D>();
+        float maxReach = _cachedPlayerAnimator != null ? _cachedPlayerAnimator.GetEffectiveMeleeReach(false) : 0.72f;
+        if (dist > maxReach) return false;
         if (hud != null && hud.IsAnyPanelOpen) return false;
         if (TargetLockSystem25D.ConsumedWorldClickThisFrame || TargetLockSystem25D.ShouldIgnoreManualHitFor(this)) return false;
 

@@ -89,6 +89,20 @@ public class CarRide25D : MonoBehaviour
         if (existing != null)
         {
             Instance = existing;
+            // Relocate legacy sidewalk-parked PlayerBlackCar onto the asphalt roadway curb lane
+            if (!existing._isDriving && existing.transform.parent == streetMap.transform)
+            {
+                Vector2 g = streetMap.LocalToGrid(new Vector2(existing.transform.localPosition.x, existing.transform.localPosition.y));
+                if (g.y < 5.8f)
+                {
+                    Vector2 roadPos = streetMap.GridToLocal(8.20f, 7.25f);
+                    existing.transform.localPosition = new Vector3(roadPos.x, roadPos.y, 0f);
+                    existing.facing = PlayerSpriteAnimator25D.FacingDirection.SE;
+                    existing.ApplyCarSprite();
+                    existing.UpdateDepthSort();
+                    existing.UpdateCarObstacle();
+                }
+            }
             return existing;
         }
 
@@ -98,14 +112,24 @@ public class CarRide25D : MonoBehaviour
             CarRide25D existingComp = existingChild.GetComponent<CarRide25D>();
             if (existingComp == null) existingComp = existingChild.gameObject.AddComponent<CarRide25D>();
             existingComp.cityMap = streetMap;
+            Vector2 g = streetMap.LocalToGrid(new Vector2(existingChild.localPosition.x, existingChild.localPosition.y));
+            if (!existingComp._isDriving && g.y < 5.8f)
+            {
+                Vector2 roadPos = streetMap.GridToLocal(8.20f, 7.25f);
+                existingChild.localPosition = new Vector3(roadPos.x, roadPos.y, 0f);
+                existingComp.facing = PlayerSpriteAnimator25D.FacingDirection.SE;
+                existingComp.ApplyCarSprite();
+                existingComp.UpdateDepthSort();
+                existingComp.UpdateCarObstacle();
+            }
             Instance = existingComp;
             return existingComp;
         }
 
         GameObject go = new GameObject(ObjectName);
         go.transform.SetParent(streetMap.transform, false);
-        // Parked strictly parallel ON Street sidewalk curb (SE, OFF the asphalt road!), clear of props & NPCs
-        Vector2 spawnLocal = streetMap.GridToLocal(6.75f, 5.05f);
+        // Parked strictly parallel ON Street upper asphalt roadway curb lane (SE), clear of crosswalks, props & NPCs
+        Vector2 spawnLocal = streetMap.GridToLocal(8.20f, 7.25f);
         go.transform.localPosition = new Vector3(spawnLocal.x, spawnLocal.y, 0f);
         go.transform.localScale = Vector3.one * DefaultCarScale;
 

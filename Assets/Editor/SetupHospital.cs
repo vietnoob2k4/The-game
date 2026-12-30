@@ -7,7 +7,6 @@ using UnityEngine.SceneManagement;
 /// <summary>
 /// Non-destructively adds the Hospital building to Phố Gym (GymStreetRoot) right beside the Gym,
 /// creates the spacious 22x14 HospitalInteriorRoot (Fantasia-style modular 2:1 isometric tilemap),
-/// places Bác sĩ Minh and Y tá Linh (HP/Stamina healing & medical supplies),
 /// and wires ZoneTransitionManager25D.
 /// </summary>
 // [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
@@ -81,10 +80,6 @@ public static class SetupHospital
         Sprite propDoctorDesk = ConfigureTile($"{HospTiles}/hospital_doctor_desk.png", new Vector2(0.5f, 0.14f));
         Sprite propExamTable = ConfigureTile($"{HospTiles}/hospital_exam_table.png", new Vector2(0.5f, 0.14f));
         Sprite propCrossSign = ConfigureTile($"{HospTiles}/hospital_cross_sign.png", new Vector2(0.5f, 0.50f));
-
-        // 3. Configure Doctor & Nurse 4-dir sprite sheets (SE, SW, NE, NW)
-        Sprite[] doctorFrames = ConfigureCharSheet($"{HospTiles}/HospitalDoctor_Sheet.png", "HospitalDoctor");
-        Sprite[] nurseFrames = ConfigureCharSheet($"{HospTiles}/HospitalNurse_Sheet.png", "HospitalNurse");
 
         // Shared assets from MainHouseTiles & GymInteriorTiles
         Sprite wallPlainSE = AssetDatabase.LoadAssetAtPath<Sprite>($"{MainTiles}/wall_plain_se.png");
@@ -173,7 +168,7 @@ public static class SetupHospital
         hSo.ApplyModifiedPropertiesWithoutUndo();
         hospMap.BuildHospital();
 
-        // NPCs removed per user request (Bác sĩ Minh & Y tá Linh no longer spawned here).
+        // NPCs removed completely per user request.
         hospRoot.SetActive(false);
 
         // 7. Wire ZoneTransitionManager25D
@@ -191,58 +186,7 @@ public static class SetupHospital
         Directory.CreateDirectory(Path.GetDirectoryName(MarkerPath));
         File.WriteAllText(MarkerPath, "ok");
 
-        Debug.Log("[SetupHospital] Added Hospital building on Phố Gym and built 22x14 HospitalInteriorRoot with Bác sĩ Minh & Y tá Linh.");
-    }
-
-    private static void PlaceStaffNpc(
-        Transform parent,
-        string objName,
-        Vector2 localPos,
-        float scale,
-        Material mat,
-        Sprite[] frames,
-        HospitalDoctorNPC25D.StaffRole role,
-        HospitalDoctorNPC25D.DefaultFacing facing,
-        string promptLabel,
-        string[] lines,
-        Transform playerTf,
-        PlayerInventoryStatus25D inv,
-        GameHUD25D hud)
-    {
-        Transform old = parent.Find(objName);
-        if (old != null) Object.DestroyImmediate(old.gameObject);
-
-        GameObject go = new GameObject(objName);
-        go.transform.SetParent(parent, false);
-        go.transform.localPosition = new Vector3(localPos.x, localPos.y, 0f);
-        go.transform.localScale = Vector3.one * scale;
-
-        SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
-        if (mat != null) sr.sharedMaterial = mat;
-        if (frames != null && frames.Length > 0 && frames[0] != null) sr.sprite = frames[0];
-
-        HospitalDoctorNPC25D npc = go.AddComponent<HospitalDoctorNPC25D>();
-        SerializedObject so = new SerializedObject(npc);
-        so.FindProperty("spriteRenderer").objectReferenceValue = sr;
-        so.FindProperty("playerTransform").objectReferenceValue = playerTf;
-        so.FindProperty("inventory").objectReferenceValue = inv;
-        so.FindProperty("hud").objectReferenceValue = hud;
-        so.FindProperty("staffRole").enumValueIndex = (int)role;
-        so.FindProperty("defaultFacing").enumValueIndex = (int)facing;
-        so.FindProperty("promptLabel").stringValue = promptLabel;
-        if (frames != null && frames.Length >= 4)
-        {
-            so.FindProperty("idleSE").objectReferenceValue = frames[0];
-            so.FindProperty("idleSW").objectReferenceValue = frames[1];
-            so.FindProperty("idleNE").objectReferenceValue = frames[2];
-            so.FindProperty("idleNW").objectReferenceValue = frames[3];
-        }
-        SerializedProperty arr = so.FindProperty("dialogueLines");
-        arr.arraySize = lines.Length;
-        for (int i = 0; i < lines.Length; i++)
-            arr.GetArrayElementAtIndex(i).stringValue = lines[i];
-        so.ApplyModifiedPropertiesWithoutUndo();
-        npc.UpdateDepthSort();
+        Debug.Log("[SetupHospital] Added Hospital building on Phố Gym and built 22x14 HospitalInteriorRoot.");
     }
 
     private static Sprite ConfigureTile(string assetPath, Vector2 pivot)

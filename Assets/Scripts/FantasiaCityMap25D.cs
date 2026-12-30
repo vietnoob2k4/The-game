@@ -765,7 +765,8 @@ public class FantasiaCityMap25D : MonoBehaviour, IWalkableMap25D
             };
             for (int i = 0; i < towers.Length; i++)
             {
-                CreateDepthSortedObject($"City_Wall_Tower_{i + 1}", parent, tower, GridToLocal(towers[i].x, towers[i].y), 1.02f);
+                Vector2 tp = GridToLocal(towers[i].x, towers[i].y);
+                CreateSpriteObject($"City_Wall_Tower_{i + 1}", parent, tower, tp, 1.02f, -Mathf.RoundToInt(tp.y * sortScale) + 32);
             }
         }
     }

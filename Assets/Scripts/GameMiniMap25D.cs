@@ -126,6 +126,10 @@ public class GameMiniMap25D : MonoBehaviour
     private Texture2D _circleTex;
     private Texture2D _diamondTex;
     private Texture2D _arrowTex;
+    private Texture2D _arrowTexNE;
+    private Texture2D _arrowTexSE;
+    private Texture2D _arrowTexSW;
+    private Texture2D _arrowTexNW;
 
     // GUIStyles
     private GUIStyle _hdrStyle;
@@ -140,7 +144,7 @@ public class GameMiniMap25D : MonoBehaviour
     private GUIStyle _titleStyle;
     private GUIStyle _sectionStyle;
 
-    private const float GraphCanvasW = 1248f;
+    private const float GraphCanvasW = 1260f;
     private const float GraphCanvasH = 846f;
     private const int MapTexRes = 224;
 
@@ -152,17 +156,17 @@ public class GameMiniMap25D : MonoBehaviour
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.Hallway,          rootName = "HallwayRoot",          shortName = "Hành lang",       isFantasia = false, graphPos = new Vector2(125f, 186f), sizeTag = "Nội thất", desc = "Hành lang căn hộ cùng hàng xóm và thang máy xuống phố." },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.MainHouse,        rootName = "HouseRoot",            shortName = "Trong nhà",       isFantasia = false, graphPos = new Vector2(96f,  296f), sizeTag = "Nội thất", desc = "Căn hộ của nhân vật chính (tủ đồ, tủ lạnh, giường ngủ)." },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.Street,           rootName = "StreetRoot",           shortName = "Đường phố",       isFantasia = false, graphPos = new Vector2(236f, 296f), sizeTag = "30×14", desc = "Đại lộ chung cư, xe máy, Tiệm sửa xe & trụ dịch chuyển sang Fantasia." },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.BikeShopInterior, rootName = "BikeShopInteriorRoot", shortName = "Tiệm sửa xe",     isFantasia = false, graphPos = new Vector2(265f, 186f), sizeTag = "Nội thất", desc = "Tiệm sửa xe & độ động cơ xe máy cùng Thợ máy Hùng và Vy." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.BikeShopInterior, rootName = "BikeShopInteriorRoot", shortName = "Tiệm sửa xe",     isFantasia = false, graphPos = new Vector2(265f, 186f), sizeTag = "Nội thất", desc = "Tiệm sửa xe & gara bảo dưỡng xe máy." },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.Neighborhood,     rootName = "NeighborhoodRoot",     shortName = "Khu phố",         isFantasia = false, graphPos = new Vector2(150f, 434f), sizeTag = "30×15", desc = "Khu phố thương mại phía tây với Tiệm Vàng và Tiệm tạp hoá." },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.GroceryStore,     rootName = "GroceryStoreRoot",     shortName = "Tiệm tạp hoá",    isFantasia = false, graphPos = new Vector2(92f,  548f), sizeTag = "14×10", desc = "Mua đồ ăn và vật phẩm hồi phục bằng tiền Việt (đ)." },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.GoldShop,         rootName = "GoldShopRoot",         shortName = "Tiệm Vàng",       isFantasia = false, graphPos = new Vector2(218f, 548f), sizeTag = "14×10", desc = "Mua/bán vàng và quy đổi tiền Việt (đ) sang Vàng Fantasia (G)." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.GroceryStore,     rootName = "GroceryStoreRoot",     shortName = "Tiệm tạp hoá",    isFantasia = false, graphPos = new Vector2(88f,  548f), sizeTag = "14×10", desc = "Mua đồ ăn và vật phẩm hồi phục bằng tiền Việt (đ)." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.GoldShop,         rootName = "GoldShopRoot",         shortName = "Tiệm Vàng",       isFantasia = false, graphPos = new Vector2(224f, 548f), sizeTag = "14×10", desc = "Mua/bán vàng và quy đổi tiền Việt (đ) sang Vàng Fantasia (G)." },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.GymStreet,        rootName = "GymStreetRoot",        shortName = "Phố Gym",         isFantasia = false, graphPos = new Vector2(382f, 296f), sizeTag = "30×14", desc = "Đại lộ dẫn tới Phòng Gym, Bệnh viện và Công viên trung tâm." },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.GymInterior,      rootName = "GymInteriorRoot",      shortName = "Phòng Gym",       isFantasia = false, graphPos = new Vector2(396f, 186f), sizeTag = "Nội thất", desc = "Phòng tập thể hình cùng quản lý Yaya, Cammy và Chunli." },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.HospitalInterior, rootName = "HospitalInteriorRoot", shortName = "Bệnh viện",       isFantasia = false, graphPos = new Vector2(396f, 88f),  sizeTag = "Nội thất", desc = "Khám chữa hồi đầy HP/Thể lực cùng Bác sĩ Minh và Y tá Linh." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.HospitalInterior, rootName = "HospitalInteriorRoot", shortName = "Bệnh viện",       isFantasia = false, graphPos = new Vector2(396f, 88f),  sizeTag = "Nội thất", desc = "Phòng khám & khu nội trú bệnh viện hiện đại." },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.Park,             rootName = "ParkRoot",             shortName = "Công viên",       isFantasia = false, graphPos = new Vector2(382f, 434f), sizeTag = "34×20", desc = "Công viên rộng lớn với đài phun nước, chòi bát giác, hồ sen và khu tập." },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.EastStreet,       rootName = "EastStreetRoot",       shortName = "Phố Đông",        isFantasia = false, graphPos = new Vector2(382f, 548f), sizeTag = "30×14", desc = "Khu cao ốc văn phòng Công ty và Quán Bar Vũ Trường rực rỡ đèn neon." },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.CompanyOffice,    rootName = "CompanyOfficeRoot",    shortName = "Công ty",         isFantasia = false, graphPos = new Vector2(288f, 658f), sizeTag = "24×15", desc = "Văn phòng công nghệ nơi làm việc nhận lương." },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.NightclubInterior,rootName = "NightclubInteriorRoot",shortName = "Bar Vũ Trường",   isFantasia = false, graphPos = new Vector2(422f, 658f), sizeTag = "Nội thất", desc = "Bar Vũ Trường với Bartender Luna, DJ Kai và sàn nhảy disco." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.NightclubInterior,rootName = "NightclubInteriorRoot",shortName = "Bar Vũ Trường",   isFantasia = false, graphPos = new Vector2(422f, 658f), sizeTag = "Nội thất", desc = "Bar Vũ Trường với sàn nhảy disco và ánh đèn neon." },
 
         // === THẾ GIỚI FANTASIA (31 maps, right half x: 586 .. 1154, compass-accurate zero-overlap layout) ===
         // Row 1 (North): BrutalCity (N of IceCity), MikoShrine (NW of Japan), ReserveVault [TP]
@@ -196,16 +200,16 @@ public class GameMiniMap25D : MonoBehaviour
 
         // Row 6: GrandPlains (SW of City), Castle (City interior), Arena (SE of City), ArenaKeep (Arena interior)
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaGrandPlains,   rootName = "FantasiaGrandPlainsRoot",   shortName = "Đại Đồng Bằng",   isFantasia = true, graphPos = new Vector2(658f,  520f), sizeTag = "128×128", desc = "Đồng bằng thảo nguyên siêu rộng phía tây nam Kinh thành Fantasia, nối Làng Nhân Mã (TN)." },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaCentaurVillage, rootName = "FantasiaCentaurVillageRoot", shortName = "Làng Nhân Mã", isFantasia = true, graphPos = new Vector2(548f,  588f), sizeTag = "64×64", desc = "Ngôi làng thảo nguyên của bộ tộc Nhân Mã phía tây nam Đại Đồng Bằng (Tộc Trưởng Chiron, Thương Nhân & Lửa Thiêng)." },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaCastle,        rootName = "FantasiaCastleInteriorRoot",shortName = "Lâu đài",         isFantasia = true, graphPos = new Vector2(802f,  520f), sizeTag = "Nội thất", desc = "Đại sảnh hoàng gia tráng lệ bên trong Kinh thành Fantasia." },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaArena,         rootName = "FantasiaArenaRoot",         shortName = "Đấu trường",      isFantasia = true, graphPos = new Vector2(946f,  520f), sizeTag = "54×54", desc = "Đấu trường Hoàng gia (Rebecca, Darkness), nối Sa Mạc (ĐN) & Amazon (TN)." },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaArenaKeep,     rootName = "FantasiaArenaKeepRoot",     shortName = "Điện Đấu trường", isFantasia = true, graphPos = new Vector2(1090f, 520f), sizeTag = "Đại điện", desc = "Đại điện đỏ-vàng trong lâu đài Đấu trường Hoàng gia." },
 
-        // Row 7 (South): MinotaurCave (W of Amazon), Amazon (SW of Arena), Desert (SE of Arena), ArenaBasement (below Keep)
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaMinotaurCave,  rootName = "FantasiaMinotaurCaveRoot",  shortName = "Hang Minotaur",   isFantasia = true, graphPos = new Vector2(658f,  616f), sizeTag = "56×56", desc = "Hang đá rêu phong trong rừng Amazon: 6 Quái Minotaur & Boss Minotaur 4 Tay." },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaAmazon,        rootName = "FantasiaAmazonRoot",        shortName = "Rừng Amazon",     isFantasia = true, graphPos = new Vector2(802f,  616f), sizeTag = "108×108", desc = "Rừng rậm nhiệt đới siêu rộng: sông xanh, 3 cầu gỗ, làng rừng, Đền Mặt Trời & Hang Minotaur." },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaDesert,        rootName = "FantasiaDesertRoot",        shortName = "Sa Mạc",          isFantasia = true, graphPos = new Vector2(1014f, 616f), sizeTag = "84×84", desc = "Sa Mạc Hoàng Kim với Đại Kim Tự Tháp, Ốc đảo ngọc bích & bão cát." },
-        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaArenaBasement, rootName = "FantasiaArenaBasementRoot", shortName = "Hầm Đấu trường",  isFantasia = true, graphPos = new Vector2(1154f, 616f), sizeTag = "22×16", desc = "Tầng hầm đá dưới lâu đài Đấu trường: lò rèn, chuồng thú và doanh trại." },
+        // Row 7 (South): CentaurVillage (SW of GrandPlains), MinotaurCave (W of Amazon), Amazon (SW of Arena), Desert (SE of Arena), ArenaBasement (below Keep)
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaCentaurVillage, rootName = "FantasiaCentaurVillageRoot", shortName = "Làng Nhân Mã", isFantasia = true, graphPos = new Vector2(586f,  616f), sizeTag = "64×64", desc = "Ngôi làng thảo nguyên của bộ tộc Nhân Mã phía tây nam Đại Đồng Bằng (Tộc Trưởng Chiron, Thương Nhân & Lửa Thiêng)." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaMinotaurCave,  rootName = "FantasiaMinotaurCaveRoot",  shortName = "Hang Minotaur",   isFantasia = true, graphPos = new Vector2(730f,  616f), sizeTag = "56×56", desc = "Hang đá rêu phong trong rừng Amazon: 6 Quái Minotaur & Boss Minotaur 4 Tay." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaAmazon,        rootName = "FantasiaAmazonRoot",        shortName = "Rừng Amazon",     isFantasia = true, graphPos = new Vector2(874f,  616f), sizeTag = "108×108", desc = "Rừng rậm nhiệt đới siêu rộng: sông xanh, 3 cầu gỗ, làng rừng, Đền Mặt Trời & Hang Minotaur." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaDesert,        rootName = "FantasiaDesertRoot",        shortName = "Sa Mạc",          isFantasia = true, graphPos = new Vector2(1018f, 616f), sizeTag = "84×84", desc = "Sa Mạc Hoàng Kim với Đại Kim Tự Tháp, Ốc đảo ngọc bích & bão cát." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaArenaBasement, rootName = "FantasiaArenaBasementRoot", shortName = "Hầm Đấu trường",  isFantasia = true, graphPos = new Vector2(1162f, 616f), sizeTag = "22×16", desc = "Tầng hầm đá dưới lâu đài Đấu trường: lò rèn, chuồng thú và doanh trại." },
 
         // Row 8: Nhà tù Kinh thành — 5 tầng hầm ngầm (B1 -> B5)
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaPrisonB1,      rootName = "FantasiaPrisonB1Root",      shortName = "Hầm tù B1",       isFantasia = true, graphPos = new Vector2(586f,  720f), sizeTag = "20×14", desc = "Tầng hầm B1 (Khu Giam Thường): ánh trăng lạnh lẽo, 4 phòng giam & lối xuống B2." },
@@ -341,6 +345,10 @@ public class GameMiniMap25D : MonoBehaviour
         DestroyTex(_circleTex);
         DestroyTex(_diamondTex);
         DestroyTex(_arrowTex);
+        DestroyTex(_arrowTexNE);
+        DestroyTex(_arrowTexSE);
+        DestroyTex(_arrowTexSW);
+        DestroyTex(_arrowTexNW);
     }
 
     private void ResolveRefs()
@@ -1304,7 +1312,7 @@ public class GameMiniMap25D : MonoBehaviour
     {
         DrawBordered(canvas, _mapBg, _borderCol, 1.4f);
 
-        float contentW = _atlasFilter == AtlasFilter.All ? GraphCanvasW : 720f;
+        float contentW = _atlasFilter == AtlasFilter.All ? GraphCanvasW : (_atlasFilter == AtlasFilter.Fantasia ? 820f : 720f);
         float contentH = GraphCanvasH;
         // Center horizontally if viewport is wider than graph
         if (canvas.width > contentW) contentW = canvas.width - 18f;
@@ -1323,9 +1331,9 @@ public class GameMiniMap25D : MonoBehaviour
             }
             Color prev = GUI.color;
             GUI.color = new Color(0.12f, 0.22f, 0.34f, 0.45f);
-            GUI.DrawTexture(new Rect(18f, 16f, 470f, contentH - 32f), _whiteTex);
+            GUI.DrawTexture(new Rect(18f, 16f, 476f, contentH - 32f), _whiteTex);
             GUI.color = new Color(0.24f, 0.17f, 0.12f, 0.45f);
-            GUI.DrawTexture(new Rect(516f, 16f, 714f, contentH - 32f), _whiteTex);
+            GUI.DrawTexture(new Rect(516f, 16f, 726f, contentH - 32f), _whiteTex);
             GUI.color = prev;
             GUI.Label(new Rect(34f, 24f, 300f, 22f), $"THẾ GIỚI THỰC ({realTotal})", _sectionStyle);
             GUI.Label(new Rect(532f, 24f, 300f, 22f), $"THẾ GIỚI FANTASIA ({fanTotal})", _sectionStyle);
@@ -1391,7 +1399,7 @@ public class GameMiniMap25D : MonoBehaviour
             float x = Mathf.Lerp(95f, contentW - 95f, Mathf.InverseLerp(80f, 440f, n.graphPos.x));
             return new Vector2(x, n.graphPos.y);
         }
-        float fx = Mathf.Lerp(95f, contentW - 95f, Mathf.InverseLerp(580f, 1150f, n.graphPos.x));
+        float fx = Mathf.Lerp(95f, contentW - 95f, Mathf.InverseLerp(580f, 1170f, n.graphPos.x));
         return new Vector2(fx, n.graphPos.y);
     }
 
@@ -1621,15 +1629,13 @@ public class GameMiniMap25D : MonoBehaviour
             GUI.color = new Color(1f, 0.88f, 0.22f, 0.34f);
             GUI.DrawTexture(new Rect(pSp.x - halo * 0.5f, pSp.y - halo * 0.5f, halo, halo), _circleTex);
 
-            float angle = FacingToAngleDeg(playerAnimator != null ? playerAnimator.CurrentFacing : PlayerSpriteAnimator25D.FacingDirection.SE);
+            PlayerSpriteAnimator25D.FacingDirection fd = playerAnimator != null ? playerAnimator.CurrentFacing : PlayerSpriteAnimator25D.FacingDirection.SE;
+            Texture2D arrowTex = GetArrowTexForFacing(fd);
             float aSz = 11f * dotScale;
-            Matrix4x4 pm = GUI.matrix;
-            GUIUtility.RotateAroundPivot(angle, pSp);
             GUI.color = new Color(0.08f, 0.08f, 0.12f, 1f);
-            GUI.DrawTexture(new Rect(pSp.x - (aSz + 3f) * 0.5f, pSp.y - (aSz + 3f) * 0.5f, aSz + 3f, aSz + 3f), _arrowTex);
+            GUI.DrawTexture(new Rect(pSp.x - (aSz + 3f) * 0.5f, pSp.y - (aSz + 3f) * 0.5f, aSz + 3f, aSz + 3f), arrowTex);
             GUI.color = new Color(1f, 0.92f, 0.28f, 1f);
-            GUI.DrawTexture(new Rect(pSp.x - aSz * 0.5f, pSp.y - aSz * 0.5f, aSz, aSz), _arrowTex);
-            GUI.matrix = pm;
+            GUI.DrawTexture(new Rect(pSp.x - aSz * 0.5f, pSp.y - aSz * 0.5f, aSz, aSz), arrowTex);
         }
 
         GUI.color = prev;
@@ -1877,15 +1883,48 @@ public class GameMiniMap25D : MonoBehaviour
     // ==================== HELPERS & STYLES ====================
     private void DrawLine(Vector2 a, Vector2 b, float thickness, Color color)
     {
-        Matrix4x4 prevM = GUI.matrix;
+        // Axis-aligned orthogonal elbow connectors using pure GUI.DrawTexture:
+        // completely immune to Unity IMGUI GUIUtility.RotateAroundPivot bugs under ResponsiveGUI25D scaling on mobile!
         Color prevC = GUI.color;
-        float angle = Mathf.Atan2(b.y - a.y, b.x - a.x) * Mathf.Rad2Deg;
-        float len = Vector2.Distance(a, b);
         GUI.color = color;
-        GUIUtility.RotateAroundPivot(angle, a);
-        GUI.DrawTexture(new Rect(a.x, a.y - thickness * 0.5f, len, thickness), _whiteTex);
-        GUI.matrix = prevM;
+        float half = thickness * 0.5f;
+        float dx = Mathf.Abs(b.x - a.x);
+        float dy = Mathf.Abs(b.y - a.y);
+
+        if (dy < 1.5f)
+        {
+            GUI.DrawTexture(new Rect(Mathf.Min(a.x, b.x), a.y - half, dx, thickness), _whiteTex);
+        }
+        else if (dx < 1.5f)
+        {
+            GUI.DrawTexture(new Rect(a.x - half, Mathf.Min(a.y, b.y), thickness, dy), _whiteTex);
+        }
+        else if (dx >= dy)
+        {
+            float midX = (a.x + b.x) * 0.5f;
+            GUI.DrawTexture(new Rect(Mathf.Min(a.x, midX) - half, a.y - half, Mathf.Abs(midX - a.x) + thickness, thickness), _whiteTex);
+            GUI.DrawTexture(new Rect(midX - half, Mathf.Min(a.y, b.y) - half, thickness, dy + thickness), _whiteTex);
+            GUI.DrawTexture(new Rect(Mathf.Min(midX, b.x) - half, b.y - half, Mathf.Abs(b.x - midX) + thickness, thickness), _whiteTex);
+        }
+        else
+        {
+            float midY = (a.y + b.y) * 0.5f;
+            GUI.DrawTexture(new Rect(a.x - half, Mathf.Min(a.y, midY) - half, thickness, Mathf.Abs(midY - a.y) + thickness), _whiteTex);
+            GUI.DrawTexture(new Rect(Mathf.Min(a.x, b.x) - half, midY - half, dx + thickness, thickness), _whiteTex);
+            GUI.DrawTexture(new Rect(b.x - half, Mathf.Min(midY, b.y) - half, thickness, Mathf.Abs(b.y - midY) + thickness), _whiteTex);
+        }
         GUI.color = prevC;
+    }
+
+    private Texture2D GetArrowTexForFacing(PlayerSpriteAnimator25D.FacingDirection facing)
+    {
+        switch (facing)
+        {
+            case PlayerSpriteAnimator25D.FacingDirection.NE: return _arrowTexNE != null ? _arrowTexNE : _arrowTex;
+            case PlayerSpriteAnimator25D.FacingDirection.SW: return _arrowTexSW != null ? _arrowTexSW : _arrowTex;
+            case PlayerSpriteAnimator25D.FacingDirection.NW: return _arrowTexNW != null ? _arrowTexNW : _arrowTex;
+            default: return _arrowTexSE != null ? _arrowTexSE : _arrowTex;
+        }
     }
 
     private void DrawBordered(Rect r, Texture2D fill, Texture2D border, float b)
@@ -1914,6 +1953,10 @@ public class GameMiniMap25D : MonoBehaviour
         _circleTex = MakeShapeTex(28, diamond: false);
         _diamondTex = MakeShapeTex(28, diamond: true);
         _arrowTex = MakeArrowTex(28);
+        _arrowTexNE = MakeRotatedArrowTex(28, 45f);
+        _arrowTexSE = MakeRotatedArrowTex(28, 135f);
+        _arrowTexSW = MakeRotatedArrowTex(28, 225f);
+        _arrowTexNW = MakeRotatedArrowTex(28, 315f);
     }
 
     private void InitStyles()
@@ -2017,6 +2060,35 @@ public class GameMiniMap25D : MonoBehaviour
                 float d = diamond ? (dx + dy) : Mathf.Sqrt(dx * dx + dy * dy);
                 float a = Mathf.Clamp01((1f - d) * 6f);
                 t.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+            }
+        }
+        t.Apply();
+        return t;
+    }
+
+    private static Texture2D MakeRotatedArrowTex(int sz, float cwAngleDeg)
+    {
+        // Pre-rotates the crisp chevron arrow at startup so minimap never relies on GUIUtility.RotateAroundPivot on mobile!
+        float rad = cwAngleDeg * Mathf.Deg2Rad;
+        float c = Mathf.Cos(rad);
+        float s = Mathf.Sin(rad);
+        Texture2D t = new Texture2D(sz, sz, TextureFormat.RGBA32, false);
+        t.wrapMode = TextureWrapMode.Clamp;
+        float half = (sz - 1) * 0.5f;
+        for (int y = 0; y < sz; y++)
+        {
+            // Screen-space top-left Y down: y=sz-1 is top (-1), y=0 is bottom (+1)
+            float sy = (half - y) / half;
+            for (int x = 0; x < sz; x++)
+            {
+                float sx = (x - half) / half;
+                // Inverse rotate by cwAngleDeg to sample canonical UP-pointing chevron (tip at ly=-1)
+                float lx = sx * c + sy * s;
+                float ly = -sx * s + sy * c;
+                float u = Mathf.Abs(lx);
+                float v = (1f - ly) * 0.5f; // 0 = bottom, 1 = tip (top)
+                bool inside = u <= (1f - v) * 0.85f && v >= 0.12f && !(v < 0.32f && u < (0.32f - v) * 1.4f);
+                t.SetPixel(x, y, inside ? Color.white : Color.clear);
             }
         }
         t.Apply();

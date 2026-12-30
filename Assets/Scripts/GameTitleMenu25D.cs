@@ -1572,7 +1572,7 @@ public class GameTitleMenu25D : MonoBehaviour
         GameSaveSystem25D.GameSettingsData s = saveSystem.Settings;
 
         Rect safe = ResponsiveGUI25D.GetSafeRect(vw, vh);
-        Rect panel = ResponsiveGUI25D.FitModal(safe, 590f, 616f, 12f);
+        Rect panel = ResponsiveGUI25D.FitModal(safe, 610f, 650f, 12f);
         float pw = panel.width;
         float ph = panel.height;
         DrawFrame(panel, _texPanel, _texGold, 2f);
@@ -1581,7 +1581,7 @@ public class GameTitleMenu25D : MonoBehaviour
         GUI.DrawTexture(new Rect(panel.x + 22f, panel.y + 48f, pw - 44f, 1.5f), _texGoldDim);
 
         Rect viewOuter = new Rect(panel.x + 18f, panel.y + 56f, pw - 36f, ph - 122f);
-        const float contentH = 578f;
+        const float contentH = 652f;
         bool needScroll = contentH > viewOuter.height + 1f;
         float cw = viewOuter.width - (needScroll ? 18f : 0f);
         if (needScroll)
@@ -1596,6 +1596,45 @@ public class GameTitleMenu25D : MonoBehaviour
         float btnCtrlW = Mathf.Clamp(cw - sx - 6f, 110f, 210f);
         float y = 8f;
         float rowH = 44f;
+
+        // Difficulty selector (live scaling for all monsters, bosses & arena duels!)
+        GUI.Label(new Rect(lx, y + 2f, lblW, 26f), "Độ khó quái", _settingLabelStyle);
+        float diffAreaW = Mathf.Max(200f, cw - sx - 6f);
+        float dGap = 6f;
+        float dBtnW = (diffAreaW - dGap * 3f) / 4f;
+        int curDiff = Mathf.Clamp(s.difficulty, 0, 3);
+        Color prevBg = GUI.backgroundColor;
+        for (int di = 0; di < 4; di++)
+        {
+            var gd = (GameSaveSystem25D.GameDifficulty)di;
+            bool selected = curDiff == di;
+            if (selected)
+            {
+                GUI.backgroundColor = di == 0 ? new Color(0.50f, 0.96f, 0.58f)
+                    : di == 1 ? new Color(0.98f, 0.88f, 0.44f)
+                    : di == 2 ? new Color(1.00f, 0.62f, 0.34f)
+                    : new Color(1.00f, 0.36f, 0.36f);
+            }
+            else
+            {
+                GUI.backgroundColor = Color.white;
+            }
+            if (GUI.Button(new Rect(sx + di * (dBtnW + dGap), y - 2f, dBtnW, 30f), GameSaveSystem25D.GetDifficultyLabel(gd), selected ? _primaryBtnStyle : _actionBtnStyle))
+            {
+                if (s.difficulty != di)
+                {
+                    s.difficulty = di;
+                    GameAudioManager25D.PlayUiClick();
+                    saveSystem.SaveSettings();
+                }
+            }
+        }
+        GUI.backgroundColor = prevBg;
+        var activeGd = (GameSaveSystem25D.GameDifficulty)curDiff;
+        GUI.Label(new Rect(lx, y + 29f, cw - 12f, 20f),
+            $"Hiện tại: {GameSaveSystem25D.GetDifficultyLabel(activeGd)} ({GameSaveSystem25D.GetDifficultySummary(activeGd)}) — Dễ: ×2 HP gốc • Áp dụng ngay cho quái & Boss",
+            _cardMutedStyle);
+        y += rowH + 18f;
 
         // Audio Volumes (live!)
         GUI.Label(new Rect(lx, y, lblW, 26f), "Âm lượng tổng", _settingLabelStyle);
