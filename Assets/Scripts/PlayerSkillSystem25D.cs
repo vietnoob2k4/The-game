@@ -126,33 +126,47 @@ public class PlayerSkillSystem25D : MonoBehaviour
 
     private Rect _skillBarBounds;
     private float _lastGuiScale = 1f;
+    private readonly List<int> _visibleSkillIndices = new List<int>(6);
     private Texture2D _barBg;
     private Texture2D _slotBg;
     private Texture2D _borderCol;
     private Texture2D _goldBorder;
     private Texture2D _cyanBorder;
     private Texture2D _cdOverlay;
-    private Texture2D _lockedOverlay;
     private Texture2D _keyBg;
     private GUIStyle _keyStyle;
     private GUIStyle _cdStyle;
     private GUIStyle _lvStyle;
     private GUIStyle _tipStyle;
 
-    // Lightweight expanding ring VFX sprites
-    private Sprite _ringSprite;
-    private Texture2D _ringTex;
+    // Rich procedural VFX sprites (ring, crescent slash, star spark, magic rune, light pillar)
+    private Texture2D _ringTex, _slashTex, _sparkTex, _runeTex, _pillarTex;
+    private Sprite _ringSprite, _slashSprite, _sparkSprite, _runeSprite, _pillarSprite;
     private SpriteRenderer _activeAuraSr;
+    private SpriteRenderer _activeGroundRuneSr;
+    private float _auraEmberTimer;
 
     private class BurstFx
     {
         public GameObject go;
         public SpriteRenderer sr;
         public float age;
+        public float delay;
         public float life;
-        public float startScale;
-        public float endScale;
-        public Color color;
+        public Vector2 basePos;
+        public Vector2 velocity;
+        public float drag;
+        public float gravityY;
+        public Vector2 startScale;
+        public Vector2 endScale;
+        public float startRot;
+        public float rotSpeed;
+        public Color colorStart;
+        public Color colorEnd;
+        public float fadeInFrac;
+        public bool followPlayer;
+        public Vector2 followOffset;
+        public int sortOffset;
     }
     private readonly List<BurstFx> _bursts = new List<BurstFx>();
 
@@ -203,11 +217,9 @@ public class PlayerSkillSystem25D : MonoBehaviour
         _goldBorder = MakeTex(new Color(0.95f, 0.76f, 0.34f, 1f));
         _cyanBorder = MakeTex(new Color(0.42f, 0.88f, 1f, 1f));
         _cdOverlay = MakeTex(new Color(0.02f, 0.03f, 0.07f, 0.72f));
-        _lockedOverlay = MakeTex(new Color(0.02f, 0.02f, 0.04f, 0.62f));
         _keyBg = MakeTex(new Color(0.08f, 0.10f, 0.16f, 0.94f));
 
-        _ringTex = BuildRingTexture(96);
-        _ringSprite = Sprite.Create(_ringTex, new Rect(0, 0, 96, 96), new Vector2(0.5f, 0.5f), 64f);
+        BuildVfxSprites();
         EnsureAuraRenderer();
     }
 
@@ -218,9 +230,12 @@ public class PlayerSkillSystem25D : MonoBehaviour
         _subscribedZone = false;
         DestroyTex(_barBg); DestroyTex(_slotBg); DestroyTex(_borderCol);
         DestroyTex(_goldBorder); DestroyTex(_cyanBorder); DestroyTex(_cdOverlay);
-        DestroyTex(_lockedOverlay); DestroyTex(_keyBg);
-        if (_ringSprite != null) Destroy(_ringSprite);
-        if (_ringTex != null) Destroy(_ringTex);
+        DestroyTex(_keyBg);
+        DestroySpriteAndTex(ref _ringSprite, ref _ringTex);
+        DestroySpriteAndTex(ref _slashSprite, ref _slashTex);
+        DestroySpriteAndTex(ref _sparkSprite, ref _sparkTex);
+        DestroySpriteAndTex(ref _runeSprite, ref _runeTex);
+        DestroySpriteAndTex(ref _pillarSprite, ref _pillarTex);
         for (int i = 0; i < _bursts.Count; i++)
         {
             if (_bursts[i].go != null) Destroy(_bursts[i].go);
@@ -489,8 +504,8 @@ public class PlayerSkillSystem25D : MonoBehaviour
             case "whirlwind":
             {
                 float mult = 1.80f + (lv - 1) * 0.25f;
-                int hits = DealAreaDamage(playerPos, 2.6f, Mathf.RoundToInt(atk * mult), d.name, 0.45f, out bool anyCrit);
-                SpawnRingBurst(playerPos, 0.55f, 2.85f, 0.36f, d.accentColor);
+                int hits = DealAreaDamage(playerPos, 2.6f, Mathf.RoundToInt(atk * mult), d.name, 0.45f, out bool anyCrit, d.accentColor);
+                PlayWhirlwindVfx(playerPos);
                 if (_animator != null) _animator.PlayMelee();
                 if (_hud != null)
                 {
@@ -505,7 +520,7 @@ public class PlayerSkillSystem25D : MonoBehaviour
                 _aegisLevel = lv;
                 _aegisTimer = 5.0f + (lv - 1) * 0.6f;
                 _invulnTimer = Mathf.Max(_invulnTimer, 0.35f);
-                SpawnRingBurst(playerPos, 0.40f, 1.85f, 0.40f, d.accentColor);
+                PlayAegisVfx(playerPos);
                 if (_hud != null) _hud.ShowToast($"{d.name}! Khiên vàng hộ thể trong {_aegisTimer:F1}s!");
                 break;
             }
@@ -520,15 +535,13 @@ public class PlayerSkillSystem25D : MonoBehaviour
                     dashDist = Mathf.Clamp(targetDist - 0.55f, 0.45f, 2.15f);
                 }
                 Vector2 dest = playerPos + dir * dashDist;
-                // Clamp gracefully via transform delta by checking PlayerMover map clamp indirectly (keep inside small step)
                 Vector2 mid = playerPos + dir * (dashDist * 0.52f);
                 float mult = 1.60f + (lv - 1) * 0.20f;
                 _invulnTimer = Mathf.Max(_invulnTimer, 0.45f);
-                SpawnRingBurst(playerPos, 0.35f, 1.25f, 0.28f, d.accentColor);
                 transform.localPosition = new Vector3(dest.x, dest.y, 0f);
                 if (_mover != null) _mover.UpdatePlaneDepthSort();
-                int hits = DealAreaDamage(mid, 1.85f, Mathf.RoundToInt(atk * mult), d.name, 0.38f, out bool anyCrit);
-                SpawnRingBurst(dest, 0.45f, 1.75f, 0.32f, d.accentColor);
+                int hits = DealAreaDamage(mid, 1.85f, Mathf.RoundToInt(atk * mult), d.name, 0.38f, out bool anyCrit, d.accentColor);
+                PlayDashStrikeVfx(playerPos, dest, dir);
                 if (_animator != null) _animator.PlayMelee();
                 if (_hud != null) _hud.ShowToast(hits > 0 ? $"{d.name}! Trúng {hits} mục tiêu{(anyCrit ? " (Chí mạng!)" : "")}" : $"{d.name}!");
                 break;
@@ -537,7 +550,7 @@ public class PlayerSkillSystem25D : MonoBehaviour
             {
                 _warCryLevel = lv;
                 _warCryTimer = 8.0f + (lv - 1) * 1.0f;
-                SpawnRingBurst(playerPos, 0.45f, 2.35f, 0.44f, d.accentColor);
+                PlayWarCryVfx(playerPos);
                 if (_hud != null) _hud.ShowToast($"{d.name}! +{35 + (lv - 1) * 8}% ATK & tăng tốc trong {_warCryTimer:F0}s!");
                 break;
             }
@@ -546,16 +559,15 @@ public class PlayerSkillSystem25D : MonoBehaviour
                 int healAmt = Mathf.RoundToInt(_inventory.MaxHp * (0.35f + (lv - 1) * 0.07f));
                 int stamAmt = 25 + (lv - 1) * 5;
                 _inventory.RestoreVitals(healAmt, stamAmt, 0);
-                SpawnRingBurst(playerPos, 0.35f, 1.90f, 0.48f, d.accentColor);
+                PlayVitalSurgeVfx(playerPos);
                 if (_hud != null) _hud.ShowToast($"{d.name}! +{healAmt} HP  •  +{stamAmt} TL!");
                 break;
             }
             case "dragon_cleave":
             {
                 float mult = 3.00f + (lv - 1) * 0.40f;
-                int hits = DealAreaDamage(playerPos, 3.4f, Mathf.RoundToInt(atk * mult), d.name, 0.65f, out bool anyCrit);
-                SpawnRingBurst(playerPos, 0.70f, 3.75f, 0.46f, new Color(1f, 0.35f, 0.14f, 1f));
-                SpawnRingBurst(playerPos, 0.35f, 2.30f, 0.32f, new Color(1f, 0.88f, 0.30f, 1f));
+                int hits = DealAreaDamage(playerPos, 3.4f, Mathf.RoundToInt(atk * mult), d.name, 0.65f, out bool anyCrit, new Color(1f, 0.44f, 0.16f, 1f));
+                PlayDragonCleaveVfx(playerPos);
                 if (_animator != null) _animator.PlayMelee();
                 if (_hud != null)
                 {
@@ -581,7 +593,7 @@ public class PlayerSkillSystem25D : MonoBehaviour
         }
     }
 
-    private int DealAreaDamage(Vector2 centerLocal, float radius, int baseSkillDmg, string skillLabel, float knockDist, out bool anyCrit)
+    private int DealAreaDamage(Vector2 centerLocal, float radius, int baseSkillDmg, string skillLabel, float knockDist, out bool anyCrit, Color hitTint)
     {
         anyCrit = false;
         int hits = 0;
@@ -600,6 +612,7 @@ public class PlayerSkillSystem25D : MonoBehaviour
                 int dmg = _inventory.RollAttackDamage(baseSkillDmg, out bool crit);
                 if (crit) anyCrit = true;
                 w.TakeExternalDamage(dmg, diff.sqrMagnitude > 0.0001f ? diff.normalized : Vector2.right, skillLabel, true);
+                SpawnHitImpactVfx(wPos, hitTint, crit);
                 hits++;
             }
         }
@@ -617,6 +630,7 @@ public class PlayerSkillSystem25D : MonoBehaviour
                 int dmg = _inventory.RollAttackDamage(baseSkillDmg, out bool crit);
                 if (crit) anyCrit = true;
                 g.TakeSkillDamage(dmg, diff.normalized * knockDist, skillLabel);
+                SpawnHitImpactVfx(gPos, hitTint, crit);
                 hits++;
             }
         }
@@ -633,7 +647,11 @@ public class PlayerSkillSystem25D : MonoBehaviour
             {
                 int dmg = _inventory.RollAttackDamage(baseSkillDmg, out bool crit);
                 if (crit) anyCrit = true;
-                if (l.TakeSkillDamage(dmg, diff.normalized * knockDist, skillLabel)) hits++;
+                if (l.TakeSkillDamage(dmg, diff.normalized * knockDist, skillLabel))
+                {
+                    SpawnHitImpactVfx(lPos, hitTint, crit);
+                    hits++;
+                }
             }
         }
 
@@ -649,7 +667,11 @@ public class PlayerSkillSystem25D : MonoBehaviour
             {
                 int dmg = _inventory.RollAttackDamage(baseSkillDmg, out bool crit);
                 if (crit) anyCrit = true;
-                if (c.TakeSkillDamage(dmg, diff.normalized * knockDist, skillLabel)) hits++;
+                if (c.TakeSkillDamage(dmg, diff.normalized * knockDist, skillLabel))
+                {
+                    SpawnHitImpactVfx(cPos, hitTint, crit);
+                    hits++;
+                }
             }
         }
 
@@ -658,66 +680,419 @@ public class PlayerSkillSystem25D : MonoBehaviour
 
     private void EnsureAuraRenderer()
     {
-        if (_activeAuraSr != null) return;
-        GameObject go = new GameObject("SkillAuraVFX");
-        go.transform.SetParent(transform, false);
-        go.transform.localPosition = new Vector3(0f, 0.35f, 0f);
-        _activeAuraSr = go.AddComponent<SpriteRenderer>();
-        _activeAuraSr.sprite = _ringSprite;
-        _activeAuraSr.enabled = false;
         SpriteRenderer psr = GetComponentInChildren<SpriteRenderer>();
-        if (psr != null && psr.sharedMaterial != null)
-            _activeAuraSr.sharedMaterial = psr.sharedMaterial;
+        Material mat = psr != null ? psr.sharedMaterial : null;
+
+        if (_activeAuraSr == null)
+        {
+            GameObject go = new GameObject("SkillAuraVFX");
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = new Vector3(0f, 0.42f, 0f);
+            _activeAuraSr = go.AddComponent<SpriteRenderer>();
+            _activeAuraSr.sprite = _ringSprite;
+            _activeAuraSr.enabled = false;
+            if (mat != null) _activeAuraSr.sharedMaterial = mat;
+        }
+        if (_activeGroundRuneSr == null)
+        {
+            GameObject rgo = new GameObject("SkillGroundRuneVFX");
+            rgo.transform.SetParent(transform, false);
+            rgo.transform.localPosition = new Vector3(0f, 0.04f, 0f);
+            _activeGroundRuneSr = rgo.AddComponent<SpriteRenderer>();
+            _activeGroundRuneSr.sprite = _runeSprite;
+            _activeGroundRuneSr.enabled = false;
+            if (mat != null) _activeGroundRuneSr.sharedMaterial = mat;
+        }
     }
 
     private void UpdateAuraVisual()
     {
         if (_activeAuraSr == null) return;
-        bool show = _aegisTimer > 0f || _warCryTimer > 0f;
+        bool hasAegis = _aegisTimer > 0f;
+        bool hasCry = _warCryTimer > 0f;
+        bool show = hasAegis || hasCry;
         _activeAuraSr.enabled = show;
+        if (_activeGroundRuneSr != null) _activeGroundRuneSr.enabled = show;
         if (!show) return;
-        float pulse = 1.0f + 0.08f * Mathf.Sin(Time.time * 7f);
-        Color c = _aegisTimer > 0f
-            ? new Color(1f, 0.86f, 0.32f, 0.58f)
-            : new Color(1f, 0.42f, 0.24f, 0.52f);
-        _activeAuraSr.color = c;
-        _activeAuraSr.transform.localScale = Vector3.one * (1.28f * pulse);
+
+        float t = Time.time;
+        float pulse = 1.0f + 0.07f * Mathf.Sin(t * 7.5f);
         SpriteRenderer psr = GetComponentInChildren<SpriteRenderer>();
-        _activeAuraSr.sortingOrder = (psr != null ? psr.sortingOrder : 0) + 1;
+        int baseOrder = psr != null ? psr.sortingOrder : 0;
+
+        Color auraCol = hasAegis
+            ? new Color(1f, 0.88f, 0.36f, 0.56f)
+            : new Color(1f, 0.44f, 0.22f, 0.50f);
+        _activeAuraSr.color = auraCol;
+        _activeAuraSr.transform.localScale = new Vector3(1.18f * pulse, 1.32f * pulse, 1f);
+        _activeAuraSr.transform.localRotation = Quaternion.Euler(0f, 0f, (hasAegis ? 22f : -36f) * t);
+        _activeAuraSr.sortingOrder = baseOrder + 2;
+
+        if (_activeGroundRuneSr != null)
+        {
+            Color runeCol = hasAegis && hasCry
+                ? new Color(1f, 0.68f, 0.26f, 0.72f)
+                : (hasAegis ? new Color(1f, 0.86f, 0.34f, 0.68f) : new Color(1f, 0.36f, 0.18f, 0.65f));
+            _activeGroundRuneSr.color = runeCol;
+            _activeGroundRuneSr.transform.localScale = new Vector3(1.55f * pulse, 0.84f * pulse, 1f);
+            _activeGroundRuneSr.transform.localRotation = Quaternion.Euler(0f, 0f, (hasAegis ? -28f : 42f) * t);
+            _activeGroundRuneSr.sortingOrder = baseOrder - 1;
+        }
+
+        // Periodic rising buff motes around player
+        _auraEmberTimer -= Time.deltaTime;
+        if (_auraEmberTimer <= 0f && transform.parent != null)
+        {
+            _auraEmberTimer = 0.22f;
+            float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+            float rad = UnityEngine.Random.Range(0.28f, 0.62f);
+            Vector2 pPos = new Vector2(transform.localPosition.x + Mathf.Cos(ang) * rad, transform.localPosition.y + Mathf.Sin(ang) * rad * 0.5f + 0.10f);
+            Color c0 = hasAegis ? new Color(1f, 0.96f, 0.68f, 0.95f) : new Color(1f, 0.72f, 0.26f, 0.95f);
+            Color c1 = hasAegis ? new Color(1f, 0.78f, 0.20f, 0f) : new Color(0.95f, 0.22f, 0.10f, 0f);
+            SpawnFx(_sparkSprite, pPos, new Vector2(0.24f, 0.24f), new Vector2(0.06f, 0.06f), 0.52f, c0, c1,
+                vel: new Vector2(Mathf.Cos(ang) * 0.25f, 1.05f), drag: 0.8f, gravityY: 0.2f,
+                startRot: UnityEngine.Random.Range(0f, 360f), rotSpeed: 160f, sortOffset: 45);
+        }
     }
 
-    private void SpawnRingBurst(Vector2 localPos, float startScale, float endScale, float life, Color color)
+    // ==================== SIGNATURE SKILL VFX CHOREOGRAPHY ====================
+
+    private void PlayWhirlwindVfx(Vector2 pos)
     {
-        if (transform.parent == null || _ringSprite == null) return;
-        GameObject go = new GameObject("SkillBurstVFX");
+        Color cyan = new Color(0.36f, 0.92f, 1f, 0.95f);
+        Color iceWhite = new Color(0.86f, 0.98f, 1f, 1f);
+        Color deepAzure = new Color(0.16f, 0.62f, 1f, 0.85f);
+
+        // Isometric ground vortex shockwaves
+        SpawnFx(_ringSprite, pos + new Vector2(0f, 0.06f), new Vector2(0.65f, 0.36f), new Vector2(3.60f, 1.98f), 0.40f, cyan, new Color(0.20f, 0.70f, 1f, 0f), sortOffset: -8);
+        SpawnFx(_ringSprite, pos + new Vector2(0f, 0.08f), new Vector2(0.45f, 0.25f), new Vector2(2.75f, 1.52f), 0.30f, iceWhite, new Color(0.36f, 0.92f, 1f, 0f), delay: 0.06f, sortOffset: -6);
+
+        // 3 high-speed spinning crescent sword-wind blades
+        for (int i = 0; i < 3; i++)
+        {
+            float baseAng = i * 120f;
+            Color sc = i == 0 ? iceWhite : (i == 1 ? cyan : deepAzure);
+            SpawnFx(_slashSprite, pos + new Vector2(0f, 0.36f),
+                new Vector2(1.05f, 0.66f), new Vector2(3.25f, 1.95f), 0.34f + i * 0.04f,
+                sc, new Color(sc.r, sc.g, sc.b, 0f),
+                startRot: baseAng, rotSpeed: 840f - i * 90f, delay: i * 0.03f, sortOffset: 65 + i);
+        }
+
+        // 14 spiraling wind sparks
+        for (int i = 0; i < 14; i++)
+        {
+            float a = (i / 14f) * Mathf.PI * 2f + UnityEngine.Random.Range(-0.15f, 0.15f);
+            float spd = UnityEngine.Random.Range(3.2f, 5.4f);
+            Vector2 tangent = new Vector2(-Mathf.Sin(a), Mathf.Cos(a) * 0.55f);
+            Vector2 radial = new Vector2(Mathf.Cos(a), Mathf.Sin(a) * 0.55f);
+            Vector2 vel = (radial * 0.78f + tangent * 0.45f) * spd;
+            float sz = UnityEngine.Random.Range(0.22f, 0.38f);
+            SpawnFx(_sparkSprite, pos + new Vector2(0f, 0.30f) + radial * 0.35f,
+                new Vector2(sz, sz), new Vector2(0.05f, 0.05f), UnityEngine.Random.Range(0.28f, 0.44f),
+                iceWhite, new Color(0.24f, 0.84f, 1f, 0f),
+                vel: vel, drag: 3.4f, startRot: a * Mathf.Rad2Deg, rotSpeed: 280f, sortOffset: 75);
+        }
+    }
+
+    private void PlayAegisVfx(Vector2 pos)
+    {
+        Color goldBright = new Color(1f, 0.94f, 0.58f, 1f);
+        Color goldRich = new Color(1f, 0.78f, 0.22f, 0.92f);
+
+        // Sacred golden isometric magic rune blooming under feet
+        SpawnFx(_runeSprite, pos + new Vector2(0f, 0.05f), new Vector2(0.70f, 0.38f), new Vector2(2.45f, 1.34f), 0.58f, goldBright, new Color(1f, 0.76f, 0.20f, 0f), rotSpeed: -55f, followPlayer: true, followOffset: new Vector2(0f, 0.05f), sortOffset: -6);
+        // Divine golden light pillar
+        SpawnFx(_pillarSprite, pos + new Vector2(0f, 0.85f), new Vector2(0.95f, 0.40f), new Vector2(1.45f, 2.55f), 0.48f, new Color(1f, 0.96f, 0.72f, 0.82f), new Color(1f, 0.80f, 0.24f, 0f), fadeInFrac: 0.14f, followPlayer: true, followOffset: new Vector2(0f, 0.85f), sortOffset: 62);
+        // Protective barrier dome flash
+        SpawnFx(_ringSprite, pos + new Vector2(0f, 0.42f), new Vector2(0.55f, 0.55f), new Vector2(2.10f, 2.10f), 0.38f, goldBright, new Color(1f, 0.82f, 0.25f, 0f), sortOffset: 68);
+
+        // 12 rising golden shield motes
+        for (int i = 0; i < 12; i++)
+        {
+            float a = (i / 12f) * Mathf.PI * 2f;
+            Vector2 offset = new Vector2(Mathf.Cos(a) * 0.65f, Mathf.Sin(a) * 0.34f + 0.12f);
+            float sz = UnityEngine.Random.Range(0.24f, 0.40f);
+            SpawnFx(_sparkSprite, pos + offset, new Vector2(sz, sz), new Vector2(0.06f, 0.06f), UnityEngine.Random.Range(0.45f, 0.65f),
+                goldBright, new Color(goldRich.r, goldRich.g, goldRich.b, 0f),
+                vel: new Vector2(Mathf.Cos(a) * 0.55f, UnityEngine.Random.Range(1.4f, 2.2f)), drag: 1.4f,
+                startRot: i * 30f, rotSpeed: 180f, delay: (i % 3) * 0.04f, sortOffset: 74);
+        }
+    }
+
+    private void PlayDashStrikeVfx(Vector2 startPos, Vector2 endPos, Vector2 dir)
+    {
+        Color mint = new Color(0.42f, 1f, 0.84f, 0.96f);
+        Color whiteMint = new Color(0.88f, 1f, 0.96f, 1f);
+        float angleDeg = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+
+        // Takeoff wind kick
+        SpawnFx(_ringSprite, startPos + new Vector2(0f, 0.08f), new Vector2(0.45f, 0.26f), new Vector2(1.55f, 0.86f), 0.26f, mint, new Color(0.25f, 0.90f, 0.78f, 0f), sortOffset: -5);
+
+        // 4 phantom speed-streak bursts along dash trajectory
+        for (int i = 0; i < 4; i++)
+        {
+            float frac = (i + 1) / 4.5f;
+            Vector2 p = Vector2.Lerp(startPos, endPos, frac) + new Vector2(0f, 0.34f);
+            SpawnFx(_slashSprite, p, new Vector2(0.85f, 0.46f), new Vector2(1.85f, 0.92f), 0.26f,
+                i % 2 == 0 ? whiteMint : mint, new Color(0.20f, 0.88f, 0.76f, 0f),
+                vel: dir * 1.1f, drag: 4f, startRot: angleDeg - 28f + i * 16f, rotSpeed: 120f, delay: i * 0.025f, sortOffset: 62 + i);
+        }
+
+        // Arrival directional crescent slash + shockwave
+        SpawnFx(_slashSprite, endPos + new Vector2(0f, 0.36f) + dir * 0.25f, new Vector2(1.10f, 0.72f), new Vector2(2.65f, 1.55f), 0.30f, whiteMint, new Color(0.32f, 0.98f, 0.82f, 0f), startRot: angleDeg - 35f, rotSpeed: 280f, sortOffset: 72);
+        SpawnFx(_ringSprite, endPos + new Vector2(0f, 0.08f), new Vector2(0.55f, 0.30f), new Vector2(2.25f, 1.24f), 0.32f, mint, new Color(0.30f, 0.94f, 0.82f, 0f), sortOffset: -4);
+
+        // 10 directional speed sparks
+        for (int i = 0; i < 10; i++)
+        {
+            Vector2 p = Vector2.Lerp(startPos, endPos, UnityEngine.Random.Range(0.15f, 1.0f)) + new Vector2(0f, 0.32f);
+            Vector2 perp = new Vector2(-dir.y, dir.x) * UnityEngine.Random.Range(-1.4f, 1.4f);
+            float sz = UnityEngine.Random.Range(0.20f, 0.36f);
+            SpawnFx(_sparkSprite, p, new Vector2(sz, sz), new Vector2(0.05f, 0.05f), UnityEngine.Random.Range(0.24f, 0.38f),
+                whiteMint, new Color(0.28f, 0.96f, 0.82f, 0f),
+                vel: dir * UnityEngine.Random.Range(1.8f, 3.8f) + perp, drag: 3.5f, sortOffset: 76);
+        }
+    }
+
+    private void PlayWarCryVfx(Vector2 pos)
+    {
+        Color crimson = new Color(1f, 0.30f, 0.16f, 0.95f);
+        Color orange = new Color(1f, 0.62f, 0.22f, 0.95f);
+        Color gold = new Color(1f, 0.92f, 0.54f, 1f);
+
+        // Staggered triple battle-roar shockwaves
+        SpawnFx(_ringSprite, pos + new Vector2(0f, 0.12f), new Vector2(0.55f, 0.32f), new Vector2(3.15f, 1.74f), 0.38f, crimson, new Color(0.90f, 0.18f, 0.08f, 0f), sortOffset: -6);
+        SpawnFx(_ringSprite, pos + new Vector2(0f, 0.14f), new Vector2(0.45f, 0.26f), new Vector2(2.60f, 1.44f), 0.36f, orange, new Color(1f, 0.45f, 0.12f, 0f), delay: 0.08f, sortOffset: -5);
+        SpawnFx(_ringSprite, pos + new Vector2(0f, 0.16f), new Vector2(0.40f, 0.22f), new Vector2(2.05f, 1.14f), 0.34f, gold, new Color(1f, 0.72f, 0.20f, 0f), delay: 0.16f, sortOffset: -4);
+
+        // War rune + fiery pillar
+        SpawnFx(_runeSprite, pos + new Vector2(0f, 0.05f), new Vector2(0.75f, 0.42f), new Vector2(2.55f, 1.40f), 0.52f, orange, new Color(0.95f, 0.24f, 0.10f, 0f), rotSpeed: 70f, sortOffset: -7);
+        SpawnFx(_pillarSprite, pos + new Vector2(0f, 0.90f), new Vector2(0.85f, 0.45f), new Vector2(1.55f, 2.75f), 0.44f, new Color(1f, 0.66f, 0.24f, 0.85f), new Color(0.95f, 0.20f, 0.08f, 0f), fadeInFrac: 0.12f, followPlayer: true, followOffset: new Vector2(0f, 0.90f), sortOffset: 64);
+
+        // 16 bursting war embers
+        for (int i = 0; i < 16; i++)
+        {
+            float a = (i / 16f) * Mathf.PI * 2f + UnityEngine.Random.Range(-0.12f, 0.12f);
+            float spd = UnityEngine.Random.Range(2.2f, 4.4f);
+            float sz = UnityEngine.Random.Range(0.24f, 0.42f);
+            SpawnFx(_sparkSprite, pos + new Vector2(0f, 0.30f), new Vector2(sz, sz), new Vector2(0.06f, 0.06f), UnityEngine.Random.Range(0.36f, 0.58f),
+                i % 2 == 0 ? gold : orange, new Color(0.95f, 0.18f, 0.06f, 0f),
+                vel: new Vector2(Mathf.Cos(a) * spd, Mathf.Sin(a) * spd * 0.52f + UnityEngine.Random.Range(0.8f, 1.8f)),
+                drag: 2.6f, gravityY: 0.45f, startRot: i * 22f, rotSpeed: 200f, sortOffset: 75);
+        }
+    }
+
+    private void PlayVitalSurgeVfx(Vector2 pos)
+    {
+        Color emerald = new Color(0.34f, 0.98f, 0.56f, 0.95f);
+        Color softGold = new Color(0.90f, 1f, 0.66f, 1f);
+
+        // Blooming emerald healing circle + rising spring-light sanctuary pillar
+        SpawnFx(_runeSprite, pos + new Vector2(0f, 0.05f), new Vector2(0.60f, 0.34f), new Vector2(2.35f, 1.30f), 0.68f, emerald, new Color(0.20f, 0.85f, 0.48f, 0f), rotSpeed: -48f, followPlayer: true, followOffset: new Vector2(0f, 0.05f), sortOffset: -6);
+        SpawnFx(_ringSprite, pos + new Vector2(0f, 0.07f), new Vector2(0.45f, 0.25f), new Vector2(2.50f, 1.38f), 0.55f, softGold, new Color(0.32f, 0.96f, 0.58f, 0f), sortOffset: -5);
+        SpawnFx(_pillarSprite, pos + new Vector2(0f, 0.92f), new Vector2(0.90f, 0.50f), new Vector2(1.40f, 2.85f), 0.62f, new Color(0.55f, 1f, 0.72f, 0.82f), new Color(0.25f, 0.90f, 0.52f, 0f), fadeInFrac: 0.16f, followPlayer: true, followOffset: new Vector2(0f, 0.92f), sortOffset: 62);
+
+        // 16 gentle rising emerald & golden-mint healing motes
+        for (int i = 0; i < 16; i++)
+        {
+            float a = (i / 16f) * Mathf.PI * 2f;
+            float r = UnityEngine.Random.Range(0.28f, 0.88f);
+            Vector2 offset = new Vector2(Mathf.Cos(a) * r, Mathf.Sin(a) * r * 0.48f + 0.06f);
+            float sz = UnityEngine.Random.Range(0.22f, 0.38f);
+            SpawnFx(_sparkSprite, pos + offset, new Vector2(sz, sz), new Vector2(0.08f, 0.08f), UnityEngine.Random.Range(0.52f, 0.82f),
+                i % 3 == 0 ? softGold : emerald, new Color(0.34f, 0.98f, 0.62f, 0f),
+                vel: new Vector2(-Mathf.Sin(a) * 0.45f, UnityEngine.Random.Range(1.3f, 2.3f)),
+                drag: 0.9f, startRot: i * 25f, rotSpeed: 140f, delay: (i % 4) * 0.05f, sortOffset: 76);
+        }
+    }
+
+    private void PlayDragonCleaveVfx(Vector2 pos)
+    {
+        Color moltenWhite = new Color(1f, 0.96f, 0.74f, 1f);
+        Color dragonGold = new Color(1f, 0.78f, 0.22f, 1f);
+        Color dragonFlame = new Color(1f, 0.34f, 0.12f, 0.96f);
+        Color deepCrimson = new Color(0.85f, 0.12f, 0.06f, 0.92f);
+
+        // Massive isometric dragon sigil + 3 cascading magma shockwaves
+        SpawnFx(_runeSprite, pos + new Vector2(0f, 0.05f), new Vector2(1.05f, 0.58f), new Vector2(4.40f, 2.42f), 0.64f, dragonGold, new Color(0.95f, 0.20f, 0.06f, 0f), rotSpeed: 85f, sortOffset: -9);
+        SpawnFx(_ringSprite, pos + new Vector2(0f, 0.08f), new Vector2(0.85f, 0.46f), new Vector2(4.80f, 2.64f), 0.52f, dragonFlame, new Color(0.75f, 0.08f, 0.04f, 0f), sortOffset: -7);
+        SpawnFx(_ringSprite, pos + new Vector2(0f, 0.10f), new Vector2(0.60f, 0.34f), new Vector2(3.60f, 1.98f), 0.40f, dragonGold, new Color(1f, 0.32f, 0.10f, 0f), delay: 0.05f, sortOffset: -6);
+        SpawnFx(_ringSprite, pos + new Vector2(0f, 0.14f), new Vector2(0.35f, 0.20f), new Vector2(2.35f, 1.30f), 0.28f, moltenWhite, new Color(1f, 0.72f, 0.18f, 0f), sortOffset: -5);
+
+        // 4 massive blazing dragon crescent waves
+        for (int i = 0; i < 4; i++)
+        {
+            float baseAng = i * 90f + 22f;
+            Color c0 = i % 2 == 0 ? moltenWhite : dragonGold;
+            Color c1 = i % 2 == 0 ? new Color(1f, 0.32f, 0.10f, 0f) : new Color(0.80f, 0.10f, 0.05f, 0f);
+            SpawnFx(_slashSprite, pos + new Vector2(0f, 0.40f),
+                new Vector2(1.40f, 0.88f), new Vector2(4.45f, 2.68f), 0.44f,
+                c0, c1, startRot: baseAng, rotSpeed: 640f - i * 60f, delay: i * 0.03f, sortOffset: 68 + i);
+        }
+
+        // 5 erupting flame pillars around the blast ring
+        for (int i = 0; i < 5; i++)
+        {
+            float a = (i / 5f) * Mathf.PI * 2f + 0.3f;
+            Vector2 p = pos + new Vector2(Mathf.Cos(a) * 1.45f, Mathf.Sin(a) * 0.78f + 0.78f);
+            SpawnFx(_pillarSprite, p, new Vector2(0.62f, 0.35f), new Vector2(1.18f, 2.35f), 0.46f,
+                dragonFlame, new Color(deepCrimson.r, deepCrimson.g, deepCrimson.b, 0f),
+                fadeInFrac: 0.12f, delay: 0.05f + i * 0.03f, sortOffset: 64);
+        }
+
+        // 24 explosive dragon embers & sparks
+        for (int i = 0; i < 24; i++)
+        {
+            float a = (i / 24f) * Mathf.PI * 2f + UnityEngine.Random.Range(-0.14f, 0.14f);
+            float spd = UnityEngine.Random.Range(3.4f, 6.8f);
+            float sz = UnityEngine.Random.Range(0.26f, 0.48f);
+            SpawnFx(_sparkSprite, pos + new Vector2(0f, 0.34f), new Vector2(sz, sz), new Vector2(0.06f, 0.06f), UnityEngine.Random.Range(0.38f, 0.66f),
+                i % 3 == 0 ? moltenWhite : (i % 3 == 1 ? dragonGold : dragonFlame),
+                new Color(0.85f, 0.12f, 0.04f, 0f),
+                vel: new Vector2(Mathf.Cos(a) * spd, Mathf.Sin(a) * spd * 0.54f + UnityEngine.Random.Range(0.6f, 2.0f)),
+                drag: 2.8f, gravityY: 0.35f, startRot: i * 18f, rotSpeed: 260f, sortOffset: 80);
+        }
+    }
+
+    private void SpawnHitImpactVfx(Vector2 targetLocalPos, Color tint, bool isCrit)
+    {
+        if (transform.parent == null || _sparkSprite == null) return;
+        Color flashCol = isCrit ? new Color(1f, 0.94f, 0.46f, 1f) : new Color(Mathf.Lerp(tint.r, 1f, 0.45f), Mathf.Lerp(tint.g, 1f, 0.45f), Mathf.Lerp(tint.b, 1f, 0.45f), 1f);
+        float mult = isCrit ? 1.35f : 1.0f;
+
+        // Crisp impact star flash
+        SpawnFx(_sparkSprite, targetLocalPos + new Vector2(0f, 0.38f),
+            new Vector2(0.35f * mult, 0.35f * mult), new Vector2(1.25f * mult, 1.25f * mult), 0.22f,
+            flashCol, new Color(tint.r, tint.g, tint.b, 0f),
+            startRot: UnityEngine.Random.Range(0f, 90f), rotSpeed: 180f, sortOffset: 85);
+
+        // Mini shock ring on crit or impact
+        SpawnFx(_ringSprite, targetLocalPos + new Vector2(0f, 0.36f),
+            new Vector2(0.28f * mult, 0.28f * mult), new Vector2(1.10f * mult, 1.10f * mult), 0.24f,
+            flashCol, new Color(tint.r, tint.g, tint.b, 0f), sortOffset: 84);
+
+        // 4 hit sparks
+        int count = isCrit ? 6 : 4;
+        for (int i = 0; i < count; i++)
+        {
+            float a = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+            float spd = UnityEngine.Random.Range(2.0f, 3.8f) * mult;
+            SpawnFx(_sparkSprite, targetLocalPos + new Vector2(0f, 0.36f),
+                new Vector2(0.22f * mult, 0.22f * mult), new Vector2(0.05f, 0.05f), 0.28f,
+                flashCol, new Color(tint.r, tint.g, tint.b, 0f),
+                vel: new Vector2(Mathf.Cos(a) * spd, Mathf.Sin(a) * spd * 0.7f + 0.5f), drag: 4.5f, sortOffset: 86);
+        }
+    }
+
+    private void SpawnFx(
+        Sprite sprite,
+        Vector2 localPos,
+        Vector2 startScale,
+        Vector2 endScale,
+        float life,
+        Color colorStart,
+        Color colorEnd,
+        Vector2 vel = default,
+        float drag = 0f,
+        float gravityY = 0f,
+        float startRot = 0f,
+        float rotSpeed = 0f,
+        float delay = 0f,
+        float fadeInFrac = 0.08f,
+        bool followPlayer = false,
+        Vector2 followOffset = default,
+        int sortOffset = 60)
+    {
+        if (transform.parent == null || sprite == null) return;
+        GameObject go = new GameObject("SkillVFX");
         go.transform.SetParent(transform.parent, false);
-        go.transform.localPosition = new Vector3(localPos.x, localPos.y + 0.22f, 0f);
-        go.transform.localScale = Vector3.one * startScale;
+        go.transform.localPosition = new Vector3(localPos.x, localPos.y, 0f);
+        go.transform.localScale = new Vector3(startScale.x, startScale.y, 1f);
+        go.transform.localRotation = Quaternion.Euler(0f, 0f, startRot);
+
         SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = _ringSprite;
-        sr.color = color;
+        sr.sprite = sprite;
+        sr.color = delay > 0f ? new Color(colorStart.r, colorStart.g, colorStart.b, 0f) : colorStart;
         SpriteRenderer psr = GetComponentInChildren<SpriteRenderer>();
         if (psr != null && psr.sharedMaterial != null) sr.sharedMaterial = psr.sharedMaterial;
-        sr.sortingOrder = -Mathf.RoundToInt(localPos.y * 100f) + 60;
-        _bursts.Add(new BurstFx { go = go, sr = sr, age = 0f, life = life, startScale = startScale, endScale = endScale, color = color });
+        sr.sortingOrder = -Mathf.RoundToInt(localPos.y * 100f) + sortOffset;
+
+        _bursts.Add(new BurstFx
+        {
+            go = go,
+            sr = sr,
+            age = -delay,
+            delay = delay,
+            life = Mathf.Max(0.05f, life),
+            basePos = localPos,
+            velocity = vel,
+            drag = drag,
+            gravityY = gravityY,
+            startScale = startScale,
+            endScale = endScale,
+            startRot = startRot,
+            rotSpeed = rotSpeed,
+            colorStart = colorStart,
+            colorEnd = colorEnd,
+            fadeInFrac = Mathf.Clamp(fadeInFrac, 0f, 0.45f),
+            followPlayer = followPlayer,
+            followOffset = followOffset,
+            sortOffset = sortOffset
+        });
     }
 
     private void UpdateBurstFx()
     {
+        float dt = Time.deltaTime;
+        Vector2 pPos = new Vector2(transform.localPosition.x, transform.localPosition.y);
         for (int i = _bursts.Count - 1; i >= 0; i--)
         {
             BurstFx fx = _bursts[i];
-            fx.age += Time.deltaTime;
+            fx.age += dt;
             if (fx.go == null || fx.age >= fx.life)
             {
                 if (fx.go != null) Destroy(fx.go);
                 _bursts.RemoveAt(i);
                 continue;
             }
+            if (fx.age < 0f)
+            {
+                if (fx.sr.enabled) fx.sr.enabled = false;
+                continue;
+            }
+            if (!fx.sr.enabled) fx.sr.enabled = true;
+
             float t = fx.age / fx.life;
-            float ease = 1f - (1f - t) * (1f - t);
-            fx.go.transform.localScale = Vector3.one * Mathf.Lerp(fx.startScale, fx.endScale, ease);
-            fx.sr.color = new Color(fx.color.r, fx.color.g, fx.color.b, fx.color.a * (1f - t));
+            float easeOut = 1f - (1f - t) * (1f - t);
+
+            if (fx.followPlayer)
+            {
+                fx.basePos = pPos + fx.followOffset;
+            }
+            else if (fx.velocity.sqrMagnitude > 0.0001f || Mathf.Abs(fx.gravityY) > 0.0001f)
+            {
+                fx.velocity.y += fx.gravityY * dt;
+                if (fx.drag > 0f) fx.velocity *= Mathf.Max(0f, 1f - fx.drag * dt);
+                fx.basePos += fx.velocity * dt;
+            }
+
+            fx.go.transform.localPosition = new Vector3(fx.basePos.x, fx.basePos.y, 0f);
+            float sx = Mathf.Lerp(fx.startScale.x, fx.endScale.x, easeOut);
+            float sy = Mathf.Lerp(fx.startScale.y, fx.endScale.y, easeOut);
+            fx.go.transform.localScale = new Vector3(sx, sy, 1f);
+
+            if (Mathf.Abs(fx.rotSpeed) > 0.01f)
+            {
+                fx.go.transform.localRotation = Quaternion.Euler(0f, 0f, fx.startRot + fx.rotSpeed * fx.age);
+            }
+
+            Color c = Color.Lerp(fx.colorStart, fx.colorEnd, t);
+            if (fx.fadeInFrac > 0.001f && t < fx.fadeInFrac)
+            {
+                c.a *= Mathf.Clamp01(t / fx.fadeInFrac);
+            }
+            fx.sr.color = c;
+            fx.sr.sortingOrder = -Mathf.RoundToInt(fx.basePos.y * 100f) + fx.sortOffset;
         }
     }
 
@@ -726,6 +1101,15 @@ public class PlayerSkillSystem25D : MonoBehaviour
         if (_inventory == null || GameTitleMenu25D.IsOverlayOpen) return;
         if (_hud != null && (_hud.IsAnyPanelOpen || _hud.IsHiddenForTitle)) return;
         if (!HasVisitedFantasia || MobileControls25D.IsVisible) { _skillBarBounds = Rect.zero; return; }
+
+        _visibleSkillIndices.Clear();
+        for (int i = 0; i < SkillDefs.Length; i++)
+        {
+            if (GetSkillLevel(SkillDefs[i].id) > 0)
+                _visibleSkillIndices.Add(i);
+        }
+        int n = _visibleSkillIndices.Count;
+        if (n == 0) { _skillBarBounds = Rect.zero; return; }
 
         if (_keyStyle == null)
         {
@@ -739,11 +1123,10 @@ public class PlayerSkillSystem25D : MonoBehaviour
         _lastGuiScale = ResponsiveGUI25D.LastScale;
         Rect safe = ResponsiveGUI25D.GetSafeRect(vw, vh);
 
-        int n = SkillDefs.Length;
         float gap = safe.width < 600f ? 4f : 6f;
         float leftOccupied = GameHUD25D.LastQuickSlotRightX > 0f ? (GameHUD25D.LastQuickSlotRightX - safe.x + 10f) : 84f;
         float rightOccupied = safe.width >= 820f ? 296f : 14f;
-        float maxBarW = Mathf.Max(216f, safe.width - (safe.width >= 640f ? Mathf.Max(leftOccupied, rightOccupied) * 2f : 24f));
+        float maxBarW = Mathf.Max(140f, safe.width - (safe.width >= 640f ? Mathf.Max(leftOccupied, rightOccupied) * 2f : 24f));
         float slotSz = Mathf.Clamp(Mathf.Floor((maxBarW - 12f - (n - 1) * gap) / n), 34f, 48f);
         float barW = n * slotSz + (n - 1) * gap + 12f;
         float barH = slotSz + 12f;
@@ -757,37 +1140,34 @@ public class PlayerSkillSystem25D : MonoBehaviour
 
         DrawBordered(bar, _barBg, _goldBorder, 1.5f);
 
-        int hovered = -1;
-        for (int i = 0; i < n; i++)
+        int hoveredSkillIdx = -1;
+        for (int slot = 0; slot < n; slot++)
         {
-            SkillDef d = SkillDefs[i];
+            int skillIdx = _visibleSkillIndices[slot];
+            SkillDef d = SkillDefs[skillIdx];
             int lv = GetSkillLevel(d.id);
             float cd = GetCooldownRemaining(d.id);
-            bool unlocked = lv > 0;
             bool enoughMp = _inventory.Mp >= d.mpCost;
+            bool activeBuff = (d.id == "aegis_guard" && _aegisTimer > 0f) ||
+                              (d.id == "war_cry" && _warCryTimer > 0f);
 
-            Rect sr = new Rect(bar.x + 6f + i * (slotSz + gap), bar.y + 6f, slotSz, slotSz);
+            Rect sr = new Rect(bar.x + 6f + slot * (slotSz + gap), bar.y + 6f, slotSz, slotSz);
             bool hover = Event.current != null && sr.Contains(Event.current.mousePosition);
-            if (hover) hovered = i;
+            if (hover) hoveredSkillIdx = skillIdx;
 
-            Texture2D bdr = !unlocked ? _borderCol : (hover ? _cyanBorder : (cd <= 0f && enoughMp ? _goldBorder : _borderCol));
-            DrawBordered(sr, _slotBg, bdr, hover ? 2f : 1.2f);
+            Texture2D bdr = (hover || activeBuff) ? _cyanBorder : (cd <= 0f && enoughMp ? _goldBorder : _borderCol);
+            DrawBordered(sr, _slotBg, bdr, (hover || activeBuff) ? 2f : 1.2f);
 
             Texture2D icon = GetIcon(d.id);
             if (icon != null)
             {
                 Color pc = GUI.color;
-                GUI.color = unlocked ? (enoughMp ? Color.white : new Color(0.62f, 0.68f, 0.85f, 0.8f)) : new Color(0.45f, 0.45f, 0.50f, 0.65f);
+                GUI.color = enoughMp ? Color.white : new Color(0.62f, 0.68f, 0.85f, 0.8f);
                 GUI.DrawTexture(new Rect(sr.x + 3f, sr.y + 3f, sr.width - 6f, sr.height - 6f), icon, ScaleMode.ScaleToFit, true);
                 GUI.color = pc;
             }
 
-            if (!unlocked)
-            {
-                GUI.DrawTexture(new Rect(sr.x + 2f, sr.y + 2f, sr.width - 4f, sr.height - 4f), _lockedOverlay);
-                GUI.Label(sr, "🔒", _cdStyle);
-            }
-            else if (cd > 0f)
+            if (cd > 0f)
             {
                 float ratio = Mathf.Clamp01(cd / Mathf.Max(0.1f, d.cooldown));
                 float ch = (sr.height - 4f) * ratio;
@@ -798,25 +1178,19 @@ public class PlayerSkillSystem25D : MonoBehaviour
             Rect kp = new Rect(sr.x + 2f, sr.y + 2f, 14f, 14f);
             GUI.DrawTexture(kp, _keyBg);
             GUI.Label(kp, d.hotkeyNum.ToString(), _keyStyle);
-
-            if (unlocked)
-            {
-                GUI.Label(new Rect(sr.x, sr.yMax - 14f, sr.width - 3f, 13f), $"L{lv}", _lvStyle);
-            }
+            GUI.Label(new Rect(sr.x, sr.yMax - 14f, sr.width - 3f, 13f), $"L{lv}", _lvStyle);
 
             if (GUI.Button(sr, GUIContent.none, GUIStyle.none))
             {
-                CastSkillByIndex(i);
+                CastSkillByIndex(skillIdx);
             }
         }
 
-        if (hovered >= 0)
+        if (hoveredSkillIdx >= 0)
         {
-            SkillDef hd = SkillDefs[hovered];
+            SkillDef hd = SkillDefs[hoveredSkillIdx];
             int hlv = GetSkillLevel(hd.id);
-            string tip = hlv > 0
-                ? $"[{hd.hotkeyNum}] {hd.name} Lv.{hlv}  •  {hd.mpCost} MP  •  {hd.cooldown:F1}s  —  {GetScaledEffectLabel(hd, hlv)}"
-                : $"[{hd.hotkeyNum}] {hd.name} (Khóa — mở bằng 1 SP hoặc {hd.unlockGoldCost} G trong [I])";
+            string tip = $"[{hd.hotkeyNum}] {hd.name} Lv.{hlv}  •  {hd.mpCost} MP  •  {hd.cooldown:F1}s  —  {GetScaledEffectLabel(hd, hlv)}";
             float tipW = Mathf.Min(440f, safe.width - 24f);
             float tipH = Mathf.Max(24f, _tipStyle.CalcHeight(new GUIContent(tip), tipW - 12f) + 8f);
             float tipX = Mathf.Clamp(bar.center.x - tipW * 0.5f, safe.x + 12f, safe.xMax - tipW - 12f);
@@ -880,10 +1254,35 @@ public class PlayerSkillSystem25D : MonoBehaviour
         SyncBuffsToInventory();
     }
 
+    private void BuildVfxSprites()
+    {
+        _ringTex = BuildRingTexture(128);
+        _ringSprite = Sprite.Create(_ringTex, new Rect(0, 0, 128, 128), new Vector2(0.5f, 0.5f), 84f);
+
+        _slashTex = BuildSlashArcTexture(128);
+        _slashSprite = Sprite.Create(_slashTex, new Rect(0, 0, 128, 128), new Vector2(0.5f, 0.5f), 84f);
+
+        _sparkTex = BuildStarSparkTexture(64);
+        _sparkSprite = Sprite.Create(_sparkTex, new Rect(0, 0, 64, 64), new Vector2(0.5f, 0.5f), 64f);
+
+        _runeTex = BuildMagicRuneTexture(128);
+        _runeSprite = Sprite.Create(_runeTex, new Rect(0, 0, 128, 128), new Vector2(0.5f, 0.5f), 84f);
+
+        _pillarTex = BuildLightPillarTexture(64, 128);
+        _pillarSprite = Sprite.Create(_pillarTex, new Rect(0, 0, 64, 128), new Vector2(0.5f, 0.5f), 84f);
+    }
+
+    private static void DestroySpriteAndTex(ref Sprite sp, ref Texture2D tex)
+    {
+        if (sp != null) { Destroy(sp); sp = null; }
+        if (tex != null) { Destroy(tex); tex = null; }
+    }
+
     private static Texture2D BuildRingTexture(int size)
     {
         Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
         tex.wrapMode = TextureWrapMode.Clamp;
+        tex.filterMode = FilterMode.Bilinear;
         float half = size * 0.5f;
         for (int y = 0; y < size; y++)
         {
@@ -892,10 +1291,135 @@ public class PlayerSkillSystem25D : MonoBehaviour
                 float dx = (x - half) / half;
                 float dy = (y - half) / half;
                 float d = Mathf.Sqrt(dx * dx + dy * dy);
-                float outer = Mathf.Clamp01((0.94f - d) / 0.14f);
-                float inner = Mathf.Clamp01((d - 0.62f) / 0.16f);
-                float glow = Mathf.Clamp01(1f - Mathf.Abs(d - 0.78f) / 0.22f);
-                float a = Mathf.Clamp01(outer * inner * 1.1f + glow * 0.25f);
+                float ang = Mathf.Atan2(dy, dx);
+                float ripple = 0.88f + 0.12f * Mathf.Sin(ang * 8f);
+                float core = Mathf.Exp(-Mathf.Pow((d - 0.80f) / 0.055f, 2f));
+                float outerBloom = Mathf.Exp(-Mathf.Pow((d - 0.78f) / 0.15f, 2f)) * 0.48f;
+                float innerTrail = d < 0.80f ? Mathf.Pow(Mathf.Clamp01(d / 0.80f), 3.2f) * 0.24f : 0f;
+                float a = Mathf.Clamp01((core * 1.15f + outerBloom + innerTrail) * ripple * Mathf.Clamp01((0.98f - d) / 0.06f));
+                float lum = Mathf.Clamp01(0.78f + core * 0.22f);
+                tex.SetPixel(x, y, new Color(lum, lum, lum, a));
+            }
+        }
+        tex.Apply();
+        return tex;
+    }
+
+    private static Texture2D BuildSlashArcTexture(int size)
+    {
+        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        tex.wrapMode = TextureWrapMode.Clamp;
+        tex.filterMode = FilterMode.Bilinear;
+        float half = size * 0.5f;
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float dx = (x - half) / half;
+                float dy = (y - half) / half;
+                float d = Mathf.Sqrt(dx * dx + dy * dy);
+                float ang = Mathf.Atan2(dy, dx); // -PI..PI, arc centered at 0 rad (right)
+                float arcSpan = 1.95f;
+                float angNorm = Mathf.Abs(ang) / arcSpan;
+                if (angNorm >= 1f || d > 0.98f)
+                {
+                    tex.SetPixel(x, y, Color.clear);
+                    continue;
+                }
+                float taper = Mathf.Pow(Mathf.Cos(angNorm * Mathf.PI * 0.5f), 0.75f);
+                float targetR = 0.76f + 0.08f * taper;
+                float halfWidth = 0.03f + 0.14f * taper;
+                float distToArc = Mathf.Abs(d - targetR);
+                float core = Mathf.Exp(-Mathf.Pow(distToArc / Mathf.Max(0.02f, halfWidth * 0.42f), 2f));
+                float trail = (d < targetR) ? Mathf.Exp(-Mathf.Pow((targetR - d) / Mathf.Max(0.04f, halfWidth * 1.45f), 2f)) * 0.55f : 0f;
+                // Leading edge bias (brighter toward +ang tip for motion feel)
+                float leadBoost = Mathf.Lerp(0.65f, 1.15f, Mathf.Clamp01((ang + arcSpan) / (arcSpan * 2f)));
+                float a = Mathf.Clamp01((core + trail) * taper * leadBoost);
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+            }
+        }
+        tex.Apply();
+        return tex;
+    }
+
+    private static Texture2D BuildStarSparkTexture(int size)
+    {
+        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        tex.wrapMode = TextureWrapMode.Clamp;
+        tex.filterMode = FilterMode.Bilinear;
+        float half = size * 0.5f;
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float dx = Mathf.Abs((x - half) / half);
+                float dy = Mathf.Abs((y - half) / half);
+                float d = Mathf.Sqrt(dx * dx + dy * dy);
+                float core = Mathf.Exp(-d * d * 11f);
+                float rayH = Mathf.Exp(-dy * 12f) * Mathf.Exp(-dx * 2.6f);
+                float rayV = Mathf.Exp(-dx * 12f) * Mathf.Exp(-dy * 2.6f);
+                float a = Mathf.Clamp01((core * 1.15f + (rayH + rayV) * 0.72f) * Mathf.Clamp01((0.98f - d) / 0.14f));
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+            }
+        }
+        tex.Apply();
+        return tex;
+    }
+
+    private static Texture2D BuildMagicRuneTexture(int size)
+    {
+        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        tex.wrapMode = TextureWrapMode.Clamp;
+        tex.filterMode = FilterMode.Bilinear;
+        float half = size * 0.5f;
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float dx = (x - half) / half;
+                float dy = (y - half) / half;
+                float d = Mathf.Sqrt(dx * dx + dy * dy);
+                if (d > 0.98f) { tex.SetPixel(x, y, Color.clear); continue; }
+                float ang = Mathf.Atan2(dy, dx);
+
+                // Outer & inner concentric sacred rings
+                float rOuter = Mathf.Exp(-Mathf.Pow((d - 0.88f) / 0.032f, 2f));
+                float rInner = Mathf.Exp(-Mathf.Pow((d - 0.68f) / 0.028f, 2f)) * 0.85f;
+                // Dashed rune ticks between rings
+                float tickBand = (d > 0.72f && d < 0.84f) ? Mathf.Pow(Mathf.Abs(Mathf.Sin(ang * 12f)), 3f) * 0.72f : 0f;
+                // Inscribed 6-point hexagram (2 overlapping triangles)
+                float a1 = Mathf.Repeat(ang + Mathf.PI, Mathf.PI * 2f / 3f) - Mathf.PI / 3f;
+                float tri1 = Mathf.Abs(d * Mathf.Cos(a1) - 0.36f);
+                float a2 = Mathf.Repeat(ang + Mathf.PI + Mathf.PI / 3f, Mathf.PI * 2f / 3f) - Mathf.PI / 3f;
+                float tri2 = Mathf.Abs(d * Mathf.Cos(a2) - 0.36f);
+                float hex = (d < 0.72f)
+                    ? (Mathf.Exp(-Mathf.Pow(tri1 / 0.028f, 2f)) + Mathf.Exp(-Mathf.Pow(tri2 / 0.028f, 2f))) * 0.78f
+                    : 0f;
+                float softFill = Mathf.Exp(-d * d * 2.4f) * 0.14f;
+
+                float a = Mathf.Clamp01((rOuter + rInner + tickBand + hex + softFill) * Mathf.Clamp01((0.98f - d) / 0.05f));
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+            }
+        }
+        tex.Apply();
+        return tex;
+    }
+
+    private static Texture2D BuildLightPillarTexture(int w, int h)
+    {
+        Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+        tex.wrapMode = TextureWrapMode.Clamp;
+        tex.filterMode = FilterMode.Bilinear;
+        for (int y = 0; y < h; y++)
+        {
+            float ny = y / (float)(h - 1); // 0 bottom .. 1 top
+            float vertFade = Mathf.Sin(ny * Mathf.PI) * Mathf.Pow(1f - ny * 0.55f, 0.7f);
+            for (int x = 0; x < w; x++)
+            {
+                float nx = (x - (w - 1) * 0.5f) / ((w - 1) * 0.5f); // -1..1
+                float core = Mathf.Exp(-nx * nx * 6.5f);
+                float streak = Mathf.Exp(-Mathf.Pow(Mathf.Abs(nx) - 0.32f, 2f) * 32f) * 0.45f;
+                float a = Mathf.Clamp01((core + streak) * vertFade);
                 tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
             }
         }

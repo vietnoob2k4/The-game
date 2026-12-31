@@ -262,6 +262,8 @@ public class ArchiveMapViewer25D : MonoBehaviour
             }
         }
         zoneRootSet.Add(targetGo);
+        GameObject connectorsRoot = ModernCityWorld25D.ConnectorsRootObject;
+        if (connectorsRoot != null) zoneRootSet.Add(connectorsRoot);
 
         _savedRoots.Clear();
         foreach (GameObject go in zoneRootSet)

@@ -340,7 +340,7 @@ public class GameHUD25D : MonoBehaviour
         {
             _lastGuiScale = ResponsiveGUI25D.LastScale;
             DrawTopLeftHUD(safe);
-            if (ShowHotkeysHint && !MobileControls25D.IsVisible)
+            if (ShowHotkeysHint && !MobileControls25D.ShouldShowForPlatform() && !_externalPanelOpen && !GameTitleMenu25D.IsOverlayOpen)
             {
                 DrawHotkeyLegend(safe, vh);
             }

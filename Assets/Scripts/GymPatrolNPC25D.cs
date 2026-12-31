@@ -90,10 +90,11 @@ public class GymPatrolNPC25D : MonoBehaviour
         bool drawerOpen = drawer.IsOwner(this);
 
         // Check proximity & dialogue input
-        if (playerTransform != null)
+        if (playerTransform != null &&
+            ModernCityWorld25D.TryGetPlayerLocalInParent(transform.parent, playerTransform, out Vector2 playerInMyParent))
         {
             float dist = Vector2.Distance(
-                new Vector2(playerTransform.localPosition.x, playerTransform.localPosition.y),
+                playerInMyParent,
                 new Vector2(transform.localPosition.x, transform.localPosition.y)
             );
             _inRange = dist <= interactRadius;
@@ -111,13 +112,24 @@ public class GymPatrolNPC25D : MonoBehaviour
                 {
                     InteractionMenu25D.EnsureInstance(hud).Register(this, promptLabel, () =>
                     {
-                        if (playerTransform != null) FaceToward(playerTransform.localPosition);
+                        if (playerTransform != null &&
+                            ModernCityWorld25D.TryGetPlayerLocalInParent(transform.parent, playerTransform, out Vector2 pNow))
+                            FaceToward(new Vector3(pNow.x, pNow.y, 0f));
                         ApplyFrame(0);
                         OpenDrawer(drawer);
                     });
                 }
             }
             else if (drawerOpen)
+            {
+                drawer.Close(this);
+                drawerOpen = false;
+            }
+        }
+        else
+        {
+            _inRange = false;
+            if (drawerOpen)
             {
                 drawer.Close(this);
                 drawerOpen = false;
@@ -210,7 +222,8 @@ public class GymPatrolNPC25D : MonoBehaviour
     {
         if (spriteRenderer != null)
         {
-            spriteRenderer.sortingOrder = -Mathf.RoundToInt(transform.localPosition.y * sortScale);
+            spriteRenderer.sortingOrder = -Mathf.RoundToInt(transform.localPosition.y * sortScale)
+                + ModernCityWorld25D.GetSortOrderOffset(transform.parent);
         }
     }
 

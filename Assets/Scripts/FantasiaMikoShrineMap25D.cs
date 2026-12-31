@@ -34,6 +34,7 @@ public class FantasiaMikoShrineMap25D : MonoBehaviour, IWalkableMap25D
 
     [Header("Sacred Miko Architecture")]
     [SerializeField] private Sprite mikoGateSprite;
+    [SerializeField] private Sprite chinaGateSprite;
     [SerializeField] private Sprite mikoHallSprite;
     [SerializeField] private Sprite toriiSprite;
     [SerializeField] private Sprite bridgeSprite;
@@ -47,15 +48,36 @@ public class FantasiaMikoShrineMap25D : MonoBehaviour, IWalkableMap25D
     [SerializeField] private Vector2 mainHallGrid = new Vector2(26f, 12.0f);
 
     private const string GeneratedContainerName = "GeneratedMikoShrine";
-    private const string LayoutVersionMarker = "__SyncGate_v1";
+    private const string LayoutVersionMarker = "__SyncGate_v2";
     private static readonly Vector2 SyncedEntryGateGrid = new Vector2(45.5f, 35.5f);
     private static readonly Vector2 SyncedSpawnGrid = new Vector2(41.5f, 35.5f);
+    private static readonly Vector2 SyncedChinaGateGrid = new Vector2(26.0f, 46.5f);
+    private static readonly Vector2 SyncedChinaSpawnGrid = new Vector2(26.0f, 41.5f);
     private Transform _cachedExitGate;
+    private Transform _cachedChinaGate;
     private readonly List<Rect> _blockedRects = new List<Rect>();
     private bool _boundsBuilt;
 
+    public Sprite MikoGateSprite => mikoGateSprite;
+    public Sprite LanternSprite => lanternSprite;
     public Vector2 SpawnLocalPosition => GridToLocal(spawnGrid.x, spawnGrid.y);
     public Vector2 MainHallLocalPosition => GridToLocal(mainHallGrid.x, mainHallGrid.y);
+    public Vector2 MainHallDoorLocalPosition => GridToLocal(mainHallGrid.x, mainHallGrid.y + 2.9f);
+    public Vector2 MainHallExitSpawnLocalPosition => GridToLocal(mainHallGrid.x, mainHallGrid.y + 5.6f);
+
+    public Vector2 ChinaGateLocalPosition
+    {
+        get
+        {
+            if (_cachedChinaGate == null)
+                _cachedChinaGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Miko_To_China_Gate");
+            if (_cachedChinaGate != null)
+                return new Vector2(_cachedChinaGate.localPosition.x, _cachedChinaGate.localPosition.y);
+            return GridToLocal(SyncedChinaGateGrid.x, SyncedChinaGateGrid.y);
+        }
+    }
+
+    public Vector2 ChinaExitSpawnLocalPosition => GridToLocal(SyncedChinaSpawnGrid.x, SyncedChinaSpawnGrid.y);
 
     public Vector2 ExitGateLocalPosition
     {
@@ -90,6 +112,7 @@ public class FantasiaMikoShrineMap25D : MonoBehaviour, IWalkableMap25D
     {
         EnsureGenerated();
         _cachedExitGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Miko_Exit_Gate");
+        _cachedChinaGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Miko_To_China_Gate");
         EnsureBounds();
     }
 
@@ -150,16 +173,17 @@ public class FantasiaMikoShrineMap25D : MonoBehaviour, IWalkableMap25D
                 bool isLotusE = Vector2.Distance(new Vector2(gx, gy), new Vector2(40f, 17f)) <= 3.6f;
                 bool isWater = (isMoat || isLotusW || isLotusE) && waterSprite != null;
 
-                bool isGrandWalk = Mathf.Abs(gx - cx) <= 2 && gy >= 13 && gy <= 46;
+                bool isGrandWalk = Mathf.Abs(gx - cx) <= 2 && gy >= 13 && gy <= 48;
                 bool isInnerSanctum = Mathf.Abs(gx - cx) <= 8 && gy >= 9 && gy <= 21;
                 bool isOuterCourt = Mathf.Abs(gx - cx) <= 7 && gy >= 34 && gy <= 42;
+                bool isSwGateApron = Mathf.Abs(gx - cx) <= 4 && gy >= 43 && gy <= 49;
                 bool isCrossWalk = Mathf.Abs(gy - 23) <= 1 && gx >= 11 && gx <= 41;
                 bool isSeGateRoad = gy >= 34 && gy <= 37 && gx >= 32 && gx <= 47;
 
                 Sprite tile;
                 if (isWater)
                     tile = waterSprite;
-                else if ((isGrandWalk || isInnerSanctum || isOuterCourt || isCrossWalk || isSeGateRoad) && pathSprite != null)
+                else if ((isGrandWalk || isInnerSanctum || isOuterCourt || isSwGateApron || isCrossWalk || isSeGateRoad) && pathSprite != null)
                     tile = pathSprite;
                 else
                     tile = groundSprites[rng.Next(groundSprites.Length)];
@@ -176,6 +200,26 @@ public class FantasiaMikoShrineMap25D : MonoBehaviour, IWalkableMap25D
             if (gateGo != null && gateGo.TryGetComponent(out SpriteRenderer gateSr))
                 gateSr.flipX = true;
             GateArchSplit25D.Apply(gateGo, sortScale);
+        }
+
+        // 2b. Imperial Paifang Gate at SW foot of the Grand Torii Walk (native SW/NE orientation leading to Trung Nguyên Cổ Đại)
+        FantasiaChinaMap25D chinaRef = Object.FindAnyObjectByType<FantasiaChinaMap25D>(FindObjectsInactive.Include);
+        Sprite resolvedChinaGate = chinaGateSprite != null
+            ? chinaGateSprite
+            : (chinaRef != null && chinaRef.GateSprite != null ? chinaRef.GateSprite : mikoGateSprite);
+        if (resolvedChinaGate != null)
+        {
+            Vector2 cgPos = GridToLocal(SyncedChinaGateGrid.x, SyncedChinaGateGrid.y);
+            GameObject chinaGateGo = CreateSprite("Miko_To_China_Gate", props, resolvedChinaGate, cgPos, 1.14f, -Mathf.RoundToInt(cgPos.y * sortScale));
+            GateArchSplit25D.Apply(chinaGateGo, sortScale);
+            _cachedChinaGate = chinaGateGo != null ? chinaGateGo.transform : null;
+
+            Sprite resolvedChinaLantern = chinaRef != null && chinaRef.LanternSprite != null ? chinaRef.LanternSprite : lanternSprite;
+            if (resolvedChinaLantern != null)
+            {
+                CreateDepthSorted("Miko_China_Gate_Lantern_L", props, resolvedChinaLantern, GridToLocal(SyncedChinaGateGrid.x - 3.3f, SyncedChinaGateGrid.y - 1.7f), 0.66f);
+                CreateDepthSorted("Miko_China_Gate_Lantern_R", props, resolvedChinaLantern, GridToLocal(SyncedChinaGateGrid.x + 3.3f, SyncedChinaGateGrid.y - 1.7f), 0.66f);
+            }
         }
 
         // 3. Majestic Sacred Miko Main Shrine Hall (Honden / Haiden)
@@ -234,11 +278,12 @@ public class FantasiaMikoShrineMap25D : MonoBehaviour, IWalkableMap25D
                 bool isMoatZone = gy >= 27 && gy <= 32;
                 bool isPools = Vector2.Distance(new Vector2(gx, gy), new Vector2(12f, 17f)) <= 4.6f ||
                                Vector2.Distance(new Vector2(gx, gy), new Vector2(40f, 17f)) <= 4.6f;
-                bool onWalk = Mathf.Abs(gx - cx) <= 4.5f && gy >= 10 && gy <= 47;
+                bool onWalk = Mathf.Abs(gx - cx) <= 4.5f && gy >= 10 && gy <= 50;
                 bool onCross = Mathf.Abs(gy - 23) <= 2.5f && gx >= 10 && gx <= 42;
                 bool nearHall = Mathf.Abs(gx - cx) <= 9.0f && gy >= 7 && gy <= 22;
                 bool nearCourt = (Mathf.Abs(gx - cx) <= 8.0f && gy >= 33 && gy <= 43) ||
-                                 (gx >= 32 && gx <= 48 && gy >= 32 && gy <= 39);
+                                 (gx >= 32 && gx <= 48 && gy >= 32 && gy <= 39) ||
+                                 Vector2.Distance(new Vector2(gx, gy), SyncedChinaGateGrid) <= 5.5f;
                 bool nearPav = Vector2.Distance(new Vector2(gx, gy), new Vector2(14.5f, 23f)) <= 4.0f ||
                                Vector2.Distance(new Vector2(gx, gy), new Vector2(37.5f, 23f)) <= 4.0f ||
                                Vector2.Distance(new Vector2(gx, gy), new Vector2(15.5f, 38f)) <= 4.0f ||

@@ -65,6 +65,10 @@ BG_COLORS = {
     "FantasiaNinjaRoot": ((34, 54, 58), (20, 32, 36)),
     "FantasiaVanXuanRoot": ((174, 118, 136), (226, 194, 176)),
     "FantasiaReserveVaultRoot": ((22, 30, 56), (12, 18, 36)),
+    "FantasiaCaveFloor2Root": ((22, 32, 54), (10, 16, 30)),
+    "FantasiaSkeletonCastleRoot": ((34, 24, 44), (16, 12, 24)),
+    "FantasiaAmazonPyramidRoot": ((34, 52, 34), (18, 28, 18)),
+    "FantasiaPyramidInteriorRoot": ((68, 52, 30), (34, 24, 14)),
 }
 
 _img_cache = {}
@@ -373,16 +377,16 @@ PR_TINTS = [
 ]
 for fi in range(6):
     key = "FantasiaPrisonRoot" if fi == 0 else f"FantasiaPrisonB{fi}Root"
-    w, h = (20, 14) if fi <= 2 else ((22, 16) if fi <= 4 else (24, 16))
+    w, h = (30, 20) if fi <= 2 else ((32, 22) if fi <= 4 else (36, 24))
     tint = PR_TINTS[fi]
     it = []
     def is_cell(gx, gy):
-        if fi == 0: return (4<=gx<=15 and 0<=gy<=3) or (15<=gx<=19 and 5<=gy<=12)
-        if fi == 1: return (5<=gx<=15 and gy<=3) or (gx>=15 and 6<=gy<=10)
-        if fi == 2: return 6<=gx<=13 and gy<=3
-        if fi == 3: return (5<=gx<=17 and gy<=3) or (6<=gx<=14 and gy>=11)
-        if fi == 4: return (4<=gx<=8 and gy<=3) or (13<=gx<=17 and gy<=3) or (4<=gx<=8 and gy>=11) or (13<=gx<=17 and gy>=11)
-        return gx>=18 and 4<=gy<=11
+        if fi == 0: return (5<=gx<=21 and 0<=gy<=4) or (24<=gx<=29 and 5<=gy<=16)
+        if fi == 1: return (6<=gx<=21 and gy<=4) or (gx>=24 and 6<=gy<=14)
+        if fi == 2: return 7<=gx<=22 and gy<=4
+        if fi == 3: return (6<=gx<=23 and gy<=4) or (6<=gx<=21 and gy>=16)
+        if fi == 4: return (5<=gx<=11 and gy<=4) or (18<=gx<=24 and gy<=4) or (5<=gx<=11 and gy>=16) or (18<=gx<=24 and gy>=16)
+        return gx>=28 and 6<=gy<=17
     for s in range(w+h-1):
         for gx in range(max(0, s-(h-1)), min(w-1, s)+1):
             gy = s - gx
@@ -391,61 +395,76 @@ for fi in range(6):
             it.append((-20000+s*2, lx, ly, 1.0, False, tint, sp))
     for gy in range(0, h, 2):
         lx, ly = g2l(-0.5, gy+0.5, w, h, 1.26, 0.63)
-        sp = p_dse if (fi==0 and gy==6) else (p_wgse if gy in (2,10,h-4) else p_wse)
+        sp = p_dse if (fi==0 and gy==10) else (p_wgse if gy in (2,6,14,18,h-4) else p_wse)
         it.append((-round(ly*100)-24, lx, ly, 1.0, False, tint, sp))
     for gx in range(0, w, 2):
         lx, ly = g2l(gx+0.5, -0.5, w, h, 1.26, 0.63)
-        sp = p_wgsw if (gx%6==4 if fi>0 else gx in (6,10,14,18)) else p_wsw
+        sp = p_wgsw if (gx%6==4 if fi>0 else gx in (6,12,18,24,28)) else p_wsw
         it.append((-round(ly*100)-24, lx, ly, 1.0, False, tint, sp))
     def pb(se, gx, gy):
         lx, ly = g2l(gx, gy, w, h, 1.26, 0.63)
         it.append((-round(ly*100), lx, ly, 1.0, False, tint, p_bse if se else p_bsw))
-    def pp(sp, gx, gy, sc=0.92):
+    def pp(sp, gx, gy, sc=0.94):
         lx, ly = g2l(gx, gy, w, h, 1.26, 0.63)
         it.append((-round(ly*100), lx, ly, sc, False, (255,255,255,255), sp))
     if fi == 0:
-        for gx in (4.5,6.5,12.5,14.5): pb(False, gx, 3.5)
-        for gx in (3.5,7.5,11.5,15.5): pb(True, gx, 0.5); pb(True, gx, 2.5)
-        for gy in (5.5,7.5,9.5,11.5): pb(True, 14.5, gy)
-        for gy in (4.5,8.5,12.5):
-            for gx in (15.5,17.5,18.5): pb(False, gx, gy)
-        for gx,gy in [(5.6,1.2),(9.6,1.2),(13.6,1.2),(17.8,6.2),(17.8,10.4)]: pp(p_cot, gx, gy)
-        pp(p_desk, 6.2, 8.6, 0.98)
+        for gx in (5.5,7.5,14.5,16.5,18.5,20.5): pb(False, gx, 4.5)
+        for gx in (4.5,8.5,13.5,17.5,21.5):
+            for gy in (0.5,2.5,3.5): pb(True, gx, gy)
+        for gy in (5.5,7.5,9.5,11.5,13.5,15.5): pb(True, 23.5, gy)
+        for gy in (4.5,8.5,12.5,16.5):
+            for gx in (24.5,26.5,28.5): pb(False, gx, gy)
+        for gx,gy in [(6.6,1.5),(11.0,1.5),(15.6,1.5),(19.6,1.5),(27.0,6.5),(27.0,10.5),(27.0,14.5)]: pp(p_cot, gx, gy)
+        pp(p_desk, 8.5, 10.5, 1.02); pp(p_desk, 18.5, 10.5, 0.98)
+        for gx,gy in [(3.0,8.2),(3.0,12.8),(9.0,6.5),(14.5,6.5),(20.5,6.5),(11.5,16.6),(17.5,16.6),(21.5,12.5)]: pp(p_torch, gx, gy, 0.82)
     elif fi == 1:
-        for gx in (5.5,7.5,12.5,14.5): pb(False, gx, 3.5)
-        for gx in (4.5,8.5,11.5,15.5): pb(True, gx, 0.5); pb(True, gx, 2.5)
-        for gy in (6.5,8.5,9.5): pb(True, 14.5, gy)
-        for gy in (5.5,10.5):
-            for gx in (15.5,17.5,18.5): pb(False, gx, gy)
-        for gx,gy in [(6.5,1.3),(10.0,1.3),(13.6,1.3),(17.6,8.0)]: pp(p_cot, gx, gy)
-        pp(p_desk, 6.0, 8.5, 0.96)
+        for gx in (6.5,8.5,9.5,17.5,19.5,20.5): pb(False, gx, 4.5)
+        for gx in (5.5,10.5,16.5,21.5):
+            for gy in (0.5,2.5,3.5): pb(True, gx, gy)
+        for gy in (6.5,8.5,10.5,12.5,13.5): pb(True, 23.5, gy)
+        for gy in (5.5,9.5,14.5):
+            for gx in (24.5,26.5,28.5): pb(False, gx, gy)
+        for gx,gy in [(8.0,1.5),(13.5,1.5),(19.0,1.5),(27.0,7.5),(27.0,12.0)]: pp(p_cot, gx, gy)
+        pp(p_desk, 8.5, 12.2, 0.98)
+        for gx,gy in [(6.5,6.8),(15.0,6.8),(21.5,6.8),(11.8,16.6),(18.2,16.6),(21.5,13.5)]: pp(p_torch, gx, gy, 0.82)
     elif fi == 2:
-        for gx in (6.5,8.5,10.5,12.5): pb(False, gx, 3.5)
-        for gx in (5.5,9.5,13.5): pb(True, gx, 0.5); pb(True, gx, 2.5)
-        pp(p_cot, 7.6, 1.3); pp(p_cot, 11.6, 1.3); pp(p_desk, 7.0, 7.6); pp(p_desk, 13.0, 7.6)
+        for gx in (7.5,9.5,11.5,13.5,15.5,17.5,19.5,21.5): pb(False, gx, 4.5)
+        for gx in (6.5,11.5,16.5,22.5):
+            for gy in (0.5,2.5,3.5): pb(True, gx, gy)
+        for gx,gy in [(9.0,1.5),(14.0,1.5),(19.5,1.5)]: pp(p_cot, gx, gy)
+        pp(p_desk, 9.5, 10.5, 1.0); pp(p_desk, 20.5, 10.5, 1.0)
+        for gx,gy in [(7.5,7.2),(22.5,7.2),(7.5,14.5),(22.5,14.5),(15.0,7.2),(11.8,16.6),(18.2,16.6)]: pp(p_torch, gx, gy, 0.82)
     elif fi == 3:
-        for gx in (5.5,7.5,13.5,15.5): pb(False, gx, 3.5)
-        for gx in (4.5,8.5,12.5,16.5): pb(True, gx, 0.5); pb(True, gx, 2.5)
-        for gx in (6.5,8.5,10.5,12.5,13.5): pb(False, gx, 10.5)
-        for gx in (5.5,10.0,14.5):
-            for gy in (11.5,13.5,14.5): pb(True, gx, gy)
-        for gx,gy in [(6.5,1.3),(10.5,1.3),(14.5,1.3),(8.0,13.0),(12.2,13.0)]: pp(p_cot, gx, gy)
+        for gx in (6.5,8.5,10.5,18.5,20.5,22.5): pb(False, gx, 4.5)
+        for gx in (5.5,11.5,17.5,23.5):
+            for gy in (0.5,2.5,3.5): pb(True, gx, gy)
+        for gx in (6.5,8.5,10.5,12.5,14.5,16.5,18.5,20.5): pb(False, gx, 15.5)
+        for gx in (5.5,11.0,16.5,21.5):
+            for gy in (16.5,18.5,20.5): pb(True, gx, gy)
+        for gx,gy in [(8.5,1.5),(14.5,1.5),(20.5,1.5),(8.2,18.5),(13.8,18.5),(19.0,18.5)]: pp(p_cot, gx, gy)
+        pp(p_desk, 27.5, 9.5, 0.98)
+        for gx,gy in [(7.0,7.5),(13.5,7.5),(20.0,7.5),(25.0,7.5),(7.0,13.5),(13.5,13.5),(20.0,13.5),(25.0,13.5)]: pp(p_torch, gx, gy, 0.82)
     elif fi == 4:
-        for gx in (4.5,6.5,7.5,13.5,15.5,16.5): pb(False, gx, 3.5); pb(False, gx, 10.5)
-        for gx in (3.5,8.5,12.5,17.5):
-            pb(True, gx, 0.5); pb(True, gx, 2.5); pb(True, gx, 11.5); pb(True, gx, 13.5); pb(True, gx, 14.5)
-        for gx,gy in [(6.0,1.4),(15.0,1.4),(6.0,13.0),(15.0,13.0)]: pp(p_cot, gx, gy)
-        pp(p_desk, 10.8, 7.6, 1.02)
+        for gx in (5.5,7.5,9.5,10.5,18.5,20.5,22.5,23.5): pb(False, gx, 4.5); pb(False, gx, 15.5)
+        for gx in (4.5,11.5,17.5,24.5):
+            for gy in (0.5,2.5,3.5,16.5,18.5,20.5): pb(True, gx, gy)
+        for gx,gy in [(8.0,1.8),(21.0,1.8),(8.0,18.5),(21.0,18.5)]: pp(p_cot, gx, gy)
+        pp(p_desk, 15.0, 10.5, 1.04)
+        for gx,gy in [(12.2,7.5),(17.8,7.5),(12.2,13.5),(17.8,13.5),(27.8,7.0),(27.8,13.2)]: pp(p_torch, gx, gy, 0.82)
     else:
-        for gy in (4.5,6.5,8.5,10.5): pb(True, 17.5, gy)
-        for gx in (18.5,20.5,22.5): pb(False, gx, 3.5); pb(False, gx, 11.5)
-        pp(p_cot, 21.2, 7.5, 0.98); pp(p_desk, 13.2, 7.5, 1.05)
+        for gy in (6.5,8.5,10.5,12.5,14.5,16.5): pb(True, 27.5, gy)
+        for gx in (28.5,30.5,32.5,34.5): pb(False, gx, 5.5); pb(False, gx, 17.5)
+        pp(p_cot, 32.0, 11.5, 1.0); pp(p_desk, 24.8, 11.5, 1.06)
+        for gx,gy in [(7.0,7.2),(7.0,15.8),(12.0,7.2),(12.0,15.8),(17.0,7.2),(17.0,15.8),(22.0,7.2),(22.0,15.8),(26.0,7.2),(26.0,15.8)]: pp(p_torch, gx, gy, 0.82)
     if fi > 0:
-        lx, ly = g2l(2.0, 6.5 if fi<=2 else 7.5, w, h, 1.26, 0.63)
-        it.append((-round(ly*100), lx, ly, 0.9, False, (255,255,255,255), p_st_u))
+        ugy = 9.5 if fi <= 2 else (10.5 if fi <= 4 else 11.5)
+        lx, ly = g2l(2.8, ugy, w, h, 1.26, 0.63)
+        it.append((-round(ly*100), lx, ly, 1.60, False, (255,255,255,255), p_st_u))
     if fi < 5:
-        lx, ly = g2l(10.0 if fi<=2 else (19.0 if fi==4 else w-3.4), 11.4 if fi<=2 else (12.8 if fi==4 else h-3.0), w, h, 1.26, 0.63)
-        it.append((-15000, lx, ly, 0.88, False, (255,255,255,255), p_st_d))
+        dgx = 14.5 if fi == 0 else (15.0 if fi <= 2 else (28.2 if fi == 4 else 28.0))
+        dgy = 16.6 if fi <= 2 else 18.2
+        lx, ly = g2l(dgx, dgy, w, h, 1.26, 0.63)
+        it.append((-15000, lx, ly, 1.65, False, (255,255,255,255), p_st_d))
     if render_items(it, key, (320, 180)): done += 1
 
 # ---------------------------------------------------------
@@ -844,4 +863,93 @@ for i in range(28):
     vx_props.append((vx_dao if i%2==0 else vx_mai, 54+math.cos(ang)*36, 54+math.sin(ang)*36, 1.25, False))
 simple_biome("FantasiaVanXuanRoot", 108, 108, lambda gx,gy: vx_w if (math.hypot(gx-54,gy-54)<=16 and abs(gx-54)>3 and abs(gy-54)>3) else (vx_p if abs(gx-54)<=3 or abs(gy-54)<=3 else vx_g), vx_props, step=3)
 
-print(f"DONE! Generated {done} / 48 real archive map thumbnails.")
+# ---------------------------------------------------------
+# 4. 4 New Maps (Cave Floor 2, Skeleton Castle, Amazon Pyramid, Desert Pyramid Interior)
+# ---------------------------------------------------------
+def render_interior_room(key, w, h, floor_fn, wall_l_fn, wall_r_fn, props_list, sx=1.26, sy=0.63):
+    it = []
+    for s in range(w + h - 1):
+        for gx in range(max(0, s - (h - 1)), min(w - 1, s) + 1):
+            gy = s - gx
+            sp = floor_fn(gx, gy)
+            if sp:
+                lx, ly = g2l(gx, gy, w, h, sx, sy)
+                it.append((-20000 + s * 2, lx, ly, 1.0, False, (255, 255, 255, 255), sp))
+    for gy in range(0, h, 2):
+        sp = wall_l_fn(gy)
+        if sp:
+            lx, ly = g2l(-0.5, gy + 0.5, w, h, sx, sy)
+            it.append((-round(ly * 100) - 24, lx, ly, 1.0, False, (255, 255, 255, 255), sp))
+    for gx in range(0, w, 2):
+        sp = wall_r_fn(gx)
+        if sp:
+            lx, ly = g2l(gx + 0.5, -0.5, w, h, sx, sy)
+            it.append((-round(ly * 100) - 24, lx, ly, 1.0, False, (255, 255, 255, 255), sp))
+    for sp, gx, gy, sc, fx in props_list:
+        if sp:
+            lx, ly = g2l(gx, gy, w, h, sx, sy)
+            it.append((-round(ly * 100), lx, ly, sc, fx, (255, 255, 255, 255), sp))
+    return render_items(it, key, (320, 180))
+
+# Cave Floor 2 (48x48)
+cf2_g, cf2_c, cf2_w = load_sp(CV+"cave_ground_00.png"), load_sp(CV+"cave_cobble_00.png") or load_sp(CV+"cave_ground_01.png"), load_sp(CV+"cave_water_00.png")
+cf2_props = [(load_sp(CV+"cave_crystal_00.png",(0.5,0.12)),x,y,1.1,False) for x,y in [(14,14),(34,14),(14,34),(34,34),(24,18),(24,30)]]
+cf2_props += [(load_sp(CV+"cave_house_00.png",(0.5,0.14)),24,12,1.0,False)]
+simple_biome("FantasiaCaveFloor2Root", 48, 48, lambda gx,gy: cf2_w if (math.hypot(gx-24,gy-24)<=11 and abs(gx-24)>3 and abs(gy-24)>3) else (cf2_c if abs(gx-24)<=3 or abs(gy-24)<=3 else cf2_g), cf2_props, step=2)
+
+# Skeleton Castle (26x18)
+SC = "Assets/Resources/FantasiaSkeletonCastle/"
+sc_fs, sc_fb, sc_fd, sc_cp = load_sp(SC+"skel_floor_stone.png",(0.5,0.6),100.0), load_sp(SC+"skel_floor_border.png",(0.5,0.6),100.0), load_sp(SC+"skel_floor_dais.png",(0.5,0.6),100.0), load_sp(SC+"skel_carpet_crimson.png",(0.5,0.6),100.0)
+sc_wl, sc_wr, sc_winl, sc_winr, sc_dl = load_sp(SC+"skel_wall_se.png",(0.5,0.18),100.0), load_sp(SC+"skel_wall_sw.png",(0.5,0.18),100.0), load_sp(SC+"skel_window_se.png",(0.5,0.18),100.0), load_sp(SC+"skel_window_sw.png",(0.5,0.18),100.0), load_sp(SC+"skel_door_se.png",(0.5,0.18),100.0)
+sc_props = [
+    (load_sp(SC+"skel_throne.png",(0.5,0.20),100.0), 19.5, 4.0, 1.0, False),
+    (load_sp(SC+"skel_altar.png",(0.5,0.20),100.0), 13.0, 9.0, 1.0, False),
+    (load_sp(SC+"skel_sarcophagus.png",(0.5,0.20),100.0), 8.0, 4.5, 0.95, False),
+    (load_sp(SC+"skel_sarcophagus.png",(0.5,0.20),100.0), 18.0, 13.5, 0.95, False),
+]
+for px,py in [(6,6),(12,6),(18,6),(6,12),(12,12),(18,12)]: sc_props.append((load_sp(SC+"skel_pillar.png",(0.5,0.14),100.0), px, py, 1.0, False))
+for bx,by in [(10,9),(16,9),(21,5),(21,13)]: sc_props.append((load_sp(SC+"skel_brazier.png",(0.5,0.12),100.0), bx, by, 0.9, False))
+if render_interior_room("FantasiaSkeletonCastleRoot", 26, 18,
+    lambda gx,gy: sc_fd if (16<=gx<=22 and 2<=gy<=6) else (sc_cp if abs(gy-9)<=1 and 2<=gx<=20 else (sc_fb if (gx==0 or gy==0 or gx==25 or gy==17) else sc_fs)),
+    lambda gy: sc_dl if gy==8 else (sc_winl if gy in (4,12) else sc_wl),
+    lambda gx: sc_winr if gx%6==4 else sc_wr,
+    sc_props): done += 1
+
+# Amazon Pyramid Interior (26x18)
+AP = "Assets/Resources/FantasiaAmazonPyramid/"
+ap_fm, ap_fb, ap_fd, ap_cp = load_sp(AP+"amz_floor_moss.png",(0.5,0.6),100.0), load_sp(AP+"amz_floor_border.png",(0.5,0.6),100.0), load_sp(AP+"amz_floor_sun_dais.png",(0.5,0.6),100.0), load_sp(AP+"amz_carpet_jade.png",(0.5,0.6),100.0)
+ap_wl, ap_wr, ap_rl, ap_rr, ap_dl = load_sp(AP+"amz_wall_se.png",(0.5,0.18),100.0), load_sp(AP+"amz_wall_sw.png",(0.5,0.18),100.0), load_sp(AP+"amz_relief_se.png",(0.5,0.18),100.0), load_sp(AP+"amz_relief_sw.png",(0.5,0.18),100.0), load_sp(AP+"amz_door_se.png",(0.5,0.18),100.0)
+ap_props = [
+    (load_sp(AP+"amz_sun_altar.png",(0.5,0.20),100.0), 19.5, 9.0, 1.05, False),
+    (load_sp(AP+"amz_jaguar_statue.png",(0.5,0.18),100.0), 15.0, 5.0, 0.95, False),
+    (load_sp(AP+"amz_jaguar_statue.png",(0.5,0.18),100.0), 15.0, 13.0, 0.95, True),
+    (load_sp(AP+"amz_chest.png",(0.5,0.20),100.0), 23.0, 9.0, 0.95, False),
+]
+for px,py in [(6,5),(12,5),(6,13),(12,13)]: ap_props.append((load_sp(AP+"amz_pillar.png",(0.5,0.14),100.0), px, py, 1.0, False))
+for bx,by in [(9,7),(9,11),(17,7),(17,11)]: ap_props.append((load_sp(AP+"amz_brazier.png",(0.5,0.12),100.0), bx, by, 0.9, False))
+if render_interior_room("FantasiaAmazonPyramidRoot", 26, 18,
+    lambda gx,gy: ap_fd if (17<=gx<=22 and 6<=gy<=12) else (ap_cp if abs(gy-9)<=1 and 2<=gx<=20 else (ap_fb if (gx==0 or gy==0 or gx==25 or gy==17) else ap_fm)),
+    lambda gy: ap_dl if gy==8 else (ap_rl if gy in (4,12) else ap_wl),
+    lambda gx: ap_rr if gx%6==4 else ap_wr,
+    ap_props): done += 1
+
+# Desert Pyramid Interior (22x16)
+PI = "Assets/Resources/FantasiaPyramidInterior/"
+pi_fs, pi_fb, pi_fd, pi_cp = load_sp(PI+"pyr_floor_sandstone.png",(0.5,0.6),100.0), load_sp(PI+"pyr_floor_border.png",(0.5,0.6),100.0), load_sp(PI+"pyr_floor_gold_dais.png",(0.5,0.6),100.0), load_sp(PI+"pyr_carpet_royal.png",(0.5,0.6),100.0)
+pi_wl, pi_wr, pi_dl = load_sp(PI+"pyr_wall_se.png",(0.5,0.18),100.0), load_sp(PI+"pyr_wall_sw.png",(0.5,0.18),100.0), load_sp(PI+"pyr_door_se.png",(0.5,0.18),100.0)
+pi_hl, pi_hr = load_sp(PI+"pyr_hiero_se.png",(0.5,0.18),100.0) or pi_wl, load_sp(PI+"pyr_hiero_sw.png",(0.5,0.18),100.0) or pi_wr
+pi_props = [
+    (load_sp(PI+"pyr_sarcophagus.png",(0.5,0.20),100.0), 16.5, 8.0, 1.05, False),
+    (load_sp(PI+"pyr_anubis_statue.png",(0.5,0.18),100.0), 12.5, 4.5, 0.95, False),
+    (load_sp(PI+"pyr_anubis_statue.png",(0.5,0.18),100.0), 12.5, 11.5, 0.95, True),
+    (load_sp(PI+"pyr_chest.png",(0.5,0.20),100.0), 19.2, 8.0, 0.95, False),
+]
+for px,py in [(6,4),(10,4),(6,12),(10,12)]: pi_props.append((load_sp(PI+"pyr_pillar.png",(0.5,0.14),100.0), px, py, 1.0, False))
+for bx,by in [(8,6),(8,10),(15,6),(15,10)]: pi_props.append((load_sp(PI+"pyr_brazier.png",(0.5,0.12),100.0), bx, by, 0.9, False))
+if render_interior_room("FantasiaPyramidInteriorRoot", 22, 16,
+    lambda gx,gy: pi_fd if (14<=gx<=19 and 5<=gy<=11) else (pi_cp if abs(gy-8)<=1 and 2<=gx<=16 else (pi_fb if (gx==0 or gy==0 or gx==21 or gy==15) else pi_fs)),
+    lambda gy: pi_dl if gy==8 else (pi_hl if gy in (4,12) else pi_wl),
+    lambda gx: pi_hr if gx%6==4 else pi_wr,
+    pi_props): done += 1
+
+print(f"DONE! Generated {done} / 55 real archive map thumbnails.")

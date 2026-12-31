@@ -62,6 +62,7 @@ public class GameSaveSystem25D : MonoBehaviour
         public FriendshipSystem25D.FriendshipSaveData friendship;
         public FantasiaGardenMap25D.GardenSaveData garden;
         public AchievementSaveData achievements;
+        public List<string> openedChests = new List<string>();
     }
 
     [Serializable]
@@ -424,6 +425,7 @@ public class GameSaveSystem25D : MonoBehaviour
         if (FriendshipSystem25D.Instance != null) FriendshipSystem25D.Instance.ResetForNewGame();
         if (AchievementManager25D.Instance != null) AchievementManager25D.Instance.ResetForNewGame();
         FantasiaGardenMap25D.ResetForNewGame();
+        TreasureChestSystem25D.ResetForNewGame();
         if (playerAnimator != null) playerAnimator.SetOutfit(PlayerSpriteAnimator25D.OutfitType.BlackTactical);
 
         for (int i = 0; i < _initialCompanions.Count; i++)
@@ -483,7 +485,8 @@ public class GameSaveSystem25D : MonoBehaviour
                     : null,
                 friendship = FriendshipSystem25D.Instance != null ? FriendshipSystem25D.Instance.ExportSaveData() : null,
                 garden = FantasiaGardenMap25D.ExportSaveData(),
-                achievements = AchievementManager25D.EnsureInstance().ExportSaveData()
+                achievements = AchievementManager25D.EnsureInstance().ExportSaveData(),
+                openedChests = TreasureChestSystem25D.ExportOpenedList()
             };
 
             int recruited = 0;
@@ -566,6 +569,7 @@ public class GameSaveSystem25D : MonoBehaviour
         }
         AchievementManager25D.EnsureInstance().ImportSaveData(data.achievements);
         FantasiaGardenMap25D.ImportSaveData(data.garden);
+        TreasureChestSystem25D.ImportOpenedList(data.openedChests);
         if (playerAnimator != null)
         {
             if (!string.IsNullOrEmpty(data.equippedOutfitId))

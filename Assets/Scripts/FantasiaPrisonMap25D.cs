@@ -15,8 +15,8 @@ using UnityEngine;
 public class FantasiaPrisonMap25D : MonoBehaviour, IWalkableMap25D
 {
     [Header("Grid Size")]
-    [SerializeField] private int mapWidth = 20;
-    [SerializeField] private int mapHeight = 14;
+    [SerializeField] private int mapWidth = 30;
+    [SerializeField] private int mapHeight = 20;
     [SerializeField] private float tileStepX = 1.26f;
     [SerializeField] private float tileStepY = 0.63f;
     [SerializeField] private float sortScale = 100f;
@@ -44,16 +44,16 @@ public class FantasiaPrisonMap25D : MonoBehaviour, IWalkableMap25D
     [SerializeField] private Sprite stairsDownSprite;
 
     private const string GeneratedContainerName = "GeneratedPrisonInterior";
-    private const string LayoutVersionTag = "__BarsFull_v2";
+    private const string LayoutVersionTag = "__SpaciousPrison_v4";
     private const string ResourcePrefix = "FantasiaPrison/";
 
     private readonly List<Rect> _blockedRects = new List<Rect>();
     private bool _boundsBuilt;
 
-    public Vector2 ExitTriggerLocal => GridToLocal(0.25f, 6.5f);
-    public Vector2 ExitSpawnLocal => GridToLocal(1.95f, 6.5f);
-    public Vector2 StairsDownLocal => GridToLocal(10.0f, 11.4f);
-    public Vector2 StairsDownSpawnLocal => GridToLocal(10.0f, 9.7f);
+    public Vector2 ExitTriggerLocal => GridToLocal(0.25f, 10.5f);
+    public Vector2 ExitSpawnLocal => GridToLocal(2.2f, 10.5f);
+    public Vector2 StairsDownLocal => GridToLocal(14.5f, 16.6f);
+    public Vector2 StairsDownSpawnLocal => GridToLocal(14.5f, 14.3f);
     public Vector2 CenterLocal => GridToLocal(mapWidth * 0.5f, mapHeight * 0.5f);
 
     private void EnsureSpritesLoaded()
@@ -86,6 +86,8 @@ public class FantasiaPrisonMap25D : MonoBehaviour, IWalkableMap25D
 
     private void Awake()
     {
+        if (mapWidth < 30) mapWidth = 30;
+        if (mapHeight < 20) mapHeight = 20;
         EnsureSpritesLoaded();
         EnsureGenerated();
         EnsureBounds();
@@ -107,12 +109,19 @@ public class FantasiaPrisonMap25D : MonoBehaviour, IWalkableMap25D
 
     public void BuildMap()
     {
+        if (mapWidth < 30) mapWidth = 30;
+        if (mapHeight < 20) mapHeight = 20;
         EnsureSpritesLoaded();
 
         Transform existing = transform.Find(GeneratedContainerName);
         if (existing != null)
         {
-            if (Application.isPlaying) Destroy(existing.gameObject);
+            if (Application.isPlaying)
+            {
+                existing.SetParent(null, false);
+                existing.gameObject.SetActive(false);
+                Destroy(existing.gameObject);
+            }
             else DestroyImmediate(existing.gameObject);
         }
 
@@ -138,8 +147,8 @@ public class FantasiaPrisonMap25D : MonoBehaviour, IWalkableMap25D
             {
                 int gy = sum - gx;
                 bool isBorder = gx == 0 || gy == 0 || gx == mapWidth - 1 || gy == mapHeight - 1;
-                bool isNorthCells = gx >= 4 && gx <= 15 && gy >= 0 && gy <= 3;
-                bool isEastCells = gx >= 15 && gx <= 19 && gy >= 5 && gy <= 12;
+                bool isNorthCells = gx >= 5 && gx <= 21 && gy >= 0 && gy <= 4;
+                bool isEastCells = gx >= 24 && gx <= 29 && gy >= 5 && gy <= 16;
                 Sprite s;
                 if ((isNorthCells || isEastCells) && floorCell != null) s = floorCell;
                 else if (isBorder && floorBorder != null) s = floorBorder;
@@ -153,70 +162,75 @@ public class FantasiaPrisonMap25D : MonoBehaviour, IWalkableMap25D
         // Matches FantasiaCastleInteriorMap25D convention: prison_wall_se/sw, prison_door_se & prison_bars_se/sw align seamlessly with flipX=false.
         for (int gy = 0; gy < mapHeight; gy += 2)
         {
-            Sprite ws = (gy == 6) ? doorSE : ((gy == 2 || gy == 10) ? wallGrateSE : wallSE);
+            Sprite ws = (gy == 10) ? doorSE : ((gy == 2 || gy == 6 || gy == 14 || gy == 18) ? wallGrateSE : wallSE);
             PlaceWall($"Wall_L_{gy}", walls, ws, -0.5f, gy + 0.5f, -24, flipX: false);
         }
         for (int gx = 0; gx < mapWidth; gx += 2)
         {
-            Sprite ws = (gx == 6 || gx == 10 || gx == 14 || gx == 18) ? wallGrateSW : wallSW;
+            Sprite ws = (gx == 6 || gx == 12 || gx == 18 || gx == 24 || gx == 28) ? wallGrateSW : wallSW;
             PlaceWall($"Wall_R_{gx}", walls, ws, gx + 0.5f, -0.5f, -24, flipX: false);
         }
 
-        // 3. North Holding Cell Block (3 cells: gx=[4..7], [8..11 OPEN DOOR!], [12..15], gy=[0..3])
-        // Each iron bar panel spans 2 grid tiles — place continuous panels edge-to-edge so cells look fully enclosed!
-        PlaceProp("Bars_N_Cell1_A", props, barsSW, 4.5f, 3.5f, 1.0f, flipX: false);
-        PlaceProp("Bars_N_Cell1_B", props, barsSW, 6.5f, 3.5f, 1.0f, flipX: false);
-        PlaceProp("Bars_N_Cell3_A", props, barsSW, 12.5f, 3.5f, 1.0f, flipX: false);
-        PlaceProp("Bars_N_Cell3_B", props, barsSW, 14.5f, 3.5f, 1.0f, flipX: false);
-        // Full-depth side dividers (gy=-0.5..3.5 => 2 panels each at 0.5 & 2.5)
-        float[] nDivXs = { 3.5f, 7.5f, 11.5f, 15.5f };
+        // 3. North Holding Cell Block (4 spacious cells: gx=[5..8], [9..13 OPEN DOOR!], [14..17], [18..21], gy=[0..4])
+        PlaceProp("Bars_N_Cell1_A", props, barsSW, 5.5f, 4.5f, 1.0f, flipX: false);
+        PlaceProp("Bars_N_Cell1_B", props, barsSW, 7.5f, 4.5f, 1.0f, flipX: false);
+        PlaceProp("Bars_N_Cell3_A", props, barsSW, 14.5f, 4.5f, 1.0f, flipX: false);
+        PlaceProp("Bars_N_Cell3_B", props, barsSW, 16.5f, 4.5f, 1.0f, flipX: false);
+        PlaceProp("Bars_N_Cell4_A", props, barsSW, 18.5f, 4.5f, 1.0f, flipX: false);
+        PlaceProp("Bars_N_Cell4_B", props, barsSW, 20.5f, 4.5f, 1.0f, flipX: false);
+        // Full-depth side dividers (gy=-0.5..4.5 => 3 panels each at 0.5, 2.5 & 3.5)
+        float[] nDivXs = { 4.5f, 8.5f, 13.5f, 17.5f, 21.5f };
         for (int i = 0; i < nDivXs.Length; i++)
         {
             PlaceProp($"Bars_N_Div{i}_A", props, barsSE, nDivXs[i], 0.5f, 1.0f, flipX: false);
             PlaceProp($"Bars_N_Div{i}_B", props, barsSE, nDivXs[i], 2.5f, 1.0f, flipX: false);
+            PlaceProp($"Bars_N_Div{i}_C", props, barsSE, nDivXs[i], 3.5f, 1.0f, flipX: false);
         }
 
-        // 4. East High-Security Cell Block (2 cells: gx=[15..19], gy=[5..8] & [9..12])
-        // Continuous front bars (gy=4.5..12.5 => 4 panels) & full-width dividers including south end wall (gy=12.5)
-        float[] eFrontYs = { 5.5f, 7.5f, 9.5f, 11.5f };
+        // 4. East High-Security Cell Block (3 cells: gx=[24..29], gy=[5..8], [9..12], [13..16])
+        float[] eFrontYs = { 5.5f, 7.5f, 9.5f, 11.5f, 13.5f, 15.5f };
         for (int i = 0; i < eFrontYs.Length; i++)
-            PlaceProp($"Bars_E_Front_{i}", props, barsSE, 14.5f, eFrontYs[i], 1.0f, flipX: false);
-        float[] eDivYs = { 4.5f, 8.5f, 12.5f };
-        float[] eDivXs = { 15.5f, 17.5f, 18.5f };
+            PlaceProp($"Bars_E_Front_{i}", props, barsSE, 23.5f, eFrontYs[i], 1.0f, flipX: false);
+        float[] eDivYs = { 4.5f, 8.5f, 12.5f, 16.5f };
+        float[] eDivXs = { 24.5f, 26.5f, 28.5f };
         for (int r = 0; r < eDivYs.Length; r++)
             for (int c = 0; c < eDivXs.Length; c++)
                 PlaceProp($"Bars_E_Div{r}_{c}", props, barsSW, eDivXs[c], eDivYs[r], 1.0f, flipX: false);
 
-        // 5. Prisoner wooden bunk cots inside all 5 cells
-        PlaceProp("Cot_N1", props, cotSprite, 5.6f, 1.2f, 0.92f);
-        PlaceProp("Cot_N2", props, cotSprite, 9.6f, 1.2f, 0.92f);
-        PlaceProp("Cot_N3", props, cotSprite, 13.6f, 1.2f, 0.92f);
-        PlaceProp("Cot_E1", props, cotSprite, 17.8f, 6.2f, 0.92f);
-        PlaceProp("Cot_E2", props, cotSprite, 17.8f, 10.4f, 0.92f);
+        // 5. Prisoner wooden bunk cots inside all 7 cells
+        PlaceProp("Cot_N1", props, cotSprite, 6.6f, 1.5f, 0.94f);
+        PlaceProp("Cot_N2", props, cotSprite, 11.0f, 1.5f, 0.94f);
+        PlaceProp("Cot_N3", props, cotSprite, 15.6f, 1.5f, 0.94f);
+        PlaceProp("Cot_N4", props, cotSprite, 19.6f, 1.5f, 0.94f);
+        PlaceProp("Cot_E1", props, cotSprite, 27.0f, 6.5f, 0.94f);
+        PlaceProp("Cot_E2", props, cotSprite, 27.0f, 10.5f, 0.94f);
+        PlaceProp("Cot_E3", props, cotSprite, 27.0f, 14.5f, 0.94f);
 
-        // 6. Warden's guard station desk & stacked supply crates
-        PlaceProp("WardenDesk", props, deskSprite, 6.2f, 8.6f, 0.98f);
-        PlaceProp("Crates_SW_1", props, cratesSprite, 1.8f, 11.4f, 0.94f);
-        PlaceProp("Crates_SW_2", props, cratesSprite, 3.5f, 12.2f, 0.88f);
-        PlaceProp("Crates_NW", props, cratesSprite, 1.8f, 1.6f, 0.90f);
+        // 6. Warden's guard station desks & stacked supply crates
+        PlaceProp("WardenDesk", props, deskSprite, 8.5f, 10.5f, 1.02f);
+        PlaceProp("GuardDesk_East", props, deskSprite, 18.5f, 10.5f, 0.98f, flipX: true);
+        PlaceProp("Crates_SW_1", props, cratesSprite, 2.2f, 16.8f, 0.96f);
+        PlaceProp("Crates_SW_2", props, cratesSprite, 4.2f, 17.6f, 0.90f);
+        PlaceProp("Crates_NW", props, cratesSprite, 2.2f, 2.2f, 0.92f);
+        PlaceProp("Crates_NE", props, cratesSprite, 25.5f, 2.0f, 0.92f);
 
-        // 7. Standing iron floor torches illuminating the corridor & exit
+        // 7. Standing iron floor torches illuminating the spacious prison hall & staircase
         Vector2[] torches =
         {
-            new Vector2(2.2f, 4.8f),  new Vector2(2.2f, 8.2f),
-            new Vector2(8.0f, 5.2f),  new Vector2(12.2f, 5.2f),
-            new Vector2(12.8f, 9.8f), new Vector2(8.4f, 11.6f),
-            new Vector2(17.2f, 2.6f),
+            new Vector2(3.0f, 8.2f),   new Vector2(3.0f, 12.8f),
+            new Vector2(9.0f, 6.5f),   new Vector2(14.5f, 6.5f),
+            new Vector2(20.5f, 6.5f),  new Vector2(11.5f, 16.6f),
+            new Vector2(17.5f, 16.6f), new Vector2(21.5f, 12.5f),
         };
         for (int i = 0; i < torches.Length; i++)
         {
-            PlaceProp($"Torch_{i + 1}", props, torchSprite, torches[i].x, torches[i].y, 0.80f);
+            PlaceProp($"Torch_{i + 1}", props, torchSprite, torches[i].x, torches[i].y, 0.82f);
         }
 
-        // 8. Descending stone staircase leading down to Royal Prison Basement B1
+        // 8. Descending stone staircase leading down to Royal Prison Basement B1 (wide & substantial)
         if (stairsDownSprite != null)
         {
-            CreateSprite("Stairs_Down_B1", props, stairsDownSprite, StairsDownLocal, 0.88f, -15000);
+            CreateSprite("Stairs_Down_B1", props, stairsDownSprite, StairsDownLocal, 1.65f, -15000);
         }
 
         _boundsBuilt = false;
@@ -227,19 +241,21 @@ public class FantasiaPrisonMap25D : MonoBehaviour, IWalkableMap25D
     {
         if (_boundsBuilt) return;
         _blockedRects.Clear();
-        // Locked North cells #1 and #3 (cell #2 gx=[8..11] stays OPEN for exploration!)
-        _blockedRects.Add(new Rect(3.2f, 0.0f, 4.4f, 3.9f));
-        _blockedRects.Add(new Rect(11.4f, 0.0f, 4.4f, 3.9f));
-        // Side bar dividers for middle open cell #2
-        _blockedRects.Add(new Rect(7.2f, 0.0f, 0.6f, 3.8f));
-        _blockedRects.Add(new Rect(11.2f, 0.0f, 0.6f, 3.8f));
-        _blockedRects.Add(new Rect(8.7f, 0.5f, 1.8f, 1.4f)); // Cot inside open cell #2
-        // Locked East high-security cells #1 & #2
-        _blockedRects.Add(new Rect(14.5f, 4.4f, 5.5f, 8.6f));
-        // Warden's desk & supply crate clusters
-        _blockedRects.Add(new Rect(5.3f, 7.8f, 1.8f, 1.6f));
-        _blockedRects.Add(new Rect(1.0f, 10.6f, 3.3f, 2.3f));
-        _blockedRects.Add(new Rect(1.0f, 0.8f, 1.6f, 1.6f));
+        // Locked North cell #1 (gx=[5..8]) and #3-#4 (gx=[14..21]); cell #2 gx=[9..13] stays OPEN!
+        _blockedRects.Add(new Rect(4.2f, 0.0f, 4.6f, 4.9f));
+        _blockedRects.Add(new Rect(13.4f, 0.0f, 8.4f, 4.9f));
+        // Side bar dividers & cot for middle open cell #2
+        _blockedRects.Add(new Rect(8.2f, 0.0f, 0.6f, 4.8f));
+        _blockedRects.Add(new Rect(13.2f, 0.0f, 0.6f, 4.8f));
+        _blockedRects.Add(new Rect(10.1f, 0.7f, 1.8f, 1.6f));
+        // Locked East high-security cells #1..#3
+        _blockedRects.Add(new Rect(23.4f, 4.4f, 6.6f, 12.6f));
+        // Warden's desks & supply crate clusters
+        _blockedRects.Add(new Rect(7.6f, 9.7f, 1.8f, 1.6f));
+        _blockedRects.Add(new Rect(17.6f, 9.7f, 1.8f, 1.6f));
+        _blockedRects.Add(new Rect(1.3f, 15.9f, 3.8f, 2.5f));
+        _blockedRects.Add(new Rect(1.3f, 1.3f, 1.8f, 1.8f));
+        _blockedRects.Add(new Rect(24.6f, 1.1f, 1.8f, 1.8f));
         _boundsBuilt = true;
     }
 

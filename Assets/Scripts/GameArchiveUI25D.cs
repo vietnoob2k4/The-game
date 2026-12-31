@@ -1110,8 +1110,8 @@ public class GameArchiveUI25D
 
             string role = ClassifyNpcRole(tName, out bool isComp, out bool isMerch);
             SpriteRenderer sr = mb.GetComponentInChildren<SpriteRenderer>(true);
-            Sprite portrait = null;
-            if (mb is CompanionNPC25D comp) portrait = comp.GetPortraitSprite();
+            Sprite portrait = NpcAvatarLoader25D.GetCustomAvatar(mb.gameObject.name);
+            if (portrait == null && mb is CompanionNPC25D comp) portrait = comp.GetPortraitSprite();
             if (portrait == null && sr != null) portrait = sr.sprite;
 
             int hp = GetInt(mb, "duelMaxHp", 0);

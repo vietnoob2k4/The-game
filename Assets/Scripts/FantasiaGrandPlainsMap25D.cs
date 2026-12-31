@@ -26,9 +26,11 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
     [SerializeField] private Vector2 entryGateGrid = new Vector2(64f, 8.0f);
     [SerializeField] private Vector2 spawnGrid = new Vector2(64f, 13.5f);
     [SerializeField] private Vector2 centaurGateGrid = new Vector2(64f, 120.0f);
+    [SerializeField] private Vector2 vanXuanGateGrid = new Vector2(8.0f, 64.0f);
+    [SerializeField] private Vector2 amazonGateGrid = new Vector2(120.0f, 64.0f);
 
     private const string GeneratedContainerName = "GeneratedGrandPlains";
-    private const string LayoutVersionTag = "GrandPlains_v3";
+    private const string LayoutVersionTag = "GrandPlains_v5";
     private const string SlimeContainerName = "SlimeColony";
 
     // Dedicated Southeast corner ("Đầm Slime") — keeps the rest of the 128x128 plain wide open!
@@ -97,9 +99,24 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
 
     private Transform _cachedExitGate;
     private Transform _cachedCentaurGate;
+    private Transform _cachedVanXuanGate;
+    private Transform _cachedAmazonGate;
     private Sprite _centaurGateSprite;
     private Sprite _centaurPalisadeSprite;
     private Sprite _centaurBrazierSprite;
+    private Sprite _vanXuanGateSprite;
+    private Sprite _vanXuanWallSE;
+    private Sprite _vanXuanWallBannerSE;
+    private Sprite _vanXuanTowerSprite;
+    private Sprite _vanXuanLanternSprite;
+    private Sprite _vanXuanDaoPotSprite;
+    private Sprite _vanXuanMaiPotSprite;
+    private Sprite _vanXuanQuatPotSprite;
+    private Sprite _amazonGateSprite;
+    private Sprite _amazonTotemSprite;
+    private Sprite _amazonPillarSprite;
+    private Sprite _amazonBrazierSprite;
+    private Sprite _amazonPalmSprite;
     private readonly List<Rect> _blockedRects = new List<Rect>();
     private readonly List<BlockedEllipse> _blockedEllipses = new List<BlockedEllipse>();
     private bool _boundsBuilt;
@@ -135,6 +152,34 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
 
     public Vector2 CentaurExitSpawnLocalPosition => GridToLocal(centaurGateGrid.x, centaurGateGrid.y - 5.5f);
 
+    public Vector2 VanXuanGateLocalPosition
+    {
+        get
+        {
+            if (_cachedVanXuanGate == null)
+                _cachedVanXuanGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Plains_To_VanXuan_Gate");
+            if (_cachedVanXuanGate != null)
+                return new Vector2(_cachedVanXuanGate.localPosition.x, _cachedVanXuanGate.localPosition.y);
+            return GridToLocal(vanXuanGateGrid.x, vanXuanGateGrid.y);
+        }
+    }
+
+    public Vector2 VanXuanExitSpawnLocalPosition => GridToLocal(vanXuanGateGrid.x + 5.5f, vanXuanGateGrid.y);
+
+    public Vector2 AmazonGateLocalPosition
+    {
+        get
+        {
+            if (_cachedAmazonGate == null)
+                _cachedAmazonGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Plains_To_Amazon_Gate");
+            if (_cachedAmazonGate != null)
+                return new Vector2(_cachedAmazonGate.localPosition.x, _cachedAmazonGate.localPosition.y);
+            return GridToLocal(amazonGateGrid.x, amazonGateGrid.y);
+        }
+    }
+
+    public Vector2 AmazonExitSpawnLocalPosition => GridToLocal(amazonGateGrid.x - 7.5f, amazonGateGrid.y);
+
     public Vector2 GridToLocal(float gx, float gy)
     {
         float cx = gx - mapWidth * 0.5f;
@@ -158,6 +203,10 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
         if (_cachedExitGate != null) GateArchSplit25D.Apply(_cachedExitGate.gameObject, sortScale);
         _cachedCentaurGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Plains_To_Centaur_Gate");
         if (_cachedCentaurGate != null) GateArchSplit25D.Apply(_cachedCentaurGate.gameObject, sortScale);
+        _cachedVanXuanGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Plains_To_VanXuan_Gate");
+        if (_cachedVanXuanGate != null) GateArchSplit25D.Apply(_cachedVanXuanGate.gameObject, sortScale);
+        _cachedAmazonGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Plains_To_Amazon_Gate");
+        if (_cachedAmazonGate != null) GateArchSplit25D.Apply(_cachedAmazonGate.gameObject, sortScale);
         _boundsBuilt = false;
         EnsureBounds();
         EnsureSlimeColony();
@@ -435,6 +484,8 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
     {
         FantasiaCityMap25D cityMap = FindAnyObjectByType<FantasiaCityMap25D>(FindObjectsInactive.Include);
         FantasiaForestMap25D forestMap = FindAnyObjectByType<FantasiaForestMap25D>(FindObjectsInactive.Include);
+        FantasiaVanXuanMap25D vanXuanMap = FindAnyObjectByType<FantasiaVanXuanMap25D>(FindObjectsInactive.Include);
+        FantasiaAmazonMap25D amazonMap = FindAnyObjectByType<FantasiaAmazonMap25D>(FindObjectsInactive.Include);
 
         Sprite gardenGrass0 = Resources.Load<Sprite>("FantasiaGarden/garden_grass_00");
         Sprite gardenGrass1 = Resources.Load<Sprite>("FantasiaGarden/garden_grass_01");
@@ -448,6 +499,26 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
         _wallSW = Resources.Load<Sprite>("FantasiaCity/city_wall_sw");
         _wallBannerSW = Resources.Load<Sprite>("FantasiaCity/city_wall_banner_sw") ?? _wallSW;
         _towerSprite = Resources.Load<Sprite>("FantasiaCity/city_wall_tower");
+
+        _vanXuanWallSE = Resources.Load<Sprite>("FantasiaVanXuan/vx_wall_se");
+        _vanXuanWallBannerSE = Resources.Load<Sprite>("FantasiaVanXuan/vx_wall_banner_se") ?? _vanXuanWallSE;
+        _vanXuanTowerSprite = Resources.Load<Sprite>("FantasiaVanXuan/vx_wall_tower");
+        if (vanXuanMap != null)
+        {
+            _vanXuanGateSprite = vanXuanMap.GateSprite;
+            _vanXuanLanternSprite = vanXuanMap.LanternSprite;
+            _vanXuanDaoPotSprite = vanXuanMap.DaoPotSprite;
+            _vanXuanMaiPotSprite = vanXuanMap.MaiPotSprite;
+            _vanXuanQuatPotSprite = vanXuanMap.QuatPotSprite;
+        }
+        if (amazonMap != null)
+        {
+            _amazonGateSprite = amazonMap.GateSprite;
+            _amazonTotemSprite = amazonMap.TotemSprite;
+            _amazonPillarSprite = amazonMap.RuinPillarSprite;
+            _amazonBrazierSprite = amazonMap.BrazierSprite;
+            _amazonPalmSprite = amazonMap.PalmSprite;
+        }
 
         Texture2D cgTex = Resources.Load<Texture2D>("FantasiaCentaur/centaur_gate_ne");
         if (cgTex != null)
@@ -618,8 +689,10 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
 
                 bool inGateApron = gx >= 60 && gx <= 68 && gy >= 7 && gy <= 14;
                 bool inCentaurApron = gx >= 60 && gx <= 68 && gy >= 114 && gy <= 121;
+                bool inVanXuanApron = gx >= 7 && gx <= 14 && gy >= 60 && gy <= 68;
+                bool inAmazonApron = gx >= 114 && gx <= 121 && gy >= 60 && gy <= 68;
                 bool isMainRoadNS = Mathf.Abs(gx - cx) <= 2 && gy >= 10 && gy <= mapHeight - 6;
-                bool isMainRoadEW = Mathf.Abs(gy - cy) <= 2 && gx >= 10 && gx <= mapWidth - 10;
+                bool isMainRoadEW = Mathf.Abs(gy - cy) <= 2 && gx >= 7 && gx <= mapWidth - 7;
                 bool inCrossPlaza = Vector2.Distance(new Vector2(gx, gy), new Vector2(cx, cy)) <= 4.4f;
                 bool inPond = IsInPond(gx, gy, out _);
 
@@ -628,7 +701,7 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
                 {
                     tile = _waterTile;
                 }
-                else if ((inGateApron || inCentaurApron) && _cobbleTile != null)
+                else if ((inGateApron || inCentaurApron || inVanXuanApron || inAmazonApron) && _cobbleTile != null)
                 {
                     tile = _cobbleTile;
                 }
@@ -702,6 +775,88 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
             CreateDepthSortedObject("Plain_Sign_Centaur", propsGroup.transform, _signSprite, GridToLocal(67.2f, centaurGateGrid.y - 5.2f), 0.76f);
         }
 
+        // 2c. NW Cổng Tam Quan Vạn Xuân leading to Vạn Xuân Thành (native NW<->SE orientation)
+        Sprite resolvedVxGate = _vanXuanGateSprite != null ? _vanXuanGateSprite : _gateSprite;
+        if (resolvedVxGate != null)
+        {
+            GameObject vxGateGo = CreateSpriteObject("Plains_To_VanXuan_Gate", propsGroup.transform, resolvedVxGate, GridToLocal(vanXuanGateGrid.x, vanXuanGateGrid.y), 1.16f, 0);
+            GateArchSplit25D.Apply(vxGateGo, sortScale);
+            _cachedVanXuanGate = vxGateGo.transform;
+        }
+        if (_vanXuanWallSE != null)
+        {
+            int vwIdx = 0;
+            float[] wallYs = { 56.0f, 58.0f, 70.0f, 72.0f };
+            for (int i = 0; i < wallYs.Length; i++)
+            {
+                Sprite ws = (i == 0 || i == 3) ? _vanXuanWallBannerSE : _vanXuanWallSE;
+                CreateDepthSortedObject($"Plains_VX_Wall_{vwIdx++}", propsGroup.transform, ws, GridToLocal(vanXuanGateGrid.x, wallYs[i]), 1.0f);
+            }
+        }
+        if (_vanXuanTowerSprite != null)
+        {
+            CreateDepthSortedObject("Plains_VX_Tower_N", propsGroup.transform, _vanXuanTowerSprite, GridToLocal(vanXuanGateGrid.x, 59.2f), 1.02f);
+            CreateDepthSortedObject("Plains_VX_Tower_S", propsGroup.transform, _vanXuanTowerSprite, GridToLocal(vanXuanGateGrid.x, 68.8f), 1.02f);
+            CreateDepthSortedObject("Plains_VX_Tower_EndN", propsGroup.transform, _vanXuanTowerSprite, GridToLocal(vanXuanGateGrid.x, 54.5f), 0.96f);
+            CreateDepthSortedObject("Plains_VX_Tower_EndS", propsGroup.transform, _vanXuanTowerSprite, GridToLocal(vanXuanGateGrid.x, 73.5f), 0.96f);
+        }
+        if (_vanXuanQuatPotSprite != null)
+        {
+            CreateDepthSortedObject("Plains_VX_Pot_N", propsGroup.transform, _vanXuanQuatPotSprite, GridToLocal(vanXuanGateGrid.x + 3.2f, vanXuanGateGrid.y - 3.5f), 0.78f);
+            CreateDepthSortedObject("Plains_VX_Pot_S", propsGroup.transform, _vanXuanQuatPotSprite, GridToLocal(vanXuanGateGrid.x + 3.2f, vanXuanGateGrid.y + 3.5f), 0.78f);
+        }
+        if (_vanXuanMaiPotSprite != null)
+            CreateDepthSortedObject("Plains_VX_MaiPot", propsGroup.transform, _vanXuanMaiPotSprite, GridToLocal(vanXuanGateGrid.x + 5.0f, vanXuanGateGrid.y - 4.8f), 0.80f);
+        if (_vanXuanDaoPotSprite != null)
+            CreateDepthSortedObject("Plains_VX_DaoPot", propsGroup.transform, _vanXuanDaoPotSprite, GridToLocal(vanXuanGateGrid.x + 5.0f, vanXuanGateGrid.y + 4.8f), 0.80f);
+        Sprite vxLamp = _vanXuanLanternSprite != null ? _vanXuanLanternSprite : _lampSprite;
+        if (vxLamp != null)
+        {
+            CreateDepthSortedObject("VanXuan_Gate_Lantern_L", propsGroup.transform, vxLamp, GridToLocal(vanXuanGateGrid.x + 4.0f, vanXuanGateGrid.y - 2.6f), 0.70f);
+            CreateDepthSortedObject("VanXuan_Gate_Lantern_R", propsGroup.transform, vxLamp, GridToLocal(vanXuanGateGrid.x + 4.0f, vanXuanGateGrid.y + 2.6f), 0.70f);
+        }
+        if (_signSprite != null)
+        {
+            CreateDepthSortedObject("Plain_Sign_VanXuan", propsGroup.transform, _signSprite, GridToLocal(vanXuanGateGrid.x + 6.5f, vanXuanGateGrid.y - 3.2f), 0.76f);
+        }
+
+        // 2d. SE Mossy Temple Gate leading to Rừng Rậm Amazon (flipped to open NW<->SE along gx!)
+        Sprite resolvedAmzGate = _amazonGateSprite != null ? _amazonGateSprite : _gateSprite;
+        if (resolvedAmzGate != null)
+        {
+            GameObject amzGateGo = CreateSpriteObject("Plains_To_Amazon_Gate", propsGroup.transform, resolvedAmzGate, GridToLocal(amazonGateGrid.x, amazonGateGrid.y), 1.14f, 0);
+            if (amzGateGo != null && amzGateGo.TryGetComponent(out SpriteRenderer agSr))
+                agSr.flipX = true;
+            GateArchSplit25D.Apply(amzGateGo, sortScale);
+            _cachedAmazonGate = amzGateGo != null ? amzGateGo.transform : null;
+        }
+        if (_amazonTotemSprite != null)
+        {
+            CreateDepthSortedObject("Plains_Amz_Totem_N", propsGroup.transform, _amazonTotemSprite, GridToLocal(amazonGateGrid.x - 3.0f, amazonGateGrid.y - 4.2f), 1.00f);
+            CreateDepthSortedObject("Plains_Amz_Totem_S", propsGroup.transform, _amazonTotemSprite, GridToLocal(amazonGateGrid.x - 3.0f, amazonGateGrid.y + 4.2f), 1.00f);
+        }
+        if (_amazonPillarSprite != null)
+        {
+            CreateDepthSortedObject("Plains_Amz_Pillar_N", propsGroup.transform, _amazonPillarSprite, GridToLocal(amazonGateGrid.x - 0.5f, amazonGateGrid.y - 6.5f), 0.96f);
+            CreateDepthSortedObject("Plains_Amz_Pillar_S", propsGroup.transform, _amazonPillarSprite, GridToLocal(amazonGateGrid.x - 0.5f, amazonGateGrid.y + 6.5f), 0.96f);
+        }
+        if (_amazonBrazierSprite != null)
+        {
+            CreateDepthSortedObject("Amazon_Gate_Brazier_L", propsGroup.transform, _amazonBrazierSprite, GridToLocal(amazonGateGrid.x - 3.5f, amazonGateGrid.y - 2.8f), 0.80f);
+            CreateDepthSortedObject("Amazon_Gate_Brazier_R", propsGroup.transform, _amazonBrazierSprite, GridToLocal(amazonGateGrid.x - 3.5f, amazonGateGrid.y + 2.8f), 0.80f);
+        }
+        if (_amazonPalmSprite != null)
+        {
+            CreateDepthSortedObject("Plains_Amz_Palm_1", propsGroup.transform, _amazonPalmSprite, GridToLocal(amazonGateGrid.x - 1.0f, amazonGateGrid.y - 9.2f), 1.02f);
+            CreateDepthSortedObject("Plains_Amz_Palm_2", propsGroup.transform, _amazonPalmSprite, GridToLocal(amazonGateGrid.x - 1.0f, amazonGateGrid.y + 9.2f), 1.02f);
+            CreateDepthSortedObject("Plains_Amz_Palm_3", propsGroup.transform, _amazonPalmSprite, GridToLocal(amazonGateGrid.x - 4.5f, amazonGateGrid.y - 7.5f), 0.96f);
+            CreateDepthSortedObject("Plains_Amz_Palm_4", propsGroup.transform, _amazonPalmSprite, GridToLocal(amazonGateGrid.x - 4.5f, amazonGateGrid.y + 7.5f), 0.96f);
+        }
+        if (_signSprite != null)
+        {
+            CreateDepthSortedObject("Plain_Sign_Amazon", propsGroup.transform, _signSprite, GridToLocal(amazonGateGrid.x - 6.5f, amazonGateGrid.y - 3.5f), 0.76f);
+        }
+
         // Trail lanterns & guide signposts along the entrance & crossroads
         if (_lampSprite != null)
         {
@@ -754,6 +909,8 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
                     if (!onBorder) continue;
                     if (gx >= 52 && gx <= 76 && gy <= 11) continue; // Keep NE City Gate wall apron clear
                     if (gx >= 54 && gx <= 74 && gy >= 112) continue; // Keep SW Centaur Village gate apron clear
+                    if (gx <= 11 && gy >= 52 && gy <= 76) continue; // Keep NW VanXuan gate wall apron clear
+                    if (gx >= mapWidth - 12 && gy >= 52 && gy <= 76) continue; // Keep SE Amazon gate apron clear
 
                     float jx = (float)(rng.NextDouble() - 0.5) * 0.7f;
                     float jy = (float)(rng.NextDouble() - 0.5) * 0.7f;
@@ -772,6 +929,8 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
                 if (Mathf.Abs(gx - cx) <= 6 || Mathf.Abs(gy - cy) <= 6) continue;
                 if (gx >= 54 && gx <= 74 && gy <= 19) continue;
                 if (gx >= 54 && gx <= 74 && gy >= 110) continue;
+                if (gx <= 19 && gy >= 54 && gy <= 74) continue;
+                if (gx >= mapWidth - 20 && gy >= 54 && gy <= 74) continue;
                 if (gx >= 82 && gx <= 118 && gy >= 82 && gy <= 118) continue;
                 if (IsInPond(gx, gy, out _, margin: 2.2f)) continue;
 
@@ -816,6 +975,12 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
         // Flanking SW Centaur-gate palisade wings (leave gx 61..67 open!)
         _blockedRects.Add(new Rect(55.0f, 118.8f, 6.2f, 2.8f));
         _blockedRects.Add(new Rect(66.8f, 118.8f, 6.2f, 2.8f));
+        // Flanking NW VanXuan-gate terracotta wings (leave gy 60.5..67.5 open!)
+        _blockedRects.Add(new Rect(6.2f, 53.5f, 3.0f, 7.0f));
+        _blockedRects.Add(new Rect(6.2f, 67.5f, 3.0f, 7.0f));
+        // Flanking SE Amazon-gate temple wings (leave gy 60.7..67.3 open!)
+        _blockedRects.Add(new Rect(118.4f, 55.5f, 3.0f, 5.2f));
+        _blockedRects.Add(new Rect(118.4f, 67.3f, 3.0f, 5.2f));
 
         List<Vector2> protectedPts = new List<Vector2>
         {
@@ -823,6 +988,10 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
             ExitGateLocalPosition,
             CentaurGateLocalPosition,
             CentaurExitSpawnLocalPosition,
+            VanXuanGateLocalPosition,
+            VanXuanExitSpawnLocalPosition,
+            AmazonGateLocalPosition,
+            AmazonExitSpawnLocalPosition,
             CenterLocalPosition
         };
 

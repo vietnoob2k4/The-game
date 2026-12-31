@@ -54,11 +54,14 @@ MAP_INFO = {
     'FantasiaVanXuanRoot':        ('Vạn Xuân Thành (Tết Cổ)',      'Fantasia',      'Mở sẵn',             'FantasiaVanXuanMap25D'),
     'FantasiaDragonCaveRoot':     ('Hang Rồng (Hỏa Long Động)',    'Fantasia',      'Mở sẵn',             'FantasiaDragonCaveMap25D'),
     'FantasiaJapanRoot':          ('Nhật Bản - Xứ Hoa Anh Đào',    'Fantasia',      'Mở sẵn',             'FantasiaJapanMap25D'),
+    'FantasiaJapanCastleRoot':    ('Bên trong Thành Hoa Anh Đào',  'Fantasia',      'Mở sẵn',             'FantasiaJapanCastleMap25D'),
     'FantasiaMikoShrineRoot':     ('Đền Thờ Miko',                 'Fantasia',      'Mở sẵn',             'FantasiaMikoShrineMap25D'),
+    'FantasiaMikoHallRoot':       ('Bên trong Chính Điện Miko',    'Fantasia',      'Mở sẵn',             'FantasiaMikoHallMap25D'),
     'FantasiaCaveRoot':           ('Hang Làng Elf',                'Fantasia',      'Cần Allow Contents', 'FantasiaCaveMap25D'),
     'FantasiaCaveFloor2Root':     ('Hang Làng Elf - Tầng 2',       'Fantasia',      'Cần Allow Contents', 'FantasiaCaveFloor2Map25D'),
     'FantasiaDemonRealmRoot':     ('Quỷ Giới',                     'Fantasia',      'Cần Allow Contents', 'FantasiaDemonRealmMap25D'),
     'FantasiaNinjaRoot':          ('Làng Ninja - Mật Ẩn Thôn',     'Fantasia',      'Cần Allow Contents', 'FantasiaNinjaVillageMap25D'),
+    'FantasiaNinjaCastleRoot':    ('Bên trong Thành Ninja',        'Fantasia',      'Cần Allow Contents', 'FantasiaNinjaCastleMap25D'),
     'FantasiaSkeletonRealmRoot':   ('Lãnh địa Người Xương',         'Fantasia',      'Mở sẵn',             'FantasiaSkeletonRealmMap25D'),
     'FantasiaSkeletonCastleRoot':  ('Bên trong Lâu Đài Xương',      'Fantasia',      'Mở sẵn',             'FantasiaSkeletonCastleMap25D'),
     'FantasiaIceForestRoot':       ('Rừng Băng Giá',                'Fantasia',      'Mở sẵn',             'FantasiaIceForestMap25D'),
@@ -1636,21 +1639,28 @@ def build_workbook():
                     c.alignment = Alignment(horizontal='center' if (ci in (1, 2, 4, 6, 7) or (ci == 11 and v == '—')) else 'left',
                                             vertical='center', wrap_text=True)
 
-            # Use custom avatar file if provided and exists locally; otherwise fallback to default sprite thumb
+            # Use custom avatar file if provided locally OR bundled in Assets/Resources/NpcAvatars/<go_name>.png
             thumb_to_use = r['thumb']
+            cand = None
             if avatar_val and not avatar_val.lower().startswith(('http://', 'https://')):
-                cand = avatar_val if os.path.isabs(avatar_val) else os.path.join(PROJECT_ROOT, avatar_val)
-                if os.path.isfile(cand):
-                    try:
-                        av_im = Image.open(cand).convert('RGBA')
-                        av_im.thumbnail((86, 90), Image.LANCZOS)
-                        av_card = Image.new('RGBA', (90, 94), (38, 46, 62, 255))
-                        av_card.alpha_composite(av_im, ((90 - av_im.width) // 2, (94 - av_im.height) // 2))
-                        av_out = os.path.join(thumb_dir, f'custom_av_{i:04d}.png')
-                        av_card.save(av_out)
-                        thumb_to_use = av_out
-                    except Exception as ex:
-                        print(f'WARN: Could not load custom avatar "{avatar_val}" for {r["name"]}: {ex}')
+                c_path = avatar_val if os.path.isabs(avatar_val) else os.path.join(PROJECT_ROOT, avatar_val)
+                if os.path.isfile(c_path):
+                    cand = c_path
+            if cand is None and r.get('go_name'):
+                res_av = os.path.join(PROJECT_ROOT, 'Assets', 'Resources', 'NpcAvatars', f"{r['go_name']}.png")
+                if os.path.isfile(res_av):
+                    cand = res_av
+            if cand is not None:
+                try:
+                    av_im = Image.open(cand).convert('RGBA')
+                    av_im.thumbnail((86, 90), Image.LANCZOS)
+                    av_card = Image.new('RGBA', (90, 94), (38, 46, 62, 255))
+                    av_card.alpha_composite(av_im, ((90 - av_im.width) // 2, (94 - av_im.height) // 2))
+                    av_out = os.path.join(thumb_dir, f'custom_av_{i:04d}.png')
+                    av_card.save(av_out)
+                    thumb_to_use = av_out
+                except Exception as ex:
+                    print(f'WARN: Could not load custom avatar "{cand}" for {r["name"]}: {ex}')
             if thumb_to_use and os.path.exists(thumb_to_use):
                 img = XLImage(thumb_to_use)
                 img.width, img.height = 86, 90

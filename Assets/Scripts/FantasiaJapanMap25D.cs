@@ -99,6 +99,8 @@ public class FantasiaJapanMap25D : MonoBehaviour, IWalkableMap25D
     }
 
     public Vector2 ShrineApproachLocalPosition => GridToLocal(shrineGrid.x, shrineGrid.y + 4.8f);
+    public Vector2 ShrineDoorLocalPosition => GridToLocal(shrineGrid.x, shrineGrid.y + 2.3f);
+    public Vector2 ShrineExitSpawnLocalPosition => GridToLocal(shrineGrid.x, shrineGrid.y + 5.1f);
 
     private void EnsureGenerated()
     {

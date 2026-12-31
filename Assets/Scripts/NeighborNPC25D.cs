@@ -63,6 +63,38 @@ public class NeighborNPC25D : MonoBehaviour
     private Sprite[] _walkSW;
     private Sprite[] _walkNE;
     private Sprite[] _walkNW;
+    private readonly List<Sprite> _runtimeWalkSprites = new List<Sprite>();
+
+    // Optional autonomous map-wide free-roam mode (used by assigned Vault NPCs across all 41 maps)
+    private bool _freeRoamEnabled;
+    private bool _roamInitialized;
+    private bool _roamFramesChecked;
+    private Transform _roamMapParent;
+    private IWalkableMap25D _roamWalkMap;
+    private float _roamSpeed = 0.88f;
+    private float _roamFps = 8.5f;
+    private float _roamLegMin = 3.5f;
+    private float _roamLegMax = 8.5f;
+    private float _roamPauseMin = 1.1f;
+    private float _roamPauseMax = 3.2f;
+    private float _roamAngle;
+    private float _roamWalkTimer;
+    private float _roamPauseTimer;
+    private float _roamBlockedTimer;
+    private float _roamAnimTime;
+    private int _roamFacing; // 0=SE, 1=SW, 2=NE, 3=NW
+
+    private static readonly float[] RoamCandidateAnglesRad =
+    {
+        45f * Mathf.Deg2Rad,    // NE (iso road axis)
+        135f * Mathf.Deg2Rad,   // NW (iso road axis)
+        -135f * Mathf.Deg2Rad,  // SW (iso road axis)
+        -45f * Mathf.Deg2Rad,   // SE (iso road axis)
+        0f,                     // E
+        90f * Mathf.Deg2Rad,    // N
+        180f * Mathf.Deg2Rad,   // W
+        -90f * Mathf.Deg2Rad    // S
+    };
 
     public void SetArchiveWalkFrames(Sprite[] walkSE, Sprite[] walkSW, Sprite[] walkNE, Sprite[] walkNW)
     {
@@ -70,6 +102,337 @@ public class NeighborNPC25D : MonoBehaviour
         _walkSW = walkSW;
         _walkNE = walkNE;
         _walkNW = walkNW;
+    }
+
+    /// <summary>
+    /// Enables autonomous map-wide strolling using the parent map's IWalkableMap25D.ClampMove,
+    /// so the NPC wanders smoothly across the entire walkable area of its map while respecting
+    /// walls, furniture, water, and map boundaries.
+    /// </summary>
+    public void EnableFreeRoam(
+        float speedMin = 0.72f,
+        float speedMax = 1.08f,
+        float fps = 8.5f,
+        float legMin = 3.5f,
+        float legMax = 8.5f,
+        float pauseMin = 1.1f,
+        float pauseMax = 3.2f)
+    {
+        _freeRoamEnabled = true;
+        _roamSpeed = Random.Range(Mathf.Max(0.2f, speedMin), Mathf.Max(speedMin, speedMax));
+        _roamFps = Mathf.Max(1f, fps) * (_roamSpeed / 0.88f);
+        _roamLegMin = Mathf.Max(1.0f, legMin);
+        _roamLegMax = Mathf.Max(_roamLegMin, legMax);
+        _roamPauseMin = Mathf.Max(0.3f, pauseMin);
+        _roamPauseMax = Mathf.Max(_roamPauseMin, pauseMax);
+        _roamFacing = DefaultFacingToIndex(defaultFacing);
+        _roamPauseTimer = Random.Range(0.15f, 2.2f);
+        _roamWalkTimer = 0f;
+        _roamBlockedTimer = 0f;
+        _roamAnimTime = 0f;
+        _roamInitialized = false;
+        _roamMapParent = null;
+        _roamWalkMap = null;
+    }
+
+    private static int DefaultFacingToIndex(DefaultFacing f)
+    {
+        switch (f)
+        {
+            case DefaultFacing.SW: return 1;
+            case DefaultFacing.NE: return 2;
+            case DefaultFacing.NW: return 3;
+            default: return 0;
+        }
+    }
+
+    private IWalkableMap25D ResolveRoamWalkableMap()
+    {
+        Transform p = transform.parent;
+        if (p == null) return null;
+        if (_roamMapParent == p && _roamWalkMap is Object cachedObj && cachedObj != null && !(_roamWalkMap is ApartmentWalkBounds25D))
+        {
+            return _roamWalkMap;
+        }
+
+        _roamMapParent = p;
+        IWalkableMap25D fallback = null;
+        IWalkableMap25D[] maps = p.GetComponents<IWalkableMap25D>();
+        for (int i = 0; i < maps.Length; i++)
+        {
+            if (maps[i] == null) continue;
+            if (maps[i] is ApartmentWalkBounds25D)
+            {
+                if (fallback == null) fallback = maps[i];
+            }
+            else
+            {
+                _roamWalkMap = maps[i];
+                return _roamWalkMap;
+            }
+        }
+
+        _roamWalkMap = fallback;
+        return _roamWalkMap;
+    }
+
+    private void EnsureRoamWalkFrames()
+    {
+        if (_roamFramesChecked) return;
+        _roamFramesChecked = true;
+
+        bool hasWalk = _walkSE != null && _walkSE.Length >= 2 &&
+                       _walkSW != null && _walkSW.Length >= 2 &&
+                       _walkNE != null && _walkNE.Length >= 2 &&
+                       _walkNW != null && _walkNW.Length >= 2;
+        if (hasWalk) return;
+
+        if (_walkSE == null || _walkSE.Length < 2) _walkSE = SliceRowFromIdleSprite(idleSE);
+        if (_walkSW == null || _walkSW.Length < 2) _walkSW = SliceRowFromIdleSprite(idleSW);
+        if (_walkNE == null || _walkNE.Length < 2) _walkNE = SliceRowFromIdleSprite(idleNE);
+        if (_walkNW == null || _walkNW.Length < 2) _walkNW = SliceRowFromIdleSprite(idleNW);
+    }
+
+    private Sprite[] SliceRowFromIdleSprite(Sprite idle)
+    {
+        if (idle == null || idle.texture == null) return null;
+        Texture2D tex = idle.texture;
+        Rect r = idle.rect;
+        float cw = Mathf.Floor(r.width);
+        float ch = Mathf.Floor(r.height);
+        if (cw <= 1f || ch <= 1f || tex.width < cw * 2f) return new[] { idle };
+
+        int cols = Mathf.FloorToInt((tex.width + 0.5f) / cw);
+        if (cols < 2) return new[] { idle };
+
+        float ry = Mathf.Clamp(Mathf.Round(r.y), 0f, Mathf.Max(0f, tex.height - ch));
+        Vector2 pivotNorm = new Vector2(idle.pivot.x / r.width, idle.pivot.y / r.height);
+        float ppu = idle.pixelsPerUnit > 0f ? idle.pixelsPerUnit : 120f;
+        int idleCol = Mathf.Clamp(Mathf.RoundToInt(r.x / cw), 0, cols - 1);
+
+        Sprite[] row = new Sprite[cols];
+        for (int c = 0; c < cols; c++)
+        {
+            if (c == idleCol)
+            {
+                row[c] = idle;
+                continue;
+            }
+            float rx = c * cw;
+            if (rx + cw > tex.width + 0.5f)
+            {
+                row[c] = idle;
+                continue;
+            }
+            float clampedRx = Mathf.Min(rx, tex.width - cw);
+            Sprite sp = Sprite.Create(tex, new Rect(clampedRx, ry, cw, ch), pivotNorm, ppu, 0, SpriteMeshType.FullRect);
+            _runtimeWalkSprites.Add(sp);
+            row[c] = sp;
+        }
+        return row;
+    }
+
+    private Sprite[] GetRoamDirectionFrames(int facingIdx)
+    {
+        switch (facingIdx)
+        {
+            case 1: return _walkSW ?? _walkSE;
+            case 2: return _walkNE ?? _walkSE;
+            case 3: return _walkNW ?? _walkSW ?? _walkSE;
+            default: return _walkSE ?? _walkSW;
+        }
+    }
+
+    private void ApplyRoamFrame(int frameIndex)
+    {
+        if (spriteRenderer == null) return;
+        Sprite[] set = GetRoamDirectionFrames(_roamFacing);
+        if (set != null && set.Length > 0)
+        {
+            Sprite sp = set[Mathf.Abs(frameIndex) % set.Length];
+            if (sp != null && spriteRenderer.sprite != sp)
+            {
+                spriteRenderer.sprite = sp;
+            }
+            return;
+        }
+
+        Sprite fallback = _roamFacing == 1 ? idleSW : (_roamFacing == 2 ? idleNE : (_roamFacing == 3 ? idleNW : idleSE));
+        SetIdleSprite(fallback ?? GetDefaultIdleSprite());
+    }
+
+    private static Vector2 RoamAngleToIsoStep(float angleRad, float distance)
+    {
+        return new Vector2(Mathf.Cos(angleRad), Mathf.Sin(angleRad) * 0.55f) * distance;
+    }
+
+    private bool PickClearRoamHeading(IWalkableMap25D map, Vector2 cur, bool avoidReverse)
+    {
+        int bestIdx = -1;
+        float bestScore = -999f;
+        float bestClearance = 0f;
+
+        int fallbackIdx = -1;
+        float fallbackClearance = 0f;
+
+        for (int i = 0; i < RoamCandidateAnglesRad.Length; i++)
+        {
+            float ang = RoamCandidateAnglesRad[i];
+            Vector2 probeStep = RoamAngleToIsoStep(ang, 0.38f);
+            Vector2 p = cur;
+            for (int s = 0; s < 3; s++)
+            {
+                p = map.ClampMove(p, probeStep);
+            }
+            float clearance = Vector2.Distance(p, cur);
+            if (clearance < 0.20f) continue;
+
+            if (clearance > fallbackClearance)
+            {
+                fallbackClearance = clearance;
+                fallbackIdx = i;
+            }
+
+            float angleDiff = Mathf.Abs(Mathf.DeltaAngle(_roamAngle * Mathf.Rad2Deg, ang * Mathf.Rad2Deg));
+            if (avoidReverse && angleDiff > 135f) continue;
+
+            bool isIsoAxis = i < 4;
+            float score = clearance * 1.4f
+                        + (isIsoAxis ? 0.32f : 0f)
+                        + (angleDiff >= 35f && angleDiff <= 115f ? 0.20f : 0f)
+                        + Random.Range(0f, 0.85f);
+            if (score > bestScore)
+            {
+                bestScore = score;
+                bestIdx = i;
+                bestClearance = clearance;
+            }
+        }
+
+        int chosen = bestIdx >= 0 ? bestIdx : fallbackIdx;
+        if (chosen >= 0)
+        {
+            float baseAng = RoamCandidateAnglesRad[chosen];
+            float jitter = bestClearance > 0.85f ? Random.Range(-6f, 6f) * Mathf.Deg2Rad : 0f;
+            _roamAngle = baseAng + jitter;
+            _roamWalkTimer = Random.Range(_roamLegMin, _roamLegMax);
+            _roamBlockedTimer = 0f;
+            return true;
+        }
+
+        // Gentle wall-safe escape if spawn position slightly overlaps a blocked prop margin
+        for (int i = 0; i < RoamCandidateAnglesRad.Length; i++)
+        {
+            float ang = RoamCandidateAnglesRad[i];
+            Vector2 escaped = map.ClampMove(cur, RoamAngleToIsoStep(ang, 0.65f));
+            if (Vector2.Distance(escaped, cur) > 0.12f)
+            {
+                transform.localPosition = new Vector3(escaped.x, escaped.y, 0f);
+                _roamAngle = ang;
+                _roamWalkTimer = Random.Range(_roamLegMin, _roamLegMax);
+                _roamBlockedTimer = 0f;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void UpdateFreeRoamMovement()
+    {
+        if (GameTitleMenu25D.IsOverlayOpen)
+        {
+            ApplyRoamFrame(0);
+            return;
+        }
+
+        IWalkableMap25D map = ResolveRoamWalkableMap();
+        if (map == null)
+        {
+            SetIdleSprite(GetDefaultIdleSprite());
+            return;
+        }
+
+        EnsureRoamWalkFrames();
+
+        float dt = Mathf.Min(Time.deltaTime, 0.08f);
+        Vector2 cur = new Vector2(transform.localPosition.x, transform.localPosition.y);
+
+        if (!_roamInitialized)
+        {
+            _roamInitialized = true;
+            _roamAngle = RoamCandidateAnglesRad[Random.Range(0, 4)];
+        }
+
+        if (_roamPauseTimer > 0f)
+        {
+            _roamPauseTimer -= dt;
+            ApplyRoamFrame(0);
+            if (_roamPauseTimer <= 0f)
+            {
+                if (!PickClearRoamHeading(map, cur, avoidReverse: false))
+                {
+                    _roamPauseTimer = Random.Range(1.4f, 2.8f);
+                }
+            }
+            return;
+        }
+
+        if (_roamWalkTimer <= 0f)
+        {
+            if (Random.value < 0.72f)
+            {
+                _roamPauseTimer = Random.Range(_roamPauseMin, _roamPauseMax);
+                ApplyRoamFrame(0);
+                return;
+            }
+
+            if (!PickClearRoamHeading(map, cur, avoidReverse: true))
+            {
+                _roamPauseTimer = Random.Range(_roamPauseMin, _roamPauseMax);
+                ApplyRoamFrame(0);
+                return;
+            }
+        }
+
+        Vector2 desiredDelta = RoamAngleToIsoStep(_roamAngle, _roamSpeed * dt);
+        float wanted = desiredDelta.magnitude;
+        Vector2 next = map.ClampMove(cur, desiredDelta);
+        Vector2 actualDelta = next - cur;
+        float moved = actualDelta.magnitude;
+
+        if (moved > 0.0001f)
+        {
+            transform.localPosition = new Vector3(next.x, next.y, 0f);
+            _roamFacing = actualDelta.y <= 0f ? (actualDelta.x >= 0f ? 0 : 1) : (actualDelta.x >= 0f ? 2 : 3);
+            float animRatio = wanted > 0.0001f ? Mathf.Clamp(moved / wanted, 0.35f, 1.15f) : 1f;
+            _roamAnimTime += dt * _roamFps * animRatio;
+            ApplyRoamFrame(Mathf.FloorToInt(_roamAnimTime));
+        }
+        else
+        {
+            ApplyRoamFrame(0);
+        }
+
+        if (wanted > 0.0001f && moved < wanted * 0.35f)
+        {
+            _roamBlockedTimer += dt;
+            if (_roamBlockedTimer >= 0.22f)
+            {
+                _roamBlockedTimer = 0f;
+                if (!PickClearRoamHeading(map, next, avoidReverse: true))
+                {
+                    _roamPauseTimer = Random.Range(1.2f, 2.4f);
+                    ApplyRoamFrame(0);
+                }
+            }
+        }
+        else
+        {
+            _roamBlockedTimer = 0f;
+        }
+
+        _roamWalkTimer -= dt;
     }
 
     public void ReassignToMap(
@@ -215,6 +578,11 @@ public class NeighborNPC25D : MonoBehaviour
     private void OnDestroy()
     {
         if (_pillBg != null) Destroy(_pillBg);
+        for (int i = 0; i < _runtimeWalkSprites.Count; i++)
+        {
+            if (_runtimeWalkSprites[i] != null) Destroy(_runtimeWalkSprites[i]);
+        }
+        _runtimeWalkSprites.Clear();
     }
 
     private string ExtractNpcName()
@@ -245,18 +613,21 @@ public class NeighborNPC25D : MonoBehaviour
             return;
         }
 
-        Vector2 diff = new Vector2(
-            playerTransform.localPosition.x - transform.localPosition.x,
-            playerTransform.localPosition.y - transform.localPosition.y
-        );
-        float dist = diff.magnitude;
-        _inRange = dist <= interactRadius;
+        bool sameZone = ModernCityWorld25D.TryGetPlayerLocalInParent(transform.parent, playerTransform, out Vector2 playerInMyParent);
+        Vector2 diff = sameZone
+            ? new Vector2(
+                playerInMyParent.x - transform.localPosition.x,
+                playerInMyParent.y - transform.localPosition.y)
+            : new Vector2(999f, 999f);
+        float dist = sameZone ? diff.magnitude : 999f;
+        _inRange = sameZone && dist <= interactRadius;
 
         bool hasPatrol = _patrolWaypointsLocal != null && _patrolWaypointsLocal.Length >= 2;
+        bool hasMovement = hasPatrol || _freeRoamEnabled;
         NPCDrawer25D drawer = NPCDrawer25D.EnsureInstance(hud);
         bool drawerOpen = drawer.IsOwner(this);
 
-        if (dist <= interactRadius * 1.4f && (!hasPatrol || drawerOpen || _inRange))
+        if (sameZone && dist <= interactRadius * 1.4f && (!hasMovement || drawerOpen || _inRange))
         {
             FaceDirection(diff);
             if (hasPatrol)
@@ -264,10 +635,20 @@ public class NeighborNPC25D : MonoBehaviour
                 _patrolFacing = diff.y <= 0f ? (diff.x >= 0f ? 0 : 1) : (diff.x >= 0f ? 2 : 3);
                 ApplyPatrolFrame(0);
             }
+            else if (_freeRoamEnabled)
+            {
+                _roamFacing = diff.y <= 0f ? (diff.x >= 0f ? 0 : 1) : (diff.x >= 0f ? 2 : 3);
+                ApplyRoamFrame(0);
+            }
         }
         else if (hasPatrol && !drawerOpen)
         {
             UpdatePatrolMovement();
+            UpdateDepthSort();
+        }
+        else if (_freeRoamEnabled && !drawerOpen)
+        {
+            UpdateFreeRoamMovement();
             UpdateDepthSort();
         }
         else
@@ -385,7 +766,8 @@ public class NeighborNPC25D : MonoBehaviour
     {
         if (spriteRenderer != null)
         {
-            spriteRenderer.sortingOrder = -Mathf.RoundToInt(transform.localPosition.y * sortScale);
+            spriteRenderer.sortingOrder = -Mathf.RoundToInt(transform.localPosition.y * sortScale)
+                + ModernCityWorld25D.GetSortOrderOffset(transform.parent);
         }
     }
 

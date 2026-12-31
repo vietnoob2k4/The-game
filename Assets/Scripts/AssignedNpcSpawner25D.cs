@@ -66,6 +66,11 @@ public static class AssignedNpcSpawner25D
         }
 
         Dictionary<string, GameObject> roots = CollectSceneRoots();
+        if (roots.Count == 0)
+        {
+            // During early Awake() in Unity, sc.isLoaded can still be false; retry cleanly in Start().
+            return;
+        }
         roots.TryGetValue(VaultRootName, out GameObject vaultRootGo);
         Transform vaultRoot = vaultRootGo != null ? vaultRootGo.transform : null;
 
@@ -120,13 +125,15 @@ public static class AssignedNpcSpawner25D
                 if (sr != null)
                 {
                     if (targetMat != null) sr.sharedMaterial = targetMat;
-                    sr.sortingOrder = -Mathf.RoundToInt(e.localY * SortScale);
+                    sr.sortingOrder = -Mathf.RoundToInt(e.localY * SortScale)
+                        + ModernCityWorld25D.GetSortOrderOffset(targetRoot);
                 }
 
                 NeighborNPC25D npc = baked.GetComponent<NeighborNPC25D>();
                 if (npc != null)
                 {
                     npc.ReassignToMap(playerTf, inv, hud, e.displayName, e.dialogueLines, facing, radius);
+                    npc.EnableFreeRoam();
                 }
                 continue;
             }
@@ -170,7 +177,8 @@ public static class AssignedNpcSpawner25D
             SpriteRenderer newSr = go.AddComponent<SpriteRenderer>();
             newSr.sprite = GetFacingSprite(facing, walkSE[0], walkSW[0], walkNE[0], walkNW[0]);
             if (targetMat != null) newSr.sharedMaterial = targetMat;
-            newSr.sortingOrder = -Mathf.RoundToInt(e.localY * SortScale);
+            newSr.sortingOrder = -Mathf.RoundToInt(e.localY * SortScale)
+                + ModernCityWorld25D.GetSortOrderOffset(targetRoot);
 
             NeighborNPC25D newNpc = go.AddComponent<NeighborNPC25D>();
             string[] lines = (e.dialogueLines != null && e.dialogueLines.Length > 0)
@@ -184,6 +192,7 @@ public static class AssignedNpcSpawner25D
                 facing,
                 radius);
             newNpc.SetArchiveWalkFrames(walkSE, walkSW, walkNE, walkNW);
+            newNpc.EnableFreeRoam();
         }
 
         if (missingRoots == 0)

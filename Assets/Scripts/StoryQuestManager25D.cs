@@ -615,19 +615,31 @@ public class StoryQuestManager25D : MonoBehaviour
                 {
                     QuestRewardItemDef it = r.items[i];
                     if (it == null || string.IsNullOrEmpty(it.id)) continue;
-                    inventory.AddItem(new PlayerInventoryStatus25D.InventoryItem
+                    if (EquipmentCatalog25D.TryGet(it.id, out EquipmentCatalog25D.EquipmentEntry eqEntry))
                     {
-                        id = it.id,
-                        displayName = string.IsNullOrEmpty(it.displayName) ? it.id : it.displayName,
-                        description = it.description ?? "",
-                        category = QuestEnumUtil.ParseItemCategory(it.category),
-                        quantity = Mathf.Max(1, it.quantity),
-                        healHp = it.healHp,
-                        restoreStamina = it.restoreStamina,
-                        restoreHunger = it.restoreHunger,
-                        icon = PlayerInventoryStatus25D.ResolveItemIconFallback(it.id)
-                    });
-                    parts.Add(it.displayName);
+                        PlayerInventoryStatus25D.InventoryItem eqItem = EquipmentCatalog25D.CreateInventoryItem(eqEntry);
+                        eqItem.quantity = Mathf.Max(1, it.quantity);
+                        if (!string.IsNullOrEmpty(it.displayName)) eqItem.displayName = it.displayName;
+                        if (!string.IsNullOrEmpty(it.description)) eqItem.description = it.description;
+                        inventory.AddItem(eqItem);
+                        parts.Add(eqItem.displayName);
+                    }
+                    else
+                    {
+                        inventory.AddItem(new PlayerInventoryStatus25D.InventoryItem
+                        {
+                            id = it.id,
+                            displayName = string.IsNullOrEmpty(it.displayName) ? it.id : it.displayName,
+                            description = it.description ?? "",
+                            category = QuestEnumUtil.ParseItemCategory(it.category),
+                            quantity = Mathf.Max(1, it.quantity),
+                            healHp = it.healHp,
+                            restoreStamina = it.restoreStamina,
+                            restoreHunger = it.restoreHunger,
+                            icon = PlayerInventoryStatus25D.ResolveItemIconFallback(it.id)
+                        });
+                        parts.Add(it.quantity > 1 ? $"{it.displayName} x{it.quantity}" : it.displayName);
+                    }
                 }
             }
         }
@@ -657,6 +669,20 @@ public class StoryQuestManager25D : MonoBehaviour
                 {
                     oRec.currentCount = Mathf.Max(1, oDef.targetCount);
                     oRec.completed = true;
+                }
+                else if (ot == ObjectiveType.RecruitCompanion && oDef.targetId != "*")
+                {
+                    CompanionNPC25D[] comps = FindObjectsByType<CompanionNPC25D>(FindObjectsInactive.Include);
+                    for (int c = 0; c < comps.Length; c++)
+                    {
+                        if (comps[c] != null && comps[c].IsRecruited &&
+                            QuestEnumUtil.MatchesTarget(oDef.targetId, comps[c].gameObject.name, comps[c].NpcName))
+                        {
+                            oRec.currentCount = Mathf.Max(1, oDef.targetCount);
+                            oRec.completed = true;
+                            break;
+                        }
+                    }
                 }
             }
         }

@@ -59,6 +59,8 @@ public class FantasiaNinjaVillageMap25D : MonoBehaviour, IWalkableMap25D
     private bool _boundsBuilt;
 
     public Vector2 SpawnLocalPosition => GridToLocal(spawnGrid.x, spawnGrid.y);
+    public Vector2 DojoDoorLocalPosition => GridToLocal(dojoGrid.x, dojoGrid.y + 2.4f);
+    public Vector2 DojoExitSpawnLocalPosition => GridToLocal(dojoGrid.x, dojoGrid.y + 5.2f);
 
     public Vector2 ExitGateLocalPosition
     {

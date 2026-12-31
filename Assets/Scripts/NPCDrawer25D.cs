@@ -111,7 +111,7 @@ public class NPCDrawer25D : MonoBehaviour
         _owner = owner;
         _npcName = npcName ?? "";
         _message = message ?? "";
-        _portrait = portrait;
+        _portrait = NpcAvatarLoader25D.ResolvePortrait(owner, portrait);
         _actionsScroll = Vector2.zero;
         _actions.Clear();
         if (actions != null)
@@ -214,6 +214,8 @@ public class NPCDrawer25D : MonoBehaviour
         if (_animT <= 0.001f) return;
         InitStyles();
 
+        int prevDepth = GUI.depth;
+        GUI.depth = -180;
         Matrix4x4 prev = ResponsiveGUI25D.Begin(out float vw, out float vh);
         Rect safe = ResponsiveGUI25D.GetSafeRect(vw, vh);
         float eased = Mathf.SmoothStep(0f, 1f, _animT);
@@ -376,6 +378,7 @@ public class NPCDrawer25D : MonoBehaviour
         }
 
         ResponsiveGUI25D.End(prev);
+        GUI.depth = prevDepth;
     }
 
     private static void DrawOrnamentalBox(Rect rect, Texture2D bg, Texture2D border, Texture2D inner, float t)

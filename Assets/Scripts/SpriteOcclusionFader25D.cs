@@ -59,6 +59,7 @@ public class SpriteOcclusionFader25D : MonoBehaviour
     private Transform _activeRoot;
     private float _refreshTimer;
 
+    private readonly List<Transform> _scanRoots = new List<Transform>(8);
     private readonly List<SubjectEntry> _subjects = new List<SubjectEntry>(32);
     private readonly List<SpriteRenderer> _occluders = new List<SpriteRenderer>(256);
     private readonly List<VisibleOccluder> _visibleOccluders = new List<VisibleOccluder>(128);
@@ -120,7 +121,10 @@ public class SpriteOcclusionFader25D : MonoBehaviour
         _refreshTimer -= Time.unscaledDeltaTime;
         if (root != _activeRoot)
         {
-            RestoreAllImmediate();
+            if (!ModernCityWorld25D.AreConnectedCityRoots(root, _activeRoot))
+            {
+                RestoreAllImmediate();
+            }
             _activeRoot = root;
             RebuildCache();
         }
@@ -143,66 +147,81 @@ public class SpriteOcclusionFader25D : MonoBehaviour
         _activeRoot = _player.transform.root;
         if (_activeRoot == null) return;
 
-        // 1. Identify all character/NPC/enemy/companion/vehicle hierarchies so we NEVER fade characters or weapons/VFX.
-        MonoBehaviour[] behaviours = _activeRoot.GetComponentsInChildren<MonoBehaviour>(false);
-        for (int i = 0; i < behaviours.Length; i++)
+        _scanRoots.Clear();
+        if (ModernCityWorld25D.IsConnectedCityRoot(_activeRoot))
         {
-            MonoBehaviour mb = behaviours[i];
-            if (mb == null) continue;
+            ModernCityWorld25D.GetConnectedRoots(_scanRoots);
+        }
+        if (_scanRoots.Count == 0)
+        {
+            _scanRoots.Add(_activeRoot);
+        }
 
-            if (mb is PlayerMover25D pm)
+        // 1. Identify all character/NPC/enemy/companion/vehicle hierarchies so we NEVER fade characters or weapons/VFX.
+        for (int rIdx = 0; rIdx < _scanRoots.Count; rIdx++)
+        {
+            Transform scanRoot = _scanRoots[rIdx];
+            if (scanRoot == null) continue;
+            MonoBehaviour[] behaviours = scanRoot.GetComponentsInChildren<MonoBehaviour>(false);
+            for (int i = 0; i < behaviours.Length; i++)
             {
-                ExcludeHierarchy(pm.transform);
-                if (protectPlayer)
+                MonoBehaviour mb = behaviours[i];
+                if (mb == null) continue;
+
+                if (mb is PlayerMover25D pm)
                 {
-                    SpriteRenderer psr = pm.GetComponentInChildren<SpriteRenderer>();
-                    if (psr != null) _subjects.Add(new SubjectEntry { renderer = psr });
+                    ExcludeHierarchy(pm.transform);
+                    if (protectPlayer)
+                    {
+                        SpriteRenderer psr = pm.GetComponentInChildren<SpriteRenderer>();
+                        if (psr != null) _subjects.Add(new SubjectEntry { renderer = psr });
+                    }
                 }
-            }
-            else if (mb is WolfEnemy25D wolf)
-            {
-                ExcludeHierarchy(wolf.transform);
-                if (protectEnemies)
+                else if (mb is WolfEnemy25D wolf)
                 {
-                    SpriteRenderer wsr = wolf.GetComponentInChildren<SpriteRenderer>();
-                    if (wsr != null) _subjects.Add(new SubjectEntry { renderer = wsr, enemy = wolf });
+                    ExcludeHierarchy(wolf.transform);
+                    if (protectEnemies)
+                    {
+                        SpriteRenderer wsr = wolf.GetComponentInChildren<SpriteRenderer>();
+                        if (wsr != null) _subjects.Add(new SubjectEntry { renderer = wsr, enemy = wolf });
+                    }
                 }
-            }
-            else if (mb is ArenaGladiatorDuelist25D duelist)
-            {
-                ExcludeHierarchy(duelist.transform);
-                if (protectEnemies)
+                else if (mb is ArenaGladiatorDuelist25D duelist)
                 {
-                    SpriteRenderer dsr = duelist.GetComponentInChildren<SpriteRenderer>();
-                    if (dsr != null) _subjects.Add(new SubjectEntry { renderer = dsr });
+                    ExcludeHierarchy(duelist.transform);
+                    if (protectEnemies)
+                    {
+                        SpriteRenderer dsr = duelist.GetComponentInChildren<SpriteRenderer>();
+                        if (dsr != null) _subjects.Add(new SubjectEntry { renderer = dsr });
+                    }
                 }
-            }
-            else if (mb is CompanionNPC25D comp)
-            {
-                ExcludeHierarchy(comp.transform);
-                if (protectCompanions)
+                else if (mb is CompanionNPC25D comp)
                 {
-                    SpriteRenderer csr = comp.GetComponentInChildren<SpriteRenderer>();
-                    if (csr != null) _subjects.Add(new SubjectEntry { renderer = csr });
+                    ExcludeHierarchy(comp.transform);
+                    if (protectCompanions)
+                    {
+                        SpriteRenderer csr = comp.GetComponentInChildren<SpriteRenderer>();
+                        if (csr != null) _subjects.Add(new SubjectEntry { renderer = csr });
+                    }
                 }
-            }
-            else if (mb is FollowNPC25D follower)
-            {
-                ExcludeHierarchy(follower.transform);
-                if (protectCompanions)
+                else if (mb is FollowNPC25D follower)
                 {
-                    SpriteRenderer fsr = follower.GetComponentInChildren<SpriteRenderer>();
-                    if (fsr != null) _subjects.Add(new SubjectEntry { renderer = fsr });
+                    ExcludeHierarchy(follower.transform);
+                    if (protectCompanions)
+                    {
+                        SpriteRenderer fsr = follower.GetComponentInChildren<SpriteRenderer>();
+                        if (fsr != null) _subjects.Add(new SubjectEntry { renderer = fsr });
+                    }
                 }
-            }
-            else
-            {
-                string typeName = mb.GetType().Name;
-                if (typeName.EndsWith("NPC25D") || typeName.EndsWith("Enemy25D") ||
-                    typeName.EndsWith("Duelist25D") || typeName == "MotorcycleRide25D" ||
-                    typeName == "CarRide25D")
+                else
                 {
-                    ExcludeHierarchy(mb.transform);
+                    string typeName = mb.GetType().Name;
+                    if (typeName.EndsWith("NPC25D") || typeName.EndsWith("Enemy25D") ||
+                        typeName.EndsWith("Duelist25D") || typeName == "MotorcycleRide25D" ||
+                        typeName == "CarRide25D")
+                    {
+                        ExcludeHierarchy(mb.transform);
+                    }
                 }
             }
         }
@@ -215,18 +234,23 @@ public class SpriteOcclusionFader25D : MonoBehaviour
             if (psr != null) _subjects.Add(new SubjectEntry { renderer = psr });
         }
 
-        // 2. Collect all potential foreground obstacle SpriteRenderers inside the active zone.
-        SpriteRenderer[] allRenderers = _activeRoot.GetComponentsInChildren<SpriteRenderer>(false);
-        for (int i = 0; i < allRenderers.Length; i++)
+        // 2. Collect all potential foreground obstacle SpriteRenderers inside the active zone(s).
+        for (int rIdx = 0; rIdx < _scanRoots.Count; rIdx++)
         {
-            SpriteRenderer sr = allRenderers[i];
-            if (sr == null || !sr.enabled || sr.sprite == null) continue;
-            if (sr.sortingOrder < minObstacleSortingOrder) continue;
-            if (_excludedRenderers.Contains(sr)) continue;
-            if (IsNonObstacleHierarchy(sr.transform, _activeRoot)) continue;
-            if (IsNonObstacleName(sr.name)) continue;
+            Transform scanRoot = _scanRoots[rIdx];
+            if (scanRoot == null) continue;
+            SpriteRenderer[] allRenderers = scanRoot.GetComponentsInChildren<SpriteRenderer>(false);
+            for (int i = 0; i < allRenderers.Length; i++)
+            {
+                SpriteRenderer sr = allRenderers[i];
+                if (sr == null || !sr.enabled || sr.sprite == null) continue;
+                if (sr.sortingOrder < minObstacleSortingOrder) continue;
+                if (_excludedRenderers.Contains(sr)) continue;
+                if (IsNonObstacleHierarchy(sr.transform, scanRoot)) continue;
+                if (IsNonObstacleName(sr.name)) continue;
 
-            _occluders.Add(sr);
+                _occluders.Add(sr);
+            }
         }
     }
 

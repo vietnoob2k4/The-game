@@ -53,7 +53,9 @@ public static class DungeonEnemySpawner25D
         int ch = tex.height / 4;
         // PNG rows: 0=SW (top), 1=SE, 2=NE, 3=NW (bottom)
         int[] rowY = { 3 * ch, 2 * ch, ch, 0 };
-        Vector2 pivot = new Vector2(0.5f, 12f / 128f);
+        bool isHd = tex.width >= 1200;
+        Vector2 pivot = isHd ? new Vector2(0.5f, 18f / 189f) : new Vector2(0.5f, 12f / 128f);
+        float ppu = isHd ? 140f : 100f;
 
         Sprite[][] result = new Sprite[4][];
         for (int r = 0; r < 4; r++)
@@ -65,7 +67,7 @@ public static class DungeonEnemySpawner25D
                     tex,
                     new Rect(c * cw, rowY[r], cw, ch),
                     pivot,
-                    100f,
+                    ppu,
                     0,
                     SpriteMeshType.FullRect
                 );

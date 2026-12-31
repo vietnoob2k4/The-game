@@ -1,0 +1,144 @@
+{
+  "id": "MQ_CH2_TWO_WORLDS",
+  "category": "Main",
+  "chapterLabel": "CHƯƠNG 2",
+  "title": "Dấu Vết Giữa Hai Thế Giới",
+  "description": "Bước chân vào vùng đất Fantasia đầy bí ẩn: kết bạn và lập tổ đội cùng Boudica, tìm hiểu biến động quái thú quanh Làng Khởi Đầu, kiểm tra lò rèn, đẩy lùi bầy Sói hoang và Vua Sói rồi báo tin cho Đội trưởng Lính gác ở Kinh thành Fantasia.",
+  "nextHintLabel": "Chương 3: Lời Triệu Tập Từ Kinh Thành",
+  "bannerEyebrow": "HOÀN THÀNH CHƯƠNG 2",
+  "sortOrder": 2,
+  "autoUnlock": true,
+  "autoPinOnUnlock": true,
+  "hiddenInLog": false,
+  "isSequential": false,
+  "showBannerOnComplete": true,
+  "prereqQuestIds": [
+    "MQ_CH1_EVERYDAY"
+  ],
+  "prereqFlags": [],
+  "setFlagsOnComplete": [
+    "CH2_COMPLETED",
+    "WOLF_KING_SLAIN",
+    "CITY_REPORT_DELIVERED"
+  ],
+  "objectives": [
+    {
+      "id": "talk_boudica",
+      "type": "TalkNpc",
+      "targetId": "boudica",
+      "targetCount": 1,
+      "label": "Gặp Boudica trước Nhà gỗ",
+      "hint": "Gợi ý: Ngay cạnh lối vào Rừng Khởi Đầu • Bấm [E]",
+      "stepExp": 20,
+      "navZone": "FantasiaForest",
+      "navLabel": "Boudica",
+      "toastOnDone": "Boudica cảnh báo quanh rừng có nhiều sói hoang! Hãy mời cô ấy đồng hành để được hỗ trợ."
+    },
+    {
+      "id": "recruit_boudica",
+      "type": "RecruitCompanion",
+      "targetId": "boudica",
+      "targetCount": 1,
+      "label": "Mời Boudica vào tổ đội đồng hành",
+      "hint": "Gợi ý: Trò chuyện [E] với Boudica → chọn Mời đồng hành",
+      "stepExp": 25,
+      "navZone": "FantasiaForest",
+      "navLabel": "Boudica",
+      "toastOnDone": "Boudica đã gia nhập tổ đội! Cô ấy sẽ sát cánh chiến đấu cùng bạn."
+    },
+    {
+      "id": "talk_chief",
+      "type": "TalkNpc",
+      "targetId": "villagechief|trưởng làng",
+      "targetCount": 1,
+      "label": "Gặp Trưởng làng tại Làng Khởi Đầu",
+      "hint": "Gợi ý: Đi về phía đông nam vào trung tâm ngôi làng",
+      "stepExp": 25,
+      "navZone": "FantasiaForest",
+      "navLabel": "Trưởng làng",
+      "toastOnDone": "Trưởng làng nhờ bạn dẹp bầy Sói hoang và Vua Sói đang quấy phá bìa rừng đông bắc!"
+    },
+    {
+      "id": "talk_blacksmith",
+      "type": "TalkNpc",
+      "targetId": "blacksmith|thợ rèn",
+      "targetCount": 1,
+      "label": "Ghé lò rèn gặp Thợ rèn trong làng",
+      "hint": "Gợi ý: Lò rèn trong Làng Khởi Đầu • Mua trang bị bằng Vàng G",
+      "stepExp": 20,
+      "navZone": "FantasiaForest",
+      "navLabel": "Thợ rèn",
+      "toastOnDone": "Đã kiểm tra trang bị tại lò rèn! Giờ bạn đã sẵn sàng đi săn bầy sói hoang."
+    },
+    {
+      "id": "hunt_wolves",
+      "type": "KillEnemy",
+      "targetId": "sói hoang",
+      "targetCount": 3,
+      "label": "Hạ 3 Sói hoang ở bìa rừng đông bắc",
+      "hint": "Gợi ý: Bấm [J/Space/Click trái] để tấn công",
+      "stepExp": 45,
+      "navZone": "FantasiaForest",
+      "navLabel": "Sói hoang",
+      "toastOnDone": "Đã đẩy lùi bầy sói hoang! Giờ hãy đánh bại Boss Vua Sói đầu đàn."
+    },
+    {
+      "id": "defeat_wolf_king",
+      "type": "KillEnemy",
+      "targetId": "wolfking_boss|vua sói",
+      "targetCount": 1,
+      "label": "Đánh bại Boss Vua Sói",
+      "hint": "Gợi ý: Phía đông bắc Rừng Fantasia • Chuẩn bị sẵn Bình Máu!",
+      "stepExp": 70,
+      "navZone": "FantasiaForest",
+      "navLabel": "Vua Sói",
+      "toastOnDone": "Chiến thắng Vua Sói! Hãy qua cổng phía đông tới Kinh thành báo tin cho Đội trưởng Lính gác."
+    },
+    {
+      "id": "report_city_captain",
+      "type": "TalkNpc",
+      "targetId": "cityguardcaptain|đội trưởng lính gác",
+      "targetCount": 1,
+      "onlyWhenOthersDone": true,
+      "label": "Báo tin cho Đội trưởng Lính gác ở Kinh thành",
+      "hint": "Gợi ý: Qua cổng phía đông cánh đồng lúa → sân Lâu đài Hoàng gia",
+      "stepExp": 40,
+      "navZone": "FantasiaCity",
+      "navLabel": "Đội trưởng Lính gác"
+    }
+  ],
+  "earlyHints": [
+    {
+      "id": "captain_early",
+      "targetNpcId": "cityguardcaptain|đội trưởng lính gác",
+      "warnIfPrepIncomplete": true,
+      "warnIfNoWeapon": false,
+      "prepIncompleteToast": "Gợi ý: Hãy hoàn tất săn Sói hoang & Vua Sói ở Rừng Khởi Đầu trước khi báo công với Đội trưởng Lính gác!",
+      "once": true
+    }
+  ],
+  "rewards": {
+    "exp": 180,
+    "moneyVnd": 0,
+    "gold": 80,
+    "restoreHp": 100,
+    "restoreStamina": 50,
+    "restoreHunger": 0,
+    "items": [
+      {
+        "id": "wolf_fang_pendant",
+        "displayName": "Dây Chuyền Nanh Sói",
+        "category": "Accessory",
+        "quantity": 1
+      },
+      {
+        "id": "hp_potion_medium",
+        "displayName": "Bình Máu Trung",
+        "description": "Hồi phục 90 HP. Tinh chất thảo dược cô đặc của kinh thành.",
+        "category": "Consumable",
+        "quantity": 2,
+        "healHp": 90
+      }
+    ]
+  }
+}

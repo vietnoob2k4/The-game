@@ -69,7 +69,7 @@ public static class SetupFantasiaPrison
 
         EditorSceneManager.MarkSceneDirty(activeScene);
         EditorSceneManager.SaveScene(activeScene);
-        Debug.Log("[SetupFantasiaPrison] Registered 20x14 FantasiaPrisonRoot in SampleScene.unity.");
+        Debug.Log("[SetupFantasiaPrison] Registered 30x20 FantasiaPrisonRoot in SampleScene.unity.");
     }
 
     private static GameObject FindRoot(string name)

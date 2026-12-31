@@ -673,8 +673,11 @@ public class GameAudioManager25D : MonoBehaviour
                 return "bgm_fantasia_city";
 
             case ZoneTransitionManager25D.ActiveZone.FantasiaJapan:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaJapanCastle:
             case ZoneTransitionManager25D.ActiveZone.FantasiaMikoShrine:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaMikoHall:
             case ZoneTransitionManager25D.ActiveZone.FantasiaNinjaVillage:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaNinjaCastle:
             case ZoneTransitionManager25D.ActiveZone.FantasiaChina:
             case ZoneTransitionManager25D.ActiveZone.FantasiaVanXuan:
                 return "bgm_fantasia_eastern";
@@ -731,6 +734,9 @@ public class GameAudioManager25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.FantasiaHouse:
             case ZoneTransitionManager25D.ActiveZone.FantasiaCastle:
             case ZoneTransitionManager25D.ActiveZone.FantasiaArenaKeep:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaJapanCastle:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaMikoHall:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaNinjaCastle:
             case ZoneTransitionManager25D.ActiveZone.FantasiaReserveVault:
                 return "amb_room_tone";
 

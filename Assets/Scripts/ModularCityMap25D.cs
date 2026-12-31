@@ -143,8 +143,16 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
     private readonly List<TileMapLiveSync25D.GridRect> _obstacles = new List<TileMapLiveSync25D.GridRect>();
     private readonly Dictionary<string, TileMapLiveSync25D.GridRect> _dynamicObstacles = new Dictionary<string, TileMapLiveSync25D.GridRect>();
     private bool _collisionBuilt;
+    private bool _isConnectedCity;
+    private int _connectedOriginGx;
+    private int _connectedOriginGy;
+    private int _connectedSortOrderOffset;
 
     public MapPreset Preset => preset;
+    public int MapWidth => mapWidth;
+    public int MapHeight => mapHeight;
+    public float SortScale => sortScale;
+    public int ConnectedSortOrderOffset => _connectedSortOrderOffset;
 
     // ===== Anchors (single source of truth) =====
     // GoldShop (14x10)
@@ -197,11 +205,12 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
     public Vector2 HospitalDoorSpawnLocal => GridToLocal(16.5f, 1.85f);
     public Vector2 CatGirlNpcLocal => GridToLocal(14.5f, 3.1f);
 
-    // Park (34x20)
-    public Vector2 ParkLeftExitLocal => GridToLocal(0.3f, 16.5f);
-    public Vector2 ParkLeftSpawnLocal => GridToLocal(2.2f, 16.5f);
-    public Vector2 ParkRightExitLocal => GridToLocal(33.0f, 16.5f);
-    public Vector2 ParkRightSpawnLocal => GridToLocal(31.0f, 16.5f);
+    // Park (34x20 base + 14-row northern back expansion gy=-14..-1; road extended to gy=21 when connected)
+    public const int ParkBackExtensionRows = 14;
+    public Vector2 ParkLeftExitLocal => GridToLocal(0.3f, 17.2f);
+    public Vector2 ParkLeftSpawnLocal => GridToLocal(2.2f, 17.2f);
+    public Vector2 ParkRightExitLocal => GridToLocal(33.0f, 17.2f);
+    public Vector2 ParkRightSpawnLocal => GridToLocal(31.0f, 17.2f);
 
     // EastStreet (30x14)
     public Vector2 EastLeftExitLocal => GridToLocal(0.3f, 9.2f);
@@ -215,10 +224,36 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
     {
         EnsureBusStopOrientation();
         EnsureGrandStreetFacades();
+        EnsureClearStreetDoorways();
         EnsureExtraCityGreenery();
+        EnsureParkBackExtension();
         EnsureBiggerCityTrees();
         EnsureCityCars();
         RefreshCollisionFromScene(true);
+    }
+
+    /// <summary>
+    /// Moves any legacy SampleScene.unity sidewalk props that overlap a building exit spawn
+    /// (specifically EastStreet Bench_1 at (16.2, 1.45) scale 0.92 trapping players exiting Nightclub at (16.5, 1.85)).
+    /// </summary>
+    private void EnsureClearStreetDoorways()
+    {
+        if (preset != MapPreset.EastStreet) return;
+        Transform propsRoot = transform.Find(GeneratedContainerName + "/Props");
+        if (propsRoot == null) return;
+
+        Transform bench1 = propsRoot.Find("Bench_1");
+        if (bench1 != null)
+        {
+            Vector2 bg = LocalToGrid(new Vector2(bench1.localPosition.x, bench1.localPosition.y));
+            if (bg.x >= 15.0f && bg.x <= 18.0f && bg.y <= 2.6f)
+            {
+                Vector2 safePos = GridToLocal(19.0f, 1.55f);
+                bench1.localPosition = new Vector3(safePos.x, safePos.y, 0f);
+                float signX = bench1.localScale.x < 0f ? -1f : 1f;
+                bench1.localScale = new Vector3(0.64f * signX, 0.64f, 1f);
+            }
+        }
     }
 
     /// <summary>
@@ -284,12 +319,18 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
 
         int expectedCount = preset == MapPreset.Neighborhood ? 9 : 8;
         Transform first = walls.Find("Facade_0");
-        bool alreadyGrand = walls.childCount == expectedCount && first != null && first.localScale.x >= StreetFacadeScale - 0.05f;
+        Vector2 expectedFirstPos = GridToLocal(preset == MapPreset.Neighborhood ? -1.5f : 0.5f, StreetFacadeY);
+        bool alreadyGrand = walls.childCount == expectedCount &&
+                            first != null &&
+                            first.localScale.x >= StreetFacadeScale - 0.05f &&
+                            Vector2.Distance(new Vector2(first.localPosition.x, first.localPosition.y), expectedFirstPos) <= 0.05f;
         if (alreadyGrand) return;
 
         for (int i = walls.childCount - 1; i >= 0; i--)
         {
             Transform ch = walls.GetChild(i);
+            ch.SetParent(null, false);
+            ch.gameObject.SetActive(false);
             if (Application.isPlaying) Destroy(ch.gameObject);
             else DestroyImmediate(ch.gameObject);
         }
@@ -496,23 +537,25 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
                 break;
 
             case MapPreset.Park:
-                // Asphalt roadway gy=14..19 (park sidewalk gy=12..13, center dash gy=16, crosswalks gx=6,17,27)
+                // Asphalt roadway gy=14..19 (or 14..21 when connected seamlessly), center dash gy=17 when connected
                 // Upper asphalt curb lane (gy=15.05, SE)
                 AddParkedCar("ParkedCar_White_1",  "white",  "se",  3.15f, 15.05f);
                 AddParkedCar("ParkedCar_Blue_1",   "blue",   "se",  9.20f, 15.05f);
                 AddParkedCar("ParkedCar_Red_1",    "red",    "se", 13.80f, 15.05f);
                 AddParkedCar("ParkedCar_Green_1",  "green",  "se", 20.40f, 15.05f);
                 AddParkedCar("ParkedCar_Orange_1", "orange", "se", 29.85f, 15.05f);
-                // Lower asphalt curb lane (gy=18.35, NW, staggered from upper curb for spacious cruise corridor)
-                AddParkedCar("ParkedCar_Yellow_1", "yellow", "nw",  3.50f, 18.35f);
-                AddParkedCar("ParkedCar_Silver_1", "silver", "nw", 11.40f, 18.35f);
-                AddParkedCar("ParkedCar_White_2",  "white",  "nw", 23.40f, 18.35f);
-                AddParkedCar("ParkedCar_Blue_2",   "blue",   "nw", 31.00f, 18.35f);
-                // Roadway curbside scooters (upper gy=14.55 & lower gy=18.60)
+                // Lower asphalt curb lane (gy=20.25 when connected to match 8-row avenue, else 18.35)
+                float parkLowerCarY = _isConnectedCity ? 20.25f : 18.35f;
+                float parkLowerScooterY = _isConnectedCity ? 20.50f : 18.60f;
+                AddParkedCar("ParkedCar_Yellow_1", "yellow", "nw",  3.50f, parkLowerCarY);
+                AddParkedCar("ParkedCar_Silver_1", "silver", "nw", 11.40f, parkLowerCarY);
+                AddParkedCar("ParkedCar_White_2",  "white",  "nw", 23.40f, parkLowerCarY);
+                AddParkedCar("ParkedCar_Blue_2",   "blue",   "nw", 31.00f, parkLowerCarY);
+                // Roadway curbside scooters
                 AddRoadScooter("Scooter_1", "red",  23.70f, 14.55f);
                 AddRoadScooter("Scooter_2", "mint", 24.80f, 14.55f);
-                AddRoadScooter("Scooter_3", "blue",  8.40f, 18.60f);
-                AddRoadScooter("Scooter_4", "red",  19.60f, 18.60f);
+                AddRoadScooter("Scooter_3", "blue",  8.40f, parkLowerScooterY);
+                AddRoadScooter("Scooter_4", "red",  19.60f, parkLowerScooterY);
                 break;
 
             case MapPreset.EastStreet:
@@ -557,107 +600,57 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
         switch (preset)
         {
             case MapPreset.Street:
-                // Curb canopy trees (clear of crosswalks 5,14,24, doorways 12.5/16.5, NPCs & TP pillar)
-                AddIfMissing("Tree_Ex1", propCityTree, 2.20f, 4.90f, 0.88f, true);
+                // Clean, uncluttered sidewalk greenery (clear of crosswalks, doorways, props, NPCs & alley mouths)
                 AddIfMissing("Tree_Ex2", propCityTree, 25.00f, 3.60f, 0.86f, false);
                 AddIfMissing("Tree_Ex3", propCityTree, 26.15f, 4.35f, 0.88f, false);
-                AddIfMissing("Tree_Ex4", propCityTree, 29.20f, 4.20f, 0.88f, true);
-                AddIfMissing("Tree_Ex5", propCityTree, 0.55f, 3.30f, 0.84f, false);
-                AddIfMissing("Tree_Ex6", propCityTree, 20.85f, 4.30f, 0.86f, true);
-                AddIfMissing("Tree_Ex7", propCityTree, 23.85f, 4.10f, 0.84f, false);
-                AddIfMissing("Tree_Ex8", propCityTree, 1.65f, 2.85f, 0.80f, true);
-                // Curb bushes & flower bed
+                AddIfMissing("Tree_Ex7", propCityTree, 23.60f, 4.05f, 0.84f, false);
+                AddIfMissing("Tree_Ex8", propCityTree, 1.80f, 2.75f, 0.80f, true);
                 AddIfMissing("Bush_Ex1", propBush, 26.05f, 3.05f, 0.72f, false);
-                AddIfMissing("Bush_Ex2", propBush, 9.05f, 5.05f, 0.70f, true);
-                AddIfMissing("Bush_Ex3", propBush, 21.15f, 5.05f, 0.72f, true);
-                AddIfMissing("Bush_Ex4", propBush, 27.30f, 3.30f, 0.72f, false);
-                AddIfMissing("Bush_Ex5", propBush, 11.15f, 1.75f, 0.68f, false);
                 AddIfMissing("FlowerBed_Ex1", propFlowerBed, 15.80f, 4.95f, 0.62f, false);
-                // Building-side potted trees & bougainvillea
-                AddIfMissing("TallTree_Ex1", propTallTree, 0.60f, 2.10f, 0.82f, false);
-                AddIfMissing("Citrus_Ex1", propCitrusPot, 9.45f, 1.85f, 0.68f, false);
-                AddIfMissing("TallTree_Ex2", propTallTree, 18.55f, 1.95f, 0.82f, true);
+                AddIfMissing("TallTree_Ex2", propTallTree, 18.85f, 1.95f, 0.82f, true);
                 AddIfMissing("TallTree_Ex3", propTallTree, 28.45f, 2.10f, 0.82f, false);
-                AddIfMissing("Boug_Ex1", propBougainvillea, 29.20f, 2.75f, 0.72f, true);
-                AddIfMissing("Boug_Ex2", propBougainvillea, 6.80f, 2.65f, 0.68f, false);
-                AddIfMissing("Citrus_Ex2", propCitrusPot, 25.00f, 1.65f, 0.66f, true);
-                AddIfMissing("TallTree_Ex4", propTallTree, 27.80f, 1.40f, 0.80f, true);
                 break;
 
             case MapPreset.Neighborhood:
-                // Curb canopy trees (clear of crosswalks 5,14,24, Sagiri & Hibari)
-                AddIfMissing("Tree_Ex1", propCityTree, 4.25f, 2.95f, 0.86f, true);
+                // Clean, uncluttered sidewalk greenery (clear of crosswalks, Sagiri, Hibari & Alley 1 mouth)
                 AddIfMissing("Tree_Ex2", propCityTree, 7.45f, 6.00f, 0.90f, false);
                 AddIfMissing("Tree_Ex3", propCityTree, 15.40f, 6.00f, 0.86f, true);
                 AddIfMissing("Tree_Ex4", propCityTree, 23.45f, 6.00f, 0.88f, false);
-                AddIfMissing("Tree_Ex5", propCityTree, 2.40f, 3.60f, 0.84f, false);
-                AddIfMissing("Tree_Ex6", propCityTree, 26.80f, 3.45f, 0.84f, true);
-                AddIfMissing("Tree_Ex7", propCityTree, 29.20f, 4.65f, 0.84f, false);
+                AddIfMissing("Tree_Ex5", propCityTree, 2.20f, 3.55f, 0.84f, false);
+                AddIfMissing("Tree_Ex6", propCityTree, 26.60f, 3.45f, 0.84f, true);
                 AddIfMissing("Tree_Ex8", propCityTree, 0.45f, 4.65f, 0.84f, true);
-                // Curb bushes
-                AddIfMissing("Bush_Ex1", propBush, 5.45f, 2.20f, 0.72f, false);
                 AddIfMissing("Bush_Ex2", propBush, 9.95f, 6.10f, 0.72f, true);
-                AddIfMissing("Bush_Ex3", propBush, 23.60f, 2.90f, 0.72f, false);
-                AddIfMissing("Bush_Ex4", propBush, 27.15f, 6.10f, 0.70f, true);
-                // Shopfront potted trees & bougainvillea (away from GoldShop 6.5 & Store 18.5)
-                AddIfMissing("TallTree_Ex1", propTallTree, 2.40f, 2.15f, 0.82f, false);
+                AddIfMissing("TallTree_Ex1", propTallTree, 2.30f, 2.15f, 0.82f, false);
                 AddIfMissing("TallTree_Ex2", propTallTree, 8.05f, 2.15f, 0.82f, true);
                 AddIfMissing("Boug_Ex1", propBougainvillea, 10.25f, 2.05f, 0.72f, false);
-                AddIfMissing("Citrus_Ex1", propCitrusPot, 15.05f, 2.00f, 0.68f, false);
-                AddIfMissing("TallTree_Ex3", propTallTree, 21.15f, 2.15f, 0.82f, true);
-                AddIfMissing("Boug_Ex2", propBougainvillea, 26.05f, 2.05f, 0.72f, true);
-                AddIfMissing("Boug_Ex3", propBougainvillea, 0.55f, 3.30f, 0.70f, false);
-                AddIfMissing("Citrus_Ex2", propCitrusPot, 28.90f, 3.35f, 0.68f, true);
+                AddIfMissing("Boug_Ex2", propBougainvillea, 26.25f, 2.05f, 0.72f, true);
                 break;
 
             case MapPreset.GymStreet:
-                // Curb canopy trees (clear of crosswalks 5,14,24 & CatGirl_NPC)
+                // Clean, uncluttered sidewalk greenery (clear of crosswalks, CatGirl_NPC, Bench_2 & alley mouths)
                 AddIfMissing("Tree_Ex1", propCityTree, 3.95f, 4.90f, 0.88f, true);
                 AddIfMissing("Tree_Ex2", propCityTree, 7.25f, 4.90f, 0.90f, false);
                 AddIfMissing("Tree_Ex3", propCityTree, 18.50f, 4.90f, 0.90f, true);
                 AddIfMissing("Tree_Ex4", propCityTree, 26.10f, 4.40f, 0.88f, false);
-                AddIfMissing("Tree_Ex5", propCityTree, 0.55f, 3.30f, 0.84f, false);
-                AddIfMissing("Tree_Ex6", propCityTree, 2.65f, 3.60f, 0.84f, true);
+                AddIfMissing("Tree_Ex6", propCityTree, 2.65f, 3.55f, 0.84f, true);
                 AddIfMissing("Tree_Ex7", propCityTree, 23.25f, 3.65f, 0.84f, false);
-                AddIfMissing("Tree_Ex8", propCityTree, 29.15f, 4.10f, 0.86f, true);
-                // Curb bushes & flower bed
-                AddIfMissing("Bush_Ex1", propBush, 2.10f, 5.05f, 0.72f, false);
-                AddIfMissing("Bush_Ex2", propBush, 9.55f, 5.05f, 0.70f, true);
-                AddIfMissing("Bush_Ex3", propBush, 20.80f, 5.05f, 0.72f, false);
                 AddIfMissing("FlowerBed_Ex1", propFlowerBed, 24.45f, 3.65f, 0.62f, false);
-                // Building-side potted trees & bougainvillea (away from Gym 12.5 & Hospital 16.5)
-                AddIfMissing("TallTree_Ex1", propTallTree, 0.65f, 2.05f, 0.82f, false);
-                AddIfMissing("Boug_Ex1", propBougainvillea, 3.85f, 1.95f, 0.72f, false);
-                AddIfMissing("Citrus_Ex1", propCitrusPot, 9.60f, 1.90f, 0.68f, false);
-                AddIfMissing("TallTree_Ex2", propTallTree, 19.65f, 2.00f, 0.82f, true);
-                AddIfMissing("Boug_Ex2", propBougainvillea, 26.45f, 1.95f, 0.72f, true);
-                AddIfMissing("TallTree_Ex3", propTallTree, 28.95f, 2.75f, 0.82f, false);
-                AddIfMissing("Boug_Ex3", propBougainvillea, 5.85f, 3.25f, 0.70f, true);
-                AddIfMissing("Citrus_Ex2", propCitrusPot, 24.45f, 2.70f, 0.66f, false);
+                AddIfMissing("Boug_Ex1", propBougainvillea, 3.55f, 1.95f, 0.72f, false);
+                AddIfMissing("Boug_Ex3", propBougainvillea, 5.75f, 3.25f, 0.70f, true);
                 break;
 
             case MapPreset.EastStreet:
-                // Curb canopy trees (clear of crosswalks 5,14,24)
+                // Clean, uncluttered sidewalk greenery (clear of crosswalks, CafeSet_2, MenuStand_1 & Alley 4 mouth)
                 AddIfMissing("Tree_Ex1", propCityTree, 2.55f, 4.90f, 0.88f, true);
                 AddIfMissing("Tree_Ex2", propCityTree, 6.20f, 2.85f, 0.86f, false);
                 AddIfMissing("Tree_Ex3", propCityTree, 10.60f, 2.95f, 0.86f, false);
                 AddIfMissing("Tree_Ex4", propCityTree, 20.60f, 3.10f, 0.86f, true);
                 AddIfMissing("Tree_Ex5", propCityTree, 26.00f, 4.40f, 0.88f, true);
-                AddIfMissing("Tree_Ex6", propCityTree, 0.55f, 3.35f, 0.84f, false);
-                AddIfMissing("Tree_Ex7", propCityTree, 4.65f, 3.60f, 0.84f, true);
+                AddIfMissing("Tree_Ex7", propCityTree, 4.65f, 3.55f, 0.84f, true);
                 AddIfMissing("Tree_Ex8", propCityTree, 23.05f, 3.55f, 0.84f, false);
                 AddIfMissing("Tree_Ex9", propCityTree, 29.15f, 3.90f, 0.86f, true);
-                // Curb bushes & flower bed
-                AddIfMissing("Bush_Ex1", propBush, 5.85f, 5.05f, 0.72f, false);
-                AddIfMissing("Bush_Ex2", propBush, 24.55f, 3.25f, 0.72f, false);
-                AddIfMissing("Bush_Ex3", propBush, 23.65f, 5.05f, 0.72f, true);
-                AddIfMissing("FlowerBed_Ex1", propFlowerBed, 15.25f, 4.95f, 0.62f, false);
-                // Building-side potted trees & bougainvillea (away from Office 12.5 & Nightclub 16.5)
-                AddIfMissing("TallTree_Ex1", propTallTree, 0.65f, 2.05f, 0.82f, false);
+                AddIfMissing("Bush_Ex2", propBush, 24.55f, 3.35f, 0.72f, false);
                 AddIfMissing("Boug_Ex1", propBougainvillea, 4.65f, 1.95f, 0.72f, false);
-                AddIfMissing("TallTree_Ex2", propTallTree, 8.05f, 2.05f, 0.82f, true);
-                AddIfMissing("Citrus_Ex1", propCitrusPot, 18.45f, 1.95f, 0.68f, false);
-                AddIfMissing("Boug_Ex2", propBougainvillea, 25.35f, 1.95f, 0.72f, true);
                 AddIfMissing("TallTree_Ex3", propTallTree, 28.65f, 2.05f, 0.82f, false);
                 AddIfMissing("Boug_Ex3", propBougainvillea, 2.05f, 2.85f, 0.70f, true);
                 break;
@@ -795,6 +788,7 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
         }
 
         EnsureExtraCityGreenery(props);
+        EnsureParkBackExtension();
         EnsureBiggerCityTrees();
         EnsureCityCars(props);
         RefreshCollisionFromScene(true);
@@ -946,7 +940,8 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
 
     private const float StreetFacadeScale = 2.00f;
     private const float StreetFacadeStep = 4.0f;
-    private const float StreetFacadeY = -0.82f;
+    private const float StreetFacadeY = -0.48f;
+    private const int StreetFacadeSortBias = -75;
 
     private void PlaceFacadeRow(Transform walls, Sprite[] facades, float startX = 0.5f)
     {
@@ -955,7 +950,7 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
         {
             Sprite s = facades[i] != null ? facades[i] : wallPlainSW;
             Vector2 pos = GridToLocal(startX + i * StreetFacadeStep, StreetFacadeY);
-            CreateSprite($"Facade_{i}", walls, s, pos, StreetFacadeScale, -Mathf.RoundToInt(pos.y * sortScale) - 32 + i, false);
+            CreateSprite($"Facade_{i}", walls, s, pos, StreetFacadeScale, -Mathf.RoundToInt(pos.y * sortScale) + StreetFacadeSortBias + i + _connectedSortOrderOffset, false);
         }
     }
 
@@ -1248,12 +1243,491 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
         _obstacles.Clear();
         Transform propsRoot = transform.Find(GeneratedContainerName + "/Props");
         bool synced = TileMapLiveSync25D.CollectLiveProps(
-            propsRoot, LocalToGrid, ResolvePropSpec, _obstacles, sortScale, syncVisuals);
+            propsRoot, LocalToGrid, ResolvePropSpec, _obstacles, sortScale, syncVisuals, _connectedSortOrderOffset);
         if (!synced)
         {
             AddFallbackObstacles();
         }
         _collisionBuilt = true;
+    }
+
+    public Material ResolveSharedSpriteMaterial()
+    {
+        if (spriteMaterial != null) return spriteMaterial;
+        SpriteRenderer sr = GetComponentInChildren<SpriteRenderer>(true);
+        return sr != null ? sr.sharedMaterial : null;
+    }
+
+    public Sprite PickConnectedConnectorFloor(int globalGx, int globalGy)
+    {
+        if (globalGy <= 5)
+        {
+            if (globalGy == 5) return floorTactile != null ? floorTactile : floorSidewalk;
+            return ((globalGx + globalGy) % 2 == 0 || floorSidewalkAlt == null) ? floorSidewalk : floorSidewalkAlt;
+        }
+        if (globalGy == 9 && (globalGx % 2 == 0))
+            return floorLaneDash != null ? floorLaneDash : floorAsphalt0;
+        return (globalGx + globalGy) % 2 == 0 ? floorAsphalt0 : floorAsphalt1;
+    }
+
+    // Shared sprites exposed for ModernCityWorld25D inter-district alleyways
+    public Sprite FloorAlleyConcrete => floorRoofConcrete != null ? floorRoofConcrete : floorSidewalk;
+    public Sprite FloorParkPathSprite => floorParkPath != null ? floorParkPath : floorSidewalk;
+    public Sprite FloorSidewalkSprite => floorSidewalk;
+    public Sprite FloorGrassSprite(int gx, int gy) => (gx + gy) % 2 == 0 ? floorGrass0 : (floorGrass1 != null ? floorGrass1 : floorGrass0);
+    public Sprite AlleyWallLowSE => wallLowSE != null ? wallLowSE : wallPlainSE;
+    public Sprite AlleyWallLowSW => wallLowSW != null ? wallLowSW : wallPlainSW;
+    public Sprite AlleyRailingSE => railingSE != null ? railingSE : wallLowSE;
+    public Sprite AlleyPropLamp => propCityLamp;
+    public Sprite AlleyPropElectricPole => propElectricPole;
+    public Sprite AlleyPropTrash => propTrashGreen;
+    public Sprite AlleyPropScooter => propScooter;
+    public Sprite AlleyPropVending => propVending;
+    public Sprite AlleyPropCafeSet => propCafeSet;
+    public Sprite AlleyPropTeaTable => propRoofTeaTable != null ? propRoofTeaTable : propTeaStall;
+    public Sprite AlleyPropBench => propParkBench != null ? propParkBench : propBench;
+    public Sprite AlleyPropBougainvillea => propBougainvillea;
+    public Sprite AlleyPropCitrusPot => propCitrusPot;
+    public Sprite AlleyPropPotCluster => propPotCluster;
+    public Sprite AlleyPropFlowerBed => propFlowerBed;
+    public Sprite AlleyPropTrellisHedge => propTrellisHedge;
+    public Sprite AlleyPropAcUnit => propAcUnit;
+    public Sprite AlleyPropCrates => propRoofCrates != null ? propRoofCrates : propBoxes;
+    public Sprite AlleyPropTallTree => propTallTree != null ? propTallTree : propCityTree;
+    public Sprite AlleyPropBush => propBush;
+
+    public void PrepareConnectedMetadata(int originGx, int originGy, int sortOrderOffset)
+    {
+        _isConnectedCity = true;
+        _connectedOriginGx = originGx;
+        _connectedOriginGy = originGy;
+        _connectedSortOrderOffset = sortOrderOffset;
+    }
+
+    /// <summary>
+    /// Idempotently prepares this outdoor city map for seamless multi-district connection:
+    /// removes overhanging seam facades/trees, aligns Park's south promenade and 8-row avenue,
+    /// and updates all baked/runtime SpriteRenderers to unified global sorting orders.
+    /// </summary>
+    public void UpgradeForConnectedCity(int originGx, int originGy, int sortOrderOffset)
+    {
+        PrepareConnectedMetadata(originGx, originGy, sortOrderOffset);
+
+        Transform gen = transform.Find(GeneratedContainerName);
+        if (gen == null) return;
+
+        Transform terrain = gen.Find("Terrain");
+        Transform decor = gen.Find("FloorDecor");
+        Transform walls = gen.Find("Walls");
+        Transform props = gen.Find("Props");
+
+        // 1. Ensure grand 2.0x facades are freshly rebuilt at StreetFacadeY = -0.48f, and hide Neighborhood's overhanging Facade_8.
+        EnsureGrandStreetFacades();
+        if (preset == MapPreset.Neighborhood && walls != null)
+        {
+            Transform f8 = walls.Find("Facade_8");
+            if (f8 != null) f8.gameObject.SetActive(false);
+        }
+
+        // 2. Open unobstructed pedestrian promenades & alley mouths across internal district seams.
+        if (props != null)
+        {
+            switch (preset)
+            {
+                case MapPreset.Neighborhood:
+                    DisableChildIfPresent(props, "Tree_R");
+                    DisableChildIfPresent(props, "Tree_Ex7");
+                    DisableChildIfPresent(props, "ElectricPole_2");
+                    DisableChildIfPresent(props, "FlowerBed_4");
+                    DisableChildIfPresent(props, "Citrus_Ex2");
+                    break;
+                case MapPreset.Street:
+                    DisableChildIfPresent(props, "ElectricPole_1");
+                    DisableChildIfPresent(props, "Tree_Ex5");
+                    DisableChildIfPresent(props, "TallTree_Ex1");
+                    DisableChildIfPresent(props, "ElectricPole_2");
+                    DisableChildIfPresent(props, "Tree_Ex4");
+                    DisableChildIfPresent(props, "Boug_Ex1");
+                    break;
+                case MapPreset.GymStreet:
+                    DisableChildIfPresent(props, "ElectricPole_1");
+                    DisableChildIfPresent(props, "Tree_Ex5");
+                    DisableChildIfPresent(props, "TallTree_Ex1");
+                    DisableChildIfPresent(props, "ElectricPole_2");
+                    DisableChildIfPresent(props, "Tree_Ex8");
+                    DisableChildIfPresent(props, "TallTree_Ex3");
+                    break;
+                case MapPreset.EastStreet:
+                    DisableChildIfPresent(props, "ElectricPole_1");
+                    DisableChildIfPresent(props, "Tree_Ex6");
+                    DisableChildIfPresent(props, "TallTree_Ex1");
+                    break;
+            }
+        }
+
+        // 3. Add a continuous 1-row foundation sidewalk strip behind every building row (gy=-1) so ZERO black gaps ever peek underneath any building!
+        if (terrain != null && (preset == MapPreset.Street || preset == MapPreset.Neighborhood ||
+                                preset == MapPreset.GymStreet || preset == MapPreset.EastStreet))
+        {
+            Material mat = ResolveSharedSpriteMaterial();
+            int endX = preset == MapPreset.Neighborhood ? mapWidth - 1 : mapWidth;
+            for (int gx = 0; gx < endX; gx++)
+            {
+                string tileName = $"T_{gx}_-1";
+                if (terrain.Find(tileName) != null) continue;
+                Sprite s = ((gx - 1) % 2 == 0 || floorSidewalkAlt == null) ? floorSidewalk : floorSidewalkAlt;
+                if (s == null) continue;
+                Vector2 pos = GridToLocal(gx, -1f);
+                GameObject go = new GameObject(tileName);
+                go.transform.SetParent(terrain, false);
+                go.transform.localPosition = new Vector3(pos.x, pos.y, 0f);
+                SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = s;
+                if (mat != null) sr.sharedMaterial = mat;
+                sr.sortingOrder = -20000 + (gx + originGx - 1 + originGy) * 2;
+            }
+
+            // Re-skin Neighborhood's rightmost column (gx=29 -> Global GX=-5) to match Alley 1's concrete & paved mouth!
+            if (preset == MapPreset.Neighborhood)
+            {
+                SetTileSprite(terrain, "T_29_0", FloorAlleyConcrete);
+                SetTileSprite(terrain, "T_29_1", FloorAlleyConcrete);
+                for (int gy = 2; gy <= 5; gy++)
+                    SetTileSprite(terrain, $"T_29_{gy}", FloorParkPathSprite);
+            }
+        }
+
+        // 4. Align Park's south promenade & 8-row asphalt highway with GymStreet and EastStreet.
+        if (preset == MapPreset.Park)
+        {
+            UpgradeParkRoadForConnectedCity(terrain, props);
+        }
+
+        // 5. Recompute absolute unified sorting orders for Terrain, FloorDecor, Walls, and Props.
+        if (terrain != null)
+        {
+            for (int i = 0; i < terrain.childCount; i++)
+            {
+                Transform ch = terrain.GetChild(i);
+                if (ch == null || !ch.TryGetComponent(out SpriteRenderer sr)) continue;
+                if (TryParseTileIndices(ch.name, out int gx, out int gy))
+                {
+                    sr.sortingOrder = -20000 + (gx + originGx + gy + originGy) * 2;
+                }
+            }
+        }
+
+        if (decor != null)
+        {
+            for (int i = 0; i < decor.childCount; i++)
+            {
+                Transform ch = decor.GetChild(i);
+                if (ch != null && ch.TryGetComponent(out SpriteRenderer sr))
+                {
+                    sr.sortingOrder = -15000 + sortOrderOffset;
+                }
+            }
+        }
+
+        if (walls != null)
+        {
+            for (int i = 0; i < walls.childCount; i++)
+            {
+                Transform ch = walls.GetChild(i);
+                if (ch == null || !ch.TryGetComponent(out SpriteRenderer sr)) continue;
+                Vector3 lp = ch.localPosition;
+                if (ch.name.StartsWith("Facade_") && int.TryParse(ch.name.Substring(7), out int idx))
+                {
+                    sr.sortingOrder = -Mathf.RoundToInt(lp.y * sortScale) + StreetFacadeSortBias + idx + sortOrderOffset;
+                }
+                else
+                {
+                    sr.sortingOrder = -Mathf.RoundToInt(lp.y * sortScale) - 24 + sortOrderOffset;
+                }
+            }
+        }
+
+        // Refresh prop colliders (dropping hidden seam trees) and sync prop sorting orders globally.
+        RefreshCollisionFromScene(true);
+    }
+
+    /// <summary>
+    /// Expands ParkRoot northward by 14 rows (local gy = -14..-1 -> 34x34 total, more than
+    /// doubling the green garden behind the fountain/gazebo/lotus pond) while preserving
+    /// every existing baked coordinate, NPC, patrol route, vehicle, and south road seam.
+    /// Idempotent across both SampleScene.unity Awake() and fresh BuildMap().
+    /// </summary>
+    private void EnsureParkBackExtension()
+    {
+        if (preset != MapPreset.Park) return;
+
+        Transform gen = transform.Find(GeneratedContainerName);
+        if (gen == null) return;
+        Transform terrain = gen.Find("Terrain");
+        Transform props = gen.Find("Props");
+        if (terrain == null || props == null) return;
+        if (terrain.Find("T_0_-1") != null) return;
+
+        Material mat = ResolveSharedSpriteMaterial();
+
+        // 1. Open 3 wide natural walkways through the old north border (gx=6..8, 15..18, 25..28).
+        DisableChildIfPresent(props, "TallTree_N");
+        DisableChildIfPresent(props, "ParkTree_2");
+        DisableChildIfPresent(props, "ParkTree_Ex2");
+        DisableChildIfPresent(props, "ParkTree_Ex5");
+        DisableChildIfPresent(props, "ParkTree_5");
+
+        // 2. Lay 34x14 new grass & paved promenade tiles northward (gy = -14..-1).
+        for (int sum = -ParkBackExtensionRows; sum <= (mapWidth - 1) - 1; sum++)
+        {
+            for (int gy = -ParkBackExtensionRows; gy <= -1; gy++)
+            {
+                int gx = sum - gy;
+                if (gx < 0 || gx >= mapWidth) continue;
+                string tileName = $"T_{gx}_{gy}";
+                if (terrain.Find(tileName) != null) continue;
+                Sprite s = PickParkBackFloor(gx, gy);
+                if (s == null) continue;
+
+                Vector2 pos = GridToLocal(gx, gy);
+                GameObject go = new GameObject(tileName);
+                go.transform.SetParent(terrain, false);
+                go.transform.localPosition = new Vector3(pos.x, pos.y, 0f);
+                SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = s;
+                if (mat != null) sr.sharedMaterial = mat;
+                sr.sortingOrder = -20000 + (gx + _connectedOriginGx + gy + _connectedOriginGy) * 2;
+            }
+        }
+
+        void AddBackProp(string name, Sprite sprite, float gx, float gy, float sc, bool flipX = false)
+        {
+            if (sprite == null || props.Find(name) != null) return;
+            PlaceProp(name, props, sprite, gx, gy, sc, flipX);
+        }
+
+        Sprite pBench = propParkBench != null ? propParkBench : propBench;
+
+        // 3. Scenic North Garden Centerpieces: Royal Back Gazebo, West Lotus Pond, East Fountain
+        AddBackProp("ParkGazebo_Back", propGazebo, 17.0f, -7.8f, 0.86f, false);
+        AddBackProp("ParkLotusPond_Back", propLotusPond, 7.2f, -7.4f, 0.86f, false);
+        AddBackProp("ParkFountain_Back", propFountain, 26.8f, -7.4f, 0.88f, false);
+
+        // East outdoor fitness lawn (south of the east-west loop path)
+        AddBackProp("ParkFitness_Back1", propFitness, 21.6f, -3.2f, 0.68f, false);
+        AddBackProp("ParkFitness_Back2", propFitness, 23.8f, -3.2f, 0.68f, false);
+
+        // West cozy tea & cafe terrace (north of the lotus pond)
+        AddBackProp("Vending_Back", propVending, 11.2f, -11.4f, 0.64f, false);
+        AddBackProp("MenuStand_Back", propMenuStand, 4.0f, -10.8f, 0.56f, false);
+        AddBackProp("BobaCart_Back", propBobaCart, 5.4f, -10.8f, 0.64f, false);
+        AddBackProp("CafeSet_Back1", propCafeSet, 7.6f, -10.8f, 0.62f, false);
+        AddBackProp("CafeSet_Back2", propCafeSet, 9.5f, -10.8f, 0.62f, false);
+
+        // Benches framing the north gazebo plaza, west pond, east fountain & walkways
+        AddBackProp("Bench_Back1", pBench, 13.0f, -7.8f, 0.62f, false);
+        AddBackProp("Bench_Back2", pBench, 21.0f, -7.8f, 0.62f, true);
+        AddBackProp("Bench_Back3", pBench, 13.4f, -4.6f, 0.62f, false);
+        AddBackProp("Bench_Back4", pBench, 20.6f, -4.6f, 0.62f, true);
+        AddBackProp("Bench_Back5", pBench, 4.4f, -4.6f, 0.62f, false);
+        AddBackProp("Bench_Back6", pBench, 9.8f, -4.6f, 0.62f, true);
+        AddBackProp("Bench_Back7", pBench, 29.4f, -4.6f, 0.62f, true);
+        AddBackProp("Bench_Back8", pBench, 25.2f, -10.8f, 0.62f, false);
+        AddBackProp("Bench_Back9", pBench, 28.4f, -10.8f, 0.62f, true);
+
+        // Blooming flower beds & decorative pot clusters
+        AddBackProp("FlowerBed_Back1", propFlowerBed, 13.4f, -9.8f, 0.58f, false);
+        AddBackProp("FlowerBed_Back2", propFlowerBed, 20.6f, -9.8f, 0.58f, false);
+        AddBackProp("FlowerBed_Back3", propFlowerBed, 11.4f, -1.6f, 0.58f, false);
+        AddBackProp("FlowerBed_Back4", propFlowerBed, 22.6f, -1.6f, 0.58f, false);
+        AddBackProp("FlowerBed_Back5", propFlowerBed, 4.4f, -8.8f, 0.58f, false);
+        AddBackProp("FlowerBed_Back6", propFlowerBed, 10.2f, -8.8f, 0.58f, false);
+        AddBackProp("FlowerBed_Back7", propFlowerBed, 23.6f, -8.8f, 0.58f, false);
+        AddBackProp("FlowerBed_Back8", propFlowerBed, 29.8f, -8.8f, 0.58f, false);
+        AddBackProp("PotCluster_Back1", propPotCluster, 14.4f, -1.8f, 0.68f, false);
+        AddBackProp("PotCluster_Back2", propPotCluster, 19.6f, -1.8f, 0.68f, false);
+
+        // Perimeter hedges enclosing the expanded north, west & east lawn edges
+        if (propParkHedge != null)
+        {
+            AddBackProp("Hedge_Back1", propParkHedge, 14.2f, -12.1f, 0.68f, false);
+            AddBackProp("Hedge_Back2", propParkHedge, 19.8f, -12.1f, 0.68f, false);
+            AddBackProp("Hedge_Back3", propParkHedge, 3.4f, -12.1f, 0.68f, false);
+            AddBackProp("Hedge_Back4", propParkHedge, 30.2f, -12.1f, 0.68f, false);
+            AddBackProp("Hedge_Back5", propParkHedge, 1.0f, -2.4f, 0.68f, false);
+            AddBackProp("Hedge_Back6", propParkHedge, 1.0f, -6.2f, 0.68f, false);
+            AddBackProp("Hedge_Back7", propParkHedge, 1.0f, -10.0f, 0.68f, false);
+            AddBackProp("Hedge_Back8", propParkHedge, 32.6f, -2.4f, 0.68f, false);
+            AddBackProp("Hedge_Back9", propParkHedge, 32.6f, -6.2f, 0.68f, false);
+            AddBackProp("Hedge_Back10", propParkHedge, 32.6f, -10.0f, 0.68f, false);
+        }
+
+        // Lush far-north canopy border & flowering bougainvillea accents
+        AddBackProp("ParkTree_Back1", propCityTree, 2.0f, -13.0f, 0.84f, false);
+        AddBackProp("ParkTree_Back2", propCityTree, 6.0f, -13.1f, 0.84f, true);
+        AddBackProp("TallTree_Back1", propTallTree, 9.4f, -13.1f, 0.82f, false);
+        AddBackProp("ParkTree_Back3", propCityTree, 12.8f, -13.1f, 0.84f, false);
+        AddBackProp("TallTree_Back2", propTallTree, 17.0f, -13.2f, 0.84f, false);
+        AddBackProp("ParkTree_Back4", propCityTree, 21.2f, -13.1f, 0.84f, true);
+        AddBackProp("TallTree_Back3", propTallTree, 24.6f, -13.1f, 0.82f, true);
+        AddBackProp("ParkTree_Back5", propCityTree, 28.0f, -13.1f, 0.84f, false);
+        AddBackProp("ParkTree_Back6", propCityTree, 31.6f, -13.0f, 0.84f, true);
+
+        AddBackProp("ParkTree_Back7", propCityTree, 1.6f, -4.2f, 0.82f, false);
+        AddBackProp("TallTree_Back4", propTallTree, 1.8f, -8.2f, 0.80f, true);
+        AddBackProp("ParkTree_Back8", propCityTree, 1.8f, -11.4f, 0.82f, true);
+        AddBackProp("ParkTree_Back9", propCityTree, 32.0f, -4.2f, 0.82f, true);
+        AddBackProp("TallTree_Back5", propTallTree, 31.8f, -8.2f, 0.80f, false);
+        AddBackProp("ParkTree_Back10", propCityTree, 31.8f, -11.4f, 0.82f, false);
+
+        AddBackProp("Boug_Back1", propBougainvillea, 3.6f, -2.2f, 0.72f, false);
+        AddBackProp("Boug_Back2", propBougainvillea, 30.0f, -2.2f, 0.72f, true);
+        AddBackProp("Boug_Back3", propBougainvillea, 3.4f, -7.2f, 0.70f, false);
+        AddBackProp("Boug_Back4", propBougainvillea, 30.2f, -7.2f, 0.70f, true);
+        AddBackProp("Boug_Back5", propBougainvillea, 9.6f, -1.8f, 0.70f, false);
+        AddBackProp("Boug_Back6", propBougainvillea, 24.4f, -1.8f, 0.70f, true);
+
+        AddBackProp("Bush_Back1", propBush, 4.8f, -12.9f, 0.68f, false);
+        AddBackProp("Bush_Back2", propBush, 14.8f, -12.9f, 0.68f, true);
+        AddBackProp("Bush_Back3", propBush, 19.2f, -12.9f, 0.68f, false);
+        AddBackProp("Bush_Back4", propBush, 29.2f, -12.9f, 0.68f, true);
+        AddBackProp("Bush_Back5", propBush, 10.8f, -3.2f, 0.68f, false);
+
+        // Park lamps (auto-illuminated at night by DayNightSystem25D) & trash cans
+        AddBackProp("Lamp_Back1", propCityLamp, 14.4f, -4.6f, 0.78f, false);
+        AddBackProp("Lamp_Back2", propCityLamp, 19.6f, -4.6f, 0.78f, false);
+        AddBackProp("Lamp_Back3", propCityLamp, 14.4f, -10.4f, 0.78f, false);
+        AddBackProp("Lamp_Back4", propCityLamp, 19.6f, -10.4f, 0.78f, false);
+        AddBackProp("Lamp_Back5", propCityLamp, 9.8f, -7.2f, 0.78f, false);
+        AddBackProp("Lamp_Back6", propCityLamp, 24.0f, -7.2f, 0.78f, false);
+        AddBackProp("Trash_Back1", propTrashGreen, 11.8f, -10.6f, 0.48f, false);
+        AddBackProp("Trash_Back2", propTrashGreen, 24.2f, -4.6f, 0.48f, false);
+    }
+
+    private Sprite PickParkBackFloor(int gx, int gy)
+    {
+        bool path =
+            (gx >= 15 && gx <= 18 && gy >= -11) ||                                // Central grand promenade
+            (gx >= 6 && gx <= 8 && gy >= -9) ||                                   // West walkway (Gazebo -> Lotus Pond)
+            (gx >= 25 && gx <= 27 && gy >= -9) ||                                 // East walkway (Fitness/Pond -> Fountain)
+            (gy >= -7 && gy <= -6 && gx >= 4 && gx <= 29) ||                      // Back East-West loop promenade
+            Vector2.Distance(new Vector2(gx, gy), new Vector2(17.0f, -7.8f)) <= 3.6f || // North Gazebo Plaza
+            Vector2.Distance(new Vector2(gx, gy), new Vector2(26.8f, -7.4f)) <= 2.6f;   // East Fountain Plaza
+
+        if (path && floorParkPath != null) return floorParkPath;
+        return ((gx + gy) & 1) == 0 ? floorGrass0 : (floorGrass1 != null ? floorGrass1 : floorGrass0);
+    }
+
+    private void UpgradeParkRoadForConnectedCity(Transform terrain, Transform props)
+    {
+        Material mat = ResolveSharedSpriteMaterial();
+
+        if (terrain != null)
+        {
+            // Extend south park promenade to gx=0 and gx=33 so sidewalks join smoothly into connectors.
+            if (floorParkPath != null)
+            {
+                SetTileSprite(terrain, "T_0_12", floorParkPath);
+                SetTileSprite(terrain, "T_0_13", floorParkPath);
+                SetTileSprite(terrain, "T_33_12", floorParkPath);
+                SetTileSprite(terrain, "T_33_13", floorParkPath);
+            }
+
+            // Move center lane dash from gy=16 (GY=8) to gy=17 (GY=9) to match all other avenues.
+            for (int gx = 0; gx < mapWidth; gx++)
+            {
+                bool isCrosswalk = gx == 6 || gx == 17 || gx == 27;
+                if (!isCrosswalk)
+                {
+                    Sprite a16 = (gx + 16) % 2 == 0 ? floorAsphalt0 : floorAsphalt1;
+                    SetTileSprite(terrain, $"T_{gx}_16", a16);
+
+                    Sprite s17 = (gx % 2 == 0 && floorLaneDash != null)
+                        ? floorLaneDash
+                        : ((gx + 17) % 2 == 0 ? floorAsphalt0 : floorAsphalt1);
+                    SetTileSprite(terrain, $"T_{gx}_17", s17);
+                }
+
+                // Append 2 extra asphalt rows (gy=20, 21 -> Global GY=12, 13) so Park highway is 8 rows wide.
+                for (int gy = 20; gy <= 21; gy++)
+                {
+                    string tileName = $"T_{gx}_{gy}";
+                    if (terrain.Find(tileName) != null) continue;
+                    Sprite s = isCrosswalk
+                        ? (floorCrosswalk != null ? floorCrosswalk : floorAsphalt0)
+                        : ((gx + gy) % 2 == 0 ? floorAsphalt0 : floorAsphalt1);
+                    if (s == null) continue;
+
+                    Vector2 pos = GridToLocal(gx, gy);
+                    GameObject go = new GameObject(tileName);
+                    go.transform.SetParent(terrain, false);
+                    go.transform.localPosition = new Vector3(pos.x, pos.y, 0f);
+                    SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+                    sr.sprite = s;
+                    if (mat != null) sr.sharedMaterial = mat;
+                    sr.sortingOrder = -20000 + (gx + _connectedOriginGx + gy + _connectedOriginGy) * 2;
+                }
+            }
+        }
+
+        // Shift Park lower-curb cars (18.35 -> 20.25) and scooters (18.60 -> 20.50) to match avenue curb.
+        if (props != null)
+        {
+            RelocatePropRow(props, "ParkedCar_Yellow_1", 3.50f, 20.25f);
+            RelocatePropRow(props, "ParkedCar_Silver_1", 11.40f, 20.25f);
+            RelocatePropRow(props, "ParkedCar_White_2", 23.40f, 20.25f);
+            RelocatePropRow(props, "ParkedCar_Blue_2", 31.00f, 20.25f);
+            RelocatePropRow(props, "Scooter_3", 8.40f, 20.50f);
+            RelocatePropRow(props, "Scooter_4", 19.60f, 20.50f);
+        }
+    }
+
+    private void RelocatePropRow(Transform props, string childName, float gx, float gy)
+    {
+        Transform ch = props.Find(childName);
+        if (ch == null) return;
+        Vector2 pos = GridToLocal(gx, gy);
+        ch.localPosition = new Vector3(pos.x, pos.y, 0f);
+    }
+
+    private static void SetTileSprite(Transform terrain, string tileName, Sprite sprite)
+    {
+        if (sprite == null) return;
+        Transform t = terrain.Find(tileName);
+        if (t != null && t.TryGetComponent(out SpriteRenderer sr))
+        {
+            sr.sprite = sprite;
+        }
+    }
+
+    private static void DisableChildIfPresent(Transform parent, string childName)
+    {
+        Transform ch = parent.Find(childName);
+        if (ch != null && ch.gameObject.activeSelf)
+        {
+            ch.gameObject.SetActive(false);
+        }
+    }
+
+    private static bool TryParseTileIndices(string tileName, out int gx, out int gy)
+    {
+        gx = 0;
+        gy = 0;
+        if (string.IsNullOrEmpty(tileName) || !tileName.StartsWith("T_")) return false;
+        int second = tileName.IndexOf('_', 2);
+        if (second <= 2 || second >= tileName.Length - 1) return false;
+        return int.TryParse(tileName.Substring(2, second - 2), out gx) &&
+               int.TryParse(tileName.Substring(second + 1), out gy);
+    }
+
+    public bool IsBlockedByObstaclesGrid(float gx, float gy)
+    {
+        EnsureCollisionTable();
+        for (int i = 0; i < _obstacles.Count; i++)
+            if (_obstacles[i].Contains(gx, gy)) return true;
+        foreach (var kv in _dynamicObstacles)
+            if (kv.Value.Contains(gx, gy)) return true;
+        return false;
     }
 
     private void EnsureCollisionTable()
@@ -1458,7 +1932,8 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
     {
         EnsureCollisionTable();
         Vector2 g = LocalToGrid(localPos);
-        if (g.x < -0.1f || g.x > mapWidth - 0.85f || g.y < -0.05f || g.y > mapHeight - 0.75f)
+        float minGy = preset == MapPreset.Park ? -ParkBackExtensionRows - 0.05f : -0.05f;
+        if (g.x < -0.1f || g.x > mapWidth - 0.85f || g.y < minGy || g.y > mapHeight - 0.75f)
             return false;
         for (int i = 0; i < _obstacles.Count; i++)
             if (_obstacles[i].Contains(g.x, g.y)) return false;

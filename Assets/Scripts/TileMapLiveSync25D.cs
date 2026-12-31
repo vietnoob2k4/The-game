@@ -172,7 +172,8 @@ public static class TileMapLiveSync25D
         Func<string, PropSpec> resolveSpec,
         List<GridRect> obstacles,
         float sortScale = 100f,
-        bool syncVisuals = true)
+        bool syncVisuals = true,
+        int sortOrderOffset = 0)
     {
         if (propsContainer == null) return false;
 
@@ -196,7 +197,7 @@ public static class TileMapLiveSync25D
                 SpriteRenderer sr = child.GetComponent<SpriteRenderer>();
                 if (sr != null)
                 {
-                    sr.sortingOrder = -Mathf.RoundToInt(lp.y * sortScale) + spec.sortBias;
+                    sr.sortingOrder = -Mathf.RoundToInt(lp.y * sortScale) + spec.sortBias + sortOrderOffset;
                 }
             }
 

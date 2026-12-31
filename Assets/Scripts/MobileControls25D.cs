@@ -64,6 +64,8 @@ public class MobileControls25D : MonoBehaviour
     private Rect _btnMeleeRect;
     private Rect _btnQuickUseRect;
     private readonly Rect[] _skillRects = new Rect[6];
+    private readonly int[] _activeSkillIndices = new int[6];
+    private int _activeSkillCount;
     private PlayerSkillSystem25D _skillSystem;
 
     private Texture2D _texJoyOuter;
@@ -227,12 +229,29 @@ public class MobileControls25D : MonoBehaviour
             _btnMeleeRect = RectCentered(rx - 32f * ctrlScale, ry - 148f * ctrlScale, 46f * ctrlScale);
             _btnQuickUseRect = RectCentered(rx - 174f * ctrlScale, ry - 214f * ctrlScale, 48f * ctrlScale);
 
-            _skillRects[0] = RectCentered(rx - 184f * ctrlScale, ry - 66f * ctrlScale, 56f * ctrlScale);
-            _skillRects[1] = RectCentered(rx - 160f * ctrlScale, ry - 138f * ctrlScale, 56f * ctrlScale);
-            _skillRects[2] = RectCentered(rx - 94f * ctrlScale, ry - 178f * ctrlScale, 56f * ctrlScale);
-            _skillRects[3] = RectCentered(rx - 254f * ctrlScale, ry - 56f * ctrlScale, 52f * ctrlScale);
-            _skillRects[4] = RectCentered(rx - 320f * ctrlScale, ry - 56f * ctrlScale, 52f * ctrlScale);
-            _skillRects[5] = RectCentered(rx - 234f * ctrlScale, ry - 134f * ctrlScale, 58f * ctrlScale);
+            Rect[] slotTemplates =
+            {
+                RectCentered(rx - 184f * ctrlScale, ry - 66f * ctrlScale, 56f * ctrlScale),
+                RectCentered(rx - 160f * ctrlScale, ry - 138f * ctrlScale, 56f * ctrlScale),
+                RectCentered(rx - 94f * ctrlScale, ry - 178f * ctrlScale, 56f * ctrlScale),
+                RectCentered(rx - 254f * ctrlScale, ry - 56f * ctrlScale, 52f * ctrlScale),
+                RectCentered(rx - 320f * ctrlScale, ry - 56f * ctrlScale, 52f * ctrlScale),
+                RectCentered(rx - 234f * ctrlScale, ry - 134f * ctrlScale, 58f * ctrlScale),
+            };
+            _activeSkillCount = 0;
+            for (int i = 0; i < _skillRects.Length; i++) _skillRects[i] = Rect.zero;
+            if (_skillSystem != null)
+            {
+                for (int i = 0; i < PlayerSkillSystem25D.SkillDefs.Length && _activeSkillCount < slotTemplates.Length; i++)
+                {
+                    if (_skillSystem.GetSkillLevel(PlayerSkillSystem25D.SkillDefs[i].id) > 0)
+                    {
+                        _activeSkillIndices[_activeSkillCount] = i;
+                        _skillRects[_activeSkillCount] = slotTemplates[_activeSkillCount];
+                        _activeSkillCount++;
+                    }
+                }
+            }
         }
         else
         {
@@ -242,6 +261,7 @@ public class MobileControls25D : MonoBehaviour
             _btnAttackRect = new Rect(rx - 32f * ctrlScale - atkSz, ry - 30f * ctrlScale - atkSz, atkSz, atkSz);
             _btnMeleeRect = new Rect(rx - 146f * ctrlScale - melSz, ry - 40f * ctrlScale - melSz, melSz, melSz);
             _btnQuickUseRect = new Rect(rx - 50f * ctrlScale - qSz, ry - 148f * ctrlScale - qSz, qSz, qSz);
+            _activeSkillCount = 0;
             for (int i = 0; i < _skillRects.Length; i++) _skillRects[i] = Rect.zero;
         }
     }
@@ -276,7 +296,7 @@ public class MobileControls25D : MonoBehaviour
         _attackHeld = _meleeHeld = false;
         for (int s = 0; s < _skillHeld.Length; s++) _skillHeld[s] = false;
         bool showSkills = ShowSkillArc;
-        int skillCount = showSkills ? Mathf.Min(_skillRects.Length, PlayerSkillSystem25D.SkillDefs.Length) : 0;
+        int skillCount = showSkills ? _activeSkillCount : 0;
 
         Touchscreen ts = Touchscreen.current;
         bool joyTouchStillActive = false;
@@ -336,7 +356,7 @@ public class MobileControls25D : MonoBehaviour
                             anyPointerOnUI = true;
                             _claimedTouchIds.Add(tid);
                             _skillHeld[s] = true;
-                            if (began && _skillSystem != null) _skillSystem.CastSkillByIndex(s);
+                            if (began && _skillSystem != null) _skillSystem.CastSkillByIndex(_activeSkillIndices[s]);
                             hitSkill = true;
                             break;
                         }
@@ -390,7 +410,7 @@ public class MobileControls25D : MonoBehaviour
                 if (mouseSkillIdx >= 0)
                 {
                     if (held || down) _skillHeld[mouseSkillIdx] = true;
-                    if (down && _skillSystem != null) _skillSystem.CastSkillByIndex(mouseSkillIdx);
+                    if (down && _skillSystem != null) _skillSystem.CastSkillByIndex(_activeSkillIndices[mouseSkillIdx]);
                 }
 
                 if (down && _joyBaseRect.Contains(mvp))
@@ -524,52 +544,43 @@ public class MobileControls25D : MonoBehaviour
 
     private void DrawRadialSkillButtons()
     {
-        int count = Mathf.Min(_skillRects.Length, PlayerSkillSystem25D.SkillDefs.Length);
+        int count = _activeSkillCount;
         Color prevCol = GUI.color;
 
-        for (int i = 0; i < count; i++)
+        for (int slot = 0; slot < count; slot++)
         {
-            PlayerSkillSystem25D.SkillDef d = PlayerSkillSystem25D.SkillDefs[i];
-            Rect sr = _skillRects[i];
+            int skillIdx = _activeSkillIndices[slot];
+            PlayerSkillSystem25D.SkillDef d = PlayerSkillSystem25D.SkillDefs[skillIdx];
+            Rect sr = _skillRects[slot];
             int lv = _skillSystem.GetSkillLevel(d.id);
             float cd = _skillSystem.GetCooldownRemaining(d.id);
-            bool unlocked = lv > 0;
             bool enoughMp = inventory != null && inventory.Mp >= d.mpCost;
             bool activeBuff = (d.id == "aegis_guard" && _skillSystem.IsAegisActive) ||
                               (d.id == "war_cry" && _skillSystem.IsWarCryActive);
 
-            // Subtle accent glow tint on pressed/ready radial orb
-            Texture2D ringTex = !unlocked ? _texSkillLocked
-                : (activeBuff ? _texSkillActive : (i == 5 ? _texSkillUlt : _texSkillReady));
-            GUI.color = _skillHeld[i] ? new Color(1.2f, 1.2f, 1.2f, 1f) : Color.white;
+            Texture2D ringTex = activeBuff ? _texSkillActive : (skillIdx == 5 ? _texSkillUlt : _texSkillReady);
+            GUI.color = _skillHeld[slot] ? new Color(1.2f, 1.2f, 1.2f, 1f) : Color.white;
             GUI.DrawTexture(sr, ringTex);
 
             Texture2D icon = _skillSystem.GetIcon(d.id);
             if (icon != null)
             {
                 float pad = sr.width * 0.21f; // Keeps square icon corners strictly inside circular rim
-                GUI.color = unlocked
-                    ? (cd > 0f ? new Color(0.55f, 0.58f, 0.68f, 0.72f)
-                        : (enoughMp ? Color.white : new Color(0.56f, 0.66f, 0.90f, 0.72f)))
-                    : new Color(0.45f, 0.45f, 0.52f, 0.55f);
+                GUI.color = cd > 0f
+                    ? new Color(0.55f, 0.58f, 0.68f, 0.72f)
+                    : (enoughMp ? Color.white : new Color(0.56f, 0.66f, 0.90f, 0.72f));
                 GUI.DrawTexture(new Rect(sr.x + pad, sr.y + pad, sr.width - pad * 2f, sr.height - pad * 2f),
                     icon, ScaleMode.ScaleToFit, true);
             }
 
             GUI.color = Color.white;
-            if (!unlocked)
-            {
-                GUI.DrawTexture(sr, _texCooldownOverlay);
-                GUI.Label(sr, "🔒", _lblMed);
-            }
-            else if (cd > 0f)
+            if (cd > 0f)
             {
                 GUI.DrawTexture(sr, _texCooldownOverlay);
                 string cdText = cd >= 1f ? Mathf.CeilToInt(cd).ToString() : $"{cd:F1}";
                 GUI.Label(sr, cdText, _lblCd);
             }
-
-            if (unlocked && cd <= 0f)
+            else
             {
                 GUI.Label(new Rect(sr.x, sr.yMax - 15f, sr.width, 13f), $"L{lv}", _lblTiny);
             }

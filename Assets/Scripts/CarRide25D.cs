@@ -171,6 +171,24 @@ public class CarRide25D : MonoBehaviour
         UpdateDepthSort();
     }
 
+    public void SyncConnectedCityZone(Transform newRoot, ModularCityMap25D newCityMap)
+    {
+        if (!_isDriving) return;
+        if (cityMap != null) cityMap.ClearDynamicObstacle(DynamicObstacleKey);
+        cityMap = newCityMap;
+        if (newRoot != null)
+        {
+            transform.SetParent(newRoot, false);
+        }
+        if (playerTransform != null)
+        {
+            transform.localPosition = playerTransform.localPosition;
+        }
+        UpdateDepthSort();
+    }
+
+    public void RefreshDepthSort() => UpdateDepthSort();
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -266,8 +284,14 @@ public class CarRide25D : MonoBehaviour
             return;
         }
 
+        if (!ModernCityWorld25D.TryGetPlayerLocalInParent(transform.parent, playerTransform, out Vector2 playerInMyParent))
+        {
+            _inRange = false;
+            return;
+        }
+
         float dist = Vector2.Distance(
-            new Vector2(playerTransform.localPosition.x, playerTransform.localPosition.y),
+            playerInMyParent,
             new Vector2(transform.localPosition.x, transform.localPosition.y)
         );
         _inRange = dist <= interactRadius;
@@ -283,6 +307,14 @@ public class CarRide25D : MonoBehaviour
         ResolveSceneReferences();
         MotorcycleRide25D moto = FindAnyObjectByType<MotorcycleRide25D>(FindObjectsInactive.Include);
         if (moto != null && moto.IsRiding) return;
+
+        if (playerTransform != null && playerTransform.parent != transform.parent &&
+            ModernCityWorld25D.Instance != null &&
+            ModernCityWorld25D.Instance.TryGetSegmentByRoot(transform.parent, out ModernCityWorld25D.SegmentInfo carSeg))
+        {
+            ZoneTransitionManager25D zm = FindAnyObjectByType<ZoneTransitionManager25D>(FindObjectsInactive.Include);
+            if (zm != null) zm.SwitchConnectedCityZoneSilently(carSeg.zone);
+        }
 
         _isDriving = true;
         _inRange = false;
@@ -323,7 +355,7 @@ public class CarRide25D : MonoBehaviour
         foreach (Vector2 off in offsets)
         {
             Vector2 cand = carPos + off;
-            if (cityMap == null || cityMap.IsWalkableLocal(cand))
+            if (cityMap == null || ModernCityWorld25D.IsWalkableLocal(cityMap, cand))
             {
                 exitPos = cand;
                 break;
@@ -406,7 +438,8 @@ public class CarRide25D : MonoBehaviour
     private void UpdateDepthSort()
     {
         if (carRenderer == null) return;
-        carRenderer.sortingOrder = -Mathf.RoundToInt(transform.localPosition.y * sortScale);
+        carRenderer.sortingOrder = -Mathf.RoundToInt(transform.localPosition.y * sortScale)
+            + ModernCityWorld25D.GetSortOrderOffset(transform.parent);
     }
 
     private void UpdateCarObstacle()

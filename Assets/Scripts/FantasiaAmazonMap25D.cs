@@ -59,9 +59,10 @@ public class FantasiaAmazonMap25D : MonoBehaviour, IWalkableMap25D
     [SerializeField] private Vector2 entryGateGrid = new Vector2(54f, 10f);
     [SerializeField] private Vector2 spawnGrid = new Vector2(54f, 16.5f);
     [SerializeField] private Vector2 minotaurCaveGrid = new Vector2(40f, 84f);
+    [SerializeField] private Vector2 plainsGateGrid = new Vector2(10.0f, 28.5f);
 
     private const string GeneratedContainerName = "GeneratedAmazon";
-    private const string ForestVersionTag = "AmazonDense_v2";
+    private const string ForestVersionTag = "AmazonDense_v3";
     private const int BridgeWestX = 24;
     private const int BridgeCenterX = 54;
     private const int BridgeEastX = 82;
@@ -100,11 +101,18 @@ public class FantasiaAmazonMap25D : MonoBehaviour, IWalkableMap25D
     };
 
     private Transform _cachedExitGate;
+    private Transform _cachedPlainsGate;
     private readonly List<Rect> _blockedRects = new List<Rect>();
     private bool _boundsBuilt;
 
     public int MapWidth => mapWidth;
     public int MapHeight => mapHeight;
+    public Sprite GateSprite => gateSprite;
+    public Sprite TotemSprite => totemSprite;
+    public Sprite RuinPillarSprite => ruinPillarSprite;
+    public Sprite BrazierSprite => brazierSprite;
+    public Sprite PalmSprite => palmSprite;
+    public Sprite FernClusterSprite => fernClusterSprite;
     public Vector2 SpawnLocalPosition => GridToLocal(spawnGrid.x, spawnGrid.y);
     public Vector2 TeleportPillarLocalPosition => GridToLocal(49.5f, 17.5f);
     public Vector2 TeleportArrivalLocalPosition => GridToLocal(50.8f, 19.2f);
@@ -112,6 +120,20 @@ public class FantasiaAmazonMap25D : MonoBehaviour, IWalkableMap25D
     public Vector2 MinotaurCaveExitSpawnLocalPosition => GridToLocal(minotaurCaveGrid.x, minotaurCaveGrid.y + 4.4f);
     public Vector2 ZigguratDoorLocalPosition => GridToLocal(TempleCenter.x, TempleCenter.y + 3.8f);
     public Vector2 ZigguratExitSpawnLocalPosition => GridToLocal(TempleCenter.x, TempleCenter.y + 6.0f);
+
+    public Vector2 PlainsGateLocalPosition
+    {
+        get
+        {
+            if (_cachedPlainsGate == null)
+                _cachedPlainsGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Amazon_To_Plains_Gate");
+            if (_cachedPlainsGate != null)
+                return new Vector2(_cachedPlainsGate.localPosition.x, _cachedPlainsGate.localPosition.y);
+            return GridToLocal(plainsGateGrid.x, plainsGateGrid.y);
+        }
+    }
+
+    public Vector2 PlainsExitSpawnLocalPosition => GridToLocal(plainsGateGrid.x + 5.5f, plainsGateGrid.y);
 
     public Vector2 ExitGateLocalPosition
     {
@@ -138,6 +160,7 @@ public class FantasiaAmazonMap25D : MonoBehaviour, IWalkableMap25D
     {
         EnsureGenerated();
         _cachedExitGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Amazon_Exit_Gate");
+        _cachedPlainsGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Amazon_To_Plains_Gate");
         Transform caveEnt = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Amazon_Minotaur_Cave_Entrance");
         if (caveEnt != null && caveEnt.GetComponent<GateArchSplit25D>() == null)
             GateArchSplit25D.Apply(caveEnt.gameObject, sortScale);
@@ -240,13 +263,15 @@ public class FantasiaAmazonMap25D : MonoBehaviour, IWalkableMap25D
                                 || (Mathf.Abs(gy - 79f) <= 2 && gx >= 54 && gx <= 78)
                                 || (Mathf.Abs(gx - 54f) <= 2 && gy >= 56 && gy <= 81);
                 bool isMudTrail = (Mathf.Abs(gy - 30f) <= 1.8f && gx >= 26 && gx <= 84)
+                               || (Mathf.Abs(gy - plainsGateGrid.y) <= 1.8f && gx >= 9 && gx <= 28)
                                || (Mathf.Abs(gx - BridgeWestX) <= 1.8f && gy >= 30 && gy <= 72)
                                || (Mathf.Abs(gy - 72f) <= 1.8f && gx >= 24 && gx <= 55)
                                || (Mathf.Abs(gx - BridgeEastX) <= 1.8f && gy >= 28 && gy <= 38);
                 bool isTemplePlaza = tDist <= 11.5f;
                 bool isVillagePlaza = vDist <= 6.2f;
                 bool isCampPlaza = cDist <= 5.5f;
-                bool isGatePlaza = Vector2.Distance(new Vector2(gx, gy), entryGateGrid) <= 6.5f;
+                bool isGatePlaza = Vector2.Distance(new Vector2(gx, gy), entryGateGrid) <= 6.5f
+                                || Vector2.Distance(new Vector2(gx, gy), plainsGateGrid) <= 6.2f;
                 bool isCaveClearing = Vector2.Distance(new Vector2(gx, gy), minotaurCaveGrid) <= 5.5f
                                    || (Mathf.Abs(gx - minotaurCaveGrid.x) <= 1.8f && gy >= 72f && gy <= minotaurCaveGrid.y + 2f);
 
@@ -278,6 +303,22 @@ public class FantasiaAmazonMap25D : MonoBehaviour, IWalkableMap25D
         {
             GameObject gateGo = CreateSprite("Amazon_Exit_Gate", props, gateSprite, GridToLocal(entryGateGrid.x, entryGateGrid.y), 1.16f, 0, false);
             GateArchSplit25D.Apply(gateGo, sortScale);
+
+            // 2b. NW Mossy Temple Gate leading to Đại Đồng Bằng Fantasia (flipped to open NW<->SE along gx!)
+            GameObject plainsGateGo = CreateSprite("Amazon_To_Plains_Gate", props, gateSprite, GridToLocal(plainsGateGrid.x, plainsGateGrid.y), 1.14f, 0, true);
+            GateArchSplit25D.Apply(plainsGateGo, sortScale);
+            _cachedPlainsGate = plainsGateGo != null ? plainsGateGo.transform : null;
+
+            if (totemSprite != null)
+            {
+                CreateDepthSorted("Amazon_Plains_Totem_N", props, totemSprite, GridToLocal(plainsGateGrid.x + 3.2f, plainsGateGrid.y - 4.0f), 0.98f, false);
+                CreateDepthSorted("Amazon_Plains_Totem_S", props, totemSprite, GridToLocal(plainsGateGrid.x + 3.2f, plainsGateGrid.y + 4.0f), 0.98f, false);
+            }
+            if (brazierSprite != null)
+            {
+                CreateDepthSorted("Amazon_Plains_Gate_Brazier_N", props, brazierSprite, GridToLocal(plainsGateGrid.x + 4.0f, plainsGateGrid.y - 2.7f), 0.78f, false);
+                CreateDepthSorted("Amazon_Plains_Gate_Brazier_S", props, brazierSprite, GridToLocal(plainsGateGrid.x + 4.0f, plainsGateGrid.y + 2.7f), 0.78f, false);
+            }
         }
 
         // 3. Grand Stepped Mayan Temple of the Sun & Jaguar (SE ancient sanctuary)
@@ -457,6 +498,7 @@ public class FantasiaAmazonMap25D : MonoBehaviour, IWalkableMap25D
     private void TryPlaceBorderTree(Transform parent, ref int idx, float gx, float gy, System.Random rng)
     {
         if (Vector2.Distance(new Vector2(gx, gy), entryGateGrid) < 9.0f) return;
+        if (Vector2.Distance(new Vector2(gx, gy), plainsGateGrid) < 9.0f) return;
         if (Mathf.Abs(gy - RiverCenterY(gx)) < 4.5f) return;
         Sprite sp = (idx % 3 == 0 && kapokTreeSprite != null) ? kapokTreeSprite
             : ((banyanTreeSprite != null) ? banyanTreeSprite : palmSprite);
@@ -486,6 +528,8 @@ public class FantasiaAmazonMap25D : MonoBehaviour, IWalkableMap25D
     private bool IsReservedArea(float gx, float gy)
     {
         if (Vector2.Distance(new Vector2(gx, gy), entryGateGrid) < 9.8f) return true;
+        if (Vector2.Distance(new Vector2(gx, gy), plainsGateGrid) < 9.5f) return true;
+        if (Mathf.Abs(gy - plainsGateGrid.y) < 3.5f && gx >= 8f && gx <= 29f) return true;
         if (Vector2.Distance(new Vector2(gx, gy), VillageCenter) < 10.5f) return true;
         if (Vector2.Distance(new Vector2(gx, gy), CampCenter) < 9.5f) return true;
         if (Vector2.Distance(new Vector2(gx, gy), LagoonCenter) < 12.2f) return true;

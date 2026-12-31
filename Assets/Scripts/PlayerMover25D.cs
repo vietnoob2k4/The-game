@@ -22,11 +22,15 @@ public class PlayerMover25D : MonoBehaviour
     [SerializeField] private CompanyOfficeMap25D officeTileMap;
     [SerializeField] private GroceryStoreMap25D groceryTileMap;
     [SerializeField] private ModularCityMap25D cityTileMap;
+    [SerializeField] private ModernCityWorld25D modernCityWorld;
     [SerializeField] private FantasiaHouseMap25D fantasiaHouseTileMap;
     [SerializeField] private FantasiaCastleInteriorMap25D castleTileMap;
     [SerializeField] private FantasiaJapanMap25D japanTileMap;
+    [SerializeField] private FantasiaJapanCastleMap25D japanCastleTileMap;
     [SerializeField] private FantasiaMikoShrineMap25D mikoShrineTileMap;
+    [SerializeField] private FantasiaMikoHallMap25D mikoHallTileMap;
     [SerializeField] private FantasiaNinjaVillageMap25D ninjaTileMap;
+    [SerializeField] private FantasiaNinjaCastleMap25D ninjaCastleTileMap;
     [SerializeField] private FantasiaSkeletonRealmMap25D skeletonTileMap;
     [SerializeField] private FantasiaSkeletonCastleMap25D skeletonCastleTileMap;
     [SerializeField] private FantasiaIceForestMap25D iceForestTileMap;
@@ -194,9 +198,10 @@ public class PlayerMover25D : MonoBehaviour
     {
         IWalkableMap25D[] candidates =
         {
+            modernCityWorld,
             houseTileMap, hallwayTileMap, gymTileMap, hospitalTileMap, bikeShopTileMap,
             nightclubTileMap, officeTileMap, groceryTileMap, cityTileMap, fantasiaHouseTileMap,
-            castleTileMap, japanTileMap, mikoShrineTileMap, ninjaTileMap, skeletonTileMap, skeletonCastleTileMap,
+            castleTileMap, japanTileMap, japanCastleTileMap, mikoShrineTileMap, mikoHallTileMap, ninjaTileMap, ninjaCastleTileMap, skeletonTileMap, skeletonCastleTileMap,
             iceForestTileMap, iceCityTileMap, brutalCityTileMap, beachTileMap, chinaTileMap,
             desertTileMap, pyramidInteriorTileMap, amazonTileMap, amazonPyramidTileMap, minotaurCaveTileMap, reserveVaultTileMap, caveTileMap, caveFloor2TileMap,
             demonRealmTileMap, fantasiaCityTileMap, grandPlainsTileMap, centaurVillageTileMap, fantasiaArenaTileMap, arenaKeepTileMap,
@@ -230,11 +235,15 @@ public class PlayerMover25D : MonoBehaviour
     public void SetOfficeTileMap(CompanyOfficeMap25D tileMap) => AssignMap(ref officeTileMap, tileMap);
     public void SetGroceryTileMap(GroceryStoreMap25D tileMap) => AssignMap(ref groceryTileMap, tileMap);
     public void SetCityTileMap(ModularCityMap25D tileMap) => AssignMap(ref cityTileMap, tileMap);
+    public void SetModernCityWorld(ModernCityWorld25D world) => AssignMap(ref modernCityWorld, world);
     public void SetFantasiaHouseTileMap(FantasiaHouseMap25D tileMap) => AssignMap(ref fantasiaHouseTileMap, tileMap);
     public void SetCastleTileMap(FantasiaCastleInteriorMap25D tileMap) => AssignMap(ref castleTileMap, tileMap);
     public void SetJapanTileMap(FantasiaJapanMap25D tileMap) => AssignMap(ref japanTileMap, tileMap);
+    public void SetJapanCastleTileMap(FantasiaJapanCastleMap25D tileMap) => AssignMap(ref japanCastleTileMap, tileMap);
     public void SetMikoShrineTileMap(FantasiaMikoShrineMap25D tileMap) => AssignMap(ref mikoShrineTileMap, tileMap);
+    public void SetMikoHallTileMap(FantasiaMikoHallMap25D tileMap) => AssignMap(ref mikoHallTileMap, tileMap);
     public void SetNinjaTileMap(FantasiaNinjaVillageMap25D tileMap) => AssignMap(ref ninjaTileMap, tileMap);
+    public void SetNinjaCastleTileMap(FantasiaNinjaCastleMap25D tileMap) => AssignMap(ref ninjaCastleTileMap, tileMap);
     public void SetSkeletonTileMap(FantasiaSkeletonRealmMap25D tileMap) => AssignMap(ref skeletonTileMap, tileMap);
     public void SetSkeletonCastleTileMap(FantasiaSkeletonCastleMap25D tileMap) => AssignMap(ref skeletonCastleTileMap, tileMap);
     public void SetIceForestTileMap(FantasiaIceForestMap25D tileMap) => AssignMap(ref iceForestTileMap, tileMap);
@@ -246,6 +255,11 @@ public class PlayerMover25D : MonoBehaviour
     public void SetPyramidInteriorTileMap(FantasiaPyramidInteriorMap25D tileMap) => AssignMap(ref pyramidInteriorTileMap, tileMap);
     public void SetAmazonTileMap(FantasiaAmazonMap25D tileMap) => AssignMap(ref amazonTileMap, tileMap);
     public void SetAmazonPyramidTileMap(FantasiaAmazonPyramidMap25D tileMap) => AssignMap(ref amazonPyramidTileMap, tileMap);
+    public void SetOverrideWalkableMap(IWalkableMap25D map)
+    {
+        if (map != null) _activeWalkableMap = map;
+        else RefreshActiveWalkableMap();
+    }
     public void SetMinotaurCaveTileMap(FantasiaMinotaurCaveMap25D tileMap) => AssignMap(ref minotaurCaveTileMap, tileMap);
     public void SetReserveVaultTileMap(FantasiaReserveVaultMap25D tileMap) => AssignMap(ref reserveVaultTileMap, tileMap);
     public void SetCaveTileMap(FantasiaCaveMap25D tileMap) => AssignMap(ref caveTileMap, tileMap);
@@ -275,7 +289,8 @@ public class PlayerMover25D : MonoBehaviour
         {
             return;
         }
-        spriteRenderer.sortingOrder = -Mathf.RoundToInt(transform.localPosition.y * sortScale);
+        spriteRenderer.sortingOrder = -Mathf.RoundToInt(transform.localPosition.y * sortScale)
+            + ModernCityWorld25D.GetSortOrderOffset(transform.parent);
     }
 
     private void CheckAttackInput()

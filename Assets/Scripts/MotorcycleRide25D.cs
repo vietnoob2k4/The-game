@@ -35,9 +35,10 @@ public class MotorcycleRide25D : MonoBehaviour
     [SerializeField] private float rideSpeed = 5.4f;
     [SerializeField] private int upgradeLevel;
     [SerializeField] private float sortScale = 100f;
-    [SerializeField] private float tireCenterOffsetY = 0.24f;
-    [SerializeField] private PlayerSpriteAnimator25D.FacingDirection facing = PlayerSpriteAnimator25D.FacingDirection.NE;
+    [SerializeField] private float tireCenterOffsetY = 0.16f;
+    [SerializeField] private PlayerSpriteAnimator25D.FacingDirection facing = PlayerSpriteAnimator25D.FacingDirection.SE;
 
+    public const float DefaultCityBikeScale = 0.25f;
     public const int MaxUpgradeLevel = 3;
     private static readonly int[] UpgradeCosts = { 120000, 250000, 450000 };
 
@@ -92,9 +93,43 @@ public class MotorcycleRide25D : MonoBehaviour
         UpdateDepthSort();
     }
 
+    public void SyncConnectedCityZone(Transform newRoot, ModularCityMap25D newCityMap)
+    {
+        if (!_isRiding) return;
+        if (streetBounds != null) streetBounds.ClearDynamicObstacle();
+        if (cityMap != null) cityMap.ClearDynamicObstacle();
+        streetBounds = null;
+        cityMap = newCityMap;
+        if (newRoot != null)
+        {
+            transform.SetParent(newRoot, false);
+        }
+        if (playerTransform != null)
+        {
+            transform.localPosition = playerTransform.localPosition;
+        }
+        UpdateDepthSort();
+    }
+
+    public void RefreshDepthSort() => UpdateDepthSort();
+
     private void Awake()
     {
         if (bikeRenderer == null) bikeRenderer = GetComponent<SpriteRenderer>();
+        if (cityMap == null) cityMap = GetComponentInParent<ModularCityMap25D>();
+
+        // Normalize legacy scene-baked NE facing (perpendicular to road) & oversized 0.40 scale
+        // so the motorcycle parks parallel along the NW-SE boulevard facing SE and matches player scale.
+        if (cityMap != null || (transform.parent != null && transform.parent.name == "StreetRoot"))
+        {
+            if (facing == PlayerSpriteAnimator25D.FacingDirection.NE)
+            {
+                facing = PlayerSpriteAnimator25D.FacingDirection.SE;
+            }
+            transform.localScale = Vector3.one * DefaultCityBikeScale;
+            tireCenterOffsetY = 0.16f;
+        }
+
         _pillBg = new Texture2D(1, 1, TextureFormat.RGBA32, false);
         _pillBg.SetPixel(0, 0, new Color(0.10f, 0.11f, 0.15f, 0.88f));
         _pillBg.Apply();
@@ -137,8 +172,14 @@ public class MotorcycleRide25D : MonoBehaviour
             return;
         }
 
+        if (!ModernCityWorld25D.TryGetPlayerLocalInParent(transform.parent, playerTransform, out Vector2 playerInMyParent))
+        {
+            _inRange = false;
+            return;
+        }
+
         float dist = Vector2.Distance(
-            new Vector2(playerTransform.localPosition.x, playerTransform.localPosition.y),
+            playerInMyParent,
             new Vector2(transform.localPosition.x, transform.localPosition.y)
         );
         _inRange = dist <= interactRadius;
@@ -151,6 +192,14 @@ public class MotorcycleRide25D : MonoBehaviour
 
     private void Mount()
     {
+        if (playerTransform != null && playerTransform.parent != transform.parent &&
+            ModernCityWorld25D.Instance != null &&
+            ModernCityWorld25D.Instance.TryGetSegmentByRoot(transform.parent, out ModernCityWorld25D.SegmentInfo bikeSeg))
+        {
+            ZoneTransitionManager25D zm = FindAnyObjectByType<ZoneTransitionManager25D>(FindObjectsInactive.Include);
+            if (zm != null) zm.SwitchConnectedCityZoneSilently(bikeSeg.zone);
+        }
+
         _isRiding = true;
         _inRange = false;
         if (streetBounds != null) streetBounds.ClearDynamicObstacle();
@@ -159,6 +208,7 @@ public class MotorcycleRide25D : MonoBehaviour
         if (playerAnimator != null) playerAnimator.SetWeaponVisualHidden(true);
         if (playerMover != null) playerMover.SetRidingMode(true, rideSpeed);
 
+        if (cityMap != null) transform.localScale = Vector3.one * DefaultCityBikeScale;
         playerTransform.localPosition = transform.localPosition;
         ApplyBikeSprite();
         UpdateDepthSort();
@@ -185,7 +235,7 @@ public class MotorcycleRide25D : MonoBehaviour
         foreach (Vector2 off in offsets)
         {
             Vector2 cand = bikePos + off;
-            if (cityMap != null ? cityMap.IsWalkableLocal(cand) : (streetBounds == null || streetBounds.IsWalkableLocal(cand)))
+            if (cityMap != null ? ModernCityWorld25D.IsWalkableLocal(cityMap, cand) : (streetBounds == null || streetBounds.IsWalkableLocal(cand)))
             {
                 exitPos = cand;
                 break;
@@ -261,14 +311,15 @@ public class MotorcycleRide25D : MonoBehaviour
     private void UpdateDepthSort()
     {
         if (bikeRenderer == null) return;
-        bikeRenderer.sortingOrder = -Mathf.RoundToInt((transform.localPosition.y + tireCenterOffsetY) * sortScale);
+        bikeRenderer.sortingOrder = -Mathf.RoundToInt((transform.localPosition.y + tireCenterOffsetY) * sortScale)
+            + ModernCityWorld25D.GetSortOrderOffset(transform.parent);
     }
 
     private void UpdateBikeObstacle()
     {
         if (cityMap != null)
         {
-            cityMap.SetDynamicObstacleLocal(new Vector2(transform.localPosition.x, transform.localPosition.y));
+            cityMap.SetDynamicObstacleLocal(new Vector2(transform.localPosition.x, transform.localPosition.y), 0.50f, 0.35f);
             return;
         }
         if (streetBounds == null) return;

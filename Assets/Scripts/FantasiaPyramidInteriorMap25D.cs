@@ -47,7 +47,7 @@ public class FantasiaPyramidInteriorMap25D : MonoBehaviour, IWalkableMap25D
     [SerializeField] private Sprite urnsSprite;
 
     private const string GeneratedContainerName = "GeneratedPyramidInterior";
-    private const string LayoutVersionTag = "__PyramidInterior_v2_Traps";
+    private const string LayoutVersionTag = "__PyramidInterior_v3_Stairs";
     private const string ResourcePrefix = "FantasiaPyramidInterior/";
 
     private readonly List<Rect> _blockedRects = new List<Rect>();
@@ -57,6 +57,8 @@ public class FantasiaPyramidInteriorMap25D : MonoBehaviour, IWalkableMap25D
     public int MapHeight => mapHeight;
     public Vector2 ExitTriggerLocal => GridToLocal(0.25f, 7.5f);
     public Vector2 ExitSpawnLocal => GridToLocal(1.95f, 7.5f);
+    public Vector2 StairsDownLocal => GridToLocal(11.5f, 13.4f);
+    public Vector2 StairsDownSpawnLocal => GridToLocal(11.5f, 11.4f);
     public Vector2 SarcophagusLocal => GridToLocal(11.5f, 2.4f);
     public Vector2 CenterLocal => GridToLocal(mapWidth * 0.5f, mapHeight * 0.5f);
 
@@ -134,7 +136,7 @@ public class FantasiaPyramidInteriorMap25D : MonoBehaviour, IWalkableMap25D
         Transform existing = transform.Find(GeneratedContainerName);
         if (existing != null)
         {
-            if (Application.isPlaying) Destroy(existing.gameObject);
+            if (Application.isPlaying) { existing.SetParent(null, false); existing.gameObject.SetActive(false); Destroy(existing.gameObject); }
             else DestroyImmediate(existing.gameObject);
         }
 
@@ -244,6 +246,11 @@ public class FantasiaPyramidInteriorMap25D : MonoBehaviour, IWalkableMap25D
         PlaceProp("CanopicUrns_2", props, urnsSprite, 17.2f, 1.8f, 0.88f);
         PlaceProp("CanopicUrns_3", props, urnsSprite, 5.8f, 13.4f, 0.88f);
         PlaceProp("CanopicUrns_4", props, urnsSprite, 19.4f, 13.0f, 0.88f);
+
+        // 9.5. Wide descending stone staircase leading to Pyramid Basement B1
+        Sprite stairsDown = Resources.Load<Sprite>("FantasiaPrison/prison_stairs_down");
+        if (stairsDown != null)
+            CreateSprite("Stairs_Down_B1", props, stairsDown, StairsDownLocal, 1.65f, -15000);
 
         // 10. INTERACTIVE PIXEL-ART PHARAOH TRAPS (12 traps: Spikes, Fire Jets & Skull Pressure Plates!)
         PyramidTrapSystem25D traps = GetComponent<PyramidTrapSystem25D>();

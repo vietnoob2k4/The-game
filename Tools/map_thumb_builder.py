@@ -208,6 +208,21 @@ MAP_SPECS = {
         'FantasiaNinja/ninja_ground_00.png', 'FantasiaNinja/ninja_ground_01.png',
         [('FantasiaNinja/ninja_dojo.png', 0.46, 0.42, 84), ('FantasiaNinja/ninja_gate.png', 0.74, 0.62, 66), ('FantasiaNinja/ninja_bridge.png', 0.24, 0.64, 48)],
     ),
+    'FantasiaNinjaCastleRoot': (
+        '32×22', 'Assets/Resources/FantasiaNinjaCastle', (52, 44, 54), (26, 22, 30),
+        'FantasiaNinjaCastle/ninja_floor_tatami.png', 'FantasiaNinjaCastle/ninja_carpet_crimson.png',
+        [('FantasiaNinjaCastle/ninja_kage_throne.png', 0.50, 0.40, 82), ('FantasiaNinjaCastle/ninja_pillar.png', 0.22, 0.50, 70), ('FantasiaNinjaCastle/ninja_pillar.png', 0.78, 0.50, 70), ('FantasiaNinjaCastle/ninja_lantern.png', 0.34, 0.68, 48), ('FantasiaNinjaCastle/ninja_weapon_rack.png', 0.70, 0.68, 46)],
+    ),
+    'FantasiaMikoHallRoot': (
+        '32×22', 'Assets/Resources/FantasiaMikoHall', (184, 72, 64), (82, 36, 32),
+        'FantasiaMikoHall/miko_floor_hinoki.png', 'FantasiaMikoHall/miko_carpet_vermilion.png',
+        [('FantasiaMikoHall/miko_sacred_altar.png', 0.50, 0.40, 82), ('FantasiaMikoHall/miko_pillar.png', 0.22, 0.50, 70), ('FantasiaMikoHall/miko_pillar.png', 0.78, 0.50, 70), ('FantasiaMikoHall/miko_taiko_drum.png', 0.32, 0.68, 48), ('FantasiaMikoHall/miko_offering_box.png', 0.68, 0.70, 44)],
+    ),
+    'FantasiaJapanCastleRoot': (
+        '32×22', 'Assets/Resources/FantasiaJapanCastle', (158, 66, 62), (62, 32, 34),
+        'FantasiaJapanCastle/jp_floor_cedar.png', 'FantasiaJapanCastle/jp_carpet_sakura.png',
+        [('FantasiaJapanCastle/jp_shogun_throne.png', 0.50, 0.40, 82), ('FantasiaJapanCastle/jp_pillar.png', 0.22, 0.50, 70), ('FantasiaJapanCastle/jp_pillar.png', 0.78, 0.50, 70), ('FantasiaJapanCastle/jp_bonsai_stand.png', 0.32, 0.68, 48), ('FantasiaJapanCastle/jp_armor_stand.png', 0.70, 0.68, 48)],
+    ),
     'FantasiaSkeletonRealmRoot': (
         '88×88', 'Assets/Sprites/FantasiaSkeleton', (48, 42, 66), (26, 22, 40),
         'FantasiaSkeleton/skeleton_ground_00.png', 'FantasiaSkeleton/skeleton_path_00.png',

@@ -7,7 +7,7 @@ using UnityEngine;
 /// painter-ordered ground/water tiles and Y-depth-sorted trees, logs, rocks, and decor.
 /// </summary>
 [DisallowMultipleComponent]
-public class FantasiaForestMap25D : MonoBehaviour
+public class FantasiaForestMap25D : MonoBehaviour, IWalkableMap25D
 {
     [Header("Map Size (Isometric Grid)")]
     [SerializeField, Min(12)] private int mapWidth = 96;

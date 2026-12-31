@@ -35,6 +35,7 @@ public class FantasiaIceForestMap25D : MonoBehaviour, IWalkableMap25D
 
     [Header("Glacier Architecture & Props")]
     [SerializeField] private Sprite gateSprite;
+    [SerializeField] private Sprite chinaGateSprite;
     [SerializeField] private Sprite cabinSprite;
     [SerializeField] private Sprite crystalSprite;
     [SerializeField] private Sprite bridgeSprite;
@@ -46,20 +47,40 @@ public class FantasiaIceForestMap25D : MonoBehaviour, IWalkableMap25D
     [SerializeField] private Vector2 sanctuaryGrid = new Vector2(38f, 13.5f);
 
     private const string GeneratedContainerName = "GeneratedIceForest";
-    private const string LayoutVersionMarker = "__SyncGate_v1";
+    private const string LayoutVersionMarker = "__SyncGate_v2";
     private static readonly Vector2 SyncedEntryGateGrid = new Vector2(69.5f, 40.0f);
     private static readonly Vector2 SyncedSpawnGrid = new Vector2(65.5f, 40.0f);
     private static readonly Vector2 SyncedIceCityGateGrid = new Vector2(6.5f, 40.0f);
     private static readonly Vector2 SyncedIceCitySpawnGrid = new Vector2(10.5f, 40.0f);
+    private static readonly Vector2 SyncedChinaGateGrid = new Vector2(60.0f, 6.5f);
+    private static readonly Vector2 SyncedChinaSpawnGrid = new Vector2(60.0f, 10.5f);
     private Transform _cachedExitGate;
     private Transform _cachedIceCityGate;
+    private Transform _cachedChinaGate;
     private readonly List<Rect> _blockedRects = new List<Rect>();
     private bool _boundsBuilt;
 
     public int MapWidth => mapWidth;
     public int MapHeight => mapHeight;
+    public Sprite GateSprite => gateSprite;
+    public Sprite LanternSprite => lanternSprite;
+    public Sprite CrystalSprite => crystalSprite;
     public Vector2 SpawnLocalPosition => GridToLocal(spawnGrid.x, spawnGrid.y);
     public Vector2 SanctuaryLocalPosition => GridToLocal(sanctuaryGrid.x, sanctuaryGrid.y);
+
+    public Vector2 ChinaGateLocalPosition
+    {
+        get
+        {
+            if (_cachedChinaGate == null)
+                _cachedChinaGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/IceForest_To_China_Gate");
+            if (_cachedChinaGate != null)
+                return new Vector2(_cachedChinaGate.localPosition.x, _cachedChinaGate.localPosition.y);
+            return GridToLocal(SyncedChinaGateGrid.x, SyncedChinaGateGrid.y);
+        }
+    }
+
+    public Vector2 ChinaExitSpawnLocalPosition => GridToLocal(SyncedChinaSpawnGrid.x, SyncedChinaSpawnGrid.y);
 
     public Vector2 IceCityGateLocalPosition
     {
@@ -145,6 +166,7 @@ public class FantasiaIceForestMap25D : MonoBehaviour, IWalkableMap25D
     {
         EnsureGenerated();
         _cachedExitGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/Ice_Exit_Gate");
+        _cachedChinaGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/IceForest_To_China_Gate");
         RelocatePreservedIceCityGate();
         EnsureBounds();
         EnsureIceForestEnemies();
@@ -228,16 +250,19 @@ public class FantasiaIceForestMap25D : MonoBehaviour, IWalkableMap25D
                 bool isCrossMid = Mathf.Abs(gy - 40) <= 2 && gx >= 4 && gx <= 72;
                 bool isWestLane = Mathf.Abs(gx - 20) <= 1 && gy >= 18 && gy <= 46;
                 bool isEastLane = Mathf.Abs(gx - 56) <= 1 && gy >= 18 && gy <= 46;
+                bool isChinaRoad = (Mathf.Abs(gx - 60) <= 2 && gy >= 4 && gy <= 22) ||
+                                   (Mathf.Abs(gy - 21) <= 1 && gx >= 55 && gx <= 61);
                 bool isSanctuary = Vector2.Distance(new Vector2(gx, gy), sanctuaryGrid) <= 9.5f;
                 bool isCenterGlade = Vector2.Distance(new Vector2(gx, gy), new Vector2(cx, 40f)) <= 8.0f;
                 bool isEntryPlaza = (Mathf.Abs(gx - cx) <= 6 && gy >= 62 && gy <= 70) ||
                                     (gx >= 64 && gx <= 72 && gy >= 36 && gy <= 44) ||
-                                    (gx >= 4 && gx <= 12 && gy >= 36 && gy <= 44);
+                                    (gx >= 4 && gx <= 12 && gy >= 36 && gy <= 44) ||
+                                    (gx >= 56 && gx <= 64 && gy >= 4 && gy <= 12);
 
                 Sprite tile;
                 if (isWater)
                     tile = waterSprite;
-                else if ((isMainRoad || isCrossMid || isWestLane || isEastLane ||
+                else if ((isMainRoad || isCrossMid || isWestLane || isEastLane || isChinaRoad ||
                           isSanctuary || isCenterGlade || isEntryPlaza) && pathSprite != null)
                     tile = pathSprite;
                 else
@@ -255,6 +280,26 @@ public class FantasiaIceForestMap25D : MonoBehaviour, IWalkableMap25D
             if (gateGo != null && gateGo.TryGetComponent(out SpriteRenderer gateSr))
                 gateSr.flipX = true;
             GateArchSplit25D.Apply(gateGo, sortScale);
+        }
+
+        // 2b. Imperial Paifang Gate on NE spur road (native SW/NE orientation leading to Trung Nguyên Cổ Đại)
+        FantasiaChinaMap25D chinaRef = Object.FindAnyObjectByType<FantasiaChinaMap25D>(FindObjectsInactive.Include);
+        Sprite resolvedChinaGate = chinaGateSprite != null
+            ? chinaGateSprite
+            : (chinaRef != null && chinaRef.GateSprite != null ? chinaRef.GateSprite : gateSprite);
+        if (resolvedChinaGate != null)
+        {
+            Vector2 cgPos = GridToLocal(SyncedChinaGateGrid.x, SyncedChinaGateGrid.y);
+            GameObject chinaGateGo = CreateSprite("IceForest_To_China_Gate", props, resolvedChinaGate, cgPos, 1.16f, -Mathf.RoundToInt(cgPos.y * sortScale));
+            GateArchSplit25D.Apply(chinaGateGo, sortScale);
+            _cachedChinaGate = chinaGateGo != null ? chinaGateGo.transform : null;
+
+            Sprite resolvedChinaLantern = chinaRef != null && chinaRef.LanternSprite != null ? chinaRef.LanternSprite : lanternSprite;
+            if (resolvedChinaLantern != null)
+            {
+                CreateDepthSorted("IceForest_China_Gate_Lantern_L", props, resolvedChinaLantern, GridToLocal(SyncedChinaGateGrid.x - 3.4f, SyncedChinaGateGrid.y + 2.0f), 0.70f);
+                CreateDepthSorted("IceForest_China_Gate_Lantern_R", props, resolvedChinaLantern, GridToLocal(SyncedChinaGateGrid.x + 3.4f, SyncedChinaGateGrid.y + 2.0f), 0.70f);
+            }
         }
 
         // 3. Frozen Arched Wooden Bridges spanning both glacial rivers (ground layer so players walk ON top!)
@@ -321,12 +366,15 @@ public class FantasiaIceForestMap25D : MonoBehaviour, IWalkableMap25D
                 bool onRoad = (Mathf.Abs(gx - cx) <= 4.5f && gy >= 10 && gy <= 71) ||
                               (Mathf.Abs(gy - 40) <= 3.5f && gx >= 3 && gx <= 74) ||
                               (Mathf.Abs(gx - 20) <= 2.5f && gy >= 16 && gy <= 47) ||
-                              (Mathf.Abs(gx - 56) <= 2.5f && gy >= 16 && gy <= 47);
+                              (Mathf.Abs(gx - 56) <= 2.5f && gy >= 16 && gy <= 47) ||
+                              (Mathf.Abs(gx - 60) <= 3.5f && gy >= 3 && gy <= 23) ||
+                              (Mathf.Abs(gy - 21) <= 2.5f && gx >= 54 && gx <= 62);
                 bool inDistrict = Vector2.Distance(new Vector2(gx, gy), sanctuaryGrid) <= 10.5f ||
                                   Vector2.Distance(new Vector2(gx, gy), new Vector2(cx, 40f)) <= 8.8f ||
                                   (Mathf.Abs(gx - cx) <= 7.5f && gy >= 61 && gy <= 71) ||
                                   Vector2.Distance(new Vector2(gx, gy), entryGateGrid) <= 5.5f ||
                                   Vector2.Distance(new Vector2(gx, gy), SyncedIceCityGateGrid) <= 5.5f ||
+                                  Vector2.Distance(new Vector2(gx, gy), SyncedChinaGateGrid) <= 5.5f ||
                                   Vector2.Distance(new Vector2(gx, gy), new Vector2(14f, 44f)) <= 4.0f ||
                                   Vector2.Distance(new Vector2(gx, gy), new Vector2(26f, 45f)) <= 4.0f ||
                                   Vector2.Distance(new Vector2(gx, gy), new Vector2(50f, 45f)) <= 4.0f ||

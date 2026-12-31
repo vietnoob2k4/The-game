@@ -46,7 +46,7 @@ public static class RebuildAllStreetMaps
                 else if (ch.name == "CruiserBike_Parked")
                 {
                     Undo.RecordObject(ch, "Scale CruiserBike_Parked");
-                    ch.localScale = Vector3.one * 0.34f;
+                    ch.localScale = Vector3.one * MotorcycleRide25D.DefaultCityBikeScale;
                     EditorUtility.SetDirty(ch);
                 }
                 else if (ch.name.Contains("_NPC"))
@@ -78,11 +78,11 @@ public static class RebuildAllStreetMaps
             SetFloat(so, "gymStreetPlayerScale", 0.48f);
             SetFloat(so, "parkPlayerScale", 0.48f);
             SetFloat(so, "eastStreetPlayerScale", 0.48f);
-            SetFloat(so, "streetBikeScale", 0.34f);
-            SetFloat(so, "neighborhoodBikeScale", 0.34f);
-            SetFloat(so, "gymStreetBikeScale", 0.34f);
-            SetFloat(so, "parkBikeScale", 0.34f);
-            SetFloat(so, "eastStreetBikeScale", 0.34f);
+            SetFloat(so, "streetBikeScale", MotorcycleRide25D.DefaultCityBikeScale);
+            SetFloat(so, "neighborhoodBikeScale", MotorcycleRide25D.DefaultCityBikeScale);
+            SetFloat(so, "gymStreetBikeScale", MotorcycleRide25D.DefaultCityBikeScale);
+            SetFloat(so, "parkBikeScale", MotorcycleRide25D.DefaultCityBikeScale);
+            SetFloat(so, "eastStreetBikeScale", MotorcycleRide25D.DefaultCityBikeScale);
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(zm);
         }

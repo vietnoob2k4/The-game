@@ -70,8 +70,10 @@ public class DayNightSystem25D : MonoBehaviour
 
     private static readonly float[] PresetHours = { 8.0f, 12.5f, 17.75f, 22.5f };
 
-    private readonly List<LightEmitter> _emitters = new List<LightEmitter>(192);
+    private readonly List<LightEmitter> _emitters = new List<LightEmitter>(256);
     private readonly List<int> _visibleIndices = new List<int>(128);
+    private readonly List<Transform> _connectedLightRoots = new List<Transform>(8);
+    private bool _scannedConnectedCity;
     private Firefly[] _fireflies;
 
     private Transform _scannedZoneRoot;
@@ -228,9 +230,16 @@ public class DayNightSystem25D : MonoBehaviour
 
     private void HandleZoneEntered(ZoneTransitionManager25D.ActiveZone zone)
     {
+        bool stayInConnectedCity = _scannedConnectedCity &&
+                                   ModernCityWorld25D.IsConnectedCityZone(zone) &&
+                                   ModernCityWorld25D.Instance != null &&
+                                   ModernCityWorld25D.Instance.IsStitched;
         _lastZone = zone;
-        _hasScannedZone = false;
-        _rescanTimer = 0.2f;
+        if (!stayInConnectedCity)
+        {
+            _hasScannedZone = false;
+            _rescanTimer = 0.2f;
+        }
     }
 
     private void InitFireflies()
@@ -287,25 +296,54 @@ public class DayNightSystem25D : MonoBehaviour
             ZoneTransitionManager25D.ActiveZone curZone = zoneManager.CurrentZone;
             if (curZone != _lastZone)
             {
+                bool stayInConnectedCity = _scannedConnectedCity &&
+                                           ModernCityWorld25D.IsConnectedCityZone(curZone) &&
+                                           ModernCityWorld25D.Instance != null &&
+                                           ModernCityWorld25D.Instance.IsStitched;
                 _lastZone = curZone;
-                _hasScannedZone = false;
-                _rescanTimer = 0.05f;
+                if (!stayInConnectedCity)
+                {
+                    _hasScannedZone = false;
+                    _rescanTimer = 0.05f;
+                }
             }
         }
 
         _rescanTimer -= Time.deltaTime;
         if (!_hasScannedZone || _rescanTimer <= 0f)
         {
-            Transform activeRoot = FindActiveZoneRoot();
-            if (activeRoot != null)
+            bool useConnectedCity = ModernCityWorld25D.IsConnectedCityZone(_lastZone) &&
+                                    ModernCityWorld25D.Instance != null &&
+                                    ModernCityWorld25D.Instance.IsStitched;
+            if (useConnectedCity)
             {
-                int descCount = CountDirectGroupChildren(activeRoot);
-                if (!_hasScannedZone || activeRoot != _scannedZoneRoot || descCount != _lastDescendantCount)
+                ModernCityWorld25D.GetConnectedRoots(_connectedLightRoots);
+                int totalDesc = 0;
+                for (int i = 0; i < _connectedLightRoots.Count; i++)
+                    totalDesc += CountDirectGroupChildren(_connectedLightRoots[i]);
+                if (!_hasScannedZone || !_scannedConnectedCity || totalDesc != _lastDescendantCount)
                 {
-                    ScanZoneLights(activeRoot, _lastZone);
-                    _scannedZoneRoot = activeRoot;
-                    _lastDescendantCount = descCount;
+                    ScanConnectedCityLights(_connectedLightRoots, _lastZone);
+                    _scannedZoneRoot = _connectedLightRoots.Count > 0 ? _connectedLightRoots[0] : null;
+                    _scannedConnectedCity = true;
+                    _lastDescendantCount = totalDesc;
                     _hasScannedZone = true;
+                }
+            }
+            else
+            {
+                Transform activeRoot = FindActiveZoneRoot();
+                if (activeRoot != null)
+                {
+                    int descCount = CountDirectGroupChildren(activeRoot);
+                    if (!_hasScannedZone || _scannedConnectedCity || activeRoot != _scannedZoneRoot || descCount != _lastDescendantCount)
+                    {
+                        ScanZoneLights(activeRoot, _lastZone);
+                        _scannedZoneRoot = activeRoot;
+                        _scannedConnectedCity = false;
+                        _lastDescendantCount = descCount;
+                        _hasScannedZone = true;
+                    }
                 }
             }
             _rescanTimer = 1.25f;
@@ -353,8 +391,11 @@ public class DayNightSystem25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.FantasiaDragonCave: return "FantasiaDragonCaveRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaDemonRealm: return "FantasiaDemonRealmRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaJapan: return "FantasiaJapanRoot";
+            case ZoneTransitionManager25D.ActiveZone.FantasiaJapanCastle: return "FantasiaJapanCastleRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaMikoShrine: return "FantasiaMikoShrineRoot";
+            case ZoneTransitionManager25D.ActiveZone.FantasiaMikoHall: return "FantasiaMikoHallRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaNinjaVillage: return "FantasiaNinjaVillageRoot";
+            case ZoneTransitionManager25D.ActiveZone.FantasiaNinjaCastle: return "FantasiaNinjaCastleRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaSkeletonRealm: return "FantasiaSkeletonRealmRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaSkeletonCastle: return "FantasiaSkeletonCastleRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaIceForest: return "FantasiaIceForestRoot";
@@ -401,6 +442,9 @@ public class DayNightSystem25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.FantasiaArenaBasement:
             case ZoneTransitionManager25D.ActiveZone.FantasiaPyramidInterior:
             case ZoneTransitionManager25D.ActiveZone.FantasiaAmazonPyramid:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaJapanCastle:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaMikoHall:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaNinjaCastle:
             case ZoneTransitionManager25D.ActiveZone.FantasiaReserveVault:
                 return ZoneLightMode.IndoorCozy;
             default:
@@ -423,6 +467,20 @@ public class DayNightSystem25D : MonoBehaviour
         return n;
     }
 
+    private void ScanConnectedCityLights(List<Transform> roots, ZoneTransitionManager25D.ActiveZone zone)
+    {
+        _emitters.Clear();
+        if (roots == null || roots.Count == 0) return;
+
+        int facadeCounter = 0;
+        for (int r = 0; r < roots.Count; r++)
+        {
+            Transform zoneRoot = roots[r];
+            if (zoneRoot == null) continue;
+            AppendZoneLights(zoneRoot, zone, ref facadeCounter);
+        }
+    }
+
     private void ScanZoneLights(Transform zoneRoot, ZoneTransitionManager25D.ActiveZone zone)
     {
         _emitters.Clear();
@@ -434,8 +492,13 @@ public class DayNightSystem25D : MonoBehaviour
             return;
         }
 
-        SpriteRenderer[] renderers = zoneRoot.GetComponentsInChildren<SpriteRenderer>(true);
         int facadeCounter = 0;
+        AppendZoneLights(zoneRoot, zone, ref facadeCounter);
+    }
+
+    private void AppendZoneLights(Transform zoneRoot, ZoneTransitionManager25D.ActiveZone zone, ref int facadeCounter)
+    {
+        SpriteRenderer[] renderers = zoneRoot.GetComponentsInChildren<SpriteRenderer>(true);
         for (int i = 0; i < renderers.Length; i++)
         {
             SpriteRenderer sr = renderers[i];

@@ -1253,7 +1253,8 @@ public class FriendshipSystem25D : MonoBehaviour
     private void DrawPortrait(Rect pBox, string npcId, CompanionNPC25D comp)
     {
         DrawFrame(pBox, _heartTrack, _borderSlate, 1f);
-        if (!_portraitCache.TryGetValue(npcId, out Sprite sp) || sp == null)
+        Sprite sp = NpcAvatarLoader25D.GetCustomAvatar(npcId);
+        if (sp == null && (!_portraitCache.TryGetValue(npcId, out sp) || sp == null))
         {
             if (comp != null) sp = comp.GetPortraitSprite();
             if (sp == null)
@@ -1266,8 +1267,22 @@ public class FriendshipSystem25D : MonoBehaviour
         if (sp != null && sp.texture != null)
         {
             Rect tr = sp.textureRect;
-            Rect uv = new Rect(tr.x / sp.texture.width, tr.y / sp.texture.height, tr.width / sp.texture.width, tr.height / sp.texture.height);
-            GUI.DrawTextureWithTexCoords(new Rect(pBox.x + 3, pBox.y + 3, pBox.width - 6, pBox.height - 6), sp.texture, uv);
+            float tw = sp.texture.width;
+            float th = sp.texture.height;
+            if (tw <= 0f || th <= 0f || tr.width <= 0f || tr.height <= 0f) return;
+            Rect uv = new Rect(tr.x / tw, tr.y / th, tr.width / tw, tr.height / th);
+            float availW = pBox.width - 6f;
+            float availH = pBox.height - 6f;
+            float aspect = tr.width / Mathf.Max(1f, tr.height);
+            float dw = availW;
+            float dh = dw / Mathf.Max(0.01f, aspect);
+            if (dh > availH)
+            {
+                dh = availH;
+                dw = dh * aspect;
+            }
+            Rect dst = new Rect(pBox.x + (pBox.width - dw) * 0.5f, pBox.y + (pBox.height - dh) * 0.5f, dw, dh);
+            GUI.DrawTextureWithTexCoords(dst, sp.texture, uv, true);
         }
     }
 

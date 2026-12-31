@@ -59,15 +59,37 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
     [SerializeField] private Vector2 palaceGrid = new Vector2(15.5f, 54f);
 
     private const string GeneratedContainerName = "GeneratedVanXuan";
-    private const string LayoutVersionMarker = "__CityWalls_v2";
+    private const string LayoutVersionMarker = "__CityWalls_v3";
+    private static readonly Vector2 SyncedPlainsGateGrid = new Vector2(101.5f, 54.0f);
+    private static readonly Vector2 SyncedPlainsSpawnGrid = new Vector2(93.5f, 54.0f);
     private Transform _cachedExitGate;
+    private Transform _cachedPlainsGate;
     private readonly List<Rect> _blockedRects = new List<Rect>();
     private bool _boundsBuilt;
 
     public int MapWidth => mapWidth;
     public int MapHeight => mapHeight;
+    public Sprite GateSprite => gateSprite;
+    public Sprite LanternSprite => lanternSprite;
+    public Sprite DaoPotSprite => daoPotSprite;
+    public Sprite MaiPotSprite => maiPotSprite;
+    public Sprite QuatPotSprite => quatPotSprite;
     public Vector2 SpawnLocalPosition => GridToLocal(spawnGrid.x, spawnGrid.y);
     public Vector2 CenterLocalPosition => GridToLocal(mapWidth * 0.5f, mapHeight * 0.5f);
+
+    public Vector2 PlainsGateLocalPosition
+    {
+        get
+        {
+            if (_cachedPlainsGate == null)
+                _cachedPlainsGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/VanXuan_To_Plains_Gate");
+            if (_cachedPlainsGate != null)
+                return new Vector2(_cachedPlainsGate.localPosition.x, _cachedPlainsGate.localPosition.y);
+            return GridToLocal(SyncedPlainsGateGrid.x, SyncedPlainsGateGrid.y);
+        }
+    }
+
+    public Vector2 PlainsExitSpawnLocalPosition => GridToLocal(SyncedPlainsSpawnGrid.x, SyncedPlainsSpawnGrid.y);
 
     public Vector2 ExitGateLocalPosition
     {
@@ -94,6 +116,7 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
     {
         EnsureGenerated();
         _cachedExitGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/VanXuan_Exit_Gate");
+        _cachedPlainsGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/VanXuan_To_Plains_Gate");
         EnsureBounds();
     }
 
@@ -171,13 +194,14 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
 
                 // Brick avenues & grand plazas
                 bool mainAxisNS = Mathf.Abs(gx - cx) <= 3 && gy >= 6 && gy <= 99;
-                bool mainAxisEW = Mathf.Abs(gy - cx) <= 2 && gx >= 10 && gx <= 99;
+                bool mainAxisEW = Mathf.Abs(gy - cx) <= 2 && gx >= 10 && gx <= 104;
                 bool northPromenade = Mathf.Abs(gy - 18) <= 2 && gx >= 18 && gx <= 94;
                 bool eastStreet = Mathf.Abs(gx - 82) <= 2 && gy >= 18 && gy <= 98;
                 bool southStreet = Mathf.Abs(gy - 84) <= 2 && gx >= 18 && gx <= 96;
                 bool citadelWalkway = Mathf.Abs(gx - 21) <= 1 && gy >= 22 && gy <= 86;
 
                 bool gatePlaza = Mathf.Abs(gx - cx) <= 9 && gy >= 6 && gy <= 19;
+                bool eastGatePlaza = gx >= 95 && gx <= 104 && Mathf.Abs(gy - cx) <= 5;
                 bool flowerPlaza = Mathf.Abs(gx - cx) <= 13 && gy >= 42 && gy <= 66;
                 bool citadelPlaza = gx >= 8 && gx <= 25 && Mathf.Abs(gy - cx) <= 16;
                 bool eastMarketCourt = gx >= 74 && gx <= 96 && gy >= 47 && gy <= 60;
@@ -185,7 +209,7 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
                 bool islandCourt = onIsland;
 
                 bool paved = !water && (mainAxisNS || mainAxisEW || northPromenade || eastStreet ||
-                    southStreet || citadelWalkway || gatePlaza || flowerPlaza ||
+                    southStreet || citadelWalkway || gatePlaza || eastGatePlaza || flowerPlaza ||
                     citadelPlaza || eastMarketCourt || swGardenCourt || islandCourt ||
                     onLakeBridgeN || onLakeBridgeS || onBridgeCN || onBridgeCC || onBridgeCS);
 
@@ -211,6 +235,13 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
             GameObject gGo = CreateSpriteObject("VanXuan_Exit_Gate", props, gateSprite, gPos, 1.24f, 0, true);
             GateArchSplit25D.Apply(gGo, sortScale);
             MarkRect(isReserved, entryGateGrid.x - 7, entryGateGrid.y - 4, 14, 9);
+
+            // 2b. SE Gate on East Citadel Wall leading to Đại Đồng Bằng Fantasia (native NW<->SE orientation)
+            Vector2 pgPos = GridToLocal(SyncedPlainsGateGrid.x, SyncedPlainsGateGrid.y);
+            GameObject pgGo = CreateSpriteObject("VanXuan_To_Plains_Gate", props, gateSprite, pgPos, 1.20f, 0, false);
+            GateArchSplit25D.Apply(pgGo, sortScale);
+            _cachedPlainsGate = pgGo != null ? pgGo.transform : null;
+            MarkRect(isReserved, SyncedPlainsGateGrid.x - 8, SyncedPlainsGateGrid.y - 7, 12, 14);
         }
 
         // 3. Hoàng Thành Vạn Xuân — NW Imperial Vietnamese Hall facing SE straight down the royal axis
@@ -316,11 +347,17 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
             }
         }
 
-        // 7. Signature Tet Potted Trio Displays (Đào Nhật Tân, Mai Vàng, Quất Tết) framing NE gate, plaza & Đại Đình!
+        // 7. Signature Tet Potted Trio Displays (Đào Nhật Tân, Mai Vàng, Quất Tết) framing NE gate, SE gate, plaza & Đại Đình!
         PlacePotDisplay(props, "Gate", entryGateGrid.x - 4.8f, entryGateGrid.y + 2.8f, quatPotSprite, 0.78f);
         PlacePotDisplay(props, "Gate", entryGateGrid.x + 4.8f, entryGateGrid.y + 2.8f, quatPotSprite, 0.78f);
         PlacePotDisplay(props, "Gate", entryGateGrid.x - 7.8f, entryGateGrid.y + 4.2f, maiPotSprite, 0.84f);
         PlacePotDisplay(props, "Gate", entryGateGrid.x + 7.8f, entryGateGrid.y + 4.2f, daoPotSprite, 0.84f);
+
+        // SE Grand Plains gate festive pots framing the approach without occluding the spawn at (93.5, 54.0)
+        PlacePotDisplay(props, "Plains", SyncedPlainsGateGrid.x - 3.3f, SyncedPlainsGateGrid.y - 4.0f, quatPotSprite, 0.78f);
+        PlacePotDisplay(props, "Plains", SyncedPlainsGateGrid.x - 3.3f, SyncedPlainsGateGrid.y + 4.0f, quatPotSprite, 0.78f);
+        PlacePotDisplay(props, "Plains", SyncedPlainsGateGrid.x - 5.8f, SyncedPlainsGateGrid.y - 5.2f, maiPotSprite, 0.82f);
+        PlacePotDisplay(props, "Plains", SyncedPlainsGateGrid.x - 5.8f, SyncedPlainsGateGrid.y + 5.2f, daoPotSprite, 0.82f);
 
         // Hội Hoa Xuân centerpiece showcase: ring of alternate Đào, Quất, Mai pots!
         Sprite[] potRing = { daoPotSprite, quatPotSprite, maiPotSprite };
@@ -448,13 +485,17 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
             seg++;
         }
 
-        // West & East ancient brick walls (SE-facing, 48 seamless 2-tile segments)
+        // West & East ancient brick walls (SE-facing, 48 seamless 2-tile segments;
+        // clean opening on East wall at gy=54 for VanXuan_To_Plains_Gate)
         seg = 0;
         for (float gy = yN + 1.0f; gy <= yS - 0.5f; gy += 2.0f)
         {
             Sprite ew = (seg % 3 == 1) ? wbSE : wSE;
             CreateDepthSortedObject($"VX_Wall_W_{seg}", parent, ew, GridToLocal(xW, gy), 1.0f, false);
-            CreateDepthSortedObject($"VX_Wall_E_{seg}", parent, ew, GridToLocal(xE, gy), 1.0f, false);
+            if (!(gy > 48.5f && gy < 59.5f))
+            {
+                CreateDepthSortedObject($"VX_Wall_E_{seg}", parent, ew, GridToLocal(xE, gy), 1.0f, false);
+            }
             seg++;
         }
 
@@ -468,6 +509,8 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
                 new Vector2(xW, yS), new Vector2(xE, yS),
                 // Flanking Cổng Tam Quan Vạn Xuân (North gate opening)
                 new Vector2(48.5f, yN), new Vector2(59.5f, yN),
+                // Flanking SE Grand Plains Gate (East gate opening at gy=54)
+                new Vector2(xE, 49.0f), new Vector2(xE, 59.0f),
                 // Flanking NW Imperial Moat water-gates (North & South)
                 new Vector2(27.5f, yN), new Vector2(31.5f, yN),
                 new Vector2(27.5f, yS), new Vector2(31.5f, yS),
@@ -476,7 +519,7 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
                 new Vector2(16.5f, yS), new Vector2(53.5f, yS), new Vector2(73.5f, yS), new Vector2(87.5f, yS),
                 // Interval Vọng Lâu bastions along West & East walls
                 new Vector2(xW, 25.5f), new Vector2(xW, 53.5f), new Vector2(xW, 81.5f),
-                new Vector2(xE, 25.5f), new Vector2(xE, 53.5f), new Vector2(xE, 81.5f),
+                new Vector2(xE, 25.5f), new Vector2(xE, 81.5f),
             };
             for (int i = 0; i < towers.Length; i++)
             {
@@ -617,8 +660,10 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
         EnsureBounds();
         Vector2 g = LocalToGrid(localPos);
         bool inNorthGateCorridor = Mathf.Abs(g.x - entryGateGrid.x) <= 4.5f;
+        bool inEastGateCorridor = Mathf.Abs(g.y - SyncedPlainsGateGrid.y) <= 4.0f;
         float minY = inNorthGateCorridor ? 4.5f : 6.4f;
-        if (g.x < 6.4f || g.x > 100.6f || g.y < minY || g.y > 100.6f) return false;
+        float maxX = inEastGateCorridor ? 103.5f : 100.6f;
+        if (g.x < 6.4f || g.x > maxX || g.y < minY || g.y > 100.6f) return false;
 
         // Block deep water of Hồ Xuân Thủy (except island & bridges)
         float cx = mapWidth * 0.5f;
