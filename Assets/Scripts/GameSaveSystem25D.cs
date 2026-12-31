@@ -22,6 +22,15 @@ public class GameSaveSystem25D : MonoBehaviour
         Extreme = 3  // Cực Khó: HP x7.0, ATK x3.0
     }
 
+    public enum GameMode
+    {
+        Story = 0,       // Cốt truyện: theo nhiệm vụ, lời thoại kịch bản, mở lối Fantasia qua Perona
+        Exploration = 1  // Khám phá: tự do đi khắp hai thế giới, không cần tuân theo cốt truyện
+    }
+
+    public const string DefaultPlayerName = "Bạn";
+    public const int MaxPlayerNameLength = 20;
+
     [Serializable]
     public class CompanionSaveRecord
     {
@@ -51,6 +60,9 @@ public class GameSaveSystem25D : MonoBehaviour
         public int facingDir;
         public int outfitType;
         public string equippedOutfitId;
+        public string playerName = DefaultPlayerName;
+        public int gameMode = (int)GameMode.Story;
+        public int difficulty = -1; // -1 = legacy save without per-slot difficulty
 
         public PlayerInventoryStatus25D.PlayerStatsSaveData stats;
         public List<string> visitedZones = new List<string>();
@@ -81,6 +93,7 @@ public class GameSaveSystem25D : MonoBehaviour
         public bool allowContents = false;
         public bool autoSelectTarget = false;
         public int difficulty = (int)GameDifficulty.Easy;
+        public int language = (int)GameLocalization25D.GameLanguage.Vietnamese; // 0=VI, 1=EN
     }
 
     private struct CompanionInitialState
@@ -120,6 +133,54 @@ public class GameSaveSystem25D : MonoBehaviour
     private static GameDifficulty _difficultyCached = GameDifficulty.Easy;
 
     public static event Action<GameDifficulty> OnDifficultyChanged;
+    public static event Action<GameMode> OnGameModeChanged;
+
+    public static string PlayerName { get; private set; } = DefaultPlayerName;
+    public static bool HasCustomPlayerName =>
+        !string.IsNullOrWhiteSpace(PlayerName) &&
+        !string.Equals(PlayerName.Trim(), DefaultPlayerName, StringComparison.OrdinalIgnoreCase);
+
+    private static GameMode _currentGameMode = GameMode.Story;
+    public static GameMode CurrentGameMode
+    {
+        get => _currentGameMode;
+        private set
+        {
+            if (_currentGameMode == value) return;
+            _currentGameMode = value;
+            OnGameModeChanged?.Invoke(_currentGameMode);
+        }
+    }
+    public static bool IsExplorationMode => _currentGameMode == GameMode.Exploration;
+
+    public static string SanitizePlayerName(string raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return DefaultPlayerName;
+        string clean = raw.Replace("\r", "").Replace("\n", "").Replace("\t", " ").Trim();
+        while (clean.Contains("  ")) clean = clean.Replace("  ", " ");
+        if (clean.Length > MaxPlayerNameLength) clean = clean.Substring(0, MaxPlayerNameLength).Trim();
+        return string.IsNullOrEmpty(clean) ? DefaultPlayerName : clean;
+    }
+
+    public static void SetPlayerName(string raw) => PlayerName = SanitizePlayerName(raw);
+
+    public static string GetGameModeLabel(GameMode mode)
+    {
+        return mode == GameMode.Exploration
+            ? GameLocalization25D.T("Khám phá", "Exploration")
+            : GameLocalization25D.T("Cốt truyện", "Story");
+    }
+
+    public static string GetGameModeDescription(GameMode mode)
+    {
+        return mode == GameMode.Exploration
+            ? GameLocalization25D.T(
+                "Tự do đi lại, mở sẵn lối tới Fantasia và không bắt buộc làm theo cốt truyện.",
+                "Roam freely with Fantasia unlocked immediately — no story gates required.")
+            : GameLocalization25D.T(
+                "Trải nghiệm mạch truyện từng bước, lời thoại kịch bản và nhiệm vụ Chương 1–2.",
+                "Follow the guided story scenes, scripted dialogue, and Chapter 1–2 quests.");
+    }
 
     public static GameDifficulty CurrentDifficulty
     {
@@ -180,10 +241,10 @@ public class GameSaveSystem25D : MonoBehaviour
     {
         switch (d)
         {
-            case GameDifficulty.Medium: return "Vừa";
-            case GameDifficulty.Hard: return "Khó";
-            case GameDifficulty.Extreme: return "Cực Khó";
-            default: return "Dễ";
+            case GameDifficulty.Medium: return GameLocalization25D.T("Vừa", "Normal");
+            case GameDifficulty.Hard: return GameLocalization25D.T("Khó", "Hard");
+            case GameDifficulty.Extreme: return GameLocalization25D.T("Cực Khó", "Extreme");
+            default: return GameLocalization25D.T("Dễ", "Easy");
         }
     }
 
@@ -405,6 +466,11 @@ public class GameSaveSystem25D : MonoBehaviour
         float compRatio = Mathf.Clamp01(recruited / (float)CompanionNPC25D.MaxRecruitedCompanions);
         float duelRatio = Mathf.Clamp01(duelsWon / 3f);
 
+        if (IsExplorationMode)
+        {
+            float expTotal = (zoneRatio * 48f) + (levelRatio * 20f) + (compRatio * 20f) + (duelRatio * 12f);
+            return Mathf.Clamp(Mathf.RoundToInt(expTotal), _sessionStarted ? 1 : 0, 100);
+        }
         float questRatio = StoryQuestManager25D.Instance != null ? StoryQuestManager25D.Instance.MainStoryProgressRatio : 0f;
         float total = (zoneRatio * 42f) + (levelRatio * 18f) + (compRatio * 18f) + (duelRatio * 12f) + (questRatio * 10f);
         return Mathf.Clamp(Mathf.RoundToInt(total), _sessionStarted ? 1 : 0, 100);
@@ -412,11 +478,21 @@ public class GameSaveSystem25D : MonoBehaviour
 
     public void StartNewGame()
     {
+        StartNewGame(PlayerName, CurrentGameMode, CurrentDifficulty);
+    }
+
+    public void StartNewGame(string playerName, GameMode mode, GameDifficulty difficulty)
+    {
         ResolveReferences();
         _suppressAutoSave = true;
         _playtimeSeconds = 0f;
         _visitedZones.Clear();
         _visitedZones.Add(ZoneTransitionManager25D.ActiveZone.MainHouse.ToString());
+
+        PlayerName = SanitizePlayerName(playerName);
+        CurrentGameMode = mode;
+        Settings.difficulty = Mathf.Clamp((int)difficulty, 0, 3);
+        SaveSettings();
 
         if (inventory != null) inventory.ResetForNewGame();
         PlayerSkillSystem25D skillSys = playerMover != null ? playerMover.GetComponent<PlayerSkillSystem25D>() : null;
@@ -446,12 +522,23 @@ public class GameSaveSystem25D : MonoBehaviour
         _sessionStarted = true;
         _suppressAutoSave = false;
 
-        if (hud != null) hud.ShowToast("Bắt đầu hành trình mới! (5,000,000đ)", 3.0f);
+        if (hud != null)
+        {
+            string modeTxt = mode == GameMode.Exploration
+                ? "Chế độ Khám phá — tự do đi khắp hai thế giới!"
+                : "Chế độ Cốt truyện (5,000,000đ)";
+            hud.ShowToast($"Chào {PlayerName}! {modeTxt} • Độ khó: {GetDifficultyLabel(difficulty)}", 3.6f);
+        }
     }
 
     public bool SaveToSlot(int slotIndex, bool silent = false)
     {
         if (slotIndex < 0 || slotIndex >= TotalSlots) return false;
+        if (OnlineSessionManager25D.IsSessionActive)
+        {
+            if (!silent && hud != null) hud.ShowToast("Không thể lưu tiến độ chơi đơn khi đang ở phòng Online.", 2.6f);
+            return false;
+        }
         ResolveReferences();
 
         try
@@ -477,6 +564,9 @@ public class GameSaveSystem25D : MonoBehaviour
                 facingDir = playerAnimator != null ? (int)playerAnimator.CurrentFacing : 0,
                 outfitType = playerAnimator != null ? (int)playerAnimator.CurrentOutfit : 0,
                 equippedOutfitId = playerAnimator != null ? playerAnimator.WardrobeOutfitId : "",
+                playerName = PlayerName,
+                gameMode = (int)CurrentGameMode,
+                difficulty = (int)CurrentDifficulty,
                 stats = inventory != null ? inventory.ExportSaveData() : new PlayerInventoryStatus25D.PlayerStatsSaveData(),
                 visitedZones = new List<string>(_visitedZones),
                 storyQuest = StoryQuestManager25D.Instance != null ? StoryQuestManager25D.Instance.ExportSaveData() : null,
@@ -541,6 +631,14 @@ public class GameSaveSystem25D : MonoBehaviour
         _suppressAutoSave = true;
 
         _playtimeSeconds = Mathf.Max(0f, data.playtimeSeconds);
+        PlayerName = SanitizePlayerName(data.playerName);
+        CurrentGameMode = (GameMode)Mathf.Clamp(data.gameMode, 0, 1);
+        if (IsExplorationMode) QuestNavigation25D.Instance?.StopNavigation(false);
+        if (data.difficulty >= 0 && data.difficulty <= 3)
+        {
+            Settings.difficulty = data.difficulty;
+            SaveSettings();
+        }
         _visitedZones.Clear();
         if (data.visitedZones != null)
         {
@@ -617,7 +715,7 @@ public class GameSaveSystem25D : MonoBehaviour
 
         Vector2 loadPos = new Vector2(data.playerX, data.playerY);
         bool fellBackFromLocked = false;
-        if (ZoneTransitionManager25D.IsContentGatedZone(zone) && !IsAllowContentsEnabled)
+        if (!IsExplorationMode && ZoneTransitionManager25D.IsContentGatedZone(zone) && !IsAllowContentsEnabled)
         {
             fellBackFromLocked = true;
             zone = zone == ZoneTransitionManager25D.ActiveZone.FantasiaNinjaVillage
@@ -626,6 +724,10 @@ public class GameSaveSystem25D : MonoBehaviour
             loadPos = zoneManager != null ? zoneManager.GetSafeFallbackSpawnLocal(zone) : Vector2.zero;
         }
         _visitedZones.Add(zone.ToString());
+        if (StoryQuestManager25D.Instance != null && (HasVisitedFantasia || ZoneTransitionManager25D.IsFantasiaZone(zone)))
+        {
+            StoryQuestManager25D.Instance.SetStoryFlagSilent(StoryQuestManager25D.FlagMetPerona);
+        }
 
         if (zoneManager != null)
         {
@@ -710,11 +812,13 @@ public class GameSaveSystem25D : MonoBehaviour
             touchControlMode = Mathf.Clamp(PlayerPrefs.GetInt(PrefTouchMode, 0), 0, 2),
             allowContents = PlayerPrefs.GetInt(PrefAllowContents, 0) == 1,
             autoSelectTarget = PlayerPrefs.GetInt(PrefAutoSelectTarget, 0) == 1,
-            difficulty = Mathf.Clamp(PlayerPrefs.GetInt(PrefDifficulty, (int)GameDifficulty.Easy), 0, 3)
+            difficulty = Mathf.Clamp(PlayerPrefs.GetInt(PrefDifficulty, (int)GameDifficulty.Easy), 0, 3),
+            language = Mathf.Clamp(PlayerPrefs.GetInt(GameLocalization25D.PrefLanguage, (int)GameLocalization25D.GameLanguage.Vietnamese), 0, 1)
         };
         IsAllowContentsEnabled = Settings.allowContents;
         IsAutoSelectTargetEnabled = Settings.autoSelectTarget;
         CurrentDifficulty = (GameDifficulty)Settings.difficulty;
+        GameLocalization25D.SetLanguage((GameLocalization25D.GameLanguage)Settings.language, savePrefs: false);
     }
 
     public void SaveSettings()
@@ -732,6 +836,7 @@ public class GameSaveSystem25D : MonoBehaviour
         PlayerPrefs.SetInt(PrefAllowContents, Settings.allowContents ? 1 : 0);
         PlayerPrefs.SetInt(PrefAutoSelectTarget, Settings.autoSelectTarget ? 1 : 0);
         PlayerPrefs.SetInt(PrefDifficulty, Mathf.Clamp(Settings.difficulty, 0, 3));
+        PlayerPrefs.SetInt(GameLocalization25D.PrefLanguage, Mathf.Clamp(Settings.language, 0, 1));
         PlayerPrefs.Save();
         ApplySettings();
     }
@@ -747,6 +852,7 @@ public class GameSaveSystem25D : MonoBehaviour
         IsAllowContentsEnabled = Settings.allowContents;
         IsAutoSelectTargetEnabled = Settings.autoSelectTarget;
         CurrentDifficulty = (GameDifficulty)Mathf.Clamp(Settings.difficulty, 0, 3);
+        GameLocalization25D.SetLanguage((GameLocalization25D.GameLanguage)Mathf.Clamp(Settings.language, 0, 1), savePrefs: false);
         AudioListener.volume = Mathf.Clamp01(Settings.masterVolume);
         GameAudioManager25D.SetBusVolumes(Settings.masterVolume, Settings.musicVolume, Settings.sfxVolume, Settings.ambientVolume);
         ResponsiveGUI25D.UserScaleMultiplier = Mathf.Clamp(Settings.uiScale, 0.85f, 1.20f);

@@ -1,0 +1,1830 @@
+{
+  "entries": [
+    {
+      "id": "CH1_INTRO_WAKEUP",
+      "npc": "__cutscene__",
+      "priority": 20,
+      "once": true,
+      "questId": "MQ_CH1_EVERYDAY",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [],
+      "flagsNone": [],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "Báo thức reo lần đầu lúc sáu giờ bốn mươi. Bạn tắt nó rồi nằm thêm năm phút."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Từ tầng trên vọng xuống tiếng nước chảy trong đường ống. Một lát nữa sẽ có tiếng nhà đối diện kéo cửa, rồi tiếng thang máy dừng ở tầng mình."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn nghe được đến tiếng thứ hai thì báo thức reo lại."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Đến lần thứ ba, bạn bật dậy, đánh răng bằng một tay và lục tìm thẻ công ty bằng tay còn lại. Cái thẻ vẫn cắm ở túi áo hôm qua."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Trên bếp có một cái bát úp cạnh ấm nước và một gói gia vị mì chưa dùng. Bạn mở tủ lạnh, nhìn nửa hộp cơm nguội rồi đóng lại."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Nếu nấu gì bây giờ, bạn sẽ phải đợi chuyến xe sau. Thế là bữa sáng, như mọi hôm, để ra đường tính."
+        }
+      ],
+      "setFlagsOnFinish": [
+        "CH1_WAKEUP_DONE"
+      ],
+      "takeItemIds": [],
+      "toastOnFinish": "Ra ngoài hành lang gặp chị Hyori."
+    },
+    {
+      "id": "CH1_HYORI_MORNING",
+      "npc": "hyori",
+      "priority": 20,
+      "once": true,
+      "questId": "MQ_CH1_EVERYDAY",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [],
+      "flagsNone": [
+        "CH1_HYORI_MORNING_DONE"
+      ],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "Lúc mở cửa, bạn suýt đá vào túi rác buộc sẵn dưới chân. Hành lang còn mát sau trận mưa đêm."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Chị Hyori đang lấy giẻ lau nước đọng bên mấy chậu hành chị trồng trong hộp xốp.",
+          "portraitNpc": "Neighbor_NPC"
+        },
+        {
+          "speaker": "",
+          "text": "Để đấy, tối hẵng mang rác xuống. Xôi trên tay nắm cửa nhà em kia kìa, cầm đi ăn. Chị mua thừa một gói.",
+          "portraitNpc": "Neighbor_NPC"
+        },
+        {
+          "speaker": "player",
+          "text": "Hôm qua chị cũng bảo mua thừa."
+        },
+        {
+          "speaker": "",
+          "text": "Thế hôm qua có ai chê đâu. Đi đi, nhỡ xe bây giờ.",
+          "portraitNpc": "Neighbor_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Thang máy vừa tới thì Nonko chạy ra, vắt cái áo khoác màu xanh trên tay. Chị chặn cửa bằng khuỷu tay, nhìn bảng nút rồi hỏi có ai lên sân thượng không.",
+          "portraitNpc": "Neighbor2_NPC"
+        },
+        {
+          "speaker": "Hyori",
+          "text": "Trời còn âm u, phơi thì nhớ quay lên lấy đấy.",
+          "portraitNpc": "Neighbor_NPC"
+        },
+        {
+          "speaker": "Nonko",
+          "text": "Chị chạy lên đúng hai phút thôi, còn kịp xuống đi làm mà.",
+          "portraitNpc": "Neighbor2_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Đến lúc cửa khép lại, bạn vẫn nghe Hyori nói với theo rằng hôm nào chị ấy bảo hai phút là cả tầng phải chờ.",
+          "portraitNpc": "Neighbor_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Gói xôi xéo còn ấm trong tay. Giờ xuống phố bắt xe tới công ty gặp Ruri thôi.",
+          "portraitNpc": "none"
+        }
+      ],
+      "setFlagsOnFinish": [
+        "CH1_HYORI_MORNING_DONE"
+      ],
+      "takeItemIds": [],
+      "toastOnFinish": "Đã nhận gói xôi xéo ấm từ chị Hyori. Xuống phố tới công ty gặp Ruri!"
+    },
+    {
+      "id": "CH1_HYORI_MORNING_WAIT",
+      "npc": "hyori",
+      "priority": 5,
+      "once": false,
+      "questId": "MQ_CH1_EVERYDAY",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [
+        "CH1_HYORI_MORNING_DONE"
+      ],
+      "flagsNone": [
+        "CH1_YAYA_DONE"
+      ],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "",
+          "text": "Túi rác để đấy, tối hẵng mang xuống. Đi làm đi em, nhỡ xe bây giờ."
+        }
+      ],
+      "setFlagsOnFinish": [],
+      "takeItemIds": [],
+      "toastOnFinish": ""
+    },
+    {
+      "id": "CH1_NONKO_MORNING_WAIT",
+      "npc": "nonko",
+      "priority": 5,
+      "once": false,
+      "questId": "MQ_CH1_EVERYDAY",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [],
+      "flagsNone": [
+        "CH1_HYORI_EVENING_DONE"
+      ],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "",
+          "text": "Chị chạy lên sân thượng phơi cái áo khoác xanh đúng hai phút thôi! Gặp nhau sau nhé em."
+        }
+      ],
+      "setFlagsOnFinish": [],
+      "takeItemIds": [],
+      "toastOnFinish": ""
+    },
+    {
+      "id": "CH1_SCHOOLGIRL_BUS",
+      "npc": "nữ sinh đi học",
+      "priority": 15,
+      "once": true,
+      "questId": "MQ_CH1_EVERYDAY",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [],
+      "flagsNone": [],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "Bạn mở gói xôi xéo ở điểm chờ xe buýt. Hơi nóng làm mềm cả lớp giấy gói, mấy lát đỗ vàng dính vào nhau."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Cô nữ sinh hay đứng ở điểm chờ đang nhét quyển vở vào cặp. Cô trông thấy xe ngoài đầu đường, nhấc cặp lên rồi lại đặt xuống."
+        },
+        {
+          "speaker": "",
+          "text": "Chuyến trước đông quá, em không lên được. Anh đi chuyến này suốt, có hôm nào nó vắng không ạ?"
+        },
+        {
+          "speaker": "player",
+          "text": "Có. Hôm nào anh ngủ quên, ra đến đây thì nó đi mất rồi."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Cô cười, nhích sang cho bạn đứng cùng chỗ lúc xe ghé vào. Chuyến xe ngày nào cũng chậm ở đoạn chợ sáng, qua hàng rau kê sát mép đường."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Hôm nay đến lúc xe thoát chỗ tắc, bạn vẫn còn một miếng xôi. Bạn ăn nốt, gấp tờ giấy gói dính mấy vụn hành phi rồi nhét vào túi để đến công ty vứt."
+        }
+      ],
+      "setFlagsOnFinish": [],
+      "takeItemIds": [],
+      "toastOnFinish": ""
+    },
+    {
+      "id": "CH1_SCHOOLGIRL_BUS_REPEAT",
+      "npc": "nữ sinh đi học",
+      "priority": 4,
+      "once": false,
+      "questId": "MQ_CH1_EVERYDAY",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [],
+      "flagsNone": [],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "",
+          "text": "Xe chưa tới đâu anh. Hôm nay chắc lại tắc đoạn chợ sáng nữa rồi."
+        }
+      ],
+      "setFlagsOnFinish": [],
+      "takeItemIds": [],
+      "toastOnFinish": ""
+    },
+    {
+      "id": "CH1_RURI_OFFICE",
+      "npc": "OfficeThao_NPC|ruri",
+      "priority": 20,
+      "once": true,
+      "questId": "MQ_CH1_EVERYDAY",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [
+        "CH1_HYORI_MORNING_DONE"
+      ],
+      "flagsNone": [
+        "CH1_RURI_DONE"
+      ],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "Ruri đang đứng ở quầy pha cà phê. Trên bàn bạn có một tờ giấy cô để từ hôm qua, ghi hai bước để lỗi đăng nhập xuất hiện."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Tối qua bạn đã thử cả hai bước mà màn hình vẫn chạy bình thường. Bạn vừa treo áo lên lưng ghế thì Ruri đặt cạnh bàn phím một cái cốc."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Từ sáng cô đã dọn hết đồ trên bàn bên cạnh. Chậu trầu bà mọi khi vẫn bò sang màn hình bạn giờ nằm gọn trong thùng giấy, lá buộc túm bằng dây đeo thẻ."
+        },
+        {
+          "speaker": "player",
+          "text": "Hôm nay chuyển chỗ rồi à? Tớ tưởng thứ Hai mới sang bên thiết kế."
+        },
+        {
+          "speaker": "",
+          "text": "Ừ, thứ Hai. Mai tớ phải sang đấy bàn giao cả ngày. Cậu cho tớ gửi cái cây đến chiều nhé."
+        },
+        {
+          "speaker": "player",
+          "text": "Cứ để đấy cũng được. Tớ tưới cho."
+        },
+        {
+          "speaker": "",
+          "text": "Cậu nhớ được có hôm nào đâu."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Trước giờ bạn chỉ nhớ xoay cái chậu mỗi khi một chiếc lá chắn mất góc màn hình. Bạn xoay thử theo thói quen. Cái lá đã được buộc vào rồi."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Ruri cúi xuống nhìn hai dấu tích trên tờ giấy ghi lỗi."
+        },
+        {
+          "speaker": "",
+          "text": "Khoan, để tớ bấm lại cho cậu xem."
+        },
+        {
+          "speaker": "player",
+          "text": "Bấm một lần là vào mà."
+        },
+        {
+          "speaker": "",
+          "text": "Ừ, máy đứng một tí là tớ lại bấm. Đấy, cậu thấy chưa?"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Màn hình đứng im. Ruri kéo chiếc ghế còn trống lại cho bạn ngồi cạnh. Bạn nhấn lại, cố chờ xem màn hình mất bao lâu mới phản hồi. Ruri gõ nhịp lên mép bàn."
+        },
+        {
+          "speaker": "",
+          "text": "Cậu thử ngồi chờ mà không biết nó đang chạy hay đang đơ xem. Tớ đếm đến ba là tớ bấm tiếp."
+        },
+        {
+          "speaker": "player",
+          "text": "Ừ. Chỗ này phải báo cho người ta là máy đang làm việc."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Đến gần trưa, bạn tìm ra hai lần bấm gửi hai yêu cầu cùng lúc. Bạn sửa để nút chỉ nhận một lần rồi thêm dòng báo đang đăng nhập như Ruri nói."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Hai đứa xuống ăn cơm. Bạn cầm đũa lên mới biết mình gọi đúng suất thịt rang hôm qua, ngay cả bát canh để bên trái khay cũng như hôm qua."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Đầu giờ chiều mưa rơi thêm một trận. Ngoài cửa kính là cây bàng gần chỗ bạn thường sang đường. Ruri lật tờ giấy ghi lỗi, vẽ mũi tên vòng qua cây bàng."
+        },
+        {
+          "speaker": "",
+          "text": "Tan làm đi lối này khô hơn. Với cả hàng miến ở ngay chỗ ngoặt, hôm qua cậu bảo chưa biết đường đấy."
+        },
+        {
+          "speaker": "player",
+          "text": "Cái hàng ấy mở từ bao giờ thế?"
+        },
+        {
+          "speaker": "",
+          "text": "Từ hồi mình còn ngồi bên dãy kia. Cậu ngày nào cũng đi thẳng ra điểm xe, biết sao được."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Cuối buổi, Ruri thử lại trên máy phòng họp. Màn hình hiện dòng đang đăng nhập rồi chạy tiếp dù cô bấm lia lịa. Cô đưa bạn tờ giấy đã gạch chéo phần ghi lỗi."
+        },
+        {
+          "speaker": "",
+          "text": "Xong rồi đấy. Ra đầu ngõ ăn bát miến không?"
+        },
+        {
+          "speaker": "player",
+          "text": "Tớ còn qua phòng tập. Hôm khác nhé."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Ruri gỡ đầu dây đeo thẻ mắc vào mép thùng. Bạn đỡ giúp cái chậu để cô cúi xuống nhét nốt cuốn sổ vào trong."
+        },
+        {
+          "speaker": "",
+          "text": "Thôi, hôm nào cậu muốn đi thì cậu rủ tớ nhé."
+        },
+        {
+          "speaker": "player",
+          "text": "Mai tớ qua bên kia tìm cậu cũng được. Có mỗi tầng cầu thang."
+        },
+        {
+          "speaker": "",
+          "text": "Ừ. Hồi hai đứa mình chuyển xuống đây, tớ cũng nói với mấy đứa trên ấy y hệt thế."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn định kể tên một người cô vẫn gặp. Nghĩ một lúc, bạn nhớ ra lần gần nhất cả nhóm ngồi với nhau là hôm liên hoan tất niên."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Ra tới thang máy, Ruri ôm lại chậu cây. Cửa sắp đóng thì cô thò tay ra giữ."
+        },
+        {
+          "speaker": "",
+          "text": "Này, hôm qua tớ gọi hai bát đấy."
+        },
+        {
+          "speaker": "player",
+          "text": "Hôm qua á?"
+        },
+        {
+          "speaker": "",
+          "text": "Cậu bảo làm nốt tí rồi xuống. Tớ tưởng cậu xuống thật. May mà cô bán hàng cho đổ một bát vào cặp lồng."
+        },
+        {
+          "speaker": "player",
+          "text": "Sao cậu không gọi tớ?"
+        },
+        {
+          "speaker": "",
+          "text": "Có gọi. Cậu nhắn “sắp xong rồi”."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Cửa khép lại. Bạn đứng ở sảnh mở điện thoại. Sau chữ “sắp” là khoảng trống gần một tiếng, rồi đến tin “Thôi cậu ăn trước đi nhé”."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Lúc gửi câu ấy bạn đã ngồi trên xe buýt. Tối qua bạn chỉ muốn cắm tai nghe, ăn qua loa rồi đóng cửa — cứ mong Ruri tự đổi ý trước."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Qua cây bàng, bạn ngoái lại. Chỗ Ruri chỉ có một tấm biển nhỏ treo sau giàn mái bạt. Hóa ra đứng từ đường lớn vẫn nhìn thấy."
+        }
+      ],
+      "setFlagsOnFinish": [
+        "CH1_RURI_DONE"
+      ],
+      "takeItemIds": [],
+      "toastOnFinish": "Đã cất Tờ Giấy Ghi Lỗi Của Ruri. Giờ ghé Phòng Gym gặp Yaya.",
+      "giveRewards": {
+        "items": [
+          {
+            "id": "ruri_bug_note",
+            "displayName": "Tờ Giấy Ghi Lỗi Của Ruri",
+            "description": "Mặt trước gạch chéo hai bước tái hiện lỗi đăng nhập. Mặt sau vẽ mũi tên vòng qua cây bàng tới hàng miến đầu ngõ.",
+            "category": "KeyItem",
+            "quantity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "CH1_RURI_AFTER",
+      "npc": "OfficeThao_NPC|ruri",
+      "priority": 5,
+      "once": false,
+      "questId": "MQ_CH1_EVERYDAY",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [
+        "CH1_RURI_DONE"
+      ],
+      "flagsNone": [],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "",
+          "text": "Máy phòng họp chạy mượt rồi đấy. Lúc nào muốn đi ăn hàng miến sau cây bàng thì cậu rủ tớ nhé."
+        }
+      ],
+      "setFlagsOnFinish": [],
+      "takeItemIds": [],
+      "toastOnFinish": ""
+    },
+    {
+      "id": "CH1_YAYA_GYM",
+      "npc": "yaya",
+      "priority": 20,
+      "once": true,
+      "questId": "MQ_CH1_EVERYDAY",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [
+        "CH1_RURI_DONE"
+      ],
+      "flagsNone": [
+        "CH1_YAYA_DONE"
+      ],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "Yaya đang lau ghế tập. Thấy bạn bước vào, cô dời tựa ghế lên đúng một nấc."
+        },
+        {
+          "speaker": "",
+          "text": "Bài cũ?"
+        },
+        {
+          "speaker": "player",
+          "text": "Chị chỉnh ghế rồi còn hỏi em làm gì?"
+        },
+        {
+          "speaker": "",
+          "text": "Thì nhỡ hôm nay em đổi bài. Hôm nào đổi thật thì nhớ tự chỉnh lại ghế nhé."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Trong phòng thay đồ, tờ giấy Ruri đưa rơi ra dưới ghế. Bạn nhặt lên, gấp nhỏ hơn nữa rồi cất vào túi áo cho khỏi quên."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Ra ngoài, bạn chuyển sang chiếc ghế bên cửa sổ. Qua lớp kính hơi mờ, bạn nhìn được vỉa hè thay vì nhìn thẳng vào gương."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Vừa tập xong một hiệp thì Yaya quay lại. Trên điện thoại, bạn đã gõ được nửa câu “Hôm qua tớ bận quá”. Bạn tắt máy, đặt úp xuống ghế."
+        },
+        {
+          "speaker": "player",
+          "text": "Chị cứ để em tập nốt, em quen rồi."
+        },
+        {
+          "speaker": "",
+          "text": "Chị biết em quen. Nghỉ cho đủ rồi tập. Có ai đuổi em đâu."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn ngồi thêm một lát. Ngoài kính, một người dựng xe dưới mái hiên, giũ cái áo mưa rồi đi mất. Khi tập tiếp, hiệp cuối dễ hơn mình tưởng."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Yaya đi ngang, dùng mũi giày đẩy chai nước về phía bạn. Trước khi về, bạn hạ tựa ghế xuống cho người đến sau. Từ quầy, Yaya giơ ngón tay cái."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Ra đến đường, cửa hàng tạp hóa đã bật đèn. Bạn nhớ trong tủ lạnh chỉ còn nửa hộp cơm nguội — ghé mua gói mì với cốc cà phê cho chị Hyori thôi."
+        }
+      ],
+      "setFlagsOnFinish": [
+        "CH1_YAYA_DONE"
+      ],
+      "takeItemIds": [],
+      "toastOnFinish": "Xong buổi tập! Ghé Tiệm tạp hoá mua Mì gói Hảo Hảo và Cà phê sữa đá."
+    },
+    {
+      "id": "CH1_GROCERY_INTRO",
+      "npc": "chủ tiệm tạp",
+      "priority": 20,
+      "once": true,
+      "questId": "MQ_CH1_EVERYDAY",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [
+        "CH1_YAYA_DONE"
+      ],
+      "flagsNone": [
+        "CH1_HYORI_EVENING_DONE"
+      ],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "Cô chủ hàng đặt một gói mì tôm lên quầy trước khi bạn kịp nói. Bạn gọi thêm một cốc cà phê sữa đá cho Hyori, coi như trả gói xôi sáng nay."
+        },
+        {
+          "speaker": "",
+          "text": "Cốc nâu đá của chị Hyori phải không cháu? Cô pha ít sữa nhé?"
+        },
+        {
+          "speaker": "player",
+          "text": "Vâng ạ. Cháu nhờ cô đậy kín nắp, cháu mang lên nhà."
+        },
+        {
+          "speaker": "",
+          "text": "Ừ, cô để riêng. Cầm thẳng tay, đừng nhét chung vào túi mì như lần trước."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Hãy bấm “Mở shop” rồi mua Mì gói Hảo Hảo (8,000đ) và Cà phê sữa đá (20,000đ)."
+        }
+      ],
+      "setFlagsOnFinish": [],
+      "takeItemIds": [],
+      "toastOnFinish": ""
+    },
+    {
+      "id": "CH1_GROCERY_REMIND",
+      "npc": "chủ tiệm tạp",
+      "priority": 6,
+      "once": false,
+      "questId": "MQ_CH1_EVERYDAY",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [
+        "ch1_buy_coffee"
+      ],
+      "flagsAll": [
+        "CH1_YAYA_DONE"
+      ],
+      "flagsNone": [],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "",
+          "text": "Đừng quên nhé cháu: một gói Mì gói Hảo Hảo với một ly Cà phê sữa đá ít sữa cho chị Hyori. Cô để sẵn trong shop rồi đấy."
+        }
+      ],
+      "setFlagsOnFinish": [],
+      "takeItemIds": [],
+      "toastOnFinish": ""
+    },
+    {
+      "id": "CH1_GROCERY_NEED_NOODLE",
+      "npc": "chủ tiệm tạp",
+      "priority": 6,
+      "once": false,
+      "questId": "MQ_CH1_EVERYDAY",
+      "questStatus": "Active",
+      "objectivesDone": [
+        "ch1_buy_coffee"
+      ],
+      "objectivesNotDone": [
+        "ch1_buy_noodle"
+      ],
+      "flagsAll": [
+        "CH1_YAYA_DONE"
+      ],
+      "flagsNone": [],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "",
+          "text": "Cà phê có rồi, còn gói Mì gói Hảo Hảo (8,000đ) nữa nhé cháu. Bấm “Mở shop” lấy luôn kẻo tối lại đói!"
+        }
+      ],
+      "setFlagsOnFinish": [],
+      "takeItemIds": [],
+      "toastOnFinish": ""
+    },
+    {
+      "id": "CH1_GROCERY_AFTER",
+      "npc": "chủ tiệm tạp",
+      "priority": 5,
+      "once": false,
+      "questId": "MQ_CH1_EVERYDAY",
+      "questStatus": "Active",
+      "objectivesDone": [
+        "ch1_buy_noodle",
+        "ch1_buy_coffee"
+      ],
+      "objectivesNotDone": [],
+      "flagsAll": [],
+      "flagsNone": [],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "",
+          "text": "Cầm thẳng tay cái cốc nhé cháu, đừng nhét chung vào túi mì như lần trước. Về nhà cẩn thận!"
+        }
+      ],
+      "setFlagsOnFinish": [],
+      "takeItemIds": [],
+      "toastOnFinish": ""
+    },
+    {
+      "id": "CH1_SAGIRI_CANDY",
+      "npc": "sagiri",
+      "priority": 15,
+      "once": true,
+      "questId": "MQ_CH1_EVERYDAY",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [],
+      "flagsNone": [],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "Ngay bên cửa hàng, một cô bé đang cố nhét gói kẹo vào cái túi áo bé hơn cả gói."
+        },
+        {
+          "speaker": "Hibari",
+          "text": "Chị Sagiri, chị cầm hộ em một tí. Một tí thôi đấy.",
+          "portraitNpc": "Hibari_NPC"
+        },
+        {
+          "speaker": "",
+          "text": "Ừ, ăn cơm xong chị trả.",
+          "portraitNpc": "Sagiri_NPC"
+        },
+        {
+          "speaker": "Hibari",
+          "text": "Biết ngay mà!",
+          "portraitNpc": "Hibari_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Cô bé giằng lại gói kẹo, suýt va vào cốc cà phê bạn đang cầm. Người chị vội kéo em lại.",
+          "portraitNpc": "Sagiri_NPC"
+        },
+        {
+          "speaker": "",
+          "text": "Hibari, đi đứng nhìn đường chứ. Xin lỗi anh đi em.",
+          "portraitNpc": "Sagiri_NPC"
+        },
+        {
+          "speaker": "Hibari",
+          "text": "Em xin lỗi anh ạ. Ơ, anh cũng ăn mì tối nay à?",
+          "portraitNpc": "Hibari_NPC"
+        },
+        {
+          "speaker": "player",
+          "text": "Chắc là mì."
+        },
+        {
+          "speaker": "Hibari",
+          "text": "Ở nhà em phải xin mãi mới được ăn mì. Thế anh có ăn cái gói rau không? Em toàn nhặt cà rốt ra.",
+          "portraitNpc": "Hibari_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Sagiri kéo em tránh một chiếc xe đang lùi, bảo về nhà đi rồi hỏi tiếp. Hibari vừa đi vừa thuyết phục chị rằng ăn kẹo xong sẽ rộng túi hơn.",
+          "portraitNpc": "Sagiri_NPC"
+        }
+      ],
+      "setFlagsOnFinish": [],
+      "takeItemIds": [],
+      "toastOnFinish": ""
+    },
+    {
+      "id": "CH1_HIBARI_CANDY",
+      "npc": "hibari",
+      "priority": 15,
+      "once": true,
+      "questId": "MQ_CH1_EVERYDAY",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [],
+      "flagsNone": [],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "",
+          "text": "Ơ, anh cũng ăn mì tối nay à? Em thích mì lắm mà phải xin mãi mới được ăn!"
+        },
+        {
+          "speaker": "player",
+          "text": "Anh nấu món này nhanh nhất."
+        },
+        {
+          "speaker": "",
+          "text": "Thế anh có ăn cái gói rau không? Em toàn nhặt cà rốt ra. Mà ăn kẹo xong thì túi áo rộng hơn đấy anh nhỉ!"
+        },
+        {
+          "speaker": "Sagiri",
+          "text": "Hibari, đi sát chị nào, để anh còn mang đồ về nhà.",
+          "portraitNpc": "Sagiri_NPC"
+        }
+      ],
+      "setFlagsOnFinish": [],
+      "takeItemIds": [],
+      "toastOnFinish": ""
+    },
+    {
+      "id": "CH1_HYORI_EVENING",
+      "npc": "hyori",
+      "priority": 20,
+      "once": true,
+      "questId": "MQ_CH1_EVERYDAY",
+      "questStatus": "Active",
+      "objectivesDone": [
+        "ch1_buy_noodle",
+        "ch1_buy_coffee"
+      ],
+      "objectivesNotDone": [],
+      "flagsAll": [
+        "CH1_YAYA_DONE"
+      ],
+      "flagsNone": [
+        "CH1_HYORI_EVENING_DONE"
+      ],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "Bạn ngửi thấy mùi riềng từ lúc thang máy mở cửa. Hyori đang đứng ở ngưỡng cửa, một tay cầm đĩa cà muối."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn đưa cốc cà phê. Chị đặt vội đĩa cà xuống tủ giày để đón lấy, uống thử một ngụm rồi ngó cái túi còn lại trong tay bạn."
+        },
+        {
+          "speaker": "",
+          "text": "Đúng lúc thế. Chị vừa định sang gọi. Lát sang ăn cơm với chị nhé, cá kho với canh rau ngót thôi."
+        },
+        {
+          "speaker": "player",
+          "text": "Em vừa mua mì rồi ạ."
+        },
+        {
+          "speaker": "",
+          "text": "Mì để mai. Chị kho cả nồi, em để chị ăn đến bao giờ?"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Chị quay vào nhấc vung nồi. Chị đã vo gạo từ lúc còn nghe tiếng mưa gõ cửa sổ, đến lúc mở nồi cá lại lấy thêm bát."
+        },
+        {
+          "speaker": "",
+          "text": "Em cứ cất đồ rồi sang nhé, chỗ ngồi cạnh quạt vẫn để đấy."
+        }
+      ],
+      "setFlagsOnFinish": [
+        "CH1_HYORI_EVENING_DONE"
+      ],
+      "takeItemIds": [
+        "coffee"
+      ],
+      "toastOnFinish": "Chị Nonko đang ngồi ở đầu hành lang lục túi xách..."
+    },
+    {
+      "id": "CH1_NONKO_KEYS_ASK",
+      "npc": "nonko",
+      "priority": 20,
+      "once": true,
+      "questId": "MQ_CH1_EVERYDAY",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [
+        "CH1_HYORI_EVENING_DONE"
+      ],
+      "flagsNone": [
+        "CH1_NONKO_ASK_DONE"
+      ],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "Ở đầu hành lang, Nonko đang ngồi trên ghế nhựa, túi xách mở toang dưới chân. Chị lôi ra thẻ xe, hai sợi chun buộc tóc, hóa đơn mua ổi và cái khóa móc chẳng có chìa."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Lục hết rồi, chị cầm tay nắm cửa xoay thêm lần nữa, hy vọng lúc sáng đi vội mình quên khóa."
+        },
+        {
+          "speaker": "",
+          "text": "Em lên sân thượng ngó giúp chị với. Sáng chị phơi cái áo khoác, chắc rơi chìa cạnh ghế dài. Có cái móc hình con mèo cười méo miệng ấy."
+        },
+        {
+          "speaker": "player",
+          "text": "Chị cầm chìa trên tay hay để trong túi áo ạ?"
+        },
+        {
+          "speaker": "",
+          "text": "Túi áo. Chị còn nhớ tự dặn là lát nữa phải lấy ra. Nhớ mỗi đoạn đấy."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn nhớ cái áo khoác xanh Nonko vắt trên tay lúc thang máy đóng cửa. Chị định chạy lên cùng rồi lại nhìn quai dép buộc tạm bằng sợi chun."
+        },
+        {
+          "speaker": "Hyori",
+          "text": "Chị sang rửa tay, nhặt hộ mớ rau còn để bên chậu đi. Chờ dưới nhà cũng có việc làm.",
+          "portraitNpc": "Neighbor_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn đi cầu thang lên mái. Qua chiếu nghỉ, hai giọng nói nhỏ dần, chỉ còn tiếng dép của bạn trên bậc thang.",
+          "portraitNpc": "none"
+        }
+      ],
+      "setFlagsOnFinish": [
+        "CH1_NONKO_ASK_DONE"
+      ],
+      "takeItemIds": [],
+      "toastOnFinish": "Lên Sân thượng tìm chiếc áo khoác xanh và chùm chìa khóa con mèo."
+    },
+    {
+      "id": "CH1_NONKO_KEYS_WAIT",
+      "npc": "nonko",
+      "priority": 5,
+      "once": false,
+      "questId": "MQ_CH1_EVERYDAY",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [
+        "CH1_NONKO_ASK_DONE"
+      ],
+      "flagsNone": [
+        "CH1_ROOFTOP_DONE"
+      ],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "",
+          "text": "Trên sân thượng nhé em, cạnh ghế dài. Chìa có móc hình con mèo cười méo miệng ấy."
+        }
+      ],
+      "setFlagsOnFinish": [],
+      "takeItemIds": [],
+      "toastOnFinish": ""
+    },
+    {
+      "id": "CH1_ROOFTOP_KEYS",
+      "npc": "Yuna_NPC|RooftopFoxGirl_NPC|tai cáo|fox|yuna|cô gái áo đỏ",
+      "priority": 20,
+      "once": true,
+      "questId": "MQ_CH1_EVERYDAY",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [
+        "CH1_NONKO_ASK_DONE"
+      ],
+      "flagsNone": [
+        "CH1_ROOFTOP_DONE"
+      ],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "Chốt cửa sân thượng kẹt vì ẩm. Ngoài mái, gió thổi mấy chiếc mắc áo rỗng gõ vào nhau. Chiếc kẹp xanh còn ở đầu dây nhưng áo khoác đã biến mất."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Dưới ghế dài có một vũng nước mỏng. Bạn cúi xuống nhấc chiếc lá bàng dính ở chân ghế. Chẳng có chìa nào bên dưới."
+        },
+        {
+          "speaker": "Cô gái áo đỏ",
+          "text": "Bạn ơi, tìm gì đấy?",
+          "portraitNpc": "Yuna_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Dưới mái che có hai cô gái, một người mặc áo đỏ đang nhấc cốc trà sữa khỏi chỗ mưa hắt. Trên lưng ghế cạnh họ vắt đúng chiếc áo khoác xanh của Nonko.",
+          "portraitNpc": "Yuna_NPC"
+        },
+        {
+          "speaker": "player",
+          "text": "Cho mình hỏi, lúc nhấc cái áo kia lên, các bạn có thấy…"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Cô gái ngồi khuất sau chiếc áo vừa đứng dậy. Trên đầu cô có hai cái tai nhọn, mặt trong phớt hồng. Một cái đuôi trắng to xù thò ra sau vạt áo, gần chạm đất.",
+          "portraitNpc": "RooftopFoxGirl_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn liếc quanh tìm chân máy quay. Thỉnh thoảng vẫn có người lên đây chụp ảnh lúc hoàng hôn. Hôm nay cả sân chỉ có ba người.",
+          "portraitNpc": "RooftopFoxGirl_NPC"
+        },
+        {
+          "speaker": "Cô gái áo đỏ",
+          "text": "Thấy gì cơ?",
+          "portraitNpc": "Yuna_NPC"
+        },
+        {
+          "speaker": "player",
+          "text": "À… chìa khóa. Có cái móc hình con mèo màu vàng."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Cô gái tai cáo vừa thò tay vào túi thì sau lưng bạn có tiếng kim loại bật đánh tách. Tai trái của cô xoay hẳn về phía cửa. Tai bên kia vẫn hướng về phía bạn.",
+          "portraitNpc": "RooftopFoxGirl_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn ngoái lại. Cái chốt cửa vừa tuột xuống.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Lúc quay lại, cô đang chìa chùm chìa khóa ra. Bạn đón hụt. Chùm chìa rơi xuống ghế, cái đuôi trắng giật phắt lên, quệt đổ cốc trà sữa.",
+          "portraitNpc": "RooftopFoxGirl_NPC"
+        },
+        {
+          "speaker": "Cô gái áo đỏ",
+          "text": "Ôi, cốc của tớ!",
+          "portraitNpc": "Yuna_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Cô gái có đôi tai nhọn ôm đuôi vào lòng. Trên chỗ lông trắng vừa quệt qua miệng cốc, một vệt trà màu nâu đang loang dần.",
+          "portraitNpc": "RooftopFoxGirl_NPC"
+        },
+        {
+          "speaker": "player",
+          "text": "Cái đuôi… bạn điều khiển nó kiểu gì thế?"
+        },
+        {
+          "speaker": "Cô gái tai cáo",
+          "text": "Hả?",
+          "portraitNpc": "RooftopFoxGirl_NPC"
+        },
+        {
+          "speaker": "player",
+          "text": "Ý mình là… có gắn mô-tơ ở trong à?"
+        },
+        {
+          "speaker": "Cô gái tai cáo",
+          "text": "Yuna, tớ đã bảo cậu là ở đây người ta sẽ nhìn mà.",
+          "setFlag": "CH1_YUNA_NAME_KNOWN",
+          "portraitNpc": "RooftopFoxGirl_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Cô nói rất khẽ. Hai tai cụp xuống. Lúc này bạn mới nhận ra mình vừa cúi hẳn người sang một bên để nhìn xem cái đuôi gắn vào đâu.",
+          "portraitNpc": "RooftopFoxGirl_NPC"
+        },
+        {
+          "speaker": "player",
+          "text": "Mình xin lỗi. Mình cứ tưởng hai bạn lên đây chụp ảnh."
+        },
+        {
+          "speaker": "Yuna",
+          "text": "Mình là Yuna. Bọn mình ngồi đây từ lúc trời còn mưa. Bạn có giấy ăn không? Cho mình xin mấy tờ.",
+          "portraitNpc": "Yuna_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn lục túi lấy gói giấy cô chủ hàng đưa kèm cốc cà phê. Yuna lau ghế. Cô gái kia dùng hai tay thấm chỗ trà đổ lên đuôi; đầu đuôi cứ giật ra khi chạm chỗ ướt.",
+          "portraitNpc": "RooftopFoxGirl_NPC"
+        },
+        {
+          "speaker": "player",
+          "text": "Thế… tai của bạn cũng là tai thật à?"
+        },
+        {
+          "speaker": "Cô gái tai cáo",
+          "text": "Ừ.",
+          "portraitNpc": "RooftopFoxGirl_NPC"
+        },
+        {
+          "speaker": "player",
+          "text": "Nhưng… làm sao mà…"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn bỏ dở. Cô kéo chiếc đuôi sát vào người hơn. Bạn muốn hỏi Yuna xem cô có thấy điều bạn đang thấy không, nhưng Yuna đang gỡ mẩu giấy ướt dính vào lông đuôi bạn mình.",
+          "portraitNpc": "Yuna_NPC"
+        },
+        {
+          "speaker": "Cô gái tai cáo",
+          "text": "Nó rơi ra từ túi áo lúc mình chạy ra thu hộ. Bạn xem có đúng không.",
+          "portraitNpc": "RooftopFoxGirl_NPC"
+        },
+        {
+          "speaker": "player",
+          "text": "Đúng rồi. Chị hàng xóm nhà mình đang đợi ở dưới. Cảm ơn bạn."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Đến cửa, bạn nhớ mình vẫn nắm chặt gói giấy ăn. Bạn quay lại đặt nó cạnh cô gái tai cáo.",
+          "portraitNpc": "RooftopFoxGirl_NPC"
+        },
+        {
+          "speaker": "player",
+          "text": "Bạn cứ cầm lấy. Với cả… lúc nãy mình nhìn chằm chằm như thế, cho mình xin lỗi nhé."
+        },
+        {
+          "speaker": "Cô gái tai cáo",
+          "text": "Mình tưởng bạn sắp chạy xuống gọi cả tầng lên xem.",
+          "portraitNpc": "RooftopFoxGirl_NPC"
+        },
+        {
+          "speaker": "player",
+          "text": "Mình không gọi ai lên đâu. Mình hứa."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Cô buông đuôi ra, nhận gói giấy. Yuna bước ra mép mái che nhìn xuống sân, vẫy bạn lại rồi chỉ về phía cổng chung cư.",
+          "portraitNpc": "Yuna_NPC"
+        },
+        {
+          "speaker": "Yuna",
+          "text": "Bạn ở đây thì cho mình hỏi nhờ một câu. Cô đội mũ dưới kia đứng đấy lâu chưa?",
+          "portraitNpc": "Yuna_NPC"
+        },
+        {
+          "speaker": "player",
+          "text": "Mình vừa đi làm về. Sao thế? Bạn quen cô ấy à?"
+        },
+        {
+          "speaker": "Yuna",
+          "text": "Hôm nọ mình thấy anh bán nước đi cùng cô ấy. Tối mịt mới về. Chị vợ đi hỏi khắp ngõ, gọi bao nhiêu cuộc cũng không được.",
+          "portraitNpc": "Yuna_NPC"
+        },
+        {
+          "speaker": "Cô gái tai cáo",
+          "text": "Nếu cô ấy rủ bạn đi đâu, nhớ hỏi đường về trước đã.",
+          "portraitNpc": "RooftopFoxGirl_NPC"
+        },
+        {
+          "speaker": "player",
+          "text": "Sao cô ấy lại rủ mình? Mình còn chẳng biết cô ấy là ai."
+        },
+        {
+          "speaker": "Cô gái tai cáo",
+          "text": "Anh bán nước cũng có biết đâu.",
+          "portraitNpc": "RooftopFoxGirl_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Nhìn từ trên này, cô đội mũ nép vào bờ tường nhường đường cho xe máy, cuốn chiếc lá quanh ngón tay — chẳng khác gì người đến sớm hẹn.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Đi xuống một tầng, bạn gõ tìm “tai cáo giả cử động theo tiếng động”. Mạng yếu, mấy ô ảnh cứ trắng xóa. Tiếng Nonko vọng lên làm bạn giật mình khóa màn hình.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "player",
+          "text": "Có rồi chị ơi! Em xuống đây!"
+        }
+      ],
+      "setFlagsOnFinish": [
+        "CH1_ROOFTOP_DONE",
+        "CH1_YUNA_NAME_KNOWN"
+      ],
+      "takeItemIds": [],
+      "toastOnFinish": "Đã nhận chìa khoá con mèo! Mang xuống hành lang trả chị Nonko.",
+      "giveRewards": {
+        "items": [
+          {
+            "id": "nonko_keys",
+            "displayName": "Chìa Khoá Con Mèo Của Nonko",
+            "description": "Chùm chìa khoá gắn móc con mèo cười méo miệng rơi ra từ túi chiếc áo khoác xanh.",
+            "category": "KeyItem",
+            "quantity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "CH1_ROOFTOP_AFTER_YUNA",
+      "npc": "yuna",
+      "priority": 5,
+      "once": false,
+      "questId": "MQ_CH1_EVERYDAY",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [
+        "CH1_ROOFTOP_DONE"
+      ],
+      "flagsNone": [],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "",
+          "text": "Nếu cô đội mũ dưới cổng rủ cậu đi đâu, nhớ hỏi đường về trước đã nhé."
+        }
+      ],
+      "setFlagsOnFinish": [],
+      "takeItemIds": [],
+      "toastOnFinish": ""
+    },
+    {
+      "id": "CH1_ROOFTOP_AFTER_FOX",
+      "npc": "tai cáo|fox",
+      "priority": 5,
+      "once": false,
+      "questId": "MQ_CH1_EVERYDAY",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [
+        "CH1_ROOFTOP_DONE"
+      ],
+      "flagsNone": [],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "",
+          "text": "Cảm ơn vì gói giấy ăn nhé. Cậu còn giữ lời hứa không gọi cả tầng lên xem đấy chứ?"
+        }
+      ],
+      "setFlagsOnFinish": [],
+      "takeItemIds": [],
+      "toastOnFinish": ""
+    },
+    {
+      "id": "CH1_RETURN_KEYS",
+      "npc": "nonko",
+      "priority": 20,
+      "once": true,
+      "questId": "MQ_CH1_EVERYDAY",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [
+        "CH1_ROOFTOP_DONE"
+      ],
+      "flagsNone": [
+        "CH1_KEYS_RETURNED"
+      ],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "Nonko đang bó rau đã nhặt thành từng nắm nhỏ ở cửa nhà Hyori. Thấy cái móc mèo, chị đưa hai tay ra đón."
+        },
+        {
+          "speaker": "",
+          "text": "Em đợi chị mở thử đã. Nhỡ đúng con mèo mà sai chìa thì sao?"
+        },
+        {
+          "speaker": "player",
+          "text": "Cả cái áo cũng đúng nhà chị rồi đấy ạ."
+        },
+        {
+          "speaker": "",
+          "text": "Sao em thở hổn hển thế? Chị có giục đâu."
+        },
+        {
+          "speaker": "player",
+          "text": "Chị có quen ai tên Yuna hay lên sân thượng không? Tóc dài, mặc áo đỏ. Đi cùng một bạn… đeo tai cáo."
+        },
+        {
+          "speaker": "",
+          "text": "Chị chưa gặp bao giờ. Hai bạn ấy nhặt được chìa cho chị à? Để chị lên cảm ơn."
+        },
+        {
+          "speaker": "player",
+          "text": "Ấy, thôi chị! Em cảm ơn hộ chị rồi. Chị mở thử đi ạ."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Chìa tra vào ổ, cửa mở ngay. Chị đặt con mèo lên cái đĩa trống cạnh cửa, rồi chuyển cả cái đĩa ra giữa bàn."
+        },
+        {
+          "speaker": "",
+          "text": "Lúc nãy chị gọi về cho mẹ. Mẹ bảo “Để mẹ mang chìa sang cho”. Nói được mấy câu mới nhớ ra giờ sang đây phải ra bến bắt xe khách."
+        },
+        {
+          "speaker": "",
+          "text": "Chị bảo mẹ là ở đây có người đi tìm hộ rồi. Mẹ hỏi tên em đấy."
+        },
+        {
+          "speaker": "player",
+          "text": "Chị bảo thế nào?"
+        },
+        {
+          "speaker": "",
+          "text": "Chị bảo cái cậu hôm Tết bê giúp mẹ bao gạo lên tầng ba ấy. Mẹ nhớ ngay. Còn hỏi em ăn hết chỗ lạc rang chưa."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn nhớ lọ lạc rang nắp đỏ hồi mới dọn đến — mấy hôm đầu bữa tối chỉ là cơm nóng với lạc ăn trên thùng bát đĩa."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Chị chọn hai quả ổi trong túi rồi vừa kéo cửa vừa quay lại nhấc chùm chìa. Cả ba chuẩn bị sang nhà Hyori ăn cơm."
+        }
+      ],
+      "setFlagsOnFinish": [
+        "CH1_KEYS_RETURNED"
+      ],
+      "takeItemIds": [
+        "nonko_keys"
+      ],
+      "toastOnFinish": "Đã trả chìa khoá cho chị Nonko! Sang nhà chị Hyori ăn cơm tối thôi."
+    },
+    {
+      "id": "CH1_DINNER",
+      "npc": "hyori",
+      "priority": 20,
+      "once": true,
+      "questId": "MQ_CH1_EVERYDAY",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [
+        "CH1_KEYS_RETURNED"
+      ],
+      "flagsNone": [
+        "CH1_DINNER_DONE"
+      ],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "Bạn sang đến nơi thì Hyori mới xới cơm. Nonko gấp mẩu bìa kê xuống chân ghế cập kênh cho khỏi rung rồi yên tâm ngồi xuống.",
+          "portraitNpc": "Neighbor2_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Trên mâm có đĩa cá kho riềng, bát canh rau ngót và đĩa cà muối. Cá hơi mặn; đến lúc bạn khen, Hyori mới thú nhận hồi chiều chị đổ thêm nước mắm vì quên mình nêm rồi.",
+          "portraitNpc": "Neighbor_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn kể chuyện Ruri bấm lia lịa khi màn hình đứng im, rồi kể nốt chuyện hai bát miến hôm qua.",
+          "portraitNpc": "Neighbor_NPC"
+        },
+        {
+          "speaker": "player",
+          "text": "Em cứ tưởng mai đến chỗ làm, quay sang nói với bạn ấy một câu là xong. Giờ cái bàn trống rồi."
+        },
+        {
+          "speaker": "Nonko",
+          "text": "Có số điện thoại người ta đấy thôi.",
+          "portraitNpc": "Neighbor2_NPC"
+        },
+        {
+          "speaker": "player",
+          "text": "Em biết. Hôm qua em chỉ muốn về ngồi một mình. Mà về được một lúc thì lại thấy chán."
+        },
+        {
+          "speaker": "",
+          "text": "Thế hôm chị gọi em sang ăn mà em bảo đang họp, em cũng ngồi một mình à?",
+          "portraitNpc": "Neighbor_NPC"
+        },
+        {
+          "speaker": "player",
+          "text": "Hôm nào ạ?"
+        },
+        {
+          "speaker": "",
+          "text": "À, thế là có mấy hôm.",
+          "portraitNpc": "Neighbor_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Nonko lấy mu bàn tay che miệng cười. Bạn hỏi nhỏ xem chị có giận không.",
+          "portraitNpc": "Neighbor2_NPC"
+        },
+        {
+          "speaker": "",
+          "text": "Có hôm chị bực chứ. Bảo chị để cơm, mười giờ sang gõ cửa thì em ngủ rồi. Sáng ra cơm khô rang.",
+          "portraitNpc": "Neighbor_NPC"
+        },
+        {
+          "speaker": "player",
+          "text": "Em cứ nghĩ chị nấu thừa, tiện thì gọi em sang."
+        },
+        {
+          "speaker": "",
+          "text": "Em nhìn cái nồi kia xem. Chị ăn mỗi bữa lưng bát. Chị mua cái nồi to thế làm gì?",
+          "portraitNpc": "Neighbor_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Trên nắp nồi cơm còn miếng băng dính ghi ngày mua bằng nét chữ của bạn — hôm chở Hyori đi điện máy còn khuyên chị lấy cái nhỏ cho đỡ tốn chỗ.",
+          "portraitNpc": "Neighbor_NPC"
+        },
+        {
+          "speaker": "Nonko",
+          "text": "Hồi mới dọn tới, em hay sang mượn cái kéo. Hôm thứ ba chị ấy hỏi thẳng có sang ăn cơm không. Ba năm rồi em vẫn cần cái kéo thật.",
+          "portraitNpc": "Neighbor2_NPC"
+        },
+        {
+          "speaker": "player",
+          "text": "Tối mai em ăn ngoài. Còn tối kia chị có nhà không? Để em nấu. Hai chị sang nhà em."
+        },
+        {
+          "speaker": "Nonko",
+          "text": "Có cần chị mang bát không?",
+          "portraitNpc": "Neighbor2_NPC"
+        },
+        {
+          "speaker": "player",
+          "text": "Nhà em đủ bát mà."
+        },
+        {
+          "speaker": "Nonko",
+          "text": "Thế lần này chị sang tay không.",
+          "portraitNpc": "Neighbor2_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn tính nhẩm: một cái bát đang úp cạnh ấm nước, hai cái nữa vẫn ở trong thùng.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Cả bữa bạn chẳng lần nào liếc đồng hồ. Hyori chia chỗ ổi còn lại ra hai đĩa nhỏ đưa bạn một đĩa.",
+          "portraitNpc": "Neighbor_NPC"
+        },
+        {
+          "speaker": "Nonko",
+          "text": "Mai có thấy chị ngồi ngoài cửa nữa thì cứ đi qua nhé, cho chừa cái tật quên chìa.",
+          "portraitNpc": "Neighbor2_NPC"
+        },
+        {
+          "speaker": "",
+          "text": "Nó đi qua thì em lại sang gõ cửa nhà chị. Mai chị cất ghế nhựa đi trước.",
+          "portraitNpc": "Neighbor_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Đến cửa phòng, Nonko bỗng quay vào nhà rồi trở ra, dúi vào tay bạn cái kéo cán vàng.",
+          "portraitNpc": "Neighbor2_NPC"
+        },
+        {
+          "speaker": "Nonko",
+          "text": "Cái thùng đựng bát nhà em dán mấy lớp băng dính cơ. Hôm chuyển đồ chị dán cho em đấy.",
+          "portraitNpc": "Neighbor2_NPC"
+        }
+      ],
+      "setFlagsOnFinish": [
+        "CH1_DINNER_DONE"
+      ],
+      "takeItemIds": [],
+      "toastOnFinish": "Bữa cơm thật ấm! Về lại căn hộ 302 để gọi cho Ruri và rửa bát.",
+      "giveRewards": {
+        "restoreHp": 50,
+        "restoreStamina": 40,
+        "restoreHunger": 80,
+        "items": [
+          {
+            "id": "yellow_scissors",
+            "displayName": "Cái Kéo Cán Vàng",
+            "description": "Chiếc kéo chị Nonko đưa để mở thùng đựng bát đĩa. Hơi dính keo nhưng vẫn cắt tốt.",
+            "category": "KeyItem",
+            "quantity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "CH1_HYORI_AFTER_DINNER",
+      "npc": "hyori",
+      "priority": 5,
+      "once": false,
+      "questId": "MQ_CH1_EVERYDAY",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [
+        "CH1_DINNER_DONE"
+      ],
+      "flagsNone": [],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "",
+          "text": "Cầm đĩa ổi về phòng đi em. Nhớ rửa ba cái bát nhé, tối kia hai chị sang đấy!"
+        }
+      ],
+      "setFlagsOnFinish": [],
+      "takeItemIds": [],
+      "toastOnFinish": ""
+    },
+    {
+      "id": "CH1_NIGHT_CALL",
+      "npc": "__cutscene__",
+      "priority": 20,
+      "once": true,
+      "questId": "MQ_CH1_EVERYDAY",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [],
+      "flagsNone": [],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "Về phòng, bạn ngả xuống giường. Căn phòng yên ắng, chỉ còn tiếng tủ lạnh chạy đều và tiếng ai đó trên tầng kéo ghế."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Nửa câu “Hôm qua tớ bận quá” vẫn nằm trong ô soạn tin. Bạn xem lại video tai giả trên mạng — trong phim, hai tai lúc nào cũng xoay cùng nhau."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn định gửi cho Ruri kể chuyện trên sân thượng, rồi nhìn thấy nửa câu mình gõ ở phòng tập. Bạn xóa đi và bấm gọi."
+        },
+        {
+          "speaker": "Ruri",
+          "text": "Đợi tớ lau tay. Máy lại lỗi à?",
+          "portraitNpc": "OfficeThao_NPC"
+        },
+        {
+          "speaker": "player",
+          "text": "Máy ổn. Tớ gọi để xin lỗi cậu vụ hôm qua. Tớ biết mình muốn về từ lúc cậu xuống trước rồi. Tớ cứ để cậu ngồi đợi."
+        },
+        {
+          "speaker": "Ruri",
+          "text": "Ừ. Tớ bực nhất là lúc cô bán hàng hỏi “Chần luôn miến cho bạn cháu nhé?”. Tớ bảo có. Đến lúc bưng ra vẫn giữ ghế cho cậu.",
+          "portraitNpc": "OfficeThao_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn nghe tiếng vòi nước bên kia vặn tắt.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "player",
+          "text": "Mai năm rưỡi tớ đợi cậu dưới gốc bàng nhé? Tớ muốn ăn thử cái hàng cậu vẽ cho tớ."
+        },
+        {
+          "speaker": "Ruri",
+          "text": "Mai tớ phải bàn giao. Có khi đến sáu giờ mới xong.",
+          "portraitNpc": "OfficeThao_NPC"
+        },
+        {
+          "speaker": "player",
+          "text": "Ừ, thế sáu giờ. Cậu xong muộn cứ gọi. Tớ mang sách đi đọc."
+        },
+        {
+          "speaker": "Ruri",
+          "text": "Được. À, mai nhớ mang cái cốc của tớ xuống luôn. Cái bị mẻ một tí ở quai ấy.",
+          "portraitNpc": "OfficeThao_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn sắp cúp máy thì cô gọi giật lại.",
+          "portraitNpc": "OfficeThao_NPC"
+        },
+        {
+          "speaker": "Ruri",
+          "text": "Với cả hôm nào mệt, cậu cứ bảo tớ. Lắm hôm tớ rủ cậu đi ăn vì ngồi với cậu tớ chẳng phải nói gì.",
+          "portraitNpc": "OfficeThao_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Cuộc gọi kết thúc. Bạn ngồi yên thêm một lúc. Quả thật có những bữa trưa cả hai chỉ nói mỗi câu nhờ đẩy hộ lọ ớt.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn đặt báo thức năm giờ hai mươi chiều, ghi “Lấy cốc cho Ruri”, rồi dùng kéo cán vàng mở thùng dưới gầm bàn lấy hai chiếc bát bọc báo."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn rửa cả ba cái bát, úp cạnh nhau rồi chụp ảnh gửi Nonko. Chị nhắn lại hẹn sáu giờ rưỡi sáng đi chợ cùng.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn chỉnh báo thức đầu thành sáu giờ mười lăm, gom giấy báo bỏ vào túi rác buộc sẵn từ sáng rồi xỏ dép xách xuống sân.",
+          "portraitNpc": "none"
+        }
+      ],
+      "setFlagsOnFinish": [
+        "CH1_NIGHT_CALL_DONE"
+      ],
+      "takeItemIds": [],
+      "toastOnFinish": "Xách túi rác xuống sân trước cổng chung cư!",
+      "giveRewards": {
+        "items": [
+          {
+            "id": "trash_bag",
+            "displayName": "Túi Rác Đã Buộc Kín",
+            "description": "Buộc kỹ hai quai theo nhắc nhở ở bảng tin sảnh. Xách xuống thùng rác trước cổng chung cư.",
+            "category": "KeyItem",
+            "quantity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "CH1_MEET_PERONA",
+      "npc": "StreetGirl_NPC|perona|cô gái đội mũ",
+      "priority": 20,
+      "once": true,
+      "questId": "MQ_CH1_EVERYDAY",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [
+        "CH1_NIGHT_CALL_DONE"
+      ],
+      "flagsNone": [
+        "CH1_PERONA_READY"
+      ],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "Hàng nước chè đầu ngõ đã xếp ghế. Cô gái đội mũ vẫn đứng dưới ngọn đèn cạnh cổng, đúng chỗ Yuna chỉ lúc chiều."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Khi bạn đặt túi rác xuống để mở nắp thùng, cô đã đưa tay giữ nắp hộ."
+        },
+        {
+          "speaker": "player",
+          "text": "Cảm ơn cậu. Cậu đợi ai à?"
+        },
+        {
+          "speaker": "Cô gái đội mũ",
+          "text": "Tớ đợi mưa tạnh. Xong lại mải xem hai chị kia đánh cầu."
+        },
+        {
+          "speaker": "player",
+          "text": "Hai chị hay căng dây ngang sân ấy à?"
+        },
+        {
+          "speaker": "Cô gái đội mũ",
+          "text": "Ừ. Cứ đánh được ba quả là một chị phải chui xuống gầm ô tô nhặt. Thế mà cười từ lúc trời còn sáng."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Cô nhặt một quả cầu đã xơ hết một bên trên bậu cửa sổ thấp, giơ lên cho bạn xem."
+        },
+        {
+          "speaker": "Cô gái đội mũ",
+          "text": "Các chị ấy cho tớ đánh thử. Tớ vụt được đúng một quả, bay lên mái nhà xe. Mai cậu bảo giúp là tớ sẽ đền nhé. Tớ tên Perona.",
+          "setFlag": "CH1_PERONA_NAME_KNOWN"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn chỉ cái sào có móc dựng cạnh nhà xe. Bạn giữ đầu dưới, Perona kiễng chân chỉ sang trái… quả cầu rơi xuống trúng giữa vành mũ cô."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Perona đứng im để nguyên quả cầu trên mũ. Bạn cười đến mức phải tựa cái sào vào tường, bấy giờ cô mới cười theo."
+        },
+        {
+          "speaker": "",
+          "text": "May quá. Tớ cứ sợ mai các chị ấy thấy tớ lại cất vợt đi."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn đặt hai quả cầu cạnh nhau trên bậu cửa. Perona nhìn bạn, có vẻ vừa nghĩ ra một việc."
+        },
+        {
+          "speaker": "",
+          "text": "Này, cậu có muốn đi đâu chơi không? Tớ biết một chỗ hay lắm."
+        },
+        {
+          "speaker": "player",
+          "text": "Giờ này á? Hàng nước còn dọn ghế rồi kìa."
+        },
+        {
+          "speaker": "",
+          "text": "Tớ có bảo là quán đâu."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Cô chỉ vào khoảng tối cạnh bức tường — lối cụt sau thùng rác mà bạn quá quen thuộc."
+        },
+        {
+          "speaker": "player",
+          "text": "Cậu đùa à? Lối đấy cụt mà."
+        },
+        {
+          "speaker": "",
+          "text": "Thế cậu muốn đánh cược không? Qua chỗ kia, đi thêm mấy bước là nghe tiếng suối."
+        },
+        {
+          "speaker": "player",
+          "text": "Cái ống thoát nước nhà xe thì tớ nghe suốt."
+        },
+        {
+          "speaker": "",
+          "text": "Suối có cá. Với lại sau mưa, cả bờ suối đầy đom đóm. Tớ muốn xem tối nay chúng nó lên chưa."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn nhớ cái tai bên trái đã xoay về phía chốt cửa. Nụ cười trên mặt bạn tắt dần."
+        },
+        {
+          "speaker": "player",
+          "text": "Cậu có quen hai bạn trên sân thượng không? Một bạn tên Yuna…"
+        },
+        {
+          "speaker": "",
+          "text": "Còn bạn kia?"
+        },
+        {
+          "speaker": "player",
+          "text": "Tớ chưa hỏi tên."
+        },
+        {
+          "speaker": "player",
+          "text": "Hôm nọ cậu cũng rủ anh bán nước đi xem à? Chị nhà đi tìm khắp ngõ đấy."
+        },
+        {
+          "speaker": "",
+          "text": "Ừ. Hôm ấy tớ cứ bảo đợi thêm tí nữa. Mãi mới có một con sáng lên. Lúc về chị ấy vẫn cầm cái muôi múc canh."
+        },
+        {
+          "speaker": "",
+          "text": "Tối nay tớ bảo chị ấy tớ tự đi được. Nhưng lúc có một con sáng lên, tớ hay quay sang chỉ. Đi một mình thì cứ quay sang mãi."
+        },
+        {
+          "speaker": "player",
+          "text": "Đi một vòng thôi nhé. Tớ còn phải về. Sáng mai có người sang gõ cửa từ sớm."
+        },
+        {
+          "speaker": "",
+          "text": "Ừ. Cậu muốn về lúc nào thì bảo tớ. Tớ nhớ đường."
+        },
+        {
+          "speaker": "player",
+          "text": "Khoan. Về bằng lối nào?"
+        },
+        {
+          "speaker": "",
+          "text": "Cũng cái bậc này. Đến bên kia tớ chỉ cho cậu nhìn về phía sân. Cậu cứ nhìn thấy nhà mình rồi hẵng đi tiếp."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn nhắn cho Hyori “Em đi dạo một vòng với bạn tên Perona ở dưới sân. Lát em lên nhé chị”. Chị nhắn lại nhắc cái kéo; bạn cười nhắn “Đòi được rồi chị ạ”."
+        },
+        {
+          "speaker": "player",
+          "text": "Ừ, đi thử. Tớ đi dép lê thôi đấy."
+        },
+        {
+          "speaker": "",
+          "text": "Thế thì qua đây chậm thôi. Có bậc."
+        }
+      ],
+      "setFlagsOnFinish": [
+        "CH1_PERONA_READY",
+        "CH1_PERONA_NAME_KNOWN"
+      ],
+      "takeItemIds": [
+        "trash_bag"
+      ],
+      "toastOnFinish": "Bấm nút \"Đi thử\" để bước qua bậc bê tông cùng Perona."
+    },
+    {
+      "id": "CH1_ARRIVAL_FANTASIA",
+      "npc": "__cutscene__",
+      "priority": 20,
+      "once": true,
+      "questId": "MQ_CH1_EVERYDAY",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [],
+      "flagsNone": [],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "Perona bước trước nửa bước. Bạn nắm tay cô và nhấc chân qua cái gờ bê tông. Một bên dép lún hẳn xuống. Cỏ ướt quệt vào cổ chân.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Tiếng xe từ phía bãi tắt dần như qua một cánh cửa đang khép. Trước mặt bạn là rừng cây nhiều lớp và gió lạnh có mùi đất ẩm.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn quay lại tìm bức tường. Sau lưng vẫn là cây. Phía trước, bên kia con suối, một ô cửa nhà gỗ sáng vàng như đèn bếp nhà còn người thức.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "Perona",
+          "text": "Chào mừng đến Fantasia.",
+          "portraitNpc": "StreetGirl_NPC"
+        },
+        {
+          "speaker": "player",
+          "text": "Tớ chỉ định xuống đổ rác.",
+          "portraitNpc": "StreetGirl_NPC"
+        },
+        {
+          "speaker": "Perona",
+          "text": "Thì cậu đổ xong rồi còn gì.",
+          "portraitNpc": "StreetGirl_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn lùi một bước, quờ tay chạm vỏ cây sần sùi. Từ trên cao, một vốc nước mưa trút thẳng xuống gáy.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "player",
+          "text": "Perona. Cậu đưa tớ về được thật chứ?",
+          "portraitNpc": "StreetGirl_NPC"
+        },
+        {
+          "speaker": "Perona",
+          "text": "Được. Cậu muốn về luôn à?",
+          "portraitNpc": "StreetGirl_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn gật đầu. Perona vạch một nhánh lá thấp. Qua kẽ lá là góc tường quét vôi, cái sào dựng lệch và hai quả cầu sát nhau trên bậu cửa.",
+          "portraitNpc": "StreetGirl_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Từ sân chung cư vọng sang tiếng còi xe máy ngắn ngủn. Hai vai bạn cuối cùng cũng thả lỏng.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "player",
+          "text": "Thế thì… có khi đôi tai ấy là thật.",
+          "portraitNpc": "StreetGirl_NPC"
+        },
+        {
+          "speaker": "Perona",
+          "text": "Gì cơ?",
+          "portraitNpc": "StreetGirl_NPC"
+        },
+        {
+          "speaker": "player",
+          "text": "Bạn đi cùng Yuna. Tớ vừa hỏi người ta có gắn mô-tơ vào đuôi không.",
+          "portraitNpc": "StreetGirl_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Nghĩ lại câu đầu tiên cô ấy nói với Yuna, mặt bạn nóng bừng.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "player",
+          "text": "Lần sau gặp, tớ phải hỏi tên bạn ấy mới được.",
+          "portraitNpc": "StreetGirl_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Một đốm sáng xanh nhạt chớp lên bên gấu quần bạn. Theo phản xạ, bạn túm lấy tay áo Perona.",
+          "portraitNpc": "StreetGirl_NPC"
+        },
+        {
+          "speaker": "player",
+          "text": "Kìa, cậu nhìn kìa.",
+          "portraitNpc": "StreetGirl_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Con đom đóm tắt. Hai người cúi lom khom, đầu gần chạm nhau nhìn bụi cỏ tối. Rồi nó sáng lên ngay giữa hai người. Xa hơn, bờ suối lác đác thêm mấy đốm.",
+          "portraitNpc": "StreetGirl_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Ở nhà, ba cái bát đang úp cạnh nhau. Sáu rưỡi sáng Nonko sẽ gõ cửa. Sáu giờ chiều bạn có hẹn dưới gốc bàng.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "player",
+          "text": "Mình xuống đến bờ suối rồi về nhé?",
+          "portraitNpc": "StreetGirl_NPC"
+        },
+        {
+          "speaker": "Perona",
+          "text": "Ừ. Cậu đi trước đi. Tớ xem cậu có tìm được lối xuống không.",
+          "portraitNpc": "StreetGirl_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Hết Chương 1 — Chương 2 bắt đầu ở Rừng Khởi Đầu, với Boudica trước Nhà gỗ.",
+          "portraitNpc": "none"
+        }
+      ],
+      "setFlagsOnFinish": [
+        "CH1_ARRIVAL_DONE",
+        "MET_PERONA"
+      ],
+      "takeItemIds": [],
+      "toastOnFinish": "Hết Chương 1! Boudica đang đứng trước Nhà gỗ ở phía trước."
+    }
+  ]
+}

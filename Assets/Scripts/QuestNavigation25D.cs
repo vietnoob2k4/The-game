@@ -59,6 +59,7 @@ public class QuestNavigation25D : MonoBehaviour
         (ZoneTransitionManager25D.ActiveZone.Street, ZoneTransitionManager25D.ActiveZone.GymStreet),
         (ZoneTransitionManager25D.ActiveZone.GymStreet, ZoneTransitionManager25D.ActiveZone.GymInterior),
         (ZoneTransitionManager25D.ActiveZone.GymStreet, ZoneTransitionManager25D.ActiveZone.HospitalInterior),
+        (ZoneTransitionManager25D.ActiveZone.HospitalInterior, ZoneTransitionManager25D.ActiveZone.HospitalFloor2),
         (ZoneTransitionManager25D.ActiveZone.GymStreet, ZoneTransitionManager25D.ActiveZone.Park),
         (ZoneTransitionManager25D.ActiveZone.Park, ZoneTransitionManager25D.ActiveZone.EastStreet),
         (ZoneTransitionManager25D.ActiveZone.EastStreet, ZoneTransitionManager25D.ActiveZone.CompanyOffice),
@@ -71,6 +72,7 @@ public class QuestNavigation25D : MonoBehaviour
         (ZoneTransitionManager25D.ActiveZone.FantasiaForest, ZoneTransitionManager25D.ActiveZone.FantasiaHouse),
         (ZoneTransitionManager25D.ActiveZone.FantasiaForest, ZoneTransitionManager25D.ActiveZone.FantasiaCity),
         (ZoneTransitionManager25D.ActiveZone.FantasiaForest, ZoneTransitionManager25D.ActiveZone.FantasiaVanXuan),
+        (ZoneTransitionManager25D.ActiveZone.FantasiaVanXuan, ZoneTransitionManager25D.ActiveZone.FantasiaVanXuanPalace),
         (ZoneTransitionManager25D.ActiveZone.FantasiaVanXuan, ZoneTransitionManager25D.ActiveZone.FantasiaGrandPlains),
         (ZoneTransitionManager25D.ActiveZone.FantasiaForest, ZoneTransitionManager25D.ActiveZone.FantasiaDragonCave),
         (ZoneTransitionManager25D.ActiveZone.FantasiaForest, ZoneTransitionManager25D.ActiveZone.FantasiaSkeletonRealm),
@@ -349,7 +351,10 @@ public class QuestNavigation25D : MonoBehaviour
                 foundLabel = !string.IsNullOrEmpty(obj.navLabel) ? obj.navLabel : ZoneTransitionManager25D.GetZoneDisplayName(explicitZone);
                 return true;
             }
-            if (TryFindInZone(explicitZone, oType, obj.targetId, out foundLocal, out string hitLbl))
+            string searchTarget = (oType == ObjectiveType.StoryFlag && !string.IsNullOrEmpty(obj.navTarget))
+                ? obj.navTarget
+                : obj.targetId;
+            if (TryFindInZone(explicitZone, oType, searchTarget, out foundLocal, out string hitLbl))
             {
                 foundZone = explicitZone;
                 foundLabel = !string.IsNullOrEmpty(obj.navLabel) ? obj.navLabel : hitLbl;

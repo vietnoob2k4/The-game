@@ -38,6 +38,8 @@ public class TeleportPillar25D : MonoBehaviour
     [SerializeField, Min(0.4f)] private float interactRadius = 1.2f;
     [SerializeField] private WaypointEntry[] allWaypoints;
 
+    public const float PillarScaleMultiplier = 1f / 3f;
+
     private static TeleportPillar25D _activeModalOwner;
 
     private bool _inRange;
@@ -86,6 +88,11 @@ public class TeleportPillar25D : MonoBehaviour
             if (m != null) playerTransform = m.transform;
         }
         _animPhase = (transform.localPosition.x * 0.43f + transform.localPosition.y * 0.29f);
+        // Scale down legacy pillars stored in scene/scripts to 1/3 size (guard prevents double-scaling).
+        if (transform.localScale.x > 0.40f)
+        {
+            transform.localScale *= PillarScaleMultiplier;
+        }
         UpdateDepthSort();
         InitTextures();
     }
@@ -381,7 +388,7 @@ public class TeleportPillar25D : MonoBehaviour
         {
             WaypointEntry wp = list[i];
             bool isHere = wp.id == waypointId;
-            bool isLocked = ZoneTransitionManager25D.IsContentGatedZone(wp.zone) && !GameSaveSystem25D.IsAllowContentsEnabled;
+            bool isLocked = ZoneTransitionManager25D.IsZoneLocked(wp.zone, out string lockReason, out string lockToast);
             int col = i % cols;
             int row = i / cols;
             Rect r = new Rect(col * (cardW + colGap), row * (rowH + rowGap), cardW, rowH);
@@ -392,7 +399,7 @@ public class TeleportPillar25D : MonoBehaviour
             float titleY = rowH < 50f ? r.y + 4f : r.y + 6f;
             float regY = rowH < 50f ? r.y + 24f : r.y + 27f;
             GUI.Label(new Rect(r.x + textPadL, titleY, textW, 20f), isLocked ? $"🔒 {wp.label}" : wp.label, nameSt);
-            GUI.Label(new Rect(r.x + textPadL, regY, textW, 18f), isLocked ? "Cần bật \"Allow Contents\"" : wp.region, regionSt);
+            GUI.Label(new Rect(r.x + textPadL, regY, textW, 18f), isLocked ? lockReason : wp.region, regionSt);
 
             Rect btnR = new Rect(r.x + r.width - btnW - 8f, r.y + (r.height - btnH) * 0.5f, btnW, btnH);
             if (isHere)
@@ -403,7 +410,7 @@ public class TeleportPillar25D : MonoBehaviour
             {
                 if (isLocked)
                 {
-                    if (hud != null) hud.ShowToast($"[{wp.label}] đang khóa! Hãy bật \"Allow Contents\" trong Cài đặt.", 3.2f);
+                    if (hud != null) hud.ShowToast(lockToast, 3.2f);
                     GUI.EndScrollView();
                     return;
                 }
@@ -488,6 +495,7 @@ public class TeleportPillar25D : MonoBehaviour
         FantasiaAmazonPyramidMap25D amazonPyramidMap = FindAnyObjectByType<FantasiaAmazonPyramidMap25D>(FindObjectsInactive.Include);
         FantasiaMinotaurCaveMap25D minotaurCaveMap = FindAnyObjectByType<FantasiaMinotaurCaveMap25D>(FindObjectsInactive.Include);
         FantasiaVanXuanMap25D vanXuanMap = FindAnyObjectByType<FantasiaVanXuanMap25D>(FindObjectsInactive.Include);
+        FantasiaVanXuanPalaceMap25D vanXuanPalaceMap = FindAnyObjectByType<FantasiaVanXuanPalaceMap25D>(FindObjectsInactive.Include);
         FantasiaDragonCaveMap25D dragonCaveMap = FindAnyObjectByType<FantasiaDragonCaveMap25D>(FindObjectsInactive.Include);
         MainHouseMap25D houseMap = FindAnyObjectByType<MainHouseMap25D>(FindObjectsInactive.Include);
         FantasiaReserveVaultMap25D vaultMap = FindAnyObjectByType<FantasiaReserveVaultMap25D>(FindObjectsInactive.Include);
@@ -547,6 +555,7 @@ public class TeleportPillar25D : MonoBehaviour
         if (amazonPyramidMap != null) AddBuiltIn("TP_Fantasia_AmazonPyramid", "Bên trong Kim Tự Tháp Amazon", "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaAmazonPyramid, amazonPyramidMap.ExitSpawnLocal);
         if (minotaurCaveMap != null)  AddBuiltIn("TP_Fantasia_MinotaurCave",  "Hang Minotaur",             "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaMinotaurCave,  minotaurCaveMap.TeleportArrivalLocalPosition);
         if (vanXuanMap != null)       AddBuiltIn("TP_Fantasia_VanXuan",       "Vạn Xuân Thành (Tết Cổ)",   "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaVanXuan,       vanXuanMap.SpawnLocalPosition);
+        if (vanXuanPalaceMap != null) AddBuiltIn("TP_Fantasia_VanXuanPalace", "Bên trong Hoàng Cung Vạn Xuân", "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaVanXuanPalace, vanXuanPalaceMap.ExitSpawnLocal);
         if (dragonCaveMap != null)    AddBuiltIn("TP_Fantasia_DragonCave",    "Hang Rồng (Hỏa Long Động)", "Fantasia", ZoneTransitionManager25D.ActiveZone.FantasiaDragonCave,    dragonCaveMap.SpawnLocalPosition);
 
         if (houseMap != null)

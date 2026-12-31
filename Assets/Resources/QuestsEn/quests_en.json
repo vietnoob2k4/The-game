@@ -1,0 +1,172 @@
+{
+  "quests": [
+    {
+      "id": "MQ_CH1_EVERYDAY",
+      "chapterLabel": "CHAPTER 1",
+      "title": "Tomorrow, Same as Today",
+      "description": "An early autumn day in a northern apartment block: warm sticky rice in the morning, Ruri's login bug at the office, a gym session with Yaya, two corner-store bags, a cat keychain on the rooftop, a three-bowl dinner, and an invitation to see fireflies.",
+      "nextHintLabel": "Chapter 2: Traces Between Two Worlds",
+      "bannerEyebrow": "CHAPTER 1 COMPLETE",
+      "objectives": [
+        {
+          "id": "ch1_hyori_morning",
+          "label": "Head to the hallway to grab Hyori's sticky rice",
+          "hint": "Apartment door → Hallway • [E] Hyori"
+        },
+        {
+          "id": "ch1_ruri_office",
+          "label": "Go to the office and check the login bug with Ruri",
+          "hint": "Elevator → Gym Street → Park → East Street → Office"
+        },
+        {
+          "id": "ch1_yaya_gym",
+          "label": "Stop by the Gym for your usual set with Yaya",
+          "hint": "Gym Street → Gym • [E] Yaya"
+        },
+        {
+          "id": "ch1_buy_noodle",
+          "label": "Buy Instant Noodles at the grocery store (8,000 VND)",
+          "hint": "West Neighborhood → Grocery Store • Open Shop"
+        },
+        {
+          "id": "ch1_buy_coffee",
+          "label": "Buy Iced Milk Coffee for Hyori (20,000 VND)",
+          "hint": "West Neighborhood → Grocery Store • Open Shop"
+        },
+        {
+          "id": "ch1_hyori_evening",
+          "label": "Bring the iced milk coffee back to Hyori",
+          "hint": "Apartment Hallway • [E] Hyori"
+        },
+        {
+          "id": "ch1_nonko_keys_ask",
+          "label": "Check on Nonko digging through her bag",
+          "hint": "Apartment Hallway • [E] Nonko"
+        },
+        {
+          "id": "ch1_rooftop_keys",
+          "label": "Go to the rooftop for the blue jacket & cat keychain",
+          "hint": "EXIT door at end of hallway → Rooftop"
+        },
+        {
+          "id": "ch1_return_keys",
+          "label": "Return the jacket and keys to Nonko",
+          "hint": "Apartment Hallway • [E] Nonko"
+        },
+        {
+          "id": "ch1_dinner",
+          "label": "Have the three-bowl dinner at Hyori's",
+          "hint": "Apartment Hallway • [E] Hyori"
+        },
+        {
+          "id": "ch1_night_call",
+          "label": "Return to Apt 302 to call Ruri, wash bowls & bag trash",
+          "hint": "Enter Apartment 302"
+        },
+        {
+          "id": "ch1_meet_perona",
+          "label": "Take out the trash and talk to the girl in the hat",
+          "hint": "Street outside the apartment gate"
+        },
+        {
+          "id": "ch1_arrival",
+          "label": "Step over the curb with Perona (choose \"Give It a Try\")",
+          "hint": "Apartment Gate • [E] Perona → Give It a Try"
+        }
+      ],
+      "earlyHints": [
+        {
+          "id": "perona_early",
+          "prepIncompleteToast": "The girl in the hat is still waiting by the gate lamp — finish today's errands first!"
+        }
+      ]
+    },
+    {
+      "id": "MQ_CH2_TWO_WORLDS",
+      "chapterLabel": "CHAPTER 2",
+      "title": "Traces Between Two Worlds",
+      "description": "An elevator chime echoes from across the stream: meet the girl with a sword by the cottage, trace the three-stone map in Starter Village, keep your promises to Nonko and Ruri, drive back the wolves and Wolf King for a sound test, report to the Guard Captain, and return to the third floor.",
+      "nextHintLabel": "Chapter 3: Summons from the Capital",
+      "bannerEyebrow": "CHAPTER 2 COMPLETE",
+      "objectives": [
+        {
+          "id": "talk_boudica",
+          "label": "Meet the girl with a sword outside the cottage",
+          "hint": "Starter Forest • Right outside the cottage • Press [E]"
+        },
+        {
+          "id": "recruit_boudica",
+          "label": "Invite Boudica to walk to Starter Village",
+          "hint": "Talk [E] with Boudica → choose Recruit",
+          "toastOnDone": "Boudica joined you! Head to Starter Village to meet the Village Chief."
+        },
+        {
+          "id": "talk_chief",
+          "label": "Meet the Village Chief to review the clip & three stones",
+          "hint": "Head southeast into the center of Starter Village"
+        },
+        {
+          "id": "ch2_return_hallway",
+          "label": "Return to the 3rd-floor hallway to check the elevator chime",
+          "hint": "Meet Perona near spawn or use a Teleport Pillar"
+        },
+        {
+          "id": "ch2_friday_prep",
+          "label": "Enter Apt 302 — keep your plans with Nonko and Ruri",
+          "hint": "Door 302 on the apartment hallway"
+        },
+        {
+          "id": "talk_blacksmith",
+          "label": "Visit the Blacksmith and practice stance with Boudica",
+          "hint": "Starter Village forge • Press [E]"
+        },
+        {
+          "id": "hunt_wolves",
+          "label": "Drive back 3 Wild Wolves by the northeast grain cart",
+          "hint": "Northeast forest edge • Press [J/Space] to attack",
+          "toastOnDone": "3 Wild Wolves driven back! Prepare to face the Wolf King."
+        },
+        {
+          "id": "defeat_wolf_king",
+          "label": "Defeat the Wolf King Boss at the northeast clearing",
+          "hint": "Northeast Fantasia Forest • Bring HP Potions!"
+        },
+        {
+          "id": "ch2_sound_test",
+          "label": "Rescue the guard in the ditch & run the sound test",
+          "hint": "Plays automatically in Starter Forest after defeating Wolf King"
+        },
+        {
+          "id": "report_city_captain",
+          "label": "Cross the east gate and report to the Guard Captain",
+          "hint": "East gate past the wheat fields → Royal Castle courtyard"
+        },
+        {
+          "id": "ch2_elevator_ending",
+          "label": "Return to the 3rd-floor hallway and listen to Nonko's tape",
+          "hint": "Return via Perona or Teleport Pillar → 3rd-floor Hallway"
+        }
+      ],
+      "earlyHints": [
+        {
+          "id": "captain_early",
+          "prepIncompleteToast": "Hint: Finish the sound test & Wolf King in Starter Forest before reporting to the Guard Captain!"
+        }
+      ]
+    },
+    {
+      "id": "SQ_REAL_WORLD_CHAT",
+      "chapterLabel": "DISCOVERY",
+      "title": "Everyday Neighbors",
+      "description": "Chat with one of the familiar faces around the real-world neighborhood (Yaya, Sagiri, or Hibari) for a small discovery bonus.",
+      "bannerEyebrow": "EVERYDAY DISCOVERY",
+      "objectives": [
+        {
+          "id": "chat_neighbor",
+          "label": "Chat with Yaya, Sagiri, or Hibari",
+          "hint": "Explore the everyday neighborhood"
+        }
+      ]
+    }
+  ]
+}

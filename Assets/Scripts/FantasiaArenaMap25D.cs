@@ -80,12 +80,20 @@ public class FantasiaArenaMap25D : MonoBehaviour, IWalkableMap25D
 
     public Vector2 AmazonExitSpawnLocalPosition => GridToLocal(amazonGateGrid.x, mapHeight - 8.2f);
 
-    private void EnsureGenerated()
+    public void EnsureGenerated()
     {
         if (transform.Find(GeneratedContainerName) == null)
         {
             BuildArena();
         }
+    }
+
+    public void CopyGridParamsTo(out int w, out int h, out float stepX, out float stepY)
+    {
+        w = mapWidth;
+        h = mapHeight;
+        stepX = tileStepX;
+        stepY = tileStepY;
     }
 
     private void Awake()

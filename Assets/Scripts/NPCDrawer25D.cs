@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -43,6 +44,19 @@ public class NPCDrawer25D : MonoBehaviour
     private float _animT;
     private Vector2 _actionsScroll;
 
+    // ---- Story-mode scripted conversation (data-driven, see StoryDialogue25D) ----
+    private StoryDialogueEntry _storyEntry;
+    private int _storyIndex;
+    private List<DrawerAction> _storyBackupActions;
+    private string _speakerOverride = "";
+    private int _speakerKind;              // 0 = NPC, 1 = player, 2 = narrator
+    private int _openFrame = -1;
+    private int _storyAdvanceFrame = -1;
+    private Sprite _basePortrait;
+    private bool _isStandaloneStory;
+    private Action _storyOnFinished;
+    private Action _storyOnDismissed;
+
     private Texture2D _panelBg;
     private Texture2D _nameplateBg;
     private Texture2D _goldBorderTex;
@@ -57,8 +71,12 @@ public class NPCDrawer25D : MonoBehaviour
     private GUIStyle _msgShadowStyle;
     private GUIStyle _btnStyle;
     private GUIStyle _primaryBtnStyle;
+    private GUIStyle _msgPlayerStyle;
+    private GUIStyle _msgNarratorStyle;
 
     public bool IsOpen => _isOpen;
+    public bool IsStoryActive => _storyEntry != null;
+    private string DisplayName => _speakerKind == 2 ? "" : (string.IsNullOrEmpty(_speakerOverride) ? _npcName : _speakerOverride);
     public bool IsOwner(UnityEngine.Object owner) => _isOpen && _owner == owner;
 
     public static NPCDrawer25D EnsureInstance(GameHUD25D fallbackHud = null)
@@ -106,12 +124,85 @@ public class NPCDrawer25D : MonoBehaviour
         if (_primaryHoverBg != null) Destroy(_primaryHoverBg);
     }
 
+    private static readonly Regex PlayerPlaceholderRegex = new Regex(@"\{(?:player|name)\}", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex GreetingTargetRegex = new Regex(
+        @"\b(Chào|chào|Xin chào|xin chào|Cảm ơn|cảm ơn|Tạm biệt|tạm biệt)\s+(bạn|em|cậu|cưng|anh|chị|ngươi|lữ khách)\b",
+        RegexOptions.Compiled);
+    private static readonly Regex GreetingBareRegex = new Regex(
+        @"^(Xin chào|Chào)(?=[!.,]|$)",
+        RegexOptions.Compiled);
+    private static readonly Regex VocativeEndRegex = new Regex(
+        @"\b(nha|nhé|hả|đấy|nhỉ|nào)\s+(bạn|em|cậu|cưng|anh)\b(?=[!.,?…\s]|$)",
+        RegexOptions.Compiled);
+    private static readonly Regex VocativeOiRegex = new Regex(
+        @"(^|[.!?\n]\s*)(Anh|Em|Cậu|Bạn|Cưng)\s+ơi\b",
+        RegexOptions.Compiled);
+    private static readonly Regex HereYouAreRegex = new Regex(
+        @"\b(Ôi|ôi)\s+(em|cậu|bạn)\s+đây rồi\b",
+        RegexOptions.Compiled);
+
+    /// <summary>
+    /// Personalizes NPC dialogue lines with the player's chosen name:
+    /// 1) Replaces explicit {player} / {name} placeholders.
+    /// 2) When a custom name is set and an NPC is speaking, replaces common Vietnamese
+    ///    greeting/vocative pronouns safely without breaking normal nouns.
+    /// 3) On the opening line only (ensureGreeting=true), prefixes "{Name}, " if no replacement happened.
+    /// </summary>
+    public static string ApplyPlayerName(string text, bool isNpcLine, bool ensureGreeting = false)
+    {
+        if (string.IsNullOrEmpty(text)) return "";
+        string playerName = GameSaveSystem25D.PlayerName;
+        bool hasCustom = GameSaveSystem25D.HasCustomPlayerName;
+        string replacementName = hasCustom ? playerName : "bạn";
+
+        string result = PlayerPlaceholderRegex.Replace(text, replacementName);
+        if (!isNpcLine || !hasCustom) return result;
+
+        string before = result;
+        string safeName = playerName.Replace("$", "$$");
+        result = GreetingTargetRegex.Replace(result, $"$1 {safeName}");
+        result = GreetingBareRegex.Replace(result, $"$1 {safeName}");
+        result = VocativeEndRegex.Replace(result, $"$1 {safeName}");
+        result = VocativeOiRegex.Replace(result, $"$1{safeName} ơi");
+        result = HereYouAreRegex.Replace(result, $"$1 {safeName} đây rồi");
+
+        bool modified = !string.Equals(before, result, StringComparison.Ordinal);
+        bool alreadyHasName = result.IndexOf(playerName, StringComparison.OrdinalIgnoreCase) >= 0;
+        if (ensureGreeting && !modified && !alreadyHasName)
+        {
+            string trimmed = result.TrimStart();
+            bool skipPrefix = trimmed.Length == 0 ||
+                              trimmed.StartsWith("(") ||
+                              trimmed.StartsWith("...") ||
+                              trimmed.StartsWith("…") ||
+                              trimmed.StartsWith("A,") ||
+                              trimmed.StartsWith("Ô,") ||
+                              trimmed.StartsWith("Ư") ||
+                              trimmed.StartsWith("Ơ") ||
+                              trimmed.StartsWith("Ôi");
+            if (!skipPrefix)
+            {
+                result = $"{playerName}, {trimmed}";
+            }
+        }
+        return result;
+    }
+
     public void Open(UnityEngine.Object owner, string npcName, string message, Sprite portrait, IList<DrawerAction> actions)
     {
         _owner = owner;
-        _npcName = npcName ?? "";
-        _message = message ?? "";
-        _portrait = NpcAvatarLoader25D.ResolvePortrait(owner, portrait);
+        _npcName = StoryDialogue25D.ResolveNpcDisplayName(owner, npcName ?? "");
+        _message = ApplyPlayerName(message, isNpcLine: true, ensureGreeting: true);
+        _storyEntry = null;
+        _storyBackupActions = null;
+        _isStandaloneStory = false;
+        _storyOnFinished = null;
+        _storyOnDismissed = null;
+        _speakerOverride = "";
+        _speakerKind = 0;
+        _openFrame = Time.frameCount;
+        _basePortrait = NpcAvatarLoader25D.ResolvePortrait(owner, portrait);
+        _portrait = _basePortrait;
         _actionsScroll = Vector2.zero;
         _actions.Clear();
         if (actions != null)
@@ -125,11 +216,186 @@ public class NPCDrawer25D : MonoBehaviour
         if (hud == null) hud = FindAnyObjectByType<GameHUD25D>();
         if (hud != null) hud.SetExternalPanelOpen(true);
         FriendshipSystem25D.AugmentDrawerActions(owner, _npcName, _portrait, _actions);
+        // Must run BEFORE OnAnyDrawerOpened: quest objectives complete on that event and would change the conditions.
+        BeginStoryIfAny(owner);
         OnAnyDrawerOpened?.Invoke(owner, _npcName);
+    }
+
+    /// <summary>Opens a standalone Chapter cutscene (no NPC owner required) inside the VN dialogue drawer.</summary>
+    public void OpenStandalone(UnityEngine.Object owner, StoryDialogueEntry entry, Sprite fallbackPortrait = null, Action onFinished = null, Action onDismissed = null)
+    {
+        if (entry == null || entry.lines == null || entry.lines.Length == 0) return;
+        _owner = owner;
+        _npcName = "";
+        _message = "";
+        _storyEntry = entry;
+        _storyIndex = 0;
+        _storyBackupActions = new List<DrawerAction> { new DrawerAction("Đóng", () => Close(), primary: true) };
+        _isStandaloneStory = true;
+        _storyOnFinished = onFinished;
+        _storyOnDismissed = onDismissed;
+        _speakerOverride = "";
+        _speakerKind = 2;
+        _openFrame = Time.frameCount;
+        _basePortrait = fallbackPortrait;
+        _portrait = fallbackPortrait;
+        _actionsScroll = Vector2.zero;
+        _actions.Clear();
+        _actions.Add(new DrawerAction("Tiếp ▶", AdvanceStory, primary: true));
+        _actions.Add(new DrawerAction("Bỏ qua", SkipStory));
+        _isOpen = true;
+        if (hud == null) hud = FindAnyObjectByType<GameHUD25D>();
+        if (hud != null) hud.SetExternalPanelOpen(true);
+        ShowStoryLine();
+    }
+
+    // ==================== STORY-MODE SCRIPTED CONVERSATION ====================
+
+    private void BeginStoryIfAny(UnityEngine.Object owner)
+    {
+        StoryDialogueEntry entry = StoryDialogue25D.Find(owner, _npcName);
+        if (entry == null) return;
+
+        _storyEntry = entry;
+        _storyIndex = 0;
+        _isStandaloneStory = false;
+        _storyBackupActions = new List<DrawerAction>(_actions);
+        _actions.Clear();
+        _actions.Add(new DrawerAction("Tiếp ▶", AdvanceStory, primary: true));
+        for (int i = 0; i < _storyBackupActions.Count; i++)
+        {
+            if (_storyBackupActions[i].label == "Nói chuyện") continue; // replaced by the scripted "Tiếp" button
+            _actions.Add(_storyBackupActions[i]);
+        }
+        ShowStoryLine();
+    }
+
+    private void ShowStoryLine()
+    {
+        if (_storyEntry == null) return;
+        StoryDialogueLine[] lines = _storyEntry.lines;
+        _storyIndex = Mathf.Clamp(_storyIndex, 0, lines.Length - 1);
+        StoryDialogueLine ln = lines[_storyIndex];
+
+        if (!string.IsNullOrEmpty(ln.setFlag) && StoryQuestManager25D.Instance != null)
+        {
+            StoryQuestManager25D.Instance.SetStoryFlagSilent(ln.setFlag);
+            if (_owner != null)
+                _npcName = StoryDialogue25D.ResolveNpcDisplayName(_owner, _npcName);
+        }
+
+        StoryDialogue25D.GetLocalizedLine(_storyEntry, _storyIndex, out string rawSp, out string rawText);
+        string sp = (rawSp ?? "").Trim();
+        if (sp.Equals("player", StringComparison.OrdinalIgnoreCase) || sp.Equals("tôi", StringComparison.OrdinalIgnoreCase))
+        {
+            _speakerKind = 1;
+            _speakerOverride = GameSaveSystem25D.HasCustomPlayerName ? GameSaveSystem25D.PlayerName : GameLocalization25D.T("Tôi", "Me");
+        }
+        else if (sp.Equals("narrator", StringComparison.OrdinalIgnoreCase))
+        {
+            _speakerKind = 2;
+            _speakerOverride = "";
+        }
+        else
+        {
+            _speakerKind = 0;
+            _speakerOverride = StoryDialogue25D.TranslateSpeakerName(sp); // empty = the NPC that owns the drawer
+        }
+
+        if (!string.IsNullOrEmpty(ln.portraitNpc))
+        {
+            if (ln.portraitNpc.Equals("none", StringComparison.OrdinalIgnoreCase))
+            {
+                _portrait = null;
+            }
+            else
+            {
+                Sprite swapped = NpcAvatarLoader25D.GetCustomAvatar(ln.portraitNpc);
+                if (swapped != null) _portrait = swapped;
+            }
+        }
+        else
+        {
+            _portrait = _basePortrait;
+        }
+
+        _message = ApplyPlayerName(rawText, isNpcLine: _speakerKind == 0, ensureGreeting: _storyIndex == 0 && _speakerKind == 0);
+
+        if (_storyIndex >= lines.Length - 1)
+        {
+            FinishStory();
+        }
+        else if (_actions.Count > 0)
+        {
+            _actions[0] = new DrawerAction($"Tiếp ▶ ({_storyIndex + 1}/{lines.Length})", AdvanceStory, primary: true);
+        }
+    }
+
+    private void SkipStory()
+    {
+        if (_storyEntry == null) return;
+        StoryDialogueLine[] lines = _storyEntry.lines;
+        if (lines != null)
+        {
+            for (int i = _storyIndex; i < lines.Length; i++)
+            {
+                if (!string.IsNullOrEmpty(lines[i].setFlag) && StoryQuestManager25D.Instance != null)
+                    StoryQuestManager25D.Instance.SetStoryFlagSilent(lines[i].setFlag);
+            }
+        }
+        FinishStory();
+        Close();
+    }
+
+    private void AdvanceStory()
+    {
+        if (_storyEntry == null) return;
+        _storyIndex++;
+        _storyAdvanceFrame = Time.frameCount;
+        ShowStoryLine();
+    }
+
+    private void FinishStory()
+    {
+        StoryDialogueEntry done = _storyEntry;
+        Action finishedCb = _storyOnFinished;
+        bool wasStandalone = _isStandaloneStory;
+        // Hand the normal NPC actions (talk, shop, gift...) back once the scripted scene has ended.
+        if (_storyBackupActions != null)
+        {
+            _actions.Clear();
+            _actions.AddRange(_storyBackupActions);
+        }
+        _storyEntry = null;
+        _storyBackupActions = null;
+        _isStandaloneStory = false;
+        _storyOnFinished = null;
+        _storyOnDismissed = null;
+        StoryDialogue25D.ApplyFinish(done);
+        if (_owner != null)
+            _npcName = StoryDialogue25D.ResolveNpcDisplayName(_owner, _npcName);
+        if (wasStandalone) _portrait = _portrait ?? _basePortrait;
+        finishedCb?.Invoke();
+    }
+
+    private void EndStorySession()
+    {
+        if (_storyEntry == null) return;
+        if (_storyBackupActions != null)
+        {
+            _actions.Clear();
+            _actions.AddRange(_storyBackupActions);
+        }
+        _storyEntry = null;
+        _storyBackupActions = null;
+        _speakerOverride = "";
+        _speakerKind = 0;
     }
 
     public void ReplaceActions(IList<DrawerAction> actions)
     {
+        _storyEntry = null;
+        _storyBackupActions = null;
         _actions.Clear();
         if (actions != null)
         {
@@ -139,7 +405,21 @@ public class NPCDrawer25D : MonoBehaviour
 
     public void SetMessage(string message)
     {
-        _message = message ?? "";
+        bool ePressed = Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
+        if (_storyEntry != null)
+        {
+            // The NPC script's own [E] "next line" must not overwrite the scripted conversation.
+            if (ePressed) return;
+            // An action button produced a result message -> leave story mode (it replays next time if unfinished).
+            EndStorySession();
+        }
+        else if (ePressed && _storyAdvanceFrame == Time.frameCount)
+        {
+            return; // [E] already advanced the scripted scene this frame
+        }
+        _speakerOverride = "";
+        _speakerKind = 0;
+        _message = ApplyPlayerName(message, isNpcLine: true, ensureGreeting: false);
     }
 
     public void SetPortrait(Sprite portrait)
@@ -151,9 +431,16 @@ public class NPCDrawer25D : MonoBehaviour
     {
         if (owner != null && _owner != owner) return;
         if (!_isOpen) return;
+        Action dismissedCb = _storyEntry != null ? _storyOnDismissed : null;
         _isOpen = false;
         _owner = null;
+        _storyEntry = null;
+        _storyBackupActions = null;
+        _isStandaloneStory = false;
+        _storyOnFinished = null;
+        _storyOnDismissed = null;
         if (hud != null) hud.SetExternalPanelOpen(false);
+        dismissedCb?.Invoke();
     }
 
     private void Update()
@@ -165,6 +452,13 @@ public class NPCDrawer25D : MonoBehaviour
         if (_isOpen && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
             Close();
+        }
+
+        // [E] advances the scripted story conversation (any NPC type), skipping the frame that opened the drawer.
+        if (_isOpen && _storyEntry != null && Time.frameCount != _openFrame &&
+            Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+        {
+            AdvanceStory();
         }
     }
 
@@ -189,6 +483,15 @@ public class NPCDrawer25D : MonoBehaviour
         _msgShadowStyle = new GUIStyle(_msgStyle)
         {
             normal = { textColor = new Color(0f, 0f, 0f, 0.72f) }
+        };
+        _msgPlayerStyle = new GUIStyle(_msgStyle)
+        {
+            normal = { textColor = new Color(0.72f, 0.90f, 1.0f) }
+        };
+        _msgNarratorStyle = new GUIStyle(_msgStyle)
+        {
+            fontStyle = FontStyle.Italic,
+            normal = { textColor = new Color(1.0f, 0.93f, 0.72f) }
         };
         _btnStyle = new GUIStyle(GUI.skin.button)
         {
@@ -294,13 +597,14 @@ public class NPCDrawer25D : MonoBehaviour
         GUI.DrawTexture(new Rect(0f, vh - 2f, vw, 2f), _goldBorderTex);
 
         // 2. Floating nameplate box perched cleanly above the dialogue bar (right of portrait)
-        if (!string.IsNullOrEmpty(_npcName))
+        string shownName = DisplayName;
+        if (!string.IsNullOrEmpty(shownName))
         {
-            float nameW = Mathf.Clamp(_nameStyle.CalcSize(new GUIContent(_npcName)).x + 28f, 160f, Mathf.Min(480f, textW));
+            float nameW = Mathf.Clamp(_nameStyle.CalcSize(new GUIContent(shownName)).x + 28f, 160f, Mathf.Min(480f, textW));
             float nameH = 36f;
             Rect plate = new Rect(textStartX, boxY - nameH - 4f, nameW, nameH);
             DrawOrnamentalBox(plate, _nameplateBg, _goldBorderTex, _innerLineTex, 2f);
-            GUI.Label(plate, _npcName, _nameStyle);
+            GUI.Label(plate, shownName, _nameStyle);
         }
 
         // 3. Dialogue text with subtle dark shadow for effortless readability
@@ -309,7 +613,7 @@ public class NPCDrawer25D : MonoBehaviour
         float shownMsgH = Mathf.Min(msgH, maxMsgH);
         Rect msgRect = new Rect(textStartX, msgTop, textW, shownMsgH);
         GUI.Label(new Rect(msgRect.x + 1.5f, msgRect.y + 1.5f, msgRect.width, msgRect.height), _message, _msgShadowStyle);
-        GUI.Label(msgRect, _message, _msgStyle);
+        GUI.Label(msgRect, _message, _speakerKind == 1 ? _msgPlayerStyle : (_speakerKind == 2 ? _msgNarratorStyle : _msgStyle));
 
         // 4. Right-aligned wrapped action buttons inside the bottom of the drawer
         if (rows.Count > 0)
@@ -340,7 +644,7 @@ public class NPCDrawer25D : MonoBehaviour
                     DrawerAction act = _actions[row[j].idx];
                     float bw = Mathf.Min(row[j].width, contentW);
                     GUIStyle style = act.primary ? _primaryBtnStyle : _btnStyle;
-                    if (GUI.Button(new Rect(bx, by, bw, bh), act.label, style))
+                    if (GUI.Button(new Rect(bx, by, bw, bh), GameLocalization25D.TranslateActionLabel(act.label), style))
                     {
                         act.onClick?.Invoke();
                         clicked = true;
@@ -369,10 +673,12 @@ public class NPCDrawer25D : MonoBehaviour
 
             Color prevColor = GUI.color;
             // Soft dark silhouette drop shadow so the character pops dramatically off the scene & drawer
-            GUI.color = new Color(0f, 0f, 0f, 0.34f * eased);
+            // While the protagonist / narrator speaks, the NPC bust steps back (dimmed)
+            float portraitDim = _speakerKind == 0 ? 1f : 0.42f;
+            GUI.color = new Color(0f, 0f, 0f, 0.34f * eased * portraitDim);
             GUI.DrawTextureWithTexCoords(new Rect(spriteX + 5f, spriteY + 5f, drawW, drawH), tex, uv, true);
             // Crisp full-opacity front-facing sprite overlapping the drawer
-            GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01(eased * 1.15f));
+            GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01(eased * 1.15f) * portraitDim);
             GUI.DrawTextureWithTexCoords(new Rect(spriteX, spriteY, drawW, drawH), tex, uv, true);
             GUI.color = prevColor;
         }

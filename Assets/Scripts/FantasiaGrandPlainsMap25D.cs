@@ -30,7 +30,7 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
     [SerializeField] private Vector2 amazonGateGrid = new Vector2(120.0f, 64.0f);
 
     private const string GeneratedContainerName = "GeneratedGrandPlains";
-    private const string LayoutVersionTag = "GrandPlains_v5";
+    private const string LayoutVersionTag = "GrandPlains_v6_CityWalls";
     private const string SlimeContainerName = "SlimeColony";
 
     // Dedicated Southeast corner ("Đầm Slime") — keeps the rest of the 128x128 plain wide open!
@@ -103,6 +103,9 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
     private Transform _cachedAmazonGate;
     private Sprite _centaurGateSprite;
     private Sprite _centaurPalisadeSprite;
+    private Sprite _centaurWallSW;
+    private Sprite _centaurWallBannerSW;
+    private Sprite _centaurTowerSprite;
     private Sprite _centaurBrazierSprite;
     private Sprite _vanXuanGateSprite;
     private Sprite _vanXuanWallSE;
@@ -113,6 +116,9 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
     private Sprite _vanXuanMaiPotSprite;
     private Sprite _vanXuanQuatPotSprite;
     private Sprite _amazonGateSprite;
+    private Sprite _amazonWallSE;
+    private Sprite _amazonWallBannerSE;
+    private Sprite _amazonTowerSprite;
     private Sprite _amazonTotemSprite;
     private Sprite _amazonPillarSprite;
     private Sprite _amazonBrazierSprite;
@@ -503,6 +509,14 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
         _vanXuanWallSE = Resources.Load<Sprite>("FantasiaVanXuan/vx_wall_se");
         _vanXuanWallBannerSE = Resources.Load<Sprite>("FantasiaVanXuan/vx_wall_banner_se") ?? _vanXuanWallSE;
         _vanXuanTowerSprite = Resources.Load<Sprite>("FantasiaVanXuan/vx_wall_tower");
+
+        _amazonWallSE = Resources.Load<Sprite>("FantasiaAmazon/amazon_wall_se");
+        _amazonWallBannerSE = Resources.Load<Sprite>("FantasiaAmazon/amazon_wall_banner_se") ?? _amazonWallSE;
+        _amazonTowerSprite = Resources.Load<Sprite>("FantasiaAmazon/amazon_wall_tower");
+
+        _centaurWallSW = Resources.Load<Sprite>("FantasiaCentaur/centaur_wall_sw");
+        _centaurWallBannerSW = Resources.Load<Sprite>("FantasiaCentaur/centaur_wall_banner_sw") ?? _centaurWallSW;
+        _centaurTowerSprite = Resources.Load<Sprite>("FantasiaCentaur/centaur_wall_tower");
         if (vanXuanMap != null)
         {
             _vanXuanGateSprite = vanXuanMap.GateSprite;
@@ -733,37 +747,54 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
             _cachedExitGate = gateGo.transform;
         }
 
-        // Short fortified curtain wall apron flanking the return gate (makes the city boundary feel grand)
+        // Full fortified NE curtain wall of Kinh thành Fantasia (gx=9..119 along gy=8.0, leaving gate gap 60..68)
         if (_wallSW != null)
         {
             int wIdx = 0;
-            float[] wallXs = { 56.6f, 58.6f, 69.4f, 71.4f };
-            for (int i = 0; i < wallXs.Length; i++)
+            for (float gx = 9.0f; gx <= 119.0f; gx += 2.0f)
             {
-                Sprite ws = (i == 0 || i == 3) ? _wallBannerSW : _wallSW;
-                CreateDepthSortedObject($"Plains_Wall_{wIdx++}", propsGroup.transform, ws, GridToLocal(wallXs[i], entryGateGrid.y), 1.0f);
+                if (gx > 60.0f && gx < 68.0f) continue;
+                Sprite ws = (wIdx % 3 == 1) ? _wallBannerSW : _wallSW;
+                CreateDepthSortedObject($"Plains_Wall_{wIdx++}", propsGroup.transform, ws, GridToLocal(gx, entryGateGrid.y), 1.0f);
             }
         }
         if (_towerSprite != null)
         {
-            CreateDepthSortedObject("Plains_Tower_L", propsGroup.transform, _towerSprite, GridToLocal(60.6f, entryGateGrid.y), 1.02f);
-            CreateDepthSortedObject("Plains_Tower_R", propsGroup.transform, _towerSprite, GridToLocal(67.4f, entryGateGrid.y), 1.02f);
-            CreateDepthSortedObject("Plains_Tower_EndL", propsGroup.transform, _towerSprite, GridToLocal(55.0f, entryGateGrid.y), 0.96f);
-            CreateDepthSortedObject("Plains_Tower_EndR", propsGroup.transform, _towerSprite, GridToLocal(73.0f, entryGateGrid.y), 0.96f);
+            float[] neTowers = { 8.0f, 22.0f, 36.0f, 50.0f, 60.2f, 67.8f, 78.0f, 92.0f, 106.0f, 120.0f };
+            for (int i = 0; i < neTowers.Length; i++)
+            {
+                Vector2 tp = GridToLocal(neTowers[i], entryGateGrid.y);
+                CreateSpriteObject($"Plains_Tower_{i + 1}", propsGroup.transform, _towerSprite, tp, 1.02f, -Mathf.RoundToInt(tp.y * sortScale) + 32);
+            }
         }
 
-        // 2b. SW Tribal Timber Gate leading to Làng Nhân Mã (Centaur Village)
+        // 2b. SW Tribal Timber-Stone Gate & Full Fortified Palisade Wall leading to Làng Nhân Mã (Centaur Village)
         if (_centaurGateSprite != null)
         {
             GameObject cGateGo = CreateSpriteObject("Plains_To_Centaur_Gate", propsGroup.transform, _centaurGateSprite, GridToLocal(centaurGateGrid.x, centaurGateGrid.y), 1.08f, 0);
             GateArchSplit25D.Apply(cGateGo, sortScale);
             _cachedCentaurGate = cGateGo.transform;
         }
-        if (_centaurPalisadeSprite != null)
+        Sprite cWall = _centaurWallSW ?? _centaurPalisadeSprite;
+        Sprite cWallBanner = _centaurWallBannerSW ?? cWall;
+        if (cWall != null)
         {
-            float[] palXs = { 56.5f, 59.0f, 69.0f, 71.5f };
-            for (int i = 0; i < palXs.Length; i++)
-                CreateDepthSortedObject($"Centaur_Palisade_{i}", propsGroup.transform, _centaurPalisadeSprite, GridToLocal(palXs[i], centaurGateGrid.y), 1.0f);
+            int cwIdx = 0;
+            for (float gx = 9.0f; gx <= 119.0f; gx += 2.0f)
+            {
+                if (gx > 60.0f && gx < 68.0f) continue;
+                Sprite ws = (cwIdx % 3 == 1) ? cWallBanner : cWall;
+                CreateDepthSortedObject($"Centaur_Wall_{cwIdx++}", propsGroup.transform, ws, GridToLocal(gx, centaurGateGrid.y), 1.0f);
+            }
+        }
+        if (_centaurTowerSprite != null)
+        {
+            float[] swTowers = { 22.0f, 36.0f, 50.0f, 60.0f, 68.0f, 78.0f, 92.0f, 106.0f };
+            for (int i = 0; i < swTowers.Length; i++)
+            {
+                Vector2 tp = GridToLocal(swTowers[i], centaurGateGrid.y);
+                CreateSpriteObject($"Centaur_Tower_{i + 1}", propsGroup.transform, _centaurTowerSprite, tp, 1.02f, -Mathf.RoundToInt(tp.y * sortScale) + 32);
+            }
         }
         if (_centaurBrazierSprite != null)
         {
@@ -775,7 +806,7 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
             CreateDepthSortedObject("Plain_Sign_Centaur", propsGroup.transform, _signSprite, GridToLocal(67.2f, centaurGateGrid.y - 5.2f), 0.76f);
         }
 
-        // 2c. NW Cổng Tam Quan Vạn Xuân leading to Vạn Xuân Thành (native NW<->SE orientation)
+        // 2c. NW Cổng Tam Quan Vạn Xuân & Full Red Terracotta Citadel Wall (gy=9..119 along gx=8.0)
         Sprite resolvedVxGate = _vanXuanGateSprite != null ? _vanXuanGateSprite : _gateSprite;
         if (resolvedVxGate != null)
         {
@@ -786,19 +817,21 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
         if (_vanXuanWallSE != null)
         {
             int vwIdx = 0;
-            float[] wallYs = { 56.0f, 58.0f, 70.0f, 72.0f };
-            for (int i = 0; i < wallYs.Length; i++)
+            for (float gy = 9.0f; gy <= 119.0f; gy += 2.0f)
             {
-                Sprite ws = (i == 0 || i == 3) ? _vanXuanWallBannerSE : _vanXuanWallSE;
-                CreateDepthSortedObject($"Plains_VX_Wall_{vwIdx++}", propsGroup.transform, ws, GridToLocal(vanXuanGateGrid.x, wallYs[i]), 1.0f);
+                if (gy > 58.0f && gy < 70.0f) continue;
+                Sprite ws = (vwIdx % 3 == 1) ? _vanXuanWallBannerSE : _vanXuanWallSE;
+                CreateDepthSortedObject($"Plains_VX_Wall_{vwIdx++}", propsGroup.transform, ws, GridToLocal(vanXuanGateGrid.x, gy), 1.0f);
             }
         }
         if (_vanXuanTowerSprite != null)
         {
-            CreateDepthSortedObject("Plains_VX_Tower_N", propsGroup.transform, _vanXuanTowerSprite, GridToLocal(vanXuanGateGrid.x, 59.2f), 1.02f);
-            CreateDepthSortedObject("Plains_VX_Tower_S", propsGroup.transform, _vanXuanTowerSprite, GridToLocal(vanXuanGateGrid.x, 68.8f), 1.02f);
-            CreateDepthSortedObject("Plains_VX_Tower_EndN", propsGroup.transform, _vanXuanTowerSprite, GridToLocal(vanXuanGateGrid.x, 54.5f), 0.96f);
-            CreateDepthSortedObject("Plains_VX_Tower_EndS", propsGroup.transform, _vanXuanTowerSprite, GridToLocal(vanXuanGateGrid.x, 73.5f), 0.96f);
+            float[] nwTowers = { 22.0f, 36.0f, 50.0f, 58.6f, 69.4f, 78.0f, 92.0f, 106.0f, 120.0f };
+            for (int i = 0; i < nwTowers.Length; i++)
+            {
+                Vector2 tp = GridToLocal(vanXuanGateGrid.x, nwTowers[i]);
+                CreateSpriteObject($"Plains_VX_Tower_{i + 1}", propsGroup.transform, _vanXuanTowerSprite, tp, 1.02f, -Mathf.RoundToInt(tp.y * sortScale) + 32);
+            }
         }
         if (_vanXuanQuatPotSprite != null)
         {
@@ -820,7 +853,7 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
             CreateDepthSortedObject("Plain_Sign_VanXuan", propsGroup.transform, _signSprite, GridToLocal(vanXuanGateGrid.x + 6.5f, vanXuanGateGrid.y - 3.2f), 0.76f);
         }
 
-        // 2d. SE Mossy Temple Gate leading to Rừng Rậm Amazon (flipped to open NW<->SE along gx!)
+        // 2d. SE Mossy Temple Gate & Full Maya/Aztec Stone Wall leading to Rừng Rậm Amazon (gy=9..119 along gx=120.0)
         Sprite resolvedAmzGate = _amazonGateSprite != null ? _amazonGateSprite : _gateSprite;
         if (resolvedAmzGate != null)
         {
@@ -830,6 +863,25 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
             GateArchSplit25D.Apply(amzGateGo, sortScale);
             _cachedAmazonGate = amzGateGo != null ? amzGateGo.transform : null;
         }
+        if (_amazonWallSE != null)
+        {
+            int awIdx = 0;
+            for (float gy = 9.0f; gy <= 119.0f; gy += 2.0f)
+            {
+                if (gy > 58.0f && gy < 70.0f) continue;
+                Sprite ws = (awIdx % 3 == 1) ? _amazonWallBannerSE : _amazonWallSE;
+                CreateDepthSortedObject($"Plains_Amz_Wall_{awIdx++}", propsGroup.transform, ws, GridToLocal(amazonGateGrid.x, gy), 1.0f);
+            }
+        }
+        if (_amazonTowerSprite != null)
+        {
+            float[] seTowers = { 22.0f, 36.0f, 50.0f, 58.8f, 69.2f, 78.0f, 92.0f, 106.0f, 120.0f };
+            for (int i = 0; i < seTowers.Length; i++)
+            {
+                Vector2 tp = GridToLocal(amazonGateGrid.x, seTowers[i]);
+                CreateSpriteObject($"Plains_Amz_Tower_{i + 1}", propsGroup.transform, _amazonTowerSprite, tp, 1.02f, -Mathf.RoundToInt(tp.y * sortScale) + 32);
+            }
+        }
         if (_amazonTotemSprite != null)
         {
             CreateDepthSortedObject("Plains_Amz_Totem_N", propsGroup.transform, _amazonTotemSprite, GridToLocal(amazonGateGrid.x - 3.0f, amazonGateGrid.y - 4.2f), 1.00f);
@@ -837,8 +889,8 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
         }
         if (_amazonPillarSprite != null)
         {
-            CreateDepthSortedObject("Plains_Amz_Pillar_N", propsGroup.transform, _amazonPillarSprite, GridToLocal(amazonGateGrid.x - 0.5f, amazonGateGrid.y - 6.5f), 0.96f);
-            CreateDepthSortedObject("Plains_Amz_Pillar_S", propsGroup.transform, _amazonPillarSprite, GridToLocal(amazonGateGrid.x - 0.5f, amazonGateGrid.y + 6.5f), 0.96f);
+            CreateDepthSortedObject("Plains_Amz_Pillar_N", propsGroup.transform, _amazonPillarSprite, GridToLocal(amazonGateGrid.x - 2.2f, amazonGateGrid.y - 7.0f), 0.96f);
+            CreateDepthSortedObject("Plains_Amz_Pillar_S", propsGroup.transform, _amazonPillarSprite, GridToLocal(amazonGateGrid.x - 2.2f, amazonGateGrid.y + 7.0f), 0.96f);
         }
         if (_amazonBrazierSprite != null)
         {
@@ -847,10 +899,10 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
         }
         if (_amazonPalmSprite != null)
         {
-            CreateDepthSortedObject("Plains_Amz_Palm_1", propsGroup.transform, _amazonPalmSprite, GridToLocal(amazonGateGrid.x - 1.0f, amazonGateGrid.y - 9.2f), 1.02f);
-            CreateDepthSortedObject("Plains_Amz_Palm_2", propsGroup.transform, _amazonPalmSprite, GridToLocal(amazonGateGrid.x - 1.0f, amazonGateGrid.y + 9.2f), 1.02f);
-            CreateDepthSortedObject("Plains_Amz_Palm_3", propsGroup.transform, _amazonPalmSprite, GridToLocal(amazonGateGrid.x - 4.5f, amazonGateGrid.y - 7.5f), 0.96f);
-            CreateDepthSortedObject("Plains_Amz_Palm_4", propsGroup.transform, _amazonPalmSprite, GridToLocal(amazonGateGrid.x - 4.5f, amazonGateGrid.y + 7.5f), 0.96f);
+            CreateDepthSortedObject("Plains_Amz_Palm_1", propsGroup.transform, _amazonPalmSprite, GridToLocal(amazonGateGrid.x - 3.2f, amazonGateGrid.y - 9.8f), 1.02f);
+            CreateDepthSortedObject("Plains_Amz_Palm_2", propsGroup.transform, _amazonPalmSprite, GridToLocal(amazonGateGrid.x - 3.2f, amazonGateGrid.y + 9.8f), 1.02f);
+            CreateDepthSortedObject("Plains_Amz_Palm_3", propsGroup.transform, _amazonPalmSprite, GridToLocal(amazonGateGrid.x - 5.2f, amazonGateGrid.y - 7.5f), 0.96f);
+            CreateDepthSortedObject("Plains_Amz_Palm_4", propsGroup.transform, _amazonPalmSprite, GridToLocal(amazonGateGrid.x - 5.2f, amazonGateGrid.y + 7.5f), 0.96f);
         }
         if (_signSprite != null)
         {
@@ -898,19 +950,19 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
             }
         }
 
-        // 4. Natural dense treeline border framing the massive 128x128 plain (open around NE city wall)
+        // 4. Outer woodland backdrop strictly OUTSIDE all 4 fortified city walls (no clipping into walls!)
         if (_treeSprites != null && _treeSprites.Length > 0)
         {
             for (int gx = 1; gx < mapWidth - 1; gx += 2)
             {
                 for (int gy = 1; gy < mapHeight - 1; gy += 2)
                 {
-                    bool onBorder = gx <= 4 || gx >= mapWidth - 5 || gy <= 4 || gy >= mapHeight - 5;
-                    if (!onBorder) continue;
-                    if (gx >= 52 && gx <= 76 && gy <= 11) continue; // Keep NE City Gate wall apron clear
-                    if (gx >= 54 && gx <= 74 && gy >= 112) continue; // Keep SW Centaur Village gate apron clear
-                    if (gx <= 11 && gy >= 52 && gy <= 76) continue; // Keep NW VanXuan gate wall apron clear
-                    if (gx >= mapWidth - 12 && gy >= 52 && gy <= 76) continue; // Keep SE Amazon gate apron clear
+                    bool onOuterRim = gx <= 4 || gx >= mapWidth - 4 || gy <= 4 || gy >= mapHeight - 4;
+                    if (!onOuterRim) continue;
+                    if (gx >= 56 && gx <= 72 && gy <= 6) continue; // Keep NE City Gate approach clear
+                    if (gx >= 56 && gx <= 72 && gy >= 122) continue; // Keep SW Centaur Gate approach clear
+                    if (gx <= 6 && gy >= 56 && gy <= 72) continue; // Keep NW VanXuan Gate approach clear
+                    if (gx >= 122 && gy >= 56 && gy <= 72) continue; // Keep SE Amazon Gate approach clear
 
                     float jx = (float)(rng.NextDouble() - 0.5) * 0.7f;
                     float jy = (float)(rng.NextDouble() - 0.5) * 0.7f;
@@ -969,18 +1021,19 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
         _blockedRects.Clear();
         _blockedEllipses.Clear();
 
-        // Flanking NE return-gate fortress wings (leave central gate archway gx 61..67 open!)
-        _blockedRects.Add(new Rect(53.8f, 6.2f, 7.6f, 3.0f));
-        _blockedRects.Add(new Rect(66.6f, 6.2f, 7.6f, 3.0f));
-        // Flanking SW Centaur-gate palisade wings (leave gx 61..67 open!)
-        _blockedRects.Add(new Rect(55.0f, 118.8f, 6.2f, 2.8f));
-        _blockedRects.Add(new Rect(66.8f, 118.8f, 6.2f, 2.8f));
-        // Flanking NW VanXuan-gate terracotta wings (leave gy 60.5..67.5 open!)
-        _blockedRects.Add(new Rect(6.2f, 53.5f, 3.0f, 7.0f));
-        _blockedRects.Add(new Rect(6.2f, 67.5f, 3.0f, 7.0f));
-        // Flanking SE Amazon-gate temple wings (leave gy 60.7..67.3 open!)
-        _blockedRects.Add(new Rect(118.4f, 55.5f, 3.0f, 5.2f));
-        _blockedRects.Add(new Rect(118.4f, 67.3f, 3.0f, 5.2f));
+        // Full perimeter city walls enclosing the Grand Plains (leave all 4 wide gate archways open!)
+        // NE wall — Kinh thành Fantasia (gy=8.0, gate gap gx 60.5..67.5)
+        _blockedRects.Add(new Rect(7.0f, 6.2f, 53.5f, 3.0f));
+        _blockedRects.Add(new Rect(67.5f, 6.2f, 53.5f, 3.0f));
+        // SW wall — Làng Nhân Mã (gy=120.0, gate gap gx 60.5..67.5)
+        _blockedRects.Add(new Rect(7.0f, 118.8f, 53.5f, 3.0f));
+        _blockedRects.Add(new Rect(67.5f, 118.8f, 53.5f, 3.0f));
+        // NW wall — Vạn Xuân (gx=8.0, gate gap gy 59.8..68.2)
+        _blockedRects.Add(new Rect(6.2f, 7.0f, 3.0f, 52.8f));
+        _blockedRects.Add(new Rect(6.2f, 68.2f, 3.0f, 52.8f));
+        // SE wall — Rừng Rậm Amazon (gx=120.0, gate gap gy 59.8..68.2)
+        _blockedRects.Add(new Rect(118.8f, 7.0f, 3.0f, 52.8f));
+        _blockedRects.Add(new Rect(118.8f, 68.2f, 3.0f, 52.8f));
 
         List<Vector2> protectedPts = new List<Vector2>
         {
@@ -1041,11 +1094,15 @@ public class FantasiaGrandPlainsMap25D : MonoBehaviour, IWalkableMap25D
     {
         EnsureBounds();
         Vector2 g = LocalToGrid(localPos);
-        bool inGateCorridor = Mathf.Abs(g.x - entryGateGrid.x) <= 2.6f && g.y <= 14f;
-        bool inCentaurCorridor = Mathf.Abs(g.x - centaurGateGrid.x) <= 2.6f && g.y >= mapHeight - 14f;
+        bool inGateCorridor = Mathf.Abs(g.x - entryGateGrid.x) <= 2.8f && g.y <= 14f;
+        bool inCentaurCorridor = Mathf.Abs(g.x - centaurGateGrid.x) <= 2.8f && g.y >= mapHeight - 14f;
+        bool inVanXuanCorridor = Mathf.Abs(g.y - vanXuanGateGrid.y) <= 2.8f && g.x <= 14f;
+        bool inAmazonCorridor = Mathf.Abs(g.y - amazonGateGrid.y) <= 2.8f && g.x >= mapWidth - 14f;
+        float minX = inVanXuanCorridor ? 7.0f : 9.0f;
+        float maxX = inAmazonCorridor ? (mapWidth - 7.0f) : (mapWidth - 9.0f);
         float minY = inGateCorridor ? 7.0f : 9.0f;
-        float maxY = inCentaurCorridor ? (mapHeight - 6.8f) : (mapHeight - 5.0f);
-        if (g.x < 5.0f || g.x > mapWidth - 5.0f || g.y < minY || g.y > maxY)
+        float maxY = inCentaurCorridor ? (mapHeight - 6.8f) : (mapHeight - 9.0f);
+        if (g.x < minX || g.x > maxX || g.y < minY || g.y > maxY)
             return false;
         if (IsInPond(g.x, g.y, out _, margin: -0.2f))
             return false;

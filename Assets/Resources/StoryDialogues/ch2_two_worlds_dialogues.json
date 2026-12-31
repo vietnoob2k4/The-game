@@ -1,0 +1,1055 @@
+{
+  "entries": [
+    {
+      "id": "CH2_BOUDICA_MEET",
+      "npc": "Boudica_NPC|boudica|cô gái cầm kiếm",
+      "priority": 20,
+      "once": true,
+      "questId": "MQ_CH2_TWO_WORLDS",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [],
+      "flagsNone": [
+        "CH2_BOUDICA_MET"
+      ],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "Con đom đóm cuối cùng bay khuất dưới gầm cầu gỗ. Perona đã xắn tay áo đến khuỷu, cố vớt chiếc lá trôi trong xoáy nước nhỏ.",
+          "portraitNpc": "StreetGirl_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn lấy điện thoại ra quay. Trên màn hình tối đen chỉ thỉnh thoảng mới lóe một chấm sáng. Rồi từ bên kia suối vang lên hai tiếng chuông.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Tiếng đầu trong. Tiếng sau rè đi một chút ở đoạn cuối.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "Giọng phụ nữ",
+          "text": "Tầng ba.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "player",
+          "text": "Đấy! Cậu nghe thấy không?",
+          "portraitNpc": "StreetGirl_NPC"
+        },
+        {
+          "speaker": "Perona",
+          "text": "Có. Ai vừa nói đấy?",
+          "portraitNpc": "StreetGirl_NPC"
+        },
+        {
+          "speaker": "player",
+          "text": "Thang máy nhà tớ.",
+          "portraitNpc": "StreetGirl_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Một con vật lông xám lao từ bụi cây ra, trượt chân trên bờ đất rồi mất hút sau căn nhà gỗ. Ô cửa sáng vàng vụt tối.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "Cô gái cầm kiếm",
+          "text": "Hai người bên suối! Đứng yên đấy! Nhấc cái chân bên trái lên. Từ từ thôi."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Dưới đế dép là sợi dây mảnh buộc mấy mảnh sắt treo dưới gầm cầu. Lúc bạn nhấc chân, chúng khẽ va vào nhau."
+        },
+        {
+          "speaker": "player",
+          "text": "Mình làm đứt cái gì à?"
+        },
+        {
+          "speaker": "Cô gái cầm kiếm",
+          "text": "Chưa. Nhưng cậu đứng lên đấy thì có con gì chui qua, tớ cũng chẳng nghe thấy."
+        },
+        {
+          "speaker": "Cô gái cầm kiếm",
+          "text": "Cậu ở nhà gỗ này à?"
+        },
+        {
+          "speaker": "player",
+          "text": "Mình còn đang định hỏi cậu câu đấy."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Đến gần hiên mới thấy tay áo cô sứt một mảng, đường chỉ vá lòng thòng. Cô nhìn xuống đôi dép của bạn rồi tra kiếm vào vỏ."
+        },
+        {
+          "speaker": "",
+          "text": "Tớ là Boudica. Tối nay tớ gác đoạn này. Hai cậu từ đâu đến?",
+          "setFlag": "CH2_BOUDICA_NAME_KNOWN"
+        },
+        {
+          "speaker": "Perona",
+          "text": "Từ bên kia dốc. Tớ đưa cậu ấy xuống xem đom đóm.",
+          "portraitNpc": "StreetGirl_NPC"
+        },
+        {
+          "speaker": "",
+          "text": "Qua đường nào?"
+        },
+        {
+          "speaker": "Perona",
+          "text": "Lát nữa tớ chỉ cho. Cậu vừa thấy con gì chạy qua đấy?",
+          "portraitNpc": "StreetGirl_NPC"
+        },
+        {
+          "speaker": "",
+          "text": "Sói. Đêm thứ ba rồi."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Boudica mở hé cửa. Trong nhà có giường ván, áo tơi và đèn dầu. Cô vẫn thắp đèn mỗi tối để người về muộn biết đường tới cầu."
+        },
+        {
+          "speaker": "",
+          "text": "Đêm qua có người đứng dưới suối gọi cứu. Tớ chạy xuống thì nghe tiếng ở trên dốc. Chạy ba lượt chẳng thấy ai."
+        },
+        {
+          "speaker": "player",
+          "text": "Rồi cậu tìm thấy người ta ở đâu?"
+        },
+        {
+          "speaker": "",
+          "text": "Sáng nay. Ở nhà ông ấy. Đang ngồi đan lại sọt cá. Ông bảo có gọi thật — nhưng là từ hôm kia, lúc chính tớ kéo ông ấy lên từ mương."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Điện thoại rung nhẹ. Đoạn phim vừa lưu xong. Bạn kéo về cuối: hai tiếng chuông, giọng phụ nữ “Tầng ba”, rồi tiếng bạn hỏi Perona."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Boudica rút kiếm nửa chừng. Bạn suýt đánh rơi máy."
+        },
+        {
+          "speaker": "",
+          "text": "Cậu vừa giấu ai ở đâu đấy?"
+        },
+        {
+          "speaker": "player",
+          "text": "Khoan! Đấy là tiếng lúc nãy. Mình quay thử Perona rồi phát lại cho cậu xem nhé."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Boudica nhìn Perona thật, rồi nhìn Perona bé bằng hai ngón tay trong máy đang phẩy nước trên tay áo."
+        },
+        {
+          "speaker": "",
+          "text": "Cái này giữ được tiếng bao lâu?"
+        },
+        {
+          "speaker": "player",
+          "text": "Nếu mình không xóa thì lâu lắm."
+        },
+        {
+          "speaker": "",
+          "text": "Thế cậu có mang nó xuống làng cho một người nghe được không?"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Perona chỉ cho Boudica lối qua thân cây. Khi đèn pha xe máy bên kia quét qua, Boudica giơ tay che mắt, lùi xuống một bậc.",
+          "portraitNpc": "StreetGirl_NPC"
+        },
+        {
+          "speaker": "",
+          "text": "Bên kia có bao nhiêu nhà? Con vừa qua cầu ấy, nếu chạy lên thì thứ đầu tiên nó gặp là gì?"
+        },
+        {
+          "speaker": "Perona",
+          "text": "Lối này tớ mở thì tớ khép được. Còn tiếng chuông bên kia suối… tớ cũng mới nghe lần đầu. Tớ ở lại đầu dốc canh đường.",
+          "portraitNpc": "StreetGirl_NPC"
+        },
+        {
+          "speaker": "player",
+          "text": "Boudica này, cậu đi cùng mình xuống làng nhé? Mình muốn biết tiếng ấy lọt sang đây bằng đường nào."
+        },
+        {
+          "speaker": "",
+          "text": "Ừ. Cho tớ mượn một tay đã — cậu cầm hộ cuộn dây sắt, còn tớ xách đèn."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn tự giới thiệu. Boudica nhắc lại tên bạn một lần cho đúng rồi bảo bạn gọi thử tên cô thật khẽ."
+        },
+        {
+          "speaker": "",
+          "text": "Được rồi. Lát nữa có nghe tớ gọi thì nhìn xem tớ đứng đâu đã nhé."
+        }
+      ],
+      "setFlagsOnFinish": [
+        "CH2_BOUDICA_MET",
+        "CH2_BOUDICA_NAME_KNOWN"
+      ],
+      "takeItemIds": [],
+      "toastOnFinish": "Bấm [E] vào Boudica → chọn \"Mời đồng hành\" để cùng xuống Làng Khởi Đầu!"
+    },
+    {
+      "id": "CH2_BOUDICA_WAIT_CHIEF",
+      "npc": "Boudica_NPC|boudica",
+      "priority": 5,
+      "once": false,
+      "questId": "MQ_CH2_TWO_WORLDS",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [
+        "CH2_BOUDICA_MET"
+      ],
+      "flagsNone": [
+        "CH2_CHIEF_PLAN_DONE"
+      ],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "",
+          "text": "Tớ đi sát ngay sau cậu. Mình xuống Làng Khởi Đầu cho bác Trưởng làng nghe đoạn phim bên suối nhé."
+        }
+      ],
+      "setFlagsOnFinish": [],
+      "takeItemIds": [],
+      "toastOnFinish": ""
+    },
+    {
+      "id": "CH2_BOUDICA_AFTER_CHIEF",
+      "npc": "Boudica_NPC|boudica",
+      "priority": 5,
+      "once": false,
+      "questId": "MQ_CH2_TWO_WORLDS",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [
+        "CH2_CHIEF_PLAN_DONE"
+      ],
+      "flagsNone": [
+        "CH2_FRIDAY_DONE"
+      ],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "",
+          "text": "Tới chỗ Perona rồi quay về phía sảnh chung cư nhé. Tớ muốn nhìn xem cái chuông thang máy nhà cậu phát ra từ đằng nào."
+        }
+      ],
+      "setFlagsOnFinish": [],
+      "takeItemIds": [],
+      "toastOnFinish": ""
+    },
+    {
+      "id": "CH2_MINOTAUR_CAMEO",
+      "npc": "Minotaur_NPC|minotaur",
+      "priority": 10,
+      "once": true,
+      "questId": "MQ_CH2_TWO_WORLDS",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [],
+      "flagsNone": [],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "Nữ chiến binh có sừng đang chuyển sọt gà vào sân. Một bên sừng mắc phải sợi dây phơi; cô cúi đầu gỡ ra rất thạo."
+        },
+        {
+          "speaker": "",
+          "text": "Cẩn thận dưới chân nhé hai bạn, đường hẹp tôi đang dọn lối cho xe thóc đi qua."
+        },
+        {
+          "speaker": "Boudica",
+          "text": "Chị ấy đang dọn lối giúp làng đấy. Mình đi sát bên này nhé."
+        }
+      ],
+      "setFlagsOnFinish": [],
+      "takeItemIds": [],
+      "toastOnFinish": ""
+    },
+    {
+      "id": "CH2_FARMER_CAMEO",
+      "npc": "Farmer_NPC|bác nông dân",
+      "priority": 10,
+      "once": true,
+      "questId": "MQ_CH2_TWO_WORLDS",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [],
+      "flagsNone": [],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "",
+          "text": "Mấy hôm nay sói gầm ở bìa rừng đông bắc ghê quá. Ông lão đan sọt bên mương bảo hôm kia trượt chân ngã, may có Boudica kéo lên."
+        },
+        {
+          "speaker": "",
+          "text": "Lạ cái là đêm qua cả làng lại nghe đúng tiếng ông ấy kêu cứu ở ba nơi khác nhau…"
+        }
+      ],
+      "setFlagsOnFinish": [],
+      "takeItemIds": [],
+      "toastOnFinish": ""
+    },
+    {
+      "id": "CH2_CHIEF_PLAN",
+      "npc": "VillageChief_NPC|trưởng làng",
+      "priority": 20,
+      "once": true,
+      "questId": "MQ_CH2_TWO_WORLDS",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [
+        "CH2_BOUDICA_MET"
+      ],
+      "flagsNone": [
+        "CH2_CHIEF_PLAN_DONE"
+      ],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "",
+          "text": "Ta đã bảo cháu về ngủ từ lúc đổi gác cơ mà, Boudica."
+        },
+        {
+          "speaker": "Boudica",
+          "text": "Cháu đưa người nghe thấy tiếng bên suối về. Bác nghe cái này đã."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Trưởng làng nghe đoạn phim đến lần thứ ba rồi chỉ vào cái loa nhỏ dưới cạnh máy."
+        },
+        {
+          "speaker": "",
+          "text": "Người đàn bà này ở đâu?"
+        },
+        {
+          "speaker": "player",
+          "text": "Cháu chưa gặp bao giờ. Người ta thu giọng sẵn. Mỗi lần có người đi lên tầng ba thì thang máy lại phát câu ấy."
+        },
+        {
+          "speaker": "",
+          "text": "Vậy người ở chỗ cháu nói một lần, máy nhắc lại cả trăm lần. Còn ở đây, có khi chính khu rừng đang làm việc ấy."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Ông chỉ ba hòn sỏi trên sơ đồ: cầu gỗ, bờ mương, lối vào rừng đông bắc. Cả ba nơi đều nghe tiếng kêu cứu của ông lão đan sọt."
+        },
+        {
+          "speaker": "",
+          "text": "Đêm qua, lính ở bờ mương đi tìm người kêu cứu. Trong lúc ấy sói tràn qua chỗ bỏ trống. Một người gãy tay. Hai xe thóc đổ xuống nước."
+        },
+        {
+          "speaker": "Boudica",
+          "text": "Người gọi họ đi là cháu. Tớ nhận ra giọng ông ấy, biết ông ấy đau chân nào, nên bảo họ mang cáng theo."
+        },
+        {
+          "speaker": "",
+          "text": "Bây giờ ta bảo người gác nghe ai kêu cũng phải giữ vị trí. Cháu nghĩ xem, lần sau có người ngã thật thì làm thế nào?"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn đeo một bên tai nghe, đưa bên còn lại cho Boudica. Cô nhắm mắt nghe rồi chợt kêu dừng."
+        },
+        {
+          "speaker": "Boudica",
+          "text": "Ngay trước lúc cậu nói ấy. Có tiếng gì lăn trên gỗ."
+        },
+        {
+          "speaker": "player",
+          "text": "Bánh xe. Chắc cái xe đẩy hàng tầng nhà mình, có một bánh cứ kéo lê."
+        },
+        {
+          "speaker": "Boudica",
+          "text": "Tối qua tớ cũng nghe thấy. Sau tiếng gọi của ông ấy cơ."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Một người cầm búa bước vào, đặt lên bàn chiếc bánh xe gỗ mẻ vành vừa tháo từ xe thóc đổ ở mương."
+        },
+        {
+          "speaker": "Thợ rèn",
+          "text": "Bác lắc sỏi đến sáng cũng chẳng giống đâu. Suốt đường từ đông bắc về ta nghe tiếng nó lăn sau lưng, dù đang vác trên vai."
+        },
+        {
+          "speaker": "Thợ rèn",
+          "text": "Còn tiếng trong máy của cậu… ừ, nghe như thiếu dầu thật."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn xin mẩu than, vẽ ba dấu tròn cạnh ba nơi có tiếng vọng. Bạn chẳng biết tiếng bánh xe là của hôm qua hay hôm nay."
+        },
+        {
+          "speaker": "player",
+          "text": "Cháu muốn thử một tiếng chưa từng có ở đây. Nếu nghe lại ở chỗ khác, mình sẽ biết nó đi từ đâu, mất bao lâu."
+        },
+        {
+          "speaker": "Boudica",
+          "text": "Chỗ này nhìn được từ lò rèn — bãi đất sát bìa rừng đông bắc. Nhưng giờ ở đó có ba con sói với con đầu đàn, phải đợi trời sáng."
+        },
+        {
+          "speaker": "Boudica",
+          "text": "Tớ đưa cậu về chỗ Perona. Cậu chỉ cho tớ cái chuông thang máy nhà cậu phát ra từ đâu nhé."
+        }
+      ],
+      "setFlagsOnFinish": [
+        "CH2_CHIEF_PLAN_DONE"
+      ],
+      "takeItemIds": [],
+      "toastOnFinish": "Về Hành lang tầng 3 kiểm tra tiếng chuông thang máy! (Qua Perona hoặc Trụ dịch chuyển)"
+    },
+    {
+      "id": "CH2_CHIEF_AFTER",
+      "npc": "VillageChief_NPC|trưởng làng",
+      "priority": 5,
+      "once": false,
+      "questId": "MQ_CH2_TWO_WORLDS",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [
+        "CH2_CHIEF_PLAN_DONE"
+      ],
+      "flagsNone": [],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "",
+          "text": "Ta đã ghi nhớ sơ đồ ba hòn sỏi. Hãy quay về phía bên kia kiểm tra tiếng chuông, rồi sáng mai gặp lại Thợ rèn ở làng."
+        }
+      ],
+      "setFlagsOnFinish": [],
+      "takeItemIds": [],
+      "toastOnFinish": ""
+    },
+    {
+      "id": "CH2_BACK_TO_HALLWAY",
+      "npc": "__cutscene__",
+      "priority": 20,
+      "once": true,
+      "questId": "MQ_CH2_TWO_WORLDS",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [],
+      "flagsNone": [],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "Perona ngồi dưới gốc cây đợi hai người. Qua kẽ lá, bạn chỉ cho Boudica ô cửa sảnh và bảng số màu đỏ trên thang máy.",
+          "portraitNpc": "StreetGirl_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn chạy vào sảnh, bấm gọi thang máy rồi ấn tầng ba. Hai tiếng chuông vang lên, tiếng sau rè ở cuối: “Tầng ba.”",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Hành lang vắng tanh. Chiếc ghế nhựa Nonko mượn đã lồng vào chồng ghế cạnh nhà Hyori. Trên tay nắm cửa treo túi cà muối của chị kèm mẩu giấy.",
+          "portraitNpc": "Neighbor_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Lần đầu tiên trong đời, bạn đứng dưới bóng đèn tuýp mà tự hỏi ở đâu đó có người vừa nghe thấy mình về nhà hay không.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn cất túi cà rồi xuống báo Boudica. Bên kia gốc cây, cô che ánh đèn dầu, lắc đầu: chẳng nghe thấy tiếng chuông nào cả.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "player",
+          "text": "Cho mình hẹn sáng ngày kia nhé. Ngày mai mình đi làm, chiều có hẹn dưới gốc bàng rồi."
+        },
+        {
+          "speaker": "Boudica",
+          "text": "Được. Mai làng kéo xe thóc về, tớ cũng ngủ một giấc. Này, tai nghe của cậu đây — giờ đến mai cậu nghĩ lại cũng được."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn ngủ muộn. Trong mơ, thang máy cứ đi mãi qua tầng ba. Khi cửa mở, Nonko đứng bên ngoài, xách làn gõ liền ba cái vào trán bạn.",
+          "portraitNpc": "Neighbor2_NPC"
+        }
+      ],
+      "setFlagsOnFinish": [
+        "CH2_RETURN_HALLWAY_DONE"
+      ],
+      "takeItemIds": [],
+      "toastOnFinish": "Vào lại Căn hộ 302 để sang ngày thứ Sáu — giữ hẹn với chị Nonko và Ruri."
+    },
+    {
+      "id": "CH2_FRIDAY_MORNING",
+      "npc": "__cutscene__",
+      "priority": 20,
+      "once": true,
+      "questId": "MQ_CH2_TWO_WORLDS",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [],
+      "flagsNone": [],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "Tiếng gõ cửa thứ tư làm bạn tỉnh hẳn. Sáu giờ ba mươi hai — báo thức sáu giờ mười lăm đã bị tắt tự bao giờ.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "Nonko",
+          "text": "Có ai ở nhà không đấy? Chị đứng đây từ lúc rau còn tươi đấy nhé!",
+          "portraitNpc": "Neighbor2_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Ở chợ, Nonko chọn cà chua, đậu và hành cho bữa tối mai. Về qua sân, bạn sờ thấy vệt bùn đen khô trên gờ bê tông giống hệt dưới đế dép.",
+          "portraitNpc": "Neighbor2_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn cho Nonko xem đoạn phim. Chị không cười — chị hỏi bao giờ bạn đi nữa để còn biết xuống tìm, rồi bảo bạn chỉ tận nơi Perona đứng.",
+          "portraitNpc": "Neighbor2_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Chiều đó Nonko nhắn tấm ảnh chụp vành mũ bên cạnh hai cốc nước chè: chị phải trả tiền nước hộ vì cô ấy định trả bằng vàng.",
+          "portraitNpc": "StreetGirl_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Sáu giờ kém năm bạn có mặt dưới gốc bàng. Sáu giờ mười bảy Ruri mới chạy xuống, buộc tóc vội bằng dây chun vàng.",
+          "portraitNpc": "OfficeThao_NPC"
+        },
+        {
+          "speaker": "Ruri",
+          "text": "Tớ gọi cậu ba cuộc đấy! May mà nhìn qua cửa sổ thấy cậu đứng đây. Cậu đọc sách gì mà say thế?",
+          "portraitNpc": "OfficeThao_NPC"
+        },
+        {
+          "speaker": "player",
+          "text": "Tớ quên sách. Tớ đang đọc thực đơn dán trên tường. Biết cả số điện thoại cô bán miến rồi."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn đưa cô cái cốc mẻ quai. Giữa bữa, bạn hỏi làm sao biết một giọng nói không nhìn thấy mặt là thu sẵn hay nói trực tiếp.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "Ruri",
+          "text": "Thế cậu chọn câu hỏi bây giờ đi. Cậu biết tớ sắp hỏi cậu cái gì không? Cậu có ăn tiết không? Không ăn thì cho tớ.",
+          "portraitNpc": "OfficeThao_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn gắp miếng tiết sang bát cô. Ruri đẩy đĩa quẩy lại gần. Hai đứa ăn hết bữa trong yên lặng.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Tối ấy bạn kể cho Nonko nghe chuyện bờ suối và chỉ chị cách mở nhanh ghi âm khi màn hình khóa. Trước khi ngủ, bạn nhắn Ruri hỏi cái cây đủ nắng không.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Cô gửi lại tấm ảnh chiếc lá trầu bà thò sang chắn đúng góc màn hình của người ngồi cạnh. Sáng mai quay lại gặp Thợ rèn thôi.",
+          "portraitNpc": "none"
+        }
+      ],
+      "setFlagsOnFinish": [
+        "CH2_FRIDAY_DONE"
+      ],
+      "takeItemIds": [],
+      "toastOnFinish": "Quay lại Làng Khởi Đầu gặp Thợ rèn và Boudica! (Gặp Perona ở sân hoặc Trụ dịch chuyển)"
+    },
+    {
+      "id": "CH2_BLACKSMITH_PREP",
+      "npc": "Blacksmith_NPC|thợ rèn",
+      "priority": 20,
+      "once": true,
+      "questId": "MQ_CH2_TWO_WORLDS",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [
+        "CH2_FRIDAY_DONE"
+      ],
+      "flagsNone": [
+        "CH2_BLACKSMITH_DONE"
+      ],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "Sáng thứ Bảy, Boudica ngồi trên bậc gỗ vá tay áo. Cạnh chân cô có đôi giày da cũ mượn sẵn theo vết dép bên bờ suối."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Trên đường xuống làng bạn kể ý của Ruri. Boudica bảo vẫn phải đi xem khi có người kêu, nhưng một người phải ở lại giữ đường."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Ở lò rèn, bác thợ đưa bạn một chiếc khiên gỗ viền sắt vừa cỡ tay. Ai đã có trang bị tốt hơn thì cứ dùng đồ của mình."
+        },
+        {
+          "speaker": "",
+          "text": "Đồ của đội coi ruộng. Mượn thì ghi tên vào đây. Mang trả, ta gạch đi. Mất thì tính bằng vàng G — cậu có vàng không?"
+        },
+        {
+          "speaker": "player",
+          "text": "Cháu có tờ hai mươi nghìn này, bác tiêu được không?"
+        },
+        {
+          "speaker": "",
+          "text": "Của cậu đấy, cất đi. Ta mà làm thủng chắc lại phải đền."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Boudica dẫn bạn ra khoảng đất cạnh lò, gõ nhẹ lên mặt khiên. Lần đầu bạn nhắm tịt cả hai mắt, chẳng biết cô đã bước sang bên phải."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Hai người tập đến khi bạn lùi ba bước mà vẫn giữ được tầm mắt về phía cô. Tay trái mỏi nhừ, hai người ngồi xuống nghỉ."
+        },
+        {
+          "speaker": "Boudica",
+          "text": "Hôm qua tớ nghe ông ấy kêu cứu lần nữa, tớ đếm mười bảy nhịp mới dám đi. Mừng vì là tiếng cũ… xong lại thấy mình tệ quá."
+        },
+        {
+          "speaker": "Boudica",
+          "text": "Cậu thấy tớ chần chừ thì gọi tớ nhé. Đứng gần gần thôi. Tớ muốn nhìn được mặt cậu."
+        }
+      ],
+      "setFlagsOnFinish": [
+        "CH2_BLACKSMITH_DONE"
+      ],
+      "takeItemIds": [],
+      "toastOnFinish": "Đã sẵn sàng! Ra bìa rừng đông bắc đẩy lùi 3 Sói hoang và Vua Sói.",
+      "giveRewards": {
+        "items": [
+          {
+            "id": "wood_buckler",
+            "displayName": "Khiên Gỗ Sồi",
+            "description": "Khiên gỗ đội coi ruộng bác Thợ rèn cho mượn trước khi ra bãi xe thóc đông bắc.",
+            "category": "Shield",
+            "quantity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "CH2_BLACKSMITH_AFTER",
+      "npc": "Blacksmith_NPC|thợ rèn",
+      "priority": 5,
+      "once": false,
+      "questId": "MQ_CH2_TWO_WORLDS",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [
+        "CH2_BLACKSMITH_DONE"
+      ],
+      "flagsNone": [],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "",
+          "text": "Bãi đất sát bìa rừng đông bắc nhìn thẳng được từ lò rèn đây. Có chuyện gì thì giơ tay gọi nhé!"
+        }
+      ],
+      "setFlagsOnFinish": [],
+      "takeItemIds": [],
+      "toastOnFinish": ""
+    },
+    {
+      "id": "CH2_WOLF_TRACE",
+      "npc": "__cutscene__",
+      "priority": 20,
+      "once": true,
+      "questId": "MQ_CH2_TWO_WORLDS",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [],
+      "flagsNone": [],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "Ba con sói đã bị đẩy lùi khỏi chiếc xe thóc đổ. Thóc nảy mầm vàng nhạt trên nền đất ướt; từ đây vẫn thấy rõ mái lò rèn.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn chợt nhớ con sói thứ ba đã quay đầu lao về phía người lính ngay khi từ thùng xe vang lên tiếng bánh gỗ lộc cộc.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "Boudica",
+          "text": "Đêm qua bọn tớ nghe người gọi thì chạy đến. Chúng nó cũng thế.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Từ trong rừng vang tiếng gỗ gãy. Trên mô đất cao, một con sói lớn một bên tai xẻ đôi, quanh cổ vệt lông bạc sáng đang nhìn xuống.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "Lính gác",
+          "text": "Vua Sói! Lùi về phía làng đi. Tôi gọi người ra đón.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Anh vừa dứt lời thì từ trong lòng chiếc xe trống cũng vọng lại y hệt: “Lùi về phía làng đi. Tôi gọi người ra đón.”",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Vua Sói chồm xuống! Càng xe quật ngang, điện thoại rơi xuống đám mạ non. Dưới gầm xe, giọng Boudica gọi từ bên trái — đúng câu đùa đêm đầu.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Nhưng bên phải, qua khe ván, có bàn tay mang đường chỉ vá nhạt màu nơi khuỷu áo đang bám chặt cạnh xe!",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "player",
+          "text": "Boudica! Tớ giơ mấy ngón tay?",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn thò tay qua khe ván giơ hai ngón. Một bàn tay chộp lấy, gập bớt một ngón xuống.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "Boudica",
+          "text": "Giờ còn một. Kéo tớ lên với!",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn chống hai chân kéo Boudica lên. Hai người giữ chặt vị trí — giờ hãy đánh bại Vua Sói!",
+          "portraitNpc": "none"
+        }
+      ],
+      "setFlagsOnFinish": [
+        "CH2_WOLF_TRACE_DONE"
+      ],
+      "takeItemIds": [],
+      "toastOnFinish": "Sẵn sàng đối đầu Boss Vua Sói ở bìa rừng đông bắc!"
+    },
+    {
+      "id": "CH2_SOUND_TEST",
+      "npc": "__cutscene__",
+      "priority": 20,
+      "once": true,
+      "questId": "MQ_CH2_TWO_WORLDS",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [],
+      "flagsNone": [],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "Khi Vua Sói gục xuống, tiếng gầm của nó vẫn vọng giữa những thân cây — rồi tiếng bánh xe, tiếng lính gác, tiếng Boudica lần lượt khép lại như các cánh cửa hành lang.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Giữa bãi thóc vang tiếng ai ho sặc sụa. Boudica trao bạn cái đèn móp giữ đường, rồi chạy tới kéo người lính mắc chân trong đám bèo lên.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "Lính gác",
+          "text": "Ban ngày mà hai người còn xách đèn đi đâu thế?",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Boudica ngồi bệt xuống bờ mương, cười đến chảy nước mắt. Thợ rèn nhặt trả chiếc điện thoại rạn góc màn hình trên đám mầm thóc (pin còn 19%).",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "Thợ rèn",
+          "text": "Giọng một bà ở phía kia bảo đến tầng ba rồi. Ta tưởng cái hộp này lại nói.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Khi bãi trống đã an toàn, bạn bật ghi âm, Boudica gõ mảnh khiên vỡ. Bạn rút chiếc vé xe buýt nhòe mực.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "player",
+          "text": "Vé xe… số cuối là bảy.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "Boudica",
+          "text": "Bảy cái gì?",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "player",
+          "text": "Chịu. Đến lượt cậu đấy.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "Boudica",
+          "text": "Bảy con vịt biết đi giày.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Một phút. Ba phút. Không có tiếng vọng. Rồi dưới trục xe, trong vũng nước đen, thay vì bóng Boudica lại hiện vệt sáng đỏ hình số 3.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Nét ngang giữa bị chết từ đợt mất điện tháng trước. Số 3 chuyển thành 2, rồi 1 — hai cánh cửa kim loại mở ra cùng tiếng bánh xe đẩy hàng rít lên.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Boudica túm cổ áo kéo bạn lùi lại. Vũng nước đục ngầu. Bạn tiếc vì đã tắt ghi âm chẳng có nổi một tấm ảnh.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "Boudica",
+          "text": "Tớ thấy mà. Cái phòng nhỏ chở người ấy, tớ thấy nó đi xuống. Bác thợ rèn lấy giúp cháu cọc với dây thừng khoanh chỗ này lại nhé.",
+          "portraitNpc": "none"
+        }
+      ],
+      "setFlagsOnFinish": [
+        "CH2_SOUND_TEST_DONE"
+      ],
+      "takeItemIds": [],
+      "toastOnFinish": "Qua cổng phía đông tới Kinh thành báo tin cho Đội trưởng Lính gác!"
+    },
+    {
+      "id": "CH2_CITY_REPORT",
+      "npc": "CityGuardCaptain_NPC|đội trưởng lính gác",
+      "priority": 20,
+      "once": true,
+      "questId": "MQ_CH2_TWO_WORLDS",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [
+        "CH2_SOUND_TEST_DONE"
+      ],
+      "flagsNone": [
+        "CH2_CITY_REPORT_DONE"
+      ],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "Trước khi rời làng, bác Thợ rèn nhận lại hai mảnh khiên vỡ, gạch tên bạn khỏi sổ và dúi vào tay miếng da lót quai khiên để lần sau nhớ cỡ tay."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Qua cánh đồng phía đông, Boudica thú nhận trong bản tường trình rằng chính cô đã gọi người rời chốt bờ mương đêm xe thóc đổ."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Tại sân lâu đài, Đội trưởng Lính gác đọc xong, trải giấy lên bậc đá."
+        },
+        {
+          "speaker": "",
+          "text": "Đêm đó ai giữ đường?"
+        },
+        {
+          "speaker": "Boudica",
+          "text": "Không còn ai ạ. Cháu gọi cả hai người đi. Còn sáng nay, cậu ấy giữ đường để cháu kéo người dưới mương lên."
+        },
+        {
+          "speaker": "",
+          "text": "Ghi cả việc sáng nay vào. Ca gác tới phải biết hai đứa đã làm thế nào."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Bạn vẽ lại hành lang tầng ba trên mặt sau vé xe: tám căn hộ, thang máy, cầu thang bộ và chiếc ghế nhựa cạnh nhà Hyori."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Đội trưởng mở một tờ giấy khác trong xấp cuộn: hành lang tám cửa, mũi tên chỉ chốt sân thượng bị kẹt, và hình một con mèo cười sứt tai."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Trên mép giấy còn vệt trà sữa nâu nhạt đã khô, dính mấy sợi lông trắng rất nhỏ."
+        },
+        {
+          "speaker": "",
+          "text": "Hai cô gái đến đây tối qua. Họ nghe tiếng đập cửa phía sau bức tường bồn nước trên mái. Một người tên Yuna."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Mặt sau tờ giấy vẽ hai bàn tay: một tay đưa chùm chìa khóa, một tay đón hụt — lấm tấm mấy giọt trà bắn lên tay áo."
+        },
+        {
+          "speaker": "",
+          "text": "Người vẽ bảo nếu gặp cậu thì cho xem hình này, rồi nhắn cậu lần sau tự hỏi tên cô ấy."
+        },
+        {
+          "speaker": "",
+          "text": "Chiều nay ta cần hai người đã nhìn thấy bên kia từ dưới ruộng quay lại trình diện. Đây là tờ triệu tập cùng phần thưởng làng gửi."
+        }
+      ],
+      "setFlagsOnFinish": [
+        "CH2_CITY_REPORT_DONE"
+      ],
+      "takeItemIds": [],
+      "toastOnFinish": "Về lại Hành lang tầng 3 chung cư — chị Nonko vừa gửi một đoạn ghi âm!",
+      "giveRewards": {
+        "items": [
+          {
+            "id": "ch2_leather_strap",
+            "displayName": "Miếng Da Lót Quai Khiên",
+            "description": "Bác Thợ rèn dúi vào tay: \"Lần sau mang theo, để ta nhớ tay cậu vừa cỡ nào.\"",
+            "category": "KeyItem",
+            "quantity": 1
+          },
+          {
+            "id": "ch2_city_summons",
+            "displayName": "Tờ Triệu Tập Từ Kinh Thành",
+            "description": "Đội trưởng Lính gác buộc dây riêng, ghi rõ giờ hẹn trình diện và dấu nhận diện cùng Boudica.",
+            "category": "KeyItem",
+            "quantity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "CH2_CITY_CAPTAIN_AFTER",
+      "npc": "CityGuardCaptain_NPC|đội trưởng lính gác",
+      "priority": 5,
+      "once": false,
+      "questId": "MQ_CH2_TWO_WORLDS",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [
+        "CH2_CITY_REPORT_DONE"
+      ],
+      "flagsNone": [],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "",
+          "text": "Đừng quên buổi trình diện ở Kinh thành nhé. Về bên kia cẩn thận, giữ kỹ tờ triệu tập."
+        }
+      ],
+      "setFlagsOnFinish": [],
+      "takeItemIds": [],
+      "toastOnFinish": ""
+    },
+    {
+      "id": "CH2_ELEVATOR_ENDING",
+      "npc": "__cutscene__",
+      "priority": 20,
+      "once": true,
+      "questId": "MQ_CH2_TWO_WORLDS",
+      "questStatus": "Active",
+      "objectivesDone": [],
+      "objectivesNotDone": [],
+      "flagsAll": [],
+      "flagsNone": [],
+      "requireItems": [],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "Perona tiễn bạn qua bậc cửa. Trong khe lá cuối cùng, Boudica giơ hai ngón tay. Bạn gập một ngón xuống. Cô bật cười rồi khu rừng khuất hẳn.",
+          "portraitNpc": "StreetGirl_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Điện thoại bắt được sóng. Trên cùng là đoạn ghi âm Nonko gửi hai mươi phút trước. Bạn chạy lên tầng ba.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "Nonko",
+          "text": "Chìa chị cầm đây. Lần này chị ngồi đợi em. Lúc nãy thang máy mở chẳng có ai — em nghe đoạn cuối này.",
+          "portraitNpc": "Neighbor2_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Đầu đoạn ghi âm có tiếng quạt thông gió, móc khóa con mèo chạm chân ghế. Rồi một tiếng gõ đục như đá gõ vào gỗ.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "Giọng bạn (ghi âm)",
+          "text": "Vé xe… số cuối là bảy.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "Giọng con gái (ghi âm)",
+          "text": "Bảy cái gì?",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "Nonko",
+          "text": "Em nghe hết đi.",
+          "portraitNpc": "Neighbor2_NPC"
+        },
+        {
+          "speaker": "Giọng con gái (ghi âm)",
+          "text": "Bảy con vịt biết đi giày.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Hai tiếng gõ nữa. Đúng chỗ lẽ ra đoạn ghi âm phải tắt, có tiếng Nonko ngay cạnh máy: “Em đấy à?”",
+          "portraitNpc": "Neighbor2_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Vài giây im lặng. Rồi từ trong thang máy, một giọng lạ đáp lại.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "Giọng lạ (trong thang máy)",
+          "text": "Chị giữ cửa hộ em với.",
+          "portraitNpc": "none"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Nonko kéo tay áo bạn, nhìn thẳng vào hai cánh cửa kim loại đang khép kín.",
+          "portraitNpc": "Neighbor2_NPC"
+        },
+        {
+          "speaker": "Nonko",
+          "text": "Chị có giữ. Mà chị đợi mãi chẳng thấy ai bước ra.",
+          "portraitNpc": "Neighbor2_NPC"
+        },
+        {
+          "speaker": "narrator",
+          "text": "Hết Chương 2 — Chương 3: Lời triệu tập từ Kinh thành.",
+          "portraitNpc": "none"
+        }
+      ],
+      "setFlagsOnFinish": [
+        "CH2_ELEVATOR_DONE"
+      ],
+      "takeItemIds": [],
+      "toastOnFinish": "Hết Chương 2! Đã nhận phần thưởng làng gửi qua trạm gác."
+    }
+  ]
+}

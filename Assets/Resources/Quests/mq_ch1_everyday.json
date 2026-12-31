@@ -2,8 +2,8 @@
   "id": "MQ_CH1_EVERYDAY",
   "category": "Main",
   "chapterLabel": "CHƯƠNG 1",
-  "title": "Một Ngày Bình Thường?",
-  "description": "Chuẩn bị đầy đủ tại Thế giới thực (vũ khí, lời khuyên của hàng xóm, lương thực và vàng G) trước khi cùng Perona bước sang thế giới Fantasia.",
+  "title": "Mai Lại Như Hôm Nay",
+  "description": "Một ngày đầu thu ở khu chung cư miền Bắc: gói xôi xéo buổi sáng, lỗi đăng nhập của Ruri ở công ty, buổi tập cùng Yaya, hai túi đồ tạp hoá, chùm chìa khoá con mèo trên sân thượng, bữa cơm ba cái bát và lời rủ đi xem đom đóm cuối ngày.",
   "nextHintLabel": "Chương 2: Dấu Vết Giữa Hai Thế Giới",
   "bannerEyebrow": "HOÀN THÀNH CHƯƠNG 1",
   "sortOrder": 1,
@@ -16,99 +16,178 @@
   "prereqFlags": [],
   "setFlagsOnComplete": [
     "CH1_COMPLETED",
-    "ENTERED_FANTASIA_PREPARED"
+    "ENTERED_FANTASIA_PREPARED",
+    "CH1_WAKEUP_DONE",
+    "CH1_YUNA_NAME_KNOWN",
+    "CH1_PERONA_NAME_KNOWN"
   ],
   "objectives": [
     {
-      "id": "pick_knife",
-      "type": "CollectItem",
-      "targetId": "knife",
+      "id": "ch1_hyori_morning",
+      "type": "StoryFlag",
+      "targetId": "CH1_HYORI_MORNING_DONE",
       "targetCount": 1,
-      "label": "Nhặt Dao bếp trong căn hộ",
-      "hint": "Gợi ý: Đi tới gần rồi bấm [E]",
-      "stepExp": 15
-    },
-    {
-      "id": "talk_nonko",
-      "type": "TalkNpc",
-      "targetId": "nonko",
-      "targetCount": 1,
-      "label": "Ra Hành lang chào chị Nonko",
-      "hint": "Gợi ý: Ra khỏi phòng để gặp Nonko",
+      "label": "Ra hành lang gặp chị Hyori lấy gói xôi sáng",
+      "hint": "Cửa căn hộ → Hành lang • [E] Chị Hyori",
+      "navZone": "Hallway",
+      "navTarget": "hyori",
+      "navLabel": "Chị Hyori",
       "stepExp": 10
     },
     {
-      "id": "talk_yuna",
-      "type": "TalkNpc",
-      "targetId": "yuna",
+      "id": "ch1_ruri_office",
+      "type": "StoryFlag",
+      "targetId": "CH1_RURI_DONE",
       "targetCount": 1,
-      "label": "Lên Sân thượng nghe Yuna cảnh báo",
-      "hint": "Gợi ý: Nói chuyện với Yuna & Cô gái tai cáo trên Sân thượng",
-      "stepExp": 15,
-      "groupTag": "rooftop",
-      "toastOnDone": "Yuna đã cảnh báo bạn! Hãy nói chuyện thêm với Cô gái tai cáo nếu chưa gặp."
+      "label": "Tới công ty gặp Ruri kiểm tra lỗi đăng nhập",
+      "hint": "Thang máy → Phố Phòng Gym → Công viên → Phố Đông → Công ty",
+      "navZone": "CompanyOffice",
+      "navTarget": "OfficeThao_NPC|ruri",
+      "navLabel": "Ruri",
+      "stepExp": 15
     },
     {
-      "id": "talk_fox_girl",
-      "type": "TalkNpc",
-      "targetId": "tai cáo|fox",
+      "id": "ch1_yaya_gym",
+      "type": "StoryFlag",
+      "targetId": "CH1_YAYA_DONE",
       "targetCount": 1,
-      "label": "Nghe Cô gái tai cáo trên Sân thượng",
-      "hint": "Gợi ý: Đứng cạnh Yuna trên Sân thượng",
-      "stepExp": 15,
-      "groupTag": "rooftop",
-      "toastOnDone": "Cô gái tai cáo đã nhắc bạn! Hãy nói chuyện thêm với Yuna nếu chưa gặp."
+      "label": "Ghé Phòng Gym tập bài cũ cùng Yaya",
+      "hint": "Phố Phòng Gym → Phòng Gym • [E] Yaya",
+      "navZone": "GymInterior",
+      "navTarget": "yaya",
+      "navLabel": "Yaya",
+      "stepExp": 15
     },
     {
-      "id": "talk_schoolgirl",
-      "type": "TalkNpc",
-      "targetId": "nữ sinh",
-      "targetCount": 1,
-      "label": "Xuống Phố hỏi đường Nữ sinh đi học",
-      "hint": "Gợi ý: Con phố ngay trước chung cư"
-    },
-    {
-      "id": "buy_food",
+      "id": "ch1_buy_noodle",
       "type": "BuyItem",
-      "targetId": "*",
+      "targetId": "noodle_pack",
       "targetCount": 1,
-      "label": "Mua 1 món ăn/nước ở Tiệm tạp hoá",
-      "hint": "Gợi ý: Rẽ trái ngoài phố • Mua bằng VNĐ",
-      "toastOnDone": "Đã chuẩn bị lương thực! Hãy ghé Tiệm Vàng bên cạnh để đổi thử G."
+      "label": "Mua Mì gói Hảo Hảo ở tiệm tạp hoá (8,000đ)",
+      "hint": "Khu phố phía Tây → Tiệm tạp hoá • Mở shop",
+      "navZone": "GroceryStore",
+      "navLabel": "Mì gói Hảo Hảo",
+      "stepExp": 5
     },
     {
-      "id": "exchange_gold",
-      "type": "ExchangeGold",
-      "targetId": "*",
+      "id": "ch1_buy_coffee",
+      "type": "BuyItem",
+      "targetId": "coffee",
       "targetCount": 1,
-      "countIsThreshold": true,
-      "label": "Đổi ít nhất 1 G ở Tiệm vàng",
-      "hint": "Gợi ý: Cạnh Tiệm tạp hoá (500,000đ = 1 G)",
-      "toastOnDone": "Sẵn sàng rồi! Mở túi [I] trang bị Dao bếp rồi gặp Perona trước cổng chung cư."
+      "label": "Mua Cà phê sữa đá cho chị Hyori (20,000đ)",
+      "hint": "Khu phố phía Tây → Tiệm tạp hoá • Mở shop",
+      "navZone": "GroceryStore",
+      "navLabel": "Cà phê sữa đá",
+      "stepExp": 10
     },
     {
-      "id": "enter_fantasia",
-      "type": "VisitZone",
-      "targetId": "FantasiaForest",
+      "id": "ch1_hyori_evening",
+      "type": "StoryFlag",
+      "targetId": "CH1_HYORI_EVENING_DONE",
+      "targetCount": 1,
+      "label": "Mang cà phê sữa đá về hành lang cho chị Hyori",
+      "hint": "Hành lang chung cư • [E] Chị Hyori",
+      "navZone": "Hallway",
+      "navTarget": "hyori",
+      "navLabel": "Chị Hyori",
+      "stepExp": 10
+    },
+    {
+      "id": "ch1_nonko_keys_ask",
+      "type": "StoryFlag",
+      "targetId": "CH1_NONKO_ASK_DONE",
+      "targetCount": 1,
+      "label": "Hỏi thăm chị Nonko đang lục túi ngoài hành lang",
+      "hint": "Hành lang chung cư • [E] Chị Nonko",
+      "navZone": "Hallway",
+      "navTarget": "nonko",
+      "navLabel": "Chị Nonko",
+      "stepExp": 10
+    },
+    {
+      "id": "ch1_rooftop_keys",
+      "type": "StoryFlag",
+      "targetId": "CH1_ROOFTOP_DONE",
+      "targetCount": 1,
+      "label": "Lên sân thượng tìm áo khoác và chùm chìa khoá con mèo",
+      "hint": "Cửa EXIT cuối hành lang → Sân thượng",
+      "navZone": "Rooftop",
+      "navTarget": "Yuna_NPC|RooftopFoxGirl_NPC|tai cáo",
+      "navLabel": "Sân thượng",
+      "stepExp": 15
+    },
+    {
+      "id": "ch1_return_keys",
+      "type": "StoryFlag",
+      "targetId": "CH1_KEYS_RETURNED",
+      "targetCount": 1,
+      "label": "Mang áo khoác và chìa khoá xuống trả chị Nonko",
+      "hint": "Hành lang chung cư • [E] Chị Nonko",
+      "navZone": "Hallway",
+      "navTarget": "nonko",
+      "navLabel": "Chị Nonko",
+      "stepExp": 10
+    },
+    {
+      "id": "ch1_dinner",
+      "type": "StoryFlag",
+      "targetId": "CH1_DINNER_DONE",
+      "targetCount": 1,
+      "label": "Sang nhà chị Hyori ăn bữa cơm ba cái bát",
+      "hint": "Hành lang chung cư • [E] Chị Hyori",
+      "navZone": "Hallway",
+      "navTarget": "hyori",
+      "navLabel": "Chị Hyori",
+      "stepExp": 15
+    },
+    {
+      "id": "ch1_night_call",
+      "type": "StoryFlag",
+      "targetId": "CH1_NIGHT_CALL_DONE",
+      "targetCount": 1,
+      "label": "Về căn hộ gọi cho Ruri, rửa bát và gom túi rác",
+      "hint": "Vào lại căn hộ 302",
+      "navZone": "MainHouse",
+      "navLabel": "Căn hộ 302",
+      "stepExp": 15
+    },
+    {
+      "id": "ch1_meet_perona",
+      "type": "StoryFlag",
+      "targetId": "CH1_PERONA_READY",
+      "targetCount": 1,
+      "label": "Xách rác xuống sân, nói chuyện với cô gái đội mũ",
+      "hint": "Đường phố trước cổng chung cư",
+      "navZone": "Street",
+      "navTarget": "StreetGirl_NPC|perona|cô gái đội mũ",
+      "navLabel": "Cô gái đội mũ",
+      "stepExp": 15
+    },
+    {
+      "id": "ch1_arrival",
+      "type": "StoryFlag",
+      "targetId": "CH1_ARRIVAL_DONE",
       "targetCount": 1,
       "onlyWhenOthersDone": true,
-      "label": "Trang bị Dao bếp [I] & đi tới Fantasia cùng Perona",
-      "hint": "Gợi ý: Ra cổng chung cư gặp Perona để qua Fantasia"
+      "label": "Bước qua bậc bê tông cùng Perona (chọn \"Đi thử\")",
+      "hint": "Trước cổng chung cư • [E] Perona → Đi thử",
+      "navZone": "Street",
+      "navTarget": "StreetGirl_NPC|perona",
+      "navLabel": "Perona"
     }
   ],
   "earlyHints": [
     {
       "id": "perona_early",
-      "targetNpcId": "perona",
+      "targetNpcId": "StreetGirl_NPC|perona|cô gái đội mũ",
       "warnIfPrepIncomplete": true,
-      "warnIfNoWeapon": true,
-      "prepIncompleteToast": "Gợi ý: Bạn chưa hoàn tất chuẩn bị ở Thế giới thực — vẫn có thể đi hoặc chuẩn bị kỹ hơn!",
-      "noWeaponToast": "Gợi ý: Nhấn [I] trang bị Dao bếp trước khi qua Fantasia!",
+      "warnIfNoWeapon": false,
+      "prepIncompleteToast": "Cô gái đội mũ vẫn đứng dưới đèn cổng — nhưng hôm nay còn việc dở dang. Làm xong rồi quay lại nhé!",
       "once": true
     }
   ],
   "rewards": {
-    "exp": 80,
+    "exp": 120,
     "moneyVnd": 0,
     "gold": 2,
     "restoreHp": 0,
@@ -116,9 +195,9 @@
     "restoreHunger": 0,
     "items": [
       {
-        "id": "yuna_warning_note",
-        "displayName": "Lời Nhắc Của Yuna",
-        "description": "Mẩu ghi chú cẩn thận Yuna gửi trước lúc rời chung cư: luôn giữ vũ khí trong tay và cảnh giác trước mọi lời mời ở Fantasia.",
+        "id": "ch1_shuttlecock_memory",
+        "displayName": "Hai Quả Cầu Cũ Trên Bậu Cửa",
+        "description": "Kỷ niệm ngày chớm thu: con đom đóm bên bờ suối, ba cái bát úp cạnh nhau và cuộc hẹn sáu giờ chiều dưới gốc bàng.",
         "category": "KeyItem",
         "quantity": 1
       }

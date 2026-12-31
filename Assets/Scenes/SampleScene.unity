@@ -82826,6 +82826,7 @@ MonoBehaviour:
   elfTreeVioletSprite: {fileID: 21300000, guid: e8bfe2db43e246941b428cae8467bb74, type: 3}
   exitGrid: {x: 6, y: 32}
   spawnGrid: {x: 9, y: 32}
+  downStairsGrid: {x: 32, y: 56}
 --- !u!114 &87135736
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -161189,6 +161190,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 8c2c7f8626cc93342a22b9274a3ac159, type: 3}
   - {fileID: 21300000, guid: 63b8b30ab0426b94aaeb3535df838185, type: 3}
   mikoGateSprite: {fileID: 21300000, guid: 9e0d050105371e248bf3029199b7cf2f, type: 3}
+  chinaGateSprite: {fileID: 0}
   mikoHallSprite: {fileID: 21300000, guid: 7da4c67c475623e448fc784174b570f1, type: 3}
   toriiSprite: {fileID: 21300000, guid: 4cf07c6a6668d084ca352342147a44ba, type: 3}
   bridgeSprite: {fileID: 21300000, guid: 20fe9b3624f438446ab4df88876447f6, type: 3}
@@ -430553,6 +430555,7 @@ MonoBehaviour:
   entryGateGrid: {x: 54, y: 10}
   spawnGrid: {x: 54, y: 16.5}
   minotaurCaveGrid: {x: 40, y: 84}
+  plainsGateGrid: {x: 10, y: 28.5}
 --- !u!114 &439929300
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -509948,6 +509951,7 @@ MonoBehaviour:
   minOrthoSize: 2
   maxOrthoSize: 12
   scrollZoomSpeed: 0.45
+  pinchZoomSpeed: 14
   keyZoomSpeed: 3.5
 --- !u!1 &519725658
 GameObject:
@@ -1093688,7 +1093692,7 @@ Transform:
   m_GameObject: {fileID: 1104920057}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.0, y: 13.16, z: 0}
+  m_LocalPosition: {x: 0, y: 13.16, z: 0}
   m_LocalScale: {x: 0.45, y: 0.45, z: 0.45}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1094953,22 +1094957,31 @@ MonoBehaviour:
   officeTileMap: {fileID: 0}
   groceryTileMap: {fileID: 0}
   cityTileMap: {fileID: 0}
+  modernCityWorld: {fileID: 0}
   fantasiaHouseTileMap: {fileID: 0}
   castleTileMap: {fileID: 0}
   japanTileMap: {fileID: 0}
+  japanCastleTileMap: {fileID: 0}
   mikoShrineTileMap: {fileID: 0}
+  mikoHallTileMap: {fileID: 0}
   ninjaTileMap: {fileID: 0}
+  ninjaCastleTileMap: {fileID: 0}
+  vanXuanPalaceTileMap: {fileID: 0}
   skeletonTileMap: {fileID: 0}
+  skeletonCastleTileMap: {fileID: 0}
   iceForestTileMap: {fileID: 0}
   iceCityTileMap: {fileID: 0}
   brutalCityTileMap: {fileID: 0}
   beachTileMap: {fileID: 0}
   chinaTileMap: {fileID: 0}
   desertTileMap: {fileID: 0}
+  pyramidInteriorTileMap: {fileID: 0}
   amazonTileMap: {fileID: 0}
+  amazonPyramidTileMap: {fileID: 0}
   minotaurCaveTileMap: {fileID: 0}
   reserveVaultTileMap: {fileID: 0}
   caveTileMap: {fileID: 0}
+  caveFloor2TileMap: {fileID: 0}
   demonRealmTileMap: {fileID: 0}
   fantasiaForestTileMap: {fileID: 0}
   fantasiaCityTileMap: {fileID: 0}
@@ -1118073,7 +1118086,7 @@ Transform:
   m_GameObject: {fileID: 1128986018}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 33.84, y: -0.0, z: 0}
+  m_LocalPosition: {x: 33.84, y: -0, z: 0}
   m_LocalScale: {x: 0.46, y: 0.46, z: 0.46}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1336832,6 +1336845,8 @@ MonoBehaviour:
   goldShopBounds: {fileID: 96778753}
   fantasiaCaveRoot: {fileID: 87135734}
   fantasiaCaveMap: {fileID: 87135735}
+  fantasiaCaveFloor2Root: {fileID: 0}
+  fantasiaCaveFloor2Map: {fileID: 0}
   fantasiaCityRoot: {fileID: 570618490}
   fantasiaCityMap: {fileID: 570618491}
   fantasiaCastleRoot: {fileID: 550214003}
@@ -1336862,18 +1336877,28 @@ MonoBehaviour:
   fantasiaArenaBasementMap: {fileID: 786492116}
   fantasiaVanXuanRoot: {fileID: 2042861559}
   fantasiaVanXuanMap: {fileID: 2042861560}
+  fantasiaVanXuanPalaceRoot: {fileID: 0}
+  fantasiaVanXuanPalaceMap: {fileID: 0}
   fantasiaDragonCaveRoot: {fileID: 1873694650}
   fantasiaDragonCaveMap: {fileID: 1873694651}
   fantasiaDemonRealmRoot: {fileID: 42494435}
   fantasiaDemonRealmMap: {fileID: 42494436}
   fantasiaJapanRoot: {fileID: 1378162226}
   fantasiaJapanMap: {fileID: 1378162227}
+  fantasiaJapanCastleRoot: {fileID: 0}
+  fantasiaJapanCastleMap: {fileID: 0}
   fantasiaMikoShrineRoot: {fileID: 166834735}
   fantasiaMikoShrineMap: {fileID: 166834736}
+  fantasiaMikoHallRoot: {fileID: 0}
+  fantasiaMikoHallMap: {fileID: 0}
   fantasiaNinjaRoot: {fileID: 1866286297}
   fantasiaNinjaMap: {fileID: 1866286298}
+  fantasiaNinjaCastleRoot: {fileID: 0}
+  fantasiaNinjaCastleMap: {fileID: 0}
   fantasiaSkeletonRoot: {fileID: 29684885}
   fantasiaSkeletonMap: {fileID: 29684886}
+  fantasiaSkeletonCastleRoot: {fileID: 0}
+  fantasiaSkeletonCastleMap: {fileID: 0}
   fantasiaIceForestRoot: {fileID: 1559584647}
   fantasiaIceForestMap: {fileID: 1559584648}
   fantasiaIceCityRoot: {fileID: 195094433}
@@ -1336890,8 +1336915,12 @@ MonoBehaviour:
   fantasiaChinaMap: {fileID: 2006352960}
   fantasiaDesertRoot: {fileID: 771288664}
   fantasiaDesertMap: {fileID: 771288665}
+  fantasiaPyramidInteriorRoot: {fileID: 0}
+  fantasiaPyramidInteriorMap: {fileID: 0}
   fantasiaAmazonRoot: {fileID: 439929298}
   fantasiaAmazonMap: {fileID: 439929299}
+  fantasiaAmazonPyramidRoot: {fileID: 0}
+  fantasiaAmazonPyramidMap: {fileID: 0}
   fantasiaMinotaurCaveRoot: {fileID: 2020896899}
   fantasiaMinotaurCaveMap: {fileID: 2020896900}
   fantasiaReserveVaultRoot: {fileID: 457141672}
@@ -1538414,6 +1538443,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 4cda354757f261143b1a58cf6726d92e, type: 3}
   - {fileID: 21300000, guid: a0eb626241c4f0143a68169af22a2fc4, type: 3}
   gateSprite: {fileID: 21300000, guid: c40cb1246e198924e8c6a2a138b3fcb2, type: 3}
+  chinaGateSprite: {fileID: 0}
   cabinSprite: {fileID: 21300000, guid: 6df1b497a54e48e42b278a4130ed9871, type: 3}
   crystalSprite: {fileID: 21300000, guid: b69469ca71e5f5f46a2360d6c8e13583, type: 3}
   bridgeSprite: {fileID: 21300000, guid: c5c51b36b274b85448dd620623ba90ce, type: 3}
@@ -1920929,7 +1920959,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1932900785
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1992442,6 +1992472,8 @@ MonoBehaviour:
   - {fileID: 21300000, guid: ab025e39d74c55041a55ae6cd1d0e5d3, type: 3}
   - {fileID: 21300000, guid: 6f3a318952d09c54388d5b3e6c77fdf9, type: 3}
   gateSprite: {fileID: 21300000, guid: 786c049d1b875874c8b79f8763d03f24, type: 3}
+  iceForestGateSprite: {fileID: 0}
+  mikoGateSprite: {fileID: 0}
   palaceSprite: {fileID: 21300000, guid: ef6c84063588a3f458a12ea9532a05f8, type: 3}
   houseSprite: {fileID: 21300000, guid: 641a381ce3e6b2644a9a735b313123dd, type: 3}
   bridgeSprite: {fileID: 21300000, guid: 0645e7e0c2b6da448addfb1b6187bef4, type: 3}

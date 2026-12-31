@@ -91,6 +91,22 @@ public class GateArchSplit25D : MonoBehaviour
     {
         string n = (spriteName ?? string.Empty).ToLowerInvariant();
 
+        // Pre-flipped light-balanced SW Vietnamese gate (Vạn Xuân Thành North Gate)
+        if (n.Contains("vx_gate_sw"))
+        {
+            return new GateProfile
+            {
+                archSplitY = 0.53f,
+                pillarSplitX = 0.50f,
+                leftFootY = 0.12f,
+                rightFootY = 0.03f,
+                stepTopY = 0.30f,
+                stepMinX = 0.36f,
+                stepMaxX = 0.64f,
+                overheadFrontBias = 0.25f
+            };
+        }
+
         // Traditional Vietnamese village brick gate with curved stone steps
         if (n.Contains("vn_village_gate"))
         {

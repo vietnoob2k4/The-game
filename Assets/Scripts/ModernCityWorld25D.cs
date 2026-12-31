@@ -202,6 +202,11 @@ public class ModernCityWorld25D : MonoBehaviour, IWalkableMap25D
                     return segs[i].sortOrderOffset;
             }
         }
+        // Defensive fallback if the root holds a stitched ModularCityMap25D directly.
+        if (parentOrRoot.TryGetComponent(out ModularCityMap25D fallbackMap))
+        {
+            return fallbackMap.ConnectedSortOrderOffset;
+        }
         return 0;
     }
 
@@ -379,9 +384,13 @@ public class ModernCityWorld25D : MonoBehaviour, IWalkableMap25D
             _connectorsRoot.SetActive(true);
         }
 
-        // Ensure dynamic NPCs/vehicles on all 5 roots reflect the unified sorting orders.
+        // Ensure dynamic NPCs/vehicles and static props on all 5 roots reflect the unified sorting orders.
         for (int i = 0; i < _segments.Length; i++)
         {
+            if (_segments[i].map != null)
+            {
+                _segments[i].map.RefreshCollisionFromScene(true);
+            }
             RefreshDynamicEntitySorts(_segments[i].root);
         }
 
@@ -836,6 +845,39 @@ public class ModernCityWorld25D : MonoBehaviour, IWalkableMap25D
 
     // ==================== UNIFIED IWalkableMap25D ====================
 
+    public Vector2 ClampCarMove(Vector2 currentLocal, Vector2 deltaLocal)
+    {
+        if (!_stitched || _anchorStreetMap == null || _segments == null || CarRide25D.Instance == null)
+            return ClampMove(currentLocal, deltaLocal);
+
+        Transform pParent = _playerMover != null ? _playerMover.transform.parent : null;
+        if (!TryGetSegmentByRoot(pParent, out SegmentInfo curSeg))
+        {
+            if (_zoneManager == null || !TryGetSegmentByZone(_zoneManager.CurrentZone, out curSeg))
+                return currentLocal + deltaLocal;
+        }
+
+        Vector2 curGlobal = currentLocal + curSeg.planeOffset;
+        Vector2 tgtGlobal = curGlobal + deltaLocal;
+
+        CarRide25D.Instance.GetFootprintOffsets(out float ox, out float hx, out float oy, out float hy);
+        Vector2 curG = _anchorStreetMap.LocalToGrid(curGlobal);
+        float curArea = ComputeObstacleOverlapGlobalGrid(curG.x + ox - hx, curG.x + ox + hx, curG.y + oy - hy, curG.y + oy + hy);
+
+        if (IsCarFootprintWalkableGlobalPlane(tgtGlobal, ox, hx, oy, hy, curArea))
+            return tgtGlobal - curSeg.planeOffset;
+
+        Vector2 sxGlobalCar = new Vector2(curGlobal.x + deltaLocal.x, curGlobal.y);
+        if (IsCarFootprintWalkableGlobalPlane(sxGlobalCar, ox, hx, oy, hy, curArea))
+            return sxGlobalCar - curSeg.planeOffset;
+
+        Vector2 syGlobalCar = new Vector2(curGlobal.x, curGlobal.y + deltaLocal.y);
+        if (IsCarFootprintWalkableGlobalPlane(syGlobalCar, ox, hx, oy, hy, curArea))
+            return syGlobalCar - curSeg.planeOffset;
+
+        return currentLocal;
+    }
+
     public Vector2 ClampMove(Vector2 currentLocal, Vector2 deltaLocal)
     {
         if (!_stitched || _anchorStreetMap == null || _segments == null)
@@ -850,6 +892,7 @@ public class ModernCityWorld25D : MonoBehaviour, IWalkableMap25D
 
         Vector2 curGlobal = currentLocal + curSeg.planeOffset;
         Vector2 tgtGlobal = curGlobal + deltaLocal;
+
         if (IsWalkableGlobalPlane(tgtGlobal))
             return tgtGlobal - curSeg.planeOffset;
 
@@ -864,20 +907,26 @@ public class ModernCityWorld25D : MonoBehaviour, IWalkableMap25D
         return currentLocal;
     }
 
-    public bool IsWalkableGlobalPlane(Vector2 globalPlanePos)
+    private bool IsCarFootprintWalkableGlobalPlane(Vector2 globalPlanePos, float ox, float hx, float oy, float hy, float curOverlapArea)
     {
         if (_anchorStreetMap == null) return true;
         Vector2 g = _anchorStreetMap.LocalToGrid(globalPlanePos);
-        return IsWalkableGlobalGrid(g.x, g.y);
+        float x0 = g.x + ox - hx;
+        float x1 = g.x + ox + hx;
+        float y0 = g.y + oy - hy;
+        float y1 = g.y + oy + hy;
+        if (x0 < WorldMinGx || x1 > WorldMaxGx || y1 > 13.25f)
+            return false;
+        if (y0 < GetMinGyAtGlobalX(x0) || y0 < GetMinGyAtGlobalX(x1) || y0 < GetMinGyAtGlobalX((x0 + x1) * 0.5f))
+            return false;
+        if (!IsRectBlockedGlobalGrid(x0, x1, y0, y1))
+            return true;
+        // Allow escaping only if current footprint already slightly overlaps (e.g., turning in place beside a parked car/curb)
+        return curOverlapArea > 0.0001f && ComputeObstacleOverlapGlobalGrid(x0, x1, y0, y1) < curOverlapArea - 0.0001f;
     }
 
-    public bool IsWalkableGlobalGrid(float gx, float gy)
+    private static float GetMinGyAtGlobalX(float gx)
     {
-        // Outer boulevard extents: Neighborhood west edge to EastStreet east edge
-        if (gx < WorldMinGx || gx > WorldMaxGx || gy > 13.25f)
-            return false;
-
-        // North boundary: main streets stop at -0.05, Neighborhood at -1.05, Park & all 4 alleyways open north to -8.05!
         float minGy = -0.05f;
         if (gx <= NeighborhoodMaxGx)
         {
@@ -907,8 +956,72 @@ public class ModernCityWorld25D : MonoBehaviour, IWalkableMap25D
                 }
             }
         }
+        return minGy;
+    }
 
-        if (gy < minGy)
+    private bool IsRectBlockedGlobalGrid(float x0, float x1, float y0, float y1)
+    {
+        for (int i = 0; i < _connectorObstacles.Count; i++)
+        {
+            TileMapLiveSync25D.GridRect r = _connectorObstacles[i];
+            if (x1 > r.x0 && x0 < r.x1 && y1 > r.y0 && y0 < r.y1)
+                return true;
+        }
+
+        if (_segments != null)
+        {
+            for (int i = 0; i < _segments.Length; i++)
+            {
+                SegmentInfo seg = _segments[i];
+                if (seg.map == null) continue;
+                if (x1 < seg.originGx - 2.5f || x0 > seg.originGx + seg.width + 2.5f)
+                    continue;
+                if (seg.map.IsRectBlockedByObstaclesGrid(x0 - seg.originGx, x1 - seg.originGx, y0 - seg.originGy, y1 - seg.originGy))
+                    return true;
+            }
+        }
+        return false;
+    }
+
+    private float ComputeObstacleOverlapGlobalGrid(float x0, float x1, float y0, float y1)
+    {
+        float area = 0f;
+        for (int i = 0; i < _connectorObstacles.Count; i++)
+        {
+            TileMapLiveSync25D.GridRect r = _connectorObstacles[i];
+            float ox = Mathf.Min(x1, r.x1) - Mathf.Max(x0, r.x0);
+            float oy = Mathf.Min(y1, r.y1) - Mathf.Max(y0, r.y0);
+            if (ox > 0f && oy > 0f) area += ox * oy;
+        }
+
+        if (_segments != null)
+        {
+            for (int i = 0; i < _segments.Length; i++)
+            {
+                SegmentInfo seg = _segments[i];
+                if (seg.map == null) continue;
+                if (x1 < seg.originGx - 2.5f || x0 > seg.originGx + seg.width + 2.5f)
+                    continue;
+                area += seg.map.ComputeObstacleOverlapAreaGrid(x0 - seg.originGx, x1 - seg.originGx, y0 - seg.originGy, y1 - seg.originGy);
+            }
+        }
+        return area;
+    }
+
+    public bool IsWalkableGlobalPlane(Vector2 globalPlanePos)
+    {
+        if (_anchorStreetMap == null) return true;
+        Vector2 g = _anchorStreetMap.LocalToGrid(globalPlanePos);
+        return IsWalkableGlobalGrid(g.x, g.y);
+    }
+
+    public bool IsWalkableGlobalGrid(float gx, float gy)
+    {
+        // Outer boulevard extents: Neighborhood west edge to EastStreet east edge
+        if (gx < WorldMinGx || gx > WorldMaxGx || gy > 13.25f)
+            return false;
+
+        if (gy < GetMinGyAtGlobalX(gx))
             return false;
 
         // Check static props & garden trellis obstacles inside the 4 alleyways

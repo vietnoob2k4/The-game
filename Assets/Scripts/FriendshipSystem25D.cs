@@ -754,6 +754,7 @@ public class FriendshipSystem25D : MonoBehaviour
             {
                 FriendRecord f = data.friends[i];
                 if (f == null || string.IsNullOrEmpty(f.npcId)) continue;
+                if (f.npcId == "OfficeThao_NPC") f.displayName = "Ruri";
                 _friends.Add(f);
             }
         }
@@ -932,14 +933,22 @@ public class FriendshipSystem25D : MonoBehaviour
             GUI.Label(new Rect(footer.x, footer.y + 10f, footer.width - 210f, 22f), footerHint, _metaStyle);
             tpBtn = new Rect(footer.xMax - 196f, footer.y + 4f, 196f, 32f);
         }
-        if (GUI.Button(tpBtn, "Dịch chuyển tới Vườn Cây", _btnGreenStyle))
+        bool gardenLocked = ZoneTransitionManager25D.IsZoneLocked(ZoneTransitionManager25D.ActiveZone.FantasiaGarden, out _, out string gardenLockToast);
+        if (GUI.Button(tpBtn, gardenLocked ? "🔒 Vườn Cây (Gặp Perona)" : "Dịch chuyển tới Vườn Cây", gardenLocked ? _btnStyle : _btnGreenStyle))
         {
-            ResolveRefs();
-            FantasiaGardenMap25D gMap = FindAnyObjectByType<FantasiaGardenMap25D>(FindObjectsInactive.Include);
-            if (_zoneManager != null && gMap != null)
+            if (gardenLocked)
             {
-                SetMenuOpen(false);
-                _zoneManager.TeleportTo(ZoneTransitionManager25D.ActiveZone.FantasiaGarden, gMap.SpawnLocalPosition, PlayerSpriteAnimator25D.FacingDirection.SE, "Vườn Cây");
+                if (_hud != null) _hud.ShowToast(gardenLockToast, 3.2f);
+            }
+            else
+            {
+                ResolveRefs();
+                FantasiaGardenMap25D gMap = FindAnyObjectByType<FantasiaGardenMap25D>(FindObjectsInactive.Include);
+                if (_zoneManager != null && gMap != null)
+                {
+                    SetMenuOpen(false);
+                    _zoneManager.TeleportTo(ZoneTransitionManager25D.ActiveZone.FantasiaGarden, gMap.SpawnLocalPosition, PlayerSpriteAnimator25D.FacingDirection.SE, "Vườn Cây");
+                }
             }
         }
 

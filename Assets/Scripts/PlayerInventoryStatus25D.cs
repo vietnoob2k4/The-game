@@ -524,6 +524,20 @@ public class PlayerInventoryStatus25D : MonoBehaviour
         hunger = Mathf.Max(hunger, Mathf.RoundToInt(maxHunger * 0.5f));
     }
 
+    /// <summary>Temporarily overrides baseline stats for fair Online PvP/Co-op matches (restored on leave).</summary>
+    public void ApplyOnlineStatsBaseline(int onlineHp, int onlineMp, int onlineAtk, int onlineDef)
+    {
+        maxHp = Mathf.Max(100, onlineHp);
+        maxMp = Mathf.Max(60, onlineMp);
+        baseAttack = Mathf.Max(5, onlineAtk);
+        baseDefense = Mathf.Max(0, onlineDef);
+        hp = MaxHp;
+        mp = MaxMp;
+        stamina = maxStamina;
+        hunger = maxHunger;
+        OnEquipmentChanged?.Invoke();
+    }
+
     public void RestoreVitals(int healHp, int restoreStamina, int restoreHunger, int restoreMp = 0)
     {
         hp = Mathf.Clamp(hp + Mathf.Max(0, healHp), 0, MaxHp);

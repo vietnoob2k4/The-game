@@ -94,6 +94,7 @@ public class QuestObjectiveDef
     public string groupTag = "";           // Optional tag to group multi-step hints (e.g. "rooftop")
     public string navZone = "";            // Optional explicit ActiveZone override for GPS navigation
     public string navLabel = "";           // Optional explicit short beacon label for GPS navigation
+    public string navTarget = "";          // Optional explicit NPC/item target override for StoryFlag GPS navigation
 }
 
 [Serializable]
@@ -199,11 +200,11 @@ public static class QuestEnumUtil
     {
         switch (cat)
         {
-            case QuestCategory.Main: return "Chính tuyến";
-            case QuestCategory.Side: return "Nhiệm vụ phụ";
-            case QuestCategory.Discovery: return "Khám phá";
-            case QuestCategory.Daily: return "Hàng ngày";
-            default: return "Nhiệm vụ";
+            case QuestCategory.Main: return GameLocalization25D.T("Chính tuyến", "Main Quest");
+            case QuestCategory.Side: return GameLocalization25D.T("Nhiệm vụ phụ", "Side Quest");
+            case QuestCategory.Discovery: return GameLocalization25D.T("Khám phá", "Discovery");
+            case QuestCategory.Daily: return GameLocalization25D.T("Hàng ngày", "Daily");
+            default: return GameLocalization25D.T("Nhiệm vụ", "Quest");
         }
     }
 }

@@ -3,7 +3,7 @@
   "category": "Main",
   "chapterLabel": "CHƯƠNG 2",
   "title": "Dấu Vết Giữa Hai Thế Giới",
-  "description": "Bước chân vào vùng đất Fantasia đầy bí ẩn: kết bạn và lập tổ đội cùng Boudica, tìm hiểu biến động quái thú quanh Làng Khởi Đầu, kiểm tra lò rèn, đẩy lùi bầy Sói hoang và Vua Sói rồi báo tin cho Đội trưởng Lính gác ở Kinh thành Fantasia.",
+  "description": "Một tiếng chuông thang máy vang lên bên kia con suối: gặp cô gái cầm kiếm trước Nhà gỗ, cùng cô xuống Làng Khởi Đầu đối chiếu sơ đồ ba hòn sỏi, quay về giữ hẹn với Nonko và Ruri, đẩy lùi bầy sói cùng Vua Sói để làm phép thử âm thanh, báo tin cho Đội trưởng Lính gác rồi trở về tầng ba.",
   "nextHintLabel": "Chương 3: Lời Triệu Tập Từ Kinh Thành",
   "bannerEyebrow": "HOÀN THÀNH CHƯƠNG 2",
   "sortOrder": 2,
@@ -19,92 +19,138 @@
   "setFlagsOnComplete": [
     "CH2_COMPLETED",
     "WOLF_KING_SLAIN",
-    "CITY_REPORT_DELIVERED"
+    "CITY_REPORT_DELIVERED",
+    "CH2_BOUDICA_NAME_KNOWN"
   ],
   "objectives": [
     {
       "id": "talk_boudica",
-      "type": "TalkNpc",
-      "targetId": "boudica",
+      "type": "StoryFlag",
+      "targetId": "CH2_BOUDICA_MET",
       "targetCount": 1,
-      "label": "Gặp Boudica trước Nhà gỗ",
-      "hint": "Gợi ý: Ngay cạnh lối vào Rừng Khởi Đầu • Bấm [E]",
+      "label": "Gặp cô gái cầm kiếm trước Nhà gỗ",
+      "hint": "Rừng Khởi Đầu • Ngay trước hiên Nhà gỗ • Bấm [E]",
       "stepExp": 20,
       "navZone": "FantasiaForest",
-      "navLabel": "Boudica",
-      "toastOnDone": "Boudica cảnh báo quanh rừng có nhiều sói hoang! Hãy mời cô ấy đồng hành để được hỗ trợ."
+      "navTarget": "Boudica_NPC|boudica|cô gái cầm kiếm",
+      "navLabel": "Cô gái cầm kiếm"
     },
     {
       "id": "recruit_boudica",
       "type": "RecruitCompanion",
       "targetId": "boudica",
       "targetCount": 1,
-      "label": "Mời Boudica vào tổ đội đồng hành",
-      "hint": "Gợi ý: Trò chuyện [E] với Boudica → chọn Mời đồng hành",
+      "label": "Mời Boudica đồng hành xuống Làng Khởi Đầu",
+      "hint": "Trò chuyện [E] với Boudica → chọn Mời đồng hành",
       "stepExp": 25,
       "navZone": "FantasiaForest",
+      "navTarget": "Boudica_NPC|boudica",
       "navLabel": "Boudica",
-      "toastOnDone": "Boudica đã gia nhập tổ đội! Cô ấy sẽ sát cánh chiến đấu cùng bạn."
+      "toastOnDone": "Boudica đã đi cùng bạn! Hãy xuống Làng Khởi Đầu gặp Trưởng làng."
     },
     {
       "id": "talk_chief",
-      "type": "TalkNpc",
-      "targetId": "villagechief|trưởng làng",
+      "type": "StoryFlag",
+      "targetId": "CH2_CHIEF_PLAN_DONE",
       "targetCount": 1,
-      "label": "Gặp Trưởng làng tại Làng Khởi Đầu",
-      "hint": "Gợi ý: Đi về phía đông nam vào trung tâm ngôi làng",
+      "label": "Gặp Trưởng làng đối chiếu đoạn phim và ba hòn sỏi",
+      "hint": "Đi về phía đông nam vào trung tâm Làng Khởi Đầu",
       "stepExp": 25,
       "navZone": "FantasiaForest",
-      "navLabel": "Trưởng làng",
-      "toastOnDone": "Trưởng làng nhờ bạn dẹp bầy Sói hoang và Vua Sói đang quấy phá bìa rừng đông bắc!"
+      "navTarget": "VillageChief_NPC|trưởng làng",
+      "navLabel": "Trưởng làng"
+    },
+    {
+      "id": "ch2_return_hallway",
+      "type": "StoryFlag",
+      "targetId": "CH2_RETURN_HALLWAY_DONE",
+      "targetCount": 1,
+      "label": "Về Hành lang tầng 3 kiểm tra tiếng chuông thang máy",
+      "hint": "Gặp Perona cạnh điểm xuất phát hoặc dùng Trụ dịch chuyển về khu chung cư",
+      "stepExp": 15,
+      "navZone": "Hallway",
+      "navLabel": "Hành lang tầng 3"
+    },
+    {
+      "id": "ch2_friday_prep",
+      "type": "StoryFlag",
+      "targetId": "CH2_FRIDAY_DONE",
+      "targetCount": 1,
+      "label": "Vào Căn hộ 302 — giữ hẹn với chị Nonko và Ruri",
+      "hint": "Cửa căn hộ 302 ngay trên Hành lang",
+      "stepExp": 15,
+      "navZone": "MainHouse",
+      "navLabel": "Căn hộ 302"
     },
     {
       "id": "talk_blacksmith",
-      "type": "TalkNpc",
-      "targetId": "blacksmith|thợ rèn",
+      "type": "StoryFlag",
+      "targetId": "CH2_BLACKSMITH_DONE",
       "targetCount": 1,
-      "label": "Ghé lò rèn gặp Thợ rèn trong làng",
-      "hint": "Gợi ý: Lò rèn trong Làng Khởi Đầu • Mua trang bị bằng Vàng G",
+      "label": "Trở lại Làng gặp Thợ rèn và tập giữ vị trí cùng Boudica",
+      "hint": "Lò rèn trong Làng Khởi Đầu • Bấm [E]",
       "stepExp": 20,
       "navZone": "FantasiaForest",
-      "navLabel": "Thợ rèn",
-      "toastOnDone": "Đã kiểm tra trang bị tại lò rèn! Giờ bạn đã sẵn sàng đi săn bầy sói hoang."
+      "navTarget": "Blacksmith_NPC|thợ rèn",
+      "navLabel": "Thợ rèn"
     },
     {
       "id": "hunt_wolves",
       "type": "KillEnemy",
       "targetId": "sói hoang",
       "targetCount": 3,
-      "label": "Hạ 3 Sói hoang ở bìa rừng đông bắc",
-      "hint": "Gợi ý: Bấm [J/Space/Click trái] để tấn công",
+      "label": "Đẩy lùi 3 Sói hoang cạnh xe thóc đông bắc",
+      "hint": "Bìa rừng đông bắc • Bấm [J/Space] để tấn công",
       "stepExp": 45,
       "navZone": "FantasiaForest",
       "navLabel": "Sói hoang",
-      "toastOnDone": "Đã đẩy lùi bầy sói hoang! Giờ hãy đánh bại Boss Vua Sói đầu đàn."
+      "toastOnDone": "Đã đẩy lùi 3 Sói hoang! Hãy sẵn sàng đối mặt Vua Sói đầu đàn."
     },
     {
       "id": "defeat_wolf_king",
       "type": "KillEnemy",
       "targetId": "wolfking_boss|vua sói",
       "targetCount": 1,
-      "label": "Đánh bại Boss Vua Sói",
-      "hint": "Gợi ý: Phía đông bắc Rừng Fantasia • Chuẩn bị sẵn Bình Máu!",
+      "label": "Đánh bại Boss Vua Sói đầu đàn",
+      "hint": "Phía đông bắc Rừng Fantasia • Chuẩn bị sẵn Bình Máu!",
       "stepExp": 70,
       "navZone": "FantasiaForest",
-      "navLabel": "Vua Sói",
-      "toastOnDone": "Chiến thắng Vua Sói! Hãy qua cổng phía đông tới Kinh thành báo tin cho Đội trưởng Lính gác."
+      "navLabel": "Vua Sói"
+    },
+    {
+      "id": "ch2_sound_test",
+      "type": "StoryFlag",
+      "targetId": "CH2_SOUND_TEST_DONE",
+      "targetCount": 1,
+      "label": "Cứu người gác dưới mương & làm phép thử âm thanh",
+      "hint": "Tự phát ngay tại Rừng Khởi Đầu sau khi hạ Vua Sói",
+      "stepExp": 20,
+      "navZone": "FantasiaForest",
+      "navLabel": "Bãi xe thóc"
     },
     {
       "id": "report_city_captain",
-      "type": "TalkNpc",
-      "targetId": "cityguardcaptain|đội trưởng lính gác",
+      "type": "StoryFlag",
+      "targetId": "CH2_CITY_REPORT_DONE",
       "targetCount": 1,
-      "onlyWhenOthersDone": true,
-      "label": "Báo tin cho Đội trưởng Lính gác ở Kinh thành",
-      "hint": "Gợi ý: Qua cổng phía đông cánh đồng lúa → sân Lâu đài Hoàng gia",
+      "label": "Qua cổng đông tới Kinh thành báo tin cho Đội trưởng Lính gác",
+      "hint": "Cổng phía đông cánh đồng lúa → sân Lâu đài Hoàng gia",
       "stepExp": 40,
       "navZone": "FantasiaCity",
+      "navTarget": "CityGuardCaptain_NPC|đội trưởng lính gác",
       "navLabel": "Đội trưởng Lính gác"
+    },
+    {
+      "id": "ch2_elevator_ending",
+      "type": "StoryFlag",
+      "targetId": "CH2_ELEVATOR_DONE",
+      "targetCount": 1,
+      "onlyWhenOthersDone": true,
+      "label": "Về Hành lang tầng 3 nghe đoạn ghi âm cùng chị Nonko",
+      "hint": "Dùng lối Perona hoặc Trụ dịch chuyển về chung cư → Hành lang tầng 3",
+      "stepExp": 25,
+      "navZone": "Hallway",
+      "navLabel": "Hành lang tầng 3"
     }
   ],
   "earlyHints": [
@@ -113,7 +159,7 @@
       "targetNpcId": "cityguardcaptain|đội trưởng lính gác",
       "warnIfPrepIncomplete": true,
       "warnIfNoWeapon": false,
-      "prepIncompleteToast": "Gợi ý: Hãy hoàn tất săn Sói hoang & Vua Sói ở Rừng Khởi Đầu trước khi báo công với Đội trưởng Lính gác!",
+      "prepIncompleteToast": "Gợi ý: Hãy hoàn tất phép thử âm thanh & Vua Sói ở Rừng Khởi Đầu trước khi trình báo Đội trưởng Lính gác!",
       "once": true
     }
   ],

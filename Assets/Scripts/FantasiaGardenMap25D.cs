@@ -534,7 +534,7 @@ public class FantasiaGardenMap25D : MonoBehaviour, IWalkableMap25D
         pGo.transform.SetParent(parent, false);
         Vector2 pos = PillarLocalPosition;
         pGo.transform.localPosition = new Vector3(pos.x, pos.y, 0f);
-        pGo.transform.localScale = Vector3.one * 0.92f;
+        pGo.transform.localScale = Vector3.one * (0.92f * TeleportPillar25D.PillarScaleMultiplier);
         SpriteRenderer sr = pGo.AddComponent<SpriteRenderer>();
         if (spriteMaterial != null) sr.sharedMaterial = spriteMaterial;
         sr.sortingOrder = -Mathf.RoundToInt(pos.y * sortScale);

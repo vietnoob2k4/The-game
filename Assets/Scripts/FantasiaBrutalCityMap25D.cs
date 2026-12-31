@@ -49,10 +49,10 @@ public class FantasiaBrutalCityMap25D : MonoBehaviour, IWalkableMap25D
     [SerializeField] private Vector2 entryGateGrid = new Vector2(62.5f, 62.5f);
     [SerializeField] private Vector2 spawnGrid = new Vector2(58.5f, 58.5f);
     [SerializeField] private Vector2 monumentGrid = new Vector2(36f, 36.0f);
-    [SerializeField] private Vector2 citadelGrid = new Vector2(36f, 12.5f);
+    [SerializeField] private Vector2 citadelGrid = new Vector2(36f, 11.2f);
 
     private const string GeneratedContainerName = "GeneratedBrutalCity";
-    private const string LayoutVersionMarker = "__CityWalls_v2";
+    private const string LayoutVersionMarker = "__PixelBrutal_v3";
     private static readonly Vector2 SyncedEntryGateGrid = new Vector2(62.5f, 62.5f);
     private static readonly Vector2 SyncedSpawnGrid = new Vector2(58.5f, 58.5f);
     private const string ResourcePrefix = "FantasiaBrutalCity/";
@@ -198,16 +198,16 @@ public class FantasiaBrutalCityMap25D : MonoBehaviour, IWalkableMap25D
 
                 bool isGrandAvenue = Mathf.Abs(gx - cx) <= 3 && gy >= 14 && gy <= 66;
                 bool isCrossMid = Mathf.Abs(gy - 36) <= 2 && gx >= 10 && gx <= 62;
-                bool isWestSt = Mathf.Abs(gx - 18) <= 1 && gy >= 16 && gy <= 46;
-                bool isEastSt = Mathf.Abs(gx - 54) <= 1 && gy >= 16 && gy <= 46;
+                bool isWestSt = Mathf.Abs(gx - 18) <= 1 && gy >= 24 && gy <= 46;
+                bool isEastSt = Mathf.Abs(gx - 54) <= 1 && gy >= 24 && gy <= 46;
 
                 bool isCitadelPlaza = Mathf.Abs(gx - cx) <= 11 && gy >= 7 && gy <= 21;
                 bool isCenterSquare = Mathf.Abs(gx - cx) <= 9 && gy >= 29 && gy <= 43;
                 bool isGateYard = (Mathf.Abs(gx - cx) <= 7 && gy >= 56 && gy <= 66) ||
                                   (gx >= 57 && gx <= 66 && gy >= 57 && gy <= 66);
                 bool isSouthGateRoad = gy >= 60 && gy <= 64 && gx >= 36 && gx <= 62;
-                bool isWestDistrict = gx >= 10 && gx <= 25 && gy >= 29 && gy <= 44;
-                bool isEastDistrict = gx >= 47 && gx <= 62 && gy >= 29 && gy <= 44;
+                bool isWestDistrict = gx >= 9 && gx <= 24 && gy >= 28 && gy <= 43;
+                bool isEastDistrict = gx >= 48 && gx <= 63 && gy >= 28 && gy <= 43;
 
                 Sprite tile;
                 if (isWater)
@@ -236,135 +236,120 @@ public class FantasiaBrutalCityMap25D : MonoBehaviour, IWalkableMap25D
         if (gateSprite != null)
         {
             Vector2 gPos = GridToLocal(entryGateGrid.x, entryGateGrid.y);
-            GameObject gateGo = CreateSprite("Brutal_Exit_Gate", props, gateSprite, gPos, 1.18f, -Mathf.RoundToInt(gPos.y * sortScale));
+            GameObject gateGo = CreateSprite("Brutal_Exit_Gate", props, gateSprite, gPos, 1.38f, -Mathf.RoundToInt(gPos.y * sortScale));
             if (gateGo != null && gateGo.TryGetComponent(out SpriteRenderer gateSr))
                 gateSr.flipX = true;
             GateArchSplit25D.Apply(gateGo, sortScale);
         }
 
-        // 3. Towering Central Ministry Citadel crowning the north terrace
+        // 3. Towering Central Ministry Citadel crowning the north terrace (enlarged monumental scale)
         if (citadelSprite != null)
         {
-            CreateDepthSorted("Brutal_Ministry_Citadel", props, citadelSprite, GridToLocal(citadelGrid.x, citadelGrid.y), 1.28f);
+            CreateDepthSorted("Brutal_Ministry_Citadel", props, citadelSprite, GridToLocal(citadelGrid.x, citadelGrid.y), 1.78f);
         }
 
         // 4. Central Plaza Reflecting Obelisk & Amber Light Beacon
         if (monumentSprite != null)
         {
-            CreateDepthSorted("Brutal_Central_Monument", props, monumentSprite, GridToLocal(monumentGrid.x, monumentGrid.y), 1.12f);
+            CreateDepthSorted("Brutal_Central_Monument", props, monumentSprite, GridToLocal(monumentGrid.x, monumentGrid.y), 1.32f);
         }
 
         // 5. Four Concrete Slab Bridges spanning both sunken reflecting canals
         if (bridgeSprite != null)
         {
-            CreateSprite("Brutal_Bridge_S", props, bridgeSprite, GridToLocal(cx, 50.0f), 1.24f, GateArchSplit25D.BridgeGroundOrder);
-            CreateSprite("Brutal_Bridge_NW", props, bridgeSprite, GridToLocal(18f, 23.0f), 1.18f, GateArchSplit25D.BridgeGroundOrder);
-            CreateSprite("Brutal_Bridge_NC", props, bridgeSprite, GridToLocal(cx, 23.0f), 1.24f, GateArchSplit25D.BridgeGroundOrder);
-            CreateSprite("Brutal_Bridge_NE", props, bridgeSprite, GridToLocal(54f, 23.0f), 1.18f, GateArchSplit25D.BridgeGroundOrder);
+            CreateSprite("Brutal_Bridge_S", props, bridgeSprite, GridToLocal(cx, 50.0f), 1.28f, GateArchSplit25D.BridgeGroundOrder);
+            CreateSprite("Brutal_Bridge_NW", props, bridgeSprite, GridToLocal(18f, 23.0f), 1.22f, GateArchSplit25D.BridgeGroundOrder);
+            CreateSprite("Brutal_Bridge_NC", props, bridgeSprite, GridToLocal(cx, 23.0f), 1.28f, GateArchSplit25D.BridgeGroundOrder);
+            CreateSprite("Brutal_Bridge_NE", props, bridgeSprite, GridToLocal(54f, 23.0f), 1.22f, GateArchSplit25D.BridgeGroundOrder);
         }
 
-        // 6. 12 Alternating Brutalist Slab Towers & Habitat-67 Modular Blocks
-        Vector2[] towers =
+        // 6. 12 Monumental Brutalist Slab Towers & Habitat-67 Blocks (clean symmetry, zero NPC occlusion)
+        (bool useA, Vector2 pos, float scale)[] towers =
         {
-            // West Quarter
-            new Vector2(13f, 32f), new Vector2(22f, 32f),
-            new Vector2(13f, 41f), new Vector2(22f, 41f),
-            // East Quarter
-            new Vector2(50f, 32f), new Vector2(59f, 32f),
-            new Vector2(50f, 41f), new Vector2(59f, 41f),
             // North Ministry Flanks
-            new Vector2(17f, 14.5f), new Vector2(55f, 14.5f),
-            // South Gate Flank Towers
-            new Vector2(25f, 57f), new Vector2(47f, 57f),
+            (true,  new Vector2(15.5f, 13.0f), 1.54f), (true,  new Vector2(56.5f, 13.0f), 1.54f),
+            // West Quarter (symmetric 2x2 well-spaced block)
+            (true,  new Vector2(11.0f, 32.5f), 1.44f), (false, new Vector2(20.5f, 32.0f), 1.42f),
+            (false, new Vector2(11.5f, 40.5f), 1.42f), (true,  new Vector2(21.0f, 40.5f), 1.44f),
+            // East Quarter (exact mirror of West)
+            (false, new Vector2(51.5f, 32.0f), 1.42f), (true,  new Vector2(61.0f, 32.5f), 1.44f),
+            (true,  new Vector2(51.0f, 40.5f), 1.44f), (false, new Vector2(60.5f, 40.5f), 1.42f),
+            // South Gate Flank Towers (clear of South Canal promenade NPC sightlines)
+            (true,  new Vector2(20.5f, 59.5f), 1.44f), (true,  new Vector2(51.5f, 59.5f), 1.44f),
         };
         for (int i = 0; i < towers.Length; i++)
         {
-            Sprite sp = (i % 2 == 0 ? towerASprite : towerBSprite) ?? towerASprite ?? towerBSprite;
+            Sprite sp = (towers[i].useA ? towerASprite : towerBSprite) ?? towerASprite ?? towerBSprite;
             if (sp != null)
             {
-                float sc = (i >= 8 && i <= 9) ? 1.04f : 0.96f;
-                CreateDepthSorted($"Brutal_Tower_{i + 1}", props, sp, GridToLocal(towers[i].x, towers[i].y), sc);
+                CreateDepthSorted($"Brutal_Tower_{i + 1}", props, sp, GridToLocal(towers[i].pos.x, towers[i].pos.y), towers[i].scale);
             }
         }
 
-        // 7. Heavy Cast-Concrete Benches with Dark-Walnut Slats framing the Central Monument Plaza
+        // 7. Heavy Cast-Concrete Benches framing the Central Monument Plaza & Citadel Terrace
         if (benchSprite != null)
         {
             Vector2[] benches =
             {
-                new Vector2(cx - 4.8f, 33.8f), new Vector2(cx + 4.8f, 33.8f),
-                new Vector2(cx - 4.8f, 38.4f), new Vector2(cx + 4.8f, 38.4f),
-                new Vector2(cx - 5.8f, 18.8f), new Vector2(cx + 5.8f, 18.8f),
+                new Vector2(cx - 5.2f, 33.5f), new Vector2(cx + 5.2f, 33.5f),
+                new Vector2(cx - 5.2f, 38.5f), new Vector2(cx + 5.2f, 38.5f),
+                new Vector2(cx - 6.0f, 19.0f), new Vector2(cx + 6.0f, 19.0f),
             };
             for (int i = 0; i < benches.Length; i++)
             {
-                CreateDepthSorted($"Brutal_Bench_{i + 1}", props, benchSprite, GridToLocal(benches[i].x, benches[i].y), 0.78f);
+                CreateDepthSorted($"Brutal_Bench_{i + 1}", props, benchSprite, GridToLocal(benches[i].x, benches[i].y), 0.85f);
             }
         }
 
-        // 8. Geometric Concrete Planters with Trimmed Olive-Sage Boxwoods
+        // 8. Geometric Concrete Planters in crisp symmetric pairs
         if (planterSprite != null)
         {
             Vector2[] planters =
             {
-                new Vector2(cx - 7.8f, 16.5f), new Vector2(cx + 7.8f, 16.5f),
-                new Vector2(cx - 7.2f, 30.8f), new Vector2(cx + 7.2f, 30.8f),
-                new Vector2(cx - 7.2f, 41.2f), new Vector2(cx + 7.2f, 41.2f),
-                new Vector2(cx - 6.2f, 60.5f), new Vector2(cx + 6.2f, 60.5f),
-                new Vector2(12f, 56f), new Vector2(54f, 56f),
+                new Vector2(cx - 8.5f, 15.5f), new Vector2(cx + 8.5f, 15.5f),
+                new Vector2(cx - 7.5f, 30.5f), new Vector2(cx + 7.5f, 30.5f),
+                new Vector2(cx - 7.5f, 41.0f), new Vector2(cx + 7.5f, 41.0f),
+                new Vector2(cx - 6.5f, 59.5f), new Vector2(cx + 6.5f, 59.5f),
+                new Vector2(cx - 6.5f, 54.5f), new Vector2(cx + 6.5f, 54.5f),
             };
             for (int i = 0; i < planters.Length; i++)
             {
-                CreateDepthSorted($"Brutal_Planter_{i + 1}", props, planterSprite, GridToLocal(planters[i].x, planters[i].y), 0.80f);
+                CreateDepthSorted($"Brutal_Planter_{i + 1}", props, planterSprite, GridToLocal(planters[i].x, planters[i].y), 0.86f);
             }
         }
 
-        // 9. Amber Sodium-Vapor Cantilever Streetlamps along the Grand Boulevard
+        // 9. Amber Sodium-Vapor Cantilever Streetlamps uniformly lining the Grand Boulevard
         if (lampSprite != null)
         {
-            float[] lanYs = { 61.5f, 55.5f, 45.5f, 40.5f, 31.8f, 27.5f, 19.2f };
+            float[] lanYs = { 60.5f, 55.8f, 44.5f, 39.5f, 32.5f, 26.5f, 19.0f };
             for (int i = 0; i < lanYs.Length; i++)
             {
-                CreateDepthSorted($"Brutal_Lamp_L_{i}", props, lampSprite, GridToLocal(cx - 4.0f, lanYs[i]), 0.74f);
-                CreateDepthSorted($"Brutal_Lamp_R_{i}", props, lampSprite, GridToLocal(cx + 4.0f, lanYs[i]), 0.74f);
+                CreateDepthSorted($"Brutal_Lamp_L_{i}", props, lampSprite, GridToLocal(cx - 4.2f, lanYs[i]), 0.82f);
+                CreateDepthSorted($"Brutal_Lamp_R_{i}", props, lampSprite, GridToLocal(cx + 4.2f, lanYs[i]), 0.82f);
             }
         }
 
-        // 10. Minimalist Architectural Urban Trees framing the outer brutalist park belt
+        // 10. Ordered Architectural Urban Tree Avenues strictly inside perimeter park belts (no random clutter)
         if (treeSprites != null && treeSprites.Length > 0)
         {
-            for (int gx = 2; gx < mapWidth - 2; gx++)
+            var treeSpots = new List<Vector2>();
+            float[] sideYs = { 9f, 14f, 19f, 27f, 46f, 55f, 60f };
+            for (int i = 0; i < sideYs.Length; i++)
             {
-                for (int gy = 2; gy < mapHeight - 2; gy++)
-                {
-                    bool outerRing = gx <= 6 || gy <= 5 || gx >= mapWidth - 7 || gy >= mapHeight - 6;
-                    bool isCanal = (gy >= 48 && gy <= 52) || (gy >= 21 && gy <= 25);
-                    bool inCityCore = (gx >= 9 && gx <= 63 && gy >= 27 && gy <= 46) ||
-                                      (Mathf.Abs(gx - cx) <= 13 && gy >= 6 && gy <= 23) ||
-                                      (Mathf.Abs(gx - cx) <= 9 && gy >= 54 && gy <= 67) ||
-                                      (Mathf.Abs(gx - cx) <= 5 && gy >= 10 && gy <= 67) ||
-                                      (gx >= 13 && gx <= 22 && gy >= 11 && gy <= 19) ||
-                                      (gx >= 50 && gx <= 60 && gy >= 11 && gy <= 19) ||
-                                      (gx >= 55 && gx <= 68 && gy >= 55 && gy <= 68) ||
-                                      (gx >= 34 && gx <= 64 && gy >= 58 && gy <= 66) ||
-                                      Vector2.Distance(new Vector2(gx, gy), new Vector2(25f, 57f)) <= 4.4f ||
-                                      Vector2.Distance(new Vector2(gx, gy), new Vector2(47f, 57f)) <= 4.4f;
-                    bool onWallStrip = Mathf.Abs(gx - 5.5f) <= 2.2f || Mathf.Abs(gx - 65.5f) <= 2.2f ||
-                                       Mathf.Abs(gy - 5.5f) <= 2.2f || Mathf.Abs(gy - 65.5f) <= 2.2f;
-                    if (isCanal || inCityCore || onWallStrip) continue;
+                treeSpots.Add(new Vector2(8.0f, sideYs[i]));
+                if (sideYs[i] < 55f) treeSpots.Add(new Vector2(63.5f, sideYs[i]));
+            }
+            float[] northXs = { 10f, 15f, 20f, 25f, 47f, 52f, 57f, 62f };
+            for (int i = 0; i < northXs.Length; i++) treeSpots.Add(new Vector2(northXs[i], 8.5f));
+            float[] southXs = { 11f, 16f, 28f, 44f, 56f };
+            for (int i = 0; i < southXs.Length; i++) treeSpots.Add(new Vector2(southXs[i], 62.5f));
 
-                    // Crisp rhythmic spacing suited to Brutalist urban planning
-                    if ((gx + gy) % 2 != 0 && !outerRing) continue;
-                    int roll = rng.Next(100);
-                    if (outerRing ? roll < 42 : roll < 16)
-                    {
-                        Sprite sp = treeSprites[rng.Next(treeSprites.Length)];
-                        if (sp != null)
-                        {
-                            Vector2 pos = GridToLocal(gx + (float)(rng.NextDouble() - 0.5f) * 0.25f, gy + (float)(rng.NextDouble() - 0.5f) * 0.20f);
-                            CreateDepthSorted($"BrutalTree_{gx}_{gy}", props, sp, pos, 0.80f + (float)rng.NextDouble() * 0.22f);
-                        }
-                    }
+            for (int i = 0; i < treeSpots.Count; i++)
+            {
+                Sprite sp = treeSprites[i % treeSprites.Length];
+                if (sp != null)
+                {
+                    CreateDepthSorted($"BrutalTree_{i + 1}", props, sp, GridToLocal(treeSpots[i].x, treeSpots[i].y), 0.92f);
                 }
             }
         }
@@ -390,11 +375,11 @@ public class FantasiaBrutalCityMap25D : MonoBehaviour, IWalkableMap25D
         const float yN = 5.5f;
         const float yS = 65.5f;
 
-        // North & South monolithic concrete curtain walls (SW-facing, 30 seamless 2-tile segments)
+        // North & South monolithic concrete curtain walls (SW-facing, symmetric amber-lit panels every 4 segments)
         int seg = 0;
         for (float gx = xW + 1.0f; gx <= xE - 0.5f; gx += 2.0f)
         {
-            Sprite ns = (seg % 3 == 1) ? wbSW : wSW;
+            Sprite ns = (seg % 4 == 2) ? wbSW : wSW;
             CreateDepthSorted($"Brutal_Wall_N_{seg}", parent, ns, GridToLocal(gx, yN), 1.0f);
             CreateDepthSorted($"Brutal_Wall_S_{seg}", parent, ns, GridToLocal(gx, yS), 1.0f);
             seg++;
@@ -408,7 +393,7 @@ public class FantasiaBrutalCityMap25D : MonoBehaviour, IWalkableMap25D
             bool inSouthCanal = gy > 48.2f && gy < 51.8f;
             if (inNorthCanal || inSouthCanal) { seg++; continue; }
 
-            Sprite ew = (seg % 3 == 1) ? wbSE : wSE;
+            Sprite ew = (seg % 4 == 2) ? wbSE : wSE;
             CreateDepthSorted($"Brutal_Wall_W_{seg}", parent, ew, GridToLocal(xW, gy), 1.0f);
             if (!(gy > 59.5f && gy < 65.0f))
             {
@@ -440,7 +425,7 @@ public class FantasiaBrutalCityMap25D : MonoBehaviour, IWalkableMap25D
             for (int i = 0; i < pylons.Length; i++)
             {
                 Vector2 tp = GridToLocal(pylons[i].x, pylons[i].y);
-                CreateSprite($"Brutal_Wall_Tower_{i + 1}", parent, tower, tp, 1.02f, -Mathf.RoundToInt(tp.y * sortScale) + 32);
+                CreateSprite($"Brutal_Wall_Tower_{i + 1}", parent, tower, tp, 1.16f, -Mathf.RoundToInt(tp.y * sortScale) + 32);
             }
         }
     }
@@ -449,10 +434,10 @@ public class FantasiaBrutalCityMap25D : MonoBehaviour, IWalkableMap25D
     {
         if (_boundsBuilt) return;
         _blockedRects.Clear();
-        // Central Ministry Citadel footprint
-        _blockedRects.Add(new Rect(citadelGrid.x - 5.2f, citadelGrid.y - 4.0f, 10.4f, 6.2f));
+        // Central Ministry Citadel footprint (scaled up for monumental 1.78f citadel)
+        _blockedRects.Add(new Rect(citadelGrid.x - 6.6f, citadelGrid.y - 4.8f, 13.2f, 7.6f));
         // Central Reflecting Obelisk basin
-        _blockedRects.Add(new Rect(monumentGrid.x - 2.2f, monumentGrid.y - 1.8f, 4.4f, 3.6f));
+        _blockedRects.Add(new Rect(monumentGrid.x - 2.6f, monumentGrid.y - 2.1f, 5.2f, 4.2f));
         // South canal banks (open across center bridge cx +/- 3.2)
         _blockedRects.Add(new Rect(0f, 49.1f, 32.8f, 2.0f));
         _blockedRects.Add(new Rect(39.2f, 49.1f, 33.0f, 2.0f));
@@ -461,18 +446,18 @@ public class FantasiaBrutalCityMap25D : MonoBehaviour, IWalkableMap25D
         _blockedRects.Add(new Rect(20.4f, 22.1f, 12.6f, 2.0f));
         _blockedRects.Add(new Rect(39.2f, 22.1f, 12.4f, 2.0f));
         _blockedRects.Add(new Rect(56.4f, 22.1f, 16.0f, 2.0f));
-        // 12 Residential Towers & Habitat Blocks footprint colliders
+        // 12 Enlarged Residential Towers & Habitat Blocks footprint colliders
         Vector2[] towers =
         {
-            new Vector2(13f, 32f), new Vector2(22f, 32f),
-            new Vector2(13f, 41f), new Vector2(22f, 41f),
-            new Vector2(50f, 32f), new Vector2(59f, 32f),
-            new Vector2(50f, 41f), new Vector2(59f, 41f),
-            new Vector2(17f, 14.5f), new Vector2(55f, 14.5f),
-            new Vector2(25f, 57f), new Vector2(47f, 57f),
+            new Vector2(15.5f, 13.0f), new Vector2(56.5f, 13.0f),
+            new Vector2(11.0f, 32.5f), new Vector2(20.5f, 32.0f),
+            new Vector2(11.5f, 40.5f), new Vector2(21.0f, 40.5f),
+            new Vector2(51.5f, 32.0f), new Vector2(61.0f, 32.5f),
+            new Vector2(51.0f, 40.5f), new Vector2(60.5f, 40.5f),
+            new Vector2(20.5f, 59.5f), new Vector2(51.5f, 59.5f),
         };
         for (int i = 0; i < towers.Length; i++)
-            _blockedRects.Add(new Rect(towers[i].x - 2.1f, towers[i].y - 1.6f, 4.2f, 2.9f));
+            _blockedRects.Add(new Rect(towers[i].x - 2.6f, towers[i].y - 2.0f, 5.2f, 3.6f));
         _boundsBuilt = true;
     }
 

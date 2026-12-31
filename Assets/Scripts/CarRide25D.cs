@@ -12,8 +12,15 @@ using UnityEngine.InputSystem;
 public class CarRide25D : MonoBehaviour
 {
     public const string DynamicObstacleKey = "player_black_car";
-    public const float DefaultCarScale = 1.15f;
+    public const float DefaultCarScale = 1.725f;
     public const string ObjectName = "PlayerBlackCar";
+
+    // Ground-plane tire-to-bumper footprint measured directly from car_* sprites at DefaultCarScale (1.725f)
+    // Relative to pivot (0.5, 0.22): SE/NW run parallel to the gx road axis; SW/NE run along gy.
+    public const float CarFootprintOffsetParallel = -0.465f;
+    public const float CarFootprintHalfParallel = 1.285f;
+    public const float CarFootprintOffsetCross = -0.60f;
+    public const float CarFootprintHalfCross = 0.65f;
 
     public static CarRide25D Instance { get; private set; }
 
@@ -29,11 +36,9 @@ public class CarRide25D : MonoBehaviour
     [SerializeField] private GameHUD25D hud;
 
     [Header("Tuning")]
-    [SerializeField, Min(0.3f)] private float interactRadius = 1.25f;
+    [SerializeField, Min(0.3f)] private float interactRadius = 1.85f;
     [SerializeField] private float driveSpeed = 6.8f;
     [SerializeField] private float sortScale = 100f;
-    [SerializeField] private float obstacleHalfW = 0.95f;
-    [SerializeField] private float obstacleHalfH = 0.55f;
     [SerializeField] private PlayerSpriteAnimator25D.FacingDirection facing = PlayerSpriteAnimator25D.FacingDirection.SE;
 
     private Sprite _spriteSW;
@@ -48,6 +53,35 @@ public class CarRide25D : MonoBehaviour
     public bool IsDriving => _isDriving;
     public float DriveSpeed => driveSpeed;
 
+    public static void GetFootprintOffsetsForFacing(
+        PlayerSpriteAnimator25D.FacingDirection dir,
+        out float offsetX,
+        out float halfX,
+        out float offsetY,
+        out float halfY)
+    {
+        if (dir == PlayerSpriteAnimator25D.FacingDirection.SW ||
+            dir == PlayerSpriteAnimator25D.FacingDirection.NE)
+        {
+            offsetX = CarFootprintOffsetCross;
+            halfX = CarFootprintHalfCross;
+            offsetY = CarFootprintOffsetParallel;
+            halfY = CarFootprintHalfParallel;
+        }
+        else
+        {
+            offsetX = CarFootprintOffsetParallel;
+            halfX = CarFootprintHalfParallel;
+            offsetY = CarFootprintOffsetCross;
+            halfY = CarFootprintHalfCross;
+        }
+    }
+
+    public void GetFootprintOffsets(out float offsetX, out float halfX, out float offsetY, out float halfY)
+    {
+        GetFootprintOffsetsForFacing(facing, out offsetX, out halfX, out offsetY, out halfY);
+    }
+
     /// <summary>
     /// Loads a crisp isometric car sprite from Resources/Vehicles/car_{color}_{dir}.png.
     /// Pivot (0.5, 0.22) aligns cleanly to the center of the car tires.
@@ -61,7 +95,7 @@ public class CarRide25D : MonoBehaviour
         Texture2D tex = Resources.Load<Texture2D>($"Vehicles/{key}");
         if (tex == null) return null;
 
-        tex.filterMode = FilterMode.Bilinear;
+        tex.filterMode = FilterMode.Point;
         tex.wrapMode = TextureWrapMode.Clamp;
         Sprite s = Sprite.Create(
             tex,
@@ -89,20 +123,22 @@ public class CarRide25D : MonoBehaviour
         if (existing != null)
         {
             Instance = existing;
+            existing.transform.localScale = Vector3.one * DefaultCarScale;
+            existing.interactRadius = Mathf.Max(existing.interactRadius, 1.85f);
             // Relocate legacy sidewalk-parked PlayerBlackCar onto the asphalt roadway curb lane
             if (!existing._isDriving && existing.transform.parent == streetMap.transform)
             {
                 Vector2 g = streetMap.LocalToGrid(new Vector2(existing.transform.localPosition.x, existing.transform.localPosition.y));
-                if (g.y < 5.8f)
+                if (g.y < 6.4f)
                 {
-                    Vector2 roadPos = streetMap.GridToLocal(8.20f, 7.25f);
+                    Vector2 roadPos = streetMap.GridToLocal(7.90f, 7.05f);
                     existing.transform.localPosition = new Vector3(roadPos.x, roadPos.y, 0f);
                     existing.facing = PlayerSpriteAnimator25D.FacingDirection.SE;
                     existing.ApplyCarSprite();
-                    existing.UpdateDepthSort();
-                    existing.UpdateCarObstacle();
                 }
             }
+            existing.UpdateDepthSort();
+            if (!existing._isDriving) existing.UpdateCarObstacle();
             return existing;
         }
 
@@ -112,16 +148,18 @@ public class CarRide25D : MonoBehaviour
             CarRide25D existingComp = existingChild.GetComponent<CarRide25D>();
             if (existingComp == null) existingComp = existingChild.gameObject.AddComponent<CarRide25D>();
             existingComp.cityMap = streetMap;
+            existingChild.localScale = Vector3.one * DefaultCarScale;
+            existingComp.interactRadius = Mathf.Max(existingComp.interactRadius, 1.85f);
             Vector2 g = streetMap.LocalToGrid(new Vector2(existingChild.localPosition.x, existingChild.localPosition.y));
-            if (!existingComp._isDriving && g.y < 5.8f)
+            if (!existingComp._isDriving && g.y < 6.4f)
             {
-                Vector2 roadPos = streetMap.GridToLocal(8.20f, 7.25f);
+                Vector2 roadPos = streetMap.GridToLocal(7.90f, 7.05f);
                 existingChild.localPosition = new Vector3(roadPos.x, roadPos.y, 0f);
                 existingComp.facing = PlayerSpriteAnimator25D.FacingDirection.SE;
                 existingComp.ApplyCarSprite();
-                existingComp.UpdateDepthSort();
-                existingComp.UpdateCarObstacle();
             }
+            existingComp.UpdateDepthSort();
+            if (!existingComp._isDriving) existingComp.UpdateCarObstacle();
             Instance = existingComp;
             return existingComp;
         }
@@ -129,7 +167,7 @@ public class CarRide25D : MonoBehaviour
         GameObject go = new GameObject(ObjectName);
         go.transform.SetParent(streetMap.transform, false);
         // Parked strictly parallel ON Street upper asphalt roadway curb lane (SE), clear of crosswalks, props & NPCs
-        Vector2 spawnLocal = streetMap.GridToLocal(8.20f, 7.25f);
+        Vector2 spawnLocal = streetMap.GridToLocal(7.90f, 7.05f);
         go.transform.localPosition = new Vector3(spawnLocal.x, spawnLocal.y, 0f);
         go.transform.localScale = Vector3.one * DefaultCarScale;
 
@@ -206,6 +244,8 @@ public class CarRide25D : MonoBehaviour
         {
             _visualBaseLocalPos = carRenderer.transform.localPosition;
         }
+        transform.localScale = Vector3.one * DefaultCarScale;
+        interactRadius = Mathf.Max(interactRadius, 1.85f);
         LoadSprites();
         ResolveSceneReferences();
         ApplyCarSprite();
@@ -340,15 +380,18 @@ public class CarRide25D : MonoBehaviour
         }
         UpdateCarObstacle();
 
-        // Pick a clean walkable spot right beside the car door
+        // Pick a clean walkable spot right outside the enlarged 1.5x car footprint
         Vector2[] offsets =
         {
-            new Vector2(0.0f, -0.78f),
-            new Vector2(-1.10f, -0.35f),
-            new Vector2(1.10f, -0.35f),
-            new Vector2(0.0f, 0.78f),
-            new Vector2(-1.25f, 0.30f),
-            new Vector2(1.25f, 0.30f),
+            new Vector2(0.0f, -0.65f),
+            new Vector2(-0.55f, -0.62f),
+            new Vector2(0.55f, -0.62f),
+            new Vector2(-1.45f, -0.10f),
+            new Vector2(1.45f, 0.10f),
+            new Vector2(0.0f, 1.25f),
+            new Vector2(-1.60f, 0.70f),
+            new Vector2(1.60f, 0.70f),
+            new Vector2(0.0f, -1.05f),
         };
         Vector2 carPos = new Vector2(transform.localPosition.x, transform.localPosition.y);
         Vector2 exitPos = carPos;
@@ -438,19 +481,23 @@ public class CarRide25D : MonoBehaviour
     private void UpdateDepthSort()
     {
         if (carRenderer == null) return;
-        carRenderer.sortingOrder = -Mathf.RoundToInt(transform.localPosition.y * sortScale)
-            + ModernCityWorld25D.GetSortOrderOffset(transform.parent);
+        int sortOffset = ModernCityWorld25D.GetSortOrderOffset(transform.parent);
+        if (sortOffset == 0 && cityMap != null && cityMap.transform == transform.parent)
+        {
+            sortOffset = cityMap.ConnectedSortOrderOffset;
+        }
+        carRenderer.sortingOrder = -Mathf.RoundToInt(transform.localPosition.y * sortScale) + sortOffset;
     }
 
     private void UpdateCarObstacle()
     {
         if (cityMap != null)
         {
-            cityMap.SetDynamicObstacleLocal(
+            GetFootprintOffsets(out float ox, out float hx, out float oy, out float hy);
+            cityMap.SetDynamicObstacleRectLocal(
                 DynamicObstacleKey,
                 new Vector2(transform.localPosition.x, transform.localPosition.y),
-                obstacleHalfW,
-                obstacleHalfH);
+                ox, hx, oy, hy);
         }
     }
 }

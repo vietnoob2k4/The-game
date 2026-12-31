@@ -110,7 +110,10 @@ public class GymPatrolNPC25D : MonoBehaviour
                 }
                 else if (hud == null || !hud.IsAnyPanelOpen)
                 {
-                    InteractionMenu25D.EnsureInstance(hud).Register(this, promptLabel, () =>
+                    string shownLabel = !string.IsNullOrEmpty(promptLabel) && promptLabel.StartsWith("[E] ")
+                        ? "[E] " + StoryDialogue25D.ResolveNpcDisplayName(this, ExtractNpcName())
+                        : promptLabel;
+                    InteractionMenu25D.EnsureInstance(hud).Register(this, shownLabel, () =>
                     {
                         if (playerTransform != null &&
                             ModernCityWorld25D.TryGetPlayerLocalInParent(transform.parent, playerTransform, out Vector2 pNow))

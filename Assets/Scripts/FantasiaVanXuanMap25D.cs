@@ -54,12 +54,13 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
     [SerializeField] private Sprite lanternSprite;
 
     [Header("Key Coordinates (Grid Coords)")]
-    [SerializeField] private Vector2 entryGateGrid = new Vector2(54f, 8.0f);
+    [SerializeField] private Vector2 entryGateGrid = new Vector2(54f, 5.5f);
     [SerializeField] private Vector2 spawnGrid = new Vector2(54f, 13.5f);
     [SerializeField] private Vector2 palaceGrid = new Vector2(15.5f, 54f);
 
     private const string GeneratedContainerName = "GeneratedVanXuan";
-    private const string LayoutVersionMarker = "__CityWalls_v3";
+    private const string LayoutVersionMarker = "__VanXuanRefined_v4";
+    private static readonly Vector2 SyncedExitGateGrid = new Vector2(54.0f, 5.5f);
     private static readonly Vector2 SyncedPlainsGateGrid = new Vector2(101.5f, 54.0f);
     private static readonly Vector2 SyncedPlainsSpawnGrid = new Vector2(93.5f, 54.0f);
     private Transform _cachedExitGate;
@@ -76,6 +77,8 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
     public Sprite QuatPotSprite => quatPotSprite;
     public Vector2 SpawnLocalPosition => GridToLocal(spawnGrid.x, spawnGrid.y);
     public Vector2 CenterLocalPosition => GridToLocal(mapWidth * 0.5f, mapHeight * 0.5f);
+    public Vector2 PalaceDoorTriggerLocal => GridToLocal(palaceGrid.x + 2.5f, palaceGrid.y);
+    public Vector2 PalaceDoorSpawnLocal => GridToLocal(palaceGrid.x + 5.5f, palaceGrid.y);
 
     public Vector2 PlainsGateLocalPosition
     {
@@ -114,6 +117,7 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
 
     private void Awake()
     {
+        entryGateGrid = SyncedExitGateGrid;
         EnsureGenerated();
         _cachedExitGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/VanXuan_Exit_Gate");
         _cachedPlainsGate = transform.Find(GeneratedContainerName + "/StructuresAndFlora/VanXuan_To_Plains_Gate");
@@ -136,6 +140,7 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
 
     public void BuildVanXuanMap()
     {
+        entryGateGrid = SyncedExitGateGrid;
         Transform existing = transform.Find(GeneratedContainerName);
         if (existing != null)
         {
@@ -180,38 +185,31 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
                 float lakeDist = ldx * ldx + ldy * ldy;
                 bool inLake = lakeDist <= 1.0f;
                 bool onIsland = (gx - cx) * (gx - cx) / 24f + (gy - 30f) * (gy - 30f) / 10f <= 1.0f;
-                bool onLakeBridgeN = Mathf.Abs(gx - cx) <= 2 && gy >= 21 && gy <= 27;
-                bool onLakeBridgeS = Mathf.Abs(gx - cx) <= 2 && gy >= 33 && gy <= 39;
 
-                // NW Imperial Citadel lotus moat/canal running NE<->SW between Đại Đình and main city
+                // NW Imperial Citadel lotus moat/canal running NE<->SW between Đại Đình and main city.
+                // Water flows naturally underneath all 5 arched crimson bridges!
                 bool inWestCanal = gx >= 28 && gx <= 31;
-                bool onBridgeCN = Mathf.Abs(gy - 24) <= 2 && inWestCanal;
-                bool onBridgeCC = Mathf.Abs(gy - cx) <= 3 && inWestCanal;
-                bool onBridgeCS = Mathf.Abs(gy - 84) <= 2 && inWestCanal;
+                bool water = ((inLake && !onIsland) || inWestCanal) && waterSprite != null;
 
-                bool water = ((inLake && !onIsland && !onLakeBridgeN && !onLakeBridgeS) ||
-                              (inWestCanal && !onBridgeCN && !onBridgeCC && !onBridgeCS)) && waterSprite != null;
-
-                // Brick avenues & grand plazas
-                bool mainAxisNS = Mathf.Abs(gx - cx) <= 3 && gy >= 6 && gy <= 99;
+                // Brick avenues & grand plazas (northPromenade aligns cleanly at gy=18 straight across Bridge_Citadel_N!)
+                bool mainAxisNS = Mathf.Abs(gx - cx) <= 3 && gy >= 5 && gy <= 99;
                 bool mainAxisEW = Mathf.Abs(gy - cx) <= 2 && gx >= 10 && gx <= 104;
                 bool northPromenade = Mathf.Abs(gy - 18) <= 2 && gx >= 18 && gx <= 94;
                 bool eastStreet = Mathf.Abs(gx - 82) <= 2 && gy >= 18 && gy <= 98;
                 bool southStreet = Mathf.Abs(gy - 84) <= 2 && gx >= 18 && gx <= 96;
-                bool citadelWalkway = Mathf.Abs(gx - 21) <= 1 && gy >= 22 && gy <= 86;
+                bool citadelWalkway = Mathf.Abs(gx - 21) <= 1 && gy >= 18 && gy <= 86;
 
-                bool gatePlaza = Mathf.Abs(gx - cx) <= 9 && gy >= 6 && gy <= 19;
+                bool gatePlaza = Mathf.Abs(gx - cx) <= 9 && gy >= 5 && gy <= 19;
                 bool eastGatePlaza = gx >= 95 && gx <= 104 && Mathf.Abs(gy - cx) <= 5;
                 bool flowerPlaza = Mathf.Abs(gx - cx) <= 13 && gy >= 42 && gy <= 66;
                 bool citadelPlaza = gx >= 8 && gx <= 25 && Mathf.Abs(gy - cx) <= 16;
-                bool eastMarketCourt = gx >= 74 && gx <= 96 && gy >= 47 && gy <= 60;
+                bool eastMarketCourt = gx >= 74 && gx <= 94 && gy >= 47 && gy <= 60;
                 bool swGardenCourt = Mathf.Abs(gx - cx) <= 8 && gy >= 89 && gy <= 98;
                 bool islandCourt = onIsland;
 
                 bool paved = !water && (mainAxisNS || mainAxisEW || northPromenade || eastStreet ||
                     southStreet || citadelWalkway || gatePlaza || eastGatePlaza || flowerPlaza ||
-                    citadelPlaza || eastMarketCourt || swGardenCourt || islandCourt ||
-                    onLakeBridgeN || onLakeBridgeS || onBridgeCN || onBridgeCC || onBridgeCS);
+                    citadelPlaza || eastMarketCourt || swGardenCourt || islandCourt);
 
                 isWater[gx, gy] = water;
                 isPath[gx, gy] = paved;
@@ -228,73 +226,99 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
             }
         }
 
-        // 2. Monumental Cổng Tam Quan Vạn Xuân (NE Entry Gate matching SW gate on FantasiaForest!)
-        if (gateSprite != null)
+        // Load cohesive dedicated VanXuan sprites (light-balanced SW variants, gilded palace & exact 2:1 bridges)
+        Sprite resGateSW = Resources.Load<Sprite>("FantasiaVanXuan/vx_gate_sw");
+        Sprite resPalaceSE = Resources.Load<Sprite>("FantasiaVanXuan/vx_palace_se");
+        Sprite resPavilionSW = Resources.Load<Sprite>("FantasiaVanXuan/vx_pavilion_sw");
+        Sprite resHouseSW = Resources.Load<Sprite>("FantasiaVanXuan/vx_house_sw");
+        Sprite resStallSE = Resources.Load<Sprite>("FantasiaVanXuan/vx_stall_se");
+        Sprite resBridgeSE = Resources.Load<Sprite>("FantasiaVanXuan/vx_bridge_se");
+        Sprite resBridgeSW = Resources.Load<Sprite>("FantasiaVanXuan/vx_bridge_sw");
+
+        // 2. Monumental Cổng Tam Quan Vạn Xuân — seated FLUSH on North Wall (gy=5.8) between watchtowers
+        if (gateSprite != null || resGateSW != null)
         {
             Vector2 gPos = GridToLocal(entryGateGrid.x, entryGateGrid.y);
-            GameObject gGo = CreateSpriteObject("VanXuan_Exit_Gate", props, gateSprite, gPos, 1.24f, 0, true);
+            Sprite northGateSp = resGateSW != null ? resGateSW : gateSprite;
+            GameObject gGo = CreateSpriteObject("VanXuan_Exit_Gate", props, northGateSp, gPos, 1.22f, 0, resGateSW == null);
             GateArchSplit25D.Apply(gGo, sortScale);
-            MarkRect(isReserved, entryGateGrid.x - 7, entryGateGrid.y - 4, 14, 9);
+            _cachedExitGate = gGo != null ? gGo.transform : null;
+            MarkRect(isReserved, entryGateGrid.x - 7, entryGateGrid.y - 3, 14, 9);
 
-            // 2b. SE Gate on East Citadel Wall leading to Đại Đồng Bằng Fantasia (native NW<->SE orientation)
+            // 2b. SE Gate flush on East Citadel Wall leading to Đại Đồng Bằng Fantasia
             Vector2 pgPos = GridToLocal(SyncedPlainsGateGrid.x, SyncedPlainsGateGrid.y);
-            GameObject pgGo = CreateSpriteObject("VanXuan_To_Plains_Gate", props, gateSprite, pgPos, 1.20f, 0, false);
+            GameObject pgGo = CreateSpriteObject("VanXuan_To_Plains_Gate", props, gateSprite != null ? gateSprite : northGateSp, pgPos, 1.20f, 0, false);
             GateArchSplit25D.Apply(pgGo, sortScale);
             _cachedPlainsGate = pgGo != null ? pgGo.transform : null;
             MarkRect(isReserved, SyncedPlainsGateGrid.x - 8, SyncedPlainsGateGrid.y - 7, 12, 14);
         }
 
-        // 3. Hoàng Thành Vạn Xuân — NW Imperial Vietnamese Hall facing SE straight down the royal axis
-        if (palaceSprite != null)
+        // 3. Hoàng Thành Vạn Xuân — Distinguished gilded-ridge Đại Đình facing SE straight down the royal axis
+        Sprite resolvedPalace = resPalaceSE != null ? resPalaceSE : palaceSprite;
+        if (resolvedPalace != null)
         {
-            CreateDepthSortedObject("VanXuan_Imperial_Hall", props, palaceSprite, GridToLocal(palaceGrid.x, palaceGrid.y), 1.42f, false);
+            CreateDepthSortedObject("VanXuan_Imperial_Hall", props, resolvedPalace, GridToLocal(palaceGrid.x, palaceGrid.y), 1.42f, false);
             MarkRect(isReserved, palaceGrid.x - 6, palaceGrid.y - 8, 13, 16);
         }
-        if (innSprite != null)
+        if (innSprite != null || resPavilionSW != null)
         {
-            CreateDepthSortedObject("VanXuan_Citadel_Pavilion_N", props, innSprite, GridToLocal(17.5f, 39.0f), 0.96f, false);
-            CreateDepthSortedObject("VanXuan_Citadel_Pavilion_S", props, innSprite, GridToLocal(17.5f, 69.0f), 0.96f, false);
-            MarkRect(isReserved, 13, 35, 9, 8);
-            MarkRect(isReserved, 13, 65, 9, 8);
+            if (innSprite != null)
+            {
+                CreateDepthSortedObject("VanXuan_Citadel_Pavilion_N", props, innSprite, GridToLocal(17.5f, 39.0f), 0.94f, false);
+                CreateDepthSortedObject("VanXuan_Citadel_Pavilion_S", props, innSprite, GridToLocal(17.5f, 69.0f), 0.94f, false);
+                MarkRect(isReserved, 13, 35, 9, 8);
+                MarkRect(isReserved, 13, 65, 9, 8);
+            }
 
-            // Island Pavilion in Hồ Xuân Thủy facing SW toward the central flower plaza
-            CreateDepthSortedObject("VanXuan_Lake_Pavilion", props, innSprite, GridToLocal(cx, 29.8f), 0.88f, true);
+            // Island Pavilion in Hồ Xuân Thủy facing SW toward the central flower plaza with consistent top-left sunlight
+            Sprite lakePav = resPavilionSW != null ? resPavilionSW : innSprite;
+            CreateDepthSortedObject("VanXuan_Lake_Pavilion", props, lakePav, GridToLocal(cx, 29.8f), 0.88f, resPavilionSW == null);
             MarkRect(isReserved, cx - 5, 26, 10, 7);
         }
 
-        // 4. Crimson Arched Bridges (West canal runs NE<->SW so bridges flipX=true to span NW<->SE; Lake bridges span NE<->SW)
-        // Rendered at BridgeGroundOrder (-14000) so players & NPCs always walk ON TOP of every bridge deck!
-        if (bridgeSprite != null)
+        // 4. Exact 2:1 Isometric Vietnamese Crimson Arched Bridges!
+        //    Bridge_Citadel_N sits directly on gy=18 inline with northPromenade (no road dead-end!).
+        //    Rendered at BridgeGroundOrder (-14000) so players & NPCs always walk ON TOP of every bridge deck!
+        Sprite bSE = resBridgeSE != null ? resBridgeSE : bridgeSprite;
+        Sprite bSW = resBridgeSW != null ? resBridgeSW : bridgeSprite;
+        bool flipFallbackSE = resBridgeSE == null;
+        float bScaleCanal = resBridgeSE != null ? 1.04f : 1.18f;
+        float bScaleLake = resBridgeSW != null ? 1.04f : 1.18f;
+        if (bSE != null)
         {
-            CreateSpriteObject("Bridge_Citadel_N", props, bridgeSprite, GridToLocal(29.5f, 24.0f), 1.15f, GateArchSplit25D.BridgeGroundOrder, true);
-            CreateSpriteObject("Bridge_Citadel_C", props, bridgeSprite, GridToLocal(29.5f, cx), 1.25f, GateArchSplit25D.BridgeGroundOrder, true);
-            CreateSpriteObject("Bridge_Citadel_S", props, bridgeSprite, GridToLocal(29.5f, 84.0f), 1.15f, GateArchSplit25D.BridgeGroundOrder, true);
-            CreateSpriteObject("Bridge_Lake_N", props, bridgeSprite, GridToLocal(cx, 24.5f), 1.18f, GateArchSplit25D.BridgeGroundOrder, false);
-            CreateSpriteObject("Bridge_Lake_S", props, bridgeSprite, GridToLocal(cx, 35.5f), 1.18f, GateArchSplit25D.BridgeGroundOrder, false);
+            CreateSpriteObject("Bridge_Citadel_N", props, bSE, GridToLocal(29.5f, 18.0f), bScaleCanal, GateArchSplit25D.BridgeGroundOrder, flipFallbackSE);
+            CreateSpriteObject("Bridge_Citadel_C", props, bSE, GridToLocal(29.5f, cx), bScaleCanal * 1.04f, GateArchSplit25D.BridgeGroundOrder, flipFallbackSE);
+            CreateSpriteObject("Bridge_Citadel_S", props, bSE, GridToLocal(29.5f, 84.0f), bScaleCanal, GateArchSplit25D.BridgeGroundOrder, flipFallbackSE);
+            MarkRect(isReserved, 26.5f, 15.5f, 6.5f, 5.0f);
+            MarkRect(isReserved, 26.5f, cx - 2.5f, 6.5f, 5.0f);
+            MarkRect(isReserved, 26.5f, 81.5f, 6.5f, 5.0f);
+        }
+        if (bSW != null)
+        {
+            CreateSpriteObject("Bridge_Lake_N", props, bSW, GridToLocal(cx, 23.8f), bScaleLake, GateArchSplit25D.BridgeGroundOrder, false);
+            CreateSpriteObject("Bridge_Lake_S", props, bSW, GridToLocal(cx, 35.9f), bScaleLake, GateArchSplit25D.BridgeGroundOrder, false);
         }
 
-        // 5. Historic Old Quarter Streets — EVERY house & forge faces its adjacent street cleanly!
-        //    Native house/forge (flipX=false) faces SE -> placed on NW side of NE<->SW streets (gx < streetX).
-        //    Flipped house (flipX=true) faces SW -> placed on NE side of NW<->SE streets (gy < streetY).
+        // 5. Historic Old Quarter Streets — unified orientation per city block (zero 90° clashes in same block!)
+        //    SE-facing houses sit neatly along the NW side of eastStreet (gx=82);
+        //    SW-facing houses use light-balanced vx_house_sw cleanly along northPromenade, mainAxisEW & southStreet.
         Vector2[] housesFacingSE =
         {
-            new Vector2(74.0f, 26.0f), new Vector2(74.0f, 36.0f), new Vector2(74.0f, 45.5f),
-            new Vector2(74.0f, 63.0f), new Vector2(74.0f, 73.0f), new Vector2(74.0f, 92.0f),
+            new Vector2(74.5f, 26.5f), new Vector2(74.5f, 36.5f),
+            new Vector2(74.5f, 64.5f), new Vector2(74.5f, 92.5f),
         };
         Vector2[] housesFacingSW =
         {
             // NE side of northPromenade (gy = 18)
-            new Vector2(38.0f, 10.5f), new Vector2(70.0f, 10.5f), new Vector2(81.5f, 10.5f),
+            new Vector2(38.5f, 12.0f), new Vector2(70.0f, 12.0f), new Vector2(82.0f, 12.0f),
             // NE side of mainAxisEW (gy = 54)
-            new Vector2(37.5f, 45.0f), new Vector2(91.5f, 45.5f),
+            new Vector2(38.0f, 46.5f), new Vector2(91.0f, 44.0f),
             // NE side of southStreet (gy = 84)
-            new Vector2(38.0f, 76.0f), new Vector2(46.5f, 76.0f), new Vector2(62.0f, 76.0f), new Vector2(91.5f, 76.0f),
+            new Vector2(38.5f, 77.0f), new Vector2(46.5f, 77.0f), new Vector2(62.5f, 77.0f), new Vector2(91.0f, 77.0f),
         };
         for (int i = 0; i < housesFacingSE.Length; i++)
         {
-            Sprite hs = (i % 3 == 0 && villageHouseTileSprite != null)
-                ? villageHouseTileSprite
-                : (oldTownHouseSprite != null ? oldTownHouseSprite : villageHouseTileSprite);
+            Sprite hs = oldTownHouseSprite != null ? oldTownHouseSprite : villageHouseTileSprite;
             if (hs != null)
             {
                 float sc = hs == oldTownHouseSprite ? 0.90f : 0.96f;
@@ -304,21 +328,22 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
         }
         for (int i = 0; i < housesFacingSW.Length; i++)
         {
-            Sprite hs = (i % 3 == 0 && villageHouseTileSprite != null)
-                ? villageHouseTileSprite
+            Sprite hs = resHouseSW != null
+                ? resHouseSW
                 : (oldTownHouseSprite != null ? oldTownHouseSprite : villageHouseTileSprite);
             if (hs != null)
             {
+                bool needFlip = resHouseSW == null;
                 float sc = hs == oldTownHouseSprite ? 0.90f : 0.96f;
-                CreateDepthSortedObject($"VX_House_S_{i + 1}", props, hs, GridToLocal(housesFacingSW[i].x, housesFacingSW[i].y), sc, true);
+                CreateDepthSortedObject($"VX_House_S_{i + 1}", props, hs, GridToLocal(housesFacingSW[i].x, housesFacingSW[i].y), sc, needFlip);
                 MarkRect(isReserved, housesFacingSW[i].x - 3.0f, housesFacingSW[i].y - 3.0f, 6.0f, 7.0f);
             }
         }
         if (blacksmithSprite != null)
         {
-            // NW side of mainAxisNS (gx = 54) -> flipX=false faces SE directly onto the avenue
-            CreateDepthSortedObject("VX_Artisan_Forge_SW", props, blacksmithSprite, GridToLocal(46.0f, 92.5f), 0.96f, false);
-            MarkRect(isReserved, 43.0f, 89.5f, 7.0f, 6.0f);
+            // NW side of mainAxisNS (gx = 54) -> faces SE directly onto the avenue
+            CreateDepthSortedObject("VX_Artisan_Forge_SW", props, blacksmithSprite, GridToLocal(46.5f, 92.0f), 0.96f, false);
+            MarkRect(isReserved, 43.5f, 89.0f, 7.0f, 6.0f);
         }
         if (wellSprite != null)
         {
@@ -326,23 +351,27 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
             CreateDepthSortedObject("VX_Well_SW", props, wellSprite, GridToLocal(cx, 94.0f), 0.85f, false);
         }
 
-        // 6. Chợ Tết Cổ — Stall native sprite (flipX=false) faces SW, flipped (flipX=true) faces SE.
-        //    Every stall faces inward toward Hội Hoa Xuân Plaza or onto mainAxisEW!
-        if (marketStallSprite != null)
+        // 6. Chợ Tết Cổ — Symmetric market stalls framing Hội Hoa Xuân Plaza & East Market Court
+        //    (cleanly spaced away from VanXuan_To_Plains_Gate so the East Gate plaza breathes!)
+        if (marketStallSprite != null || resStallSE != null)
         {
-            (Vector2 pos, bool flipX)[] stalls =
+            (Vector2 pos, bool faceSE)[] stalls =
             {
-                (new Vector2(44.5f, 47.5f), true),  // NW side of plaza -> faces SE into plaza
-                (new Vector2(44.5f, 60.5f), true),  // NW side of plaza -> faces SE into plaza
-                (new Vector2(48.5f, 44.0f), false), // NE side of plaza -> faces SW into plaza
-                (new Vector2(59.5f, 44.0f), false), // NE side of plaza -> faces SW into plaza
-                (new Vector2(64.5f, 48.0f), false), // East-NE plaza rim -> faces SW into plaza
-                (new Vector2(86.5f, 49.5f), false), // NE edge of eastMarketCourt -> faces SW onto mainAxisEW
-                (new Vector2(93.0f, 49.5f), false), // NE edge of eastMarketCourt -> faces SW onto mainAxisEW
+                (new Vector2(43.8f, 47.0f), true),  // NW rim of plaza -> faces SE into plaza
+                (new Vector2(43.8f, 61.0f), true),  // NW rim of plaza -> faces SE into plaza
+                (new Vector2(47.2f, 43.8f), false), // NE rim of plaza -> faces SW into plaza
+                (new Vector2(60.8f, 43.8f), false), // NE rim of plaza -> faces SW into plaza
+                (new Vector2(84.0f, 49.0f), false), // NE edge of eastMarketCourt -> faces SW onto mainAxisEW
+                (new Vector2(89.5f, 49.0f), false), // NE edge of eastMarketCourt -> faces SW onto mainAxisEW
             };
             for (int i = 0; i < stalls.Length; i++)
             {
-                CreateDepthSortedObject($"VX_TetStall_{i + 1}", props, marketStallSprite, GridToLocal(stalls[i].pos.x, stalls[i].pos.y), 0.86f, stalls[i].flipX);
+                bool useSE = stalls[i].faceSE;
+                Sprite sp = useSE
+                    ? (resStallSE != null ? resStallSE : marketStallSprite)
+                    : (marketStallSprite != null ? marketStallSprite : resStallSE);
+                bool flip = useSE && resStallSE == null;
+                CreateDepthSortedObject($"VX_TetStall_{i + 1}", props, sp, GridToLocal(stalls[i].pos.x, stalls[i].pos.y), 0.86f, flip);
                 MarkRect(isReserved, stalls[i].pos.x - 2.0f, stalls[i].pos.y - 2.0f, 4.0f, 4.0f);
             }
         }
@@ -469,7 +498,7 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
         const float yS = 101.5f;
 
         // North & South ancient terracotta brick walls (SW-facing, 48 seamless 2-tile segments)
-        // Clean openings for NW Citadel Moat (gx=28..31) & Cổng Tam Quan Vạn Xuân (gx=54 on North wall)
+        // Clean openings for NW Citadel Moat (gx=28..31) & flush Cổng Tam Quan Vạn Xuân (gx=49.5..58.5 on North wall)
         int seg = 0;
         for (float gx = xW + 1.0f; gx <= xE - 0.5f; gx += 2.0f)
         {
@@ -477,7 +506,7 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
             if (inWestMoat) { seg++; continue; }
 
             Sprite ns = (seg % 3 == 1) ? wbSW : wSW;
-            if (!(gx > 48.0f && gx < 60.0f))
+            if (!(gx > 49.2f && gx < 58.8f))
             {
                 CreateDepthSortedObject($"VX_Wall_N_{seg}", parent, ns, GridToLocal(gx, yN), 1.0f, false);
             }
@@ -486,13 +515,13 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
         }
 
         // West & East ancient brick walls (SE-facing, 48 seamless 2-tile segments;
-        // clean opening on East wall at gy=54 for VanXuan_To_Plains_Gate)
+        // flush opening on East wall at gy=49.5..58.5 for VanXuan_To_Plains_Gate)
         seg = 0;
         for (float gy = yN + 1.0f; gy <= yS - 0.5f; gy += 2.0f)
         {
             Sprite ew = (seg % 3 == 1) ? wbSE : wSE;
             CreateDepthSortedObject($"VX_Wall_W_{seg}", parent, ew, GridToLocal(xW, gy), 1.0f, false);
-            if (!(gy > 48.5f && gy < 59.5f))
+            if (!(gy > 49.2f && gy < 58.8f))
             {
                 CreateDepthSortedObject($"VX_Wall_E_{seg}", parent, ew, GridToLocal(xE, gy), 1.0f, false);
             }
@@ -507,10 +536,10 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
                 // 4 grand citadel corners
                 new Vector2(xW, yN), new Vector2(xE, yN),
                 new Vector2(xW, yS), new Vector2(xE, yS),
-                // Flanking Cổng Tam Quan Vạn Xuân (North gate opening)
-                new Vector2(48.5f, yN), new Vector2(59.5f, yN),
-                // Flanking SE Grand Plains Gate (East gate opening at gy=54)
-                new Vector2(xE, 49.0f), new Vector2(xE, 59.0f),
+                // Flanking Cổng Tam Quan Vạn Xuân flush with brick side wings (North gate opening)
+                new Vector2(49.5f, yN), new Vector2(58.5f, yN),
+                // Flanking SE Grand Plains Gate flush with brick side wings (East gate opening at gy=54)
+                new Vector2(xE, 49.5f), new Vector2(xE, 58.5f),
                 // Flanking NW Imperial Moat water-gates (North & South)
                 new Vector2(27.5f, yN), new Vector2(31.5f, yN),
                 new Vector2(27.5f, yS), new Vector2(31.5f, yS),
@@ -524,7 +553,7 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
             for (int i = 0; i < towers.Length; i++)
             {
                 Vector2 tp = GridToLocal(towers[i].x, towers[i].y);
-                CreateSpriteObject($"VX_Wall_Tower_{i + 1}", parent, tower, tp, 1.02f, -Mathf.RoundToInt(tp.y * sortScale) + 32, false);
+                CreateSpriteObject($"VX_Wall_Tower_{i + 1}", parent, tower, tp, 0.92f, -Mathf.RoundToInt(tp.y * sortScale) + 32, false);
             }
         }
     }
@@ -606,47 +635,46 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
         // Island Pavilion in Hồ Xuân Thủy (scale 0.88, flipX=true: faces SW, bridges remain walkable)
         _blockedRects.Add(new Rect(cx - 2.4f, 29.8f - 2.1f, 3.4f, 2.8f));
 
-        // 6 Old Quarter Houses facing SE (flipX=false)
+        // 4 Old Quarter Houses facing SE (aligned to eastStreet)
         Vector2[] housesFacingSE =
         {
-            new Vector2(74.0f, 26.0f), new Vector2(74.0f, 36.0f), new Vector2(74.0f, 45.5f),
-            new Vector2(74.0f, 63.0f), new Vector2(74.0f, 73.0f), new Vector2(74.0f, 92.0f),
+            new Vector2(74.5f, 26.5f), new Vector2(74.5f, 36.5f),
+            new Vector2(74.5f, 64.5f), new Vector2(74.5f, 92.5f),
         };
         for (int i = 0; i < housesFacingSE.Length; i++)
             _blockedRects.Add(new Rect(housesFacingSE[i].x - 2.5f, housesFacingSE[i].y - 2.6f, 3.2f, 3.7f));
 
-        // 9 Old Quarter Houses facing SW (flipX=true)
+        // 9 Old Quarter Houses facing SW (aligned to northPromenade, mainAxisEW & southStreet)
         Vector2[] housesFacingSW =
         {
-            new Vector2(38.0f, 10.5f), new Vector2(70.0f, 10.5f), new Vector2(81.5f, 10.5f),
-            new Vector2(37.5f, 45.0f), new Vector2(91.5f, 45.5f),
-            new Vector2(38.0f, 76.0f), new Vector2(46.5f, 76.0f), new Vector2(62.0f, 76.0f), new Vector2(91.5f, 76.0f),
+            new Vector2(38.5f, 12.0f), new Vector2(70.0f, 12.0f), new Vector2(82.0f, 12.0f),
+            new Vector2(38.0f, 46.5f), new Vector2(91.0f, 44.0f),
+            new Vector2(38.5f, 77.0f), new Vector2(46.5f, 77.0f), new Vector2(62.5f, 77.0f), new Vector2(91.0f, 77.0f),
         };
         for (int i = 0; i < housesFacingSW.Length; i++)
             _blockedRects.Add(new Rect(housesFacingSW[i].x - 2.6f, housesFacingSW[i].y - 2.5f, 3.7f, 3.2f));
 
-        // Artisan Forge (scale 0.96, flipX=false)
-        _blockedRects.Add(new Rect(46.0f - 2.8f, 92.5f - 2.7f, 3.7f, 3.5f));
+        // Artisan Forge (scale 0.96, faces SE)
+        _blockedRects.Add(new Rect(46.5f - 2.8f, 92.0f - 2.7f, 3.7f, 3.5f));
 
         // 2 Stone Wells (scale 0.85)
         _blockedRects.Add(new Rect(86.5f - 1.15f, 59.0f - 1.15f, 1.7f, 1.7f));
         _blockedRects.Add(new Rect(cx - 1.15f, 94.0f - 1.15f, 1.7f, 1.7f));
 
-        // 7 Market Stalls (scale 0.86)
-        (Vector2 pos, bool flipX)[] stalls =
+        // 6 Symmetric Market Stalls (scale 0.86)
+        (Vector2 pos, bool faceSE)[] stalls =
         {
-            (new Vector2(44.5f, 47.5f), true),
-            (new Vector2(44.5f, 60.5f), true),
-            (new Vector2(48.5f, 44.0f), false),
-            (new Vector2(59.5f, 44.0f), false),
-            (new Vector2(64.5f, 48.0f), false),
-            (new Vector2(86.5f, 49.5f), false),
-            (new Vector2(93.0f, 49.5f), false),
+            (new Vector2(43.8f, 47.0f), true),
+            (new Vector2(43.8f, 61.0f), true),
+            (new Vector2(47.2f, 43.8f), false),
+            (new Vector2(60.8f, 43.8f), false),
+            (new Vector2(84.0f, 49.0f), false),
+            (new Vector2(89.5f, 49.0f), false),
         };
         for (int i = 0; i < stalls.Length; i++)
         {
             Vector2 sp = stalls[i].pos;
-            if (stalls[i].flipX)
+            if (stalls[i].faceSE)
                 _blockedRects.Add(new Rect(sp.x - 1.75f, sp.y - 1.75f, 2.15f, 2.25f));
             else
                 _blockedRects.Add(new Rect(sp.x - 1.75f, sp.y - 1.75f, 2.25f, 2.15f));
@@ -659,9 +687,9 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
     {
         EnsureBounds();
         Vector2 g = LocalToGrid(localPos);
-        bool inNorthGateCorridor = Mathf.Abs(g.x - entryGateGrid.x) <= 4.5f;
+        bool inNorthGateCorridor = Mathf.Abs(g.x - entryGateGrid.x) <= 4.0f;
         bool inEastGateCorridor = Mathf.Abs(g.y - SyncedPlainsGateGrid.y) <= 4.0f;
-        float minY = inNorthGateCorridor ? 4.5f : 6.4f;
+        float minY = inNorthGateCorridor ? 4.2f : 6.4f;
         float maxX = inEastGateCorridor ? 103.5f : 100.6f;
         if (g.x < 6.4f || g.x > maxX || g.y < minY || g.y > 100.6f) return false;
 
@@ -674,10 +702,10 @@ public class FantasiaVanXuanMap25D : MonoBehaviour, IWalkableMap25D
         bool onLakeBridge = Mathf.Abs(g.x - cx) <= 2.4f && g.y >= 20f && g.y <= 40f;
         if (inLake && !onIsland && !onLakeBridge) return false;
 
-        // Block NW imperial citadel canal except the 3 arched bridges
+        // Block NW imperial citadel canal except the 3 arched bridges (gy=18, 54, 84)
         if (g.x >= 28.2f && g.x <= 30.8f)
         {
-            bool onBridge = Mathf.Abs(g.y - 24f) <= 2.4f || Mathf.Abs(g.y - cx) <= 3.4f || Mathf.Abs(g.y - 84f) <= 2.4f;
+            bool onBridge = Mathf.Abs(g.y - 18f) <= 2.4f || Mathf.Abs(g.y - cx) <= 3.4f || Mathf.Abs(g.y - 84f) <= 2.4f;
             if (!onBridge) return false;
         }
 

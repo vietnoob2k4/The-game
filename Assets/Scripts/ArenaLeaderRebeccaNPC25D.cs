@@ -453,7 +453,7 @@ public class ArenaLeaderRebeccaNPC25D : MonoBehaviour
         {
             if (hud != null)
             {
-                hud.ShowToast($"Rebecca: Trận đấu với {entry.displayName} bắt đầu! Dùng [J/Space/Click trái] để đánh!");
+                hud.ShowToast($"Rebecca: Trận đấu với {entry.displayName} bắt đầu! Dùng [J/Space/K] hoặc chạm vào đối thủ để đánh!");
             }
             liveNpc.StartArrangedDuel(enemyRingPos);
             return;
@@ -497,7 +497,7 @@ public class ArenaLeaderRebeccaNPC25D : MonoBehaviour
 
         if (hud != null)
         {
-            hud.ShowToast($"Rebecca: Trận đấu với {entry.displayName} bắt đầu tại võ đài! Dùng [J/Space/Click trái] để đánh!");
+            hud.ShowToast($"Rebecca: Trận đấu với {entry.displayName} bắt đầu tại võ đài! Dùng [J/Space/K] hoặc chạm vào đối thủ để đánh!");
         }
     }
 
@@ -549,7 +549,7 @@ public class ArenaLeaderRebeccaNPC25D : MonoBehaviour
         ApplyWalkFrame(0);
         if (hud != null)
         {
-            hud.ShowToast("Rebecca: \"Để ta trực tiếp kiểm tra bản lĩnh của ngươi!\" — Dùng [J/Space/Click trái] để đánh!");
+            hud.ShowToast("Rebecca: \"Để ta trực tiếp kiểm tra bản lĩnh của ngươi!\" — Dùng [J/Space/K] hoặc chạm vào đối thủ để đánh!");
         }
     }
 
@@ -683,7 +683,6 @@ public class ArenaLeaderRebeccaNPC25D : MonoBehaviour
         Keyboard kb = Keyboard.current;
         Mouse mouse = Mouse.current;
         bool punch = (kb != null && (kb.jKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)) ||
-                     (!MobileControls25D.IsPointerOverControl && mouse != null && mouse.leftButton.wasPressedThisFrame) ||
                      MobileControls25D.AttackPressedThisFrame;
         bool melee = (kb != null && kb.kKey.wasPressedThisFrame) ||
                      (!MobileControls25D.IsPointerOverControl && mouse != null && mouse.rightButton.wasPressedThisFrame) ||

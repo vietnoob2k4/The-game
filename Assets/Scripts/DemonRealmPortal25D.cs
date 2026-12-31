@@ -69,7 +69,8 @@ public class DemonRealmPortal25D : MonoBehaviour
         bool drawerOpen = drawer.IsOwner(this);
         if (drawerOpen) return;
 
-        bool lockedDemon = direction == PortalDirection.EnterDemonRealm && !GameSaveSystem25D.IsAllowContentsEnabled;
+        bool lockedDemon = direction == PortalDirection.EnterDemonRealm &&
+                           ZoneTransitionManager25D.IsZoneLocked(ZoneTransitionManager25D.ActiveZone.FantasiaDemonRealm, out _, out _);
         bool canOpen = hud == null || !hud.IsAnyPanelOpen;
         if (!lockedDemon && canOpen && dist <= autoPromptRadius && !_autoPromptedWhileInside)
         {
@@ -89,7 +90,7 @@ public class DemonRealmPortal25D : MonoBehaviour
     {
         if (direction == PortalDirection.EnterDemonRealm)
         {
-            if (!GameSaveSystem25D.IsAllowContentsEnabled)
+            if (ZoneTransitionManager25D.IsZoneLocked(ZoneTransitionManager25D.ActiveZone.FantasiaDemonRealm, out _, out string lockToast))
             {
                 var lockedActions = new List<NPCDrawer25D.DrawerAction>
                 {
@@ -98,7 +99,7 @@ public class DemonRealmPortal25D : MonoBehaviour
                 drawer.Open(
                     this,
                     "Cổng Quỷ Giới (Đang khóa)",
-                    "Nội dung này đang bị khóa. Hãy mở Cài đặt (Settings) và bật \"Allow Contents\" để mở khóa Hang Làng Elf, Quỷ Giới và Làng Ninja.",
+                    lockToast,
                     null,
                     lockedActions
                 );

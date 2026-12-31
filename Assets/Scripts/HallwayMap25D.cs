@@ -42,6 +42,7 @@ public class HallwayMap25D : MonoBehaviour, IWalkableMap25D
     private bool _collisionBuilt;
 
     // Interaction anchors in local plane space (single source of truth)
+    public Sprite ElevatorSprite => elevatorSW;
     public Vector2 AptDoorTriggerLocal => GridToLocal(6.5f, 0.25f);
     public Vector2 AptDoorSpawnLocal => GridToLocal(6.5f, 1.35f);
     public Vector2 ElevatorTriggerLocal => GridToLocal(10.5f, 0.25f);

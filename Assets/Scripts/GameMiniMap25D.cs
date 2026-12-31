@@ -163,6 +163,7 @@ public class GameMiniMap25D : MonoBehaviour
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.GymStreet,        rootName = "GymStreetRoot",        shortName = "Phố Gym",         isFantasia = false, graphPos = new Vector2(382f, 296f), sizeTag = "30×14", desc = "Đại lộ dẫn tới Phòng Gym, Bệnh viện và Công viên trung tâm." },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.GymInterior,      rootName = "GymInteriorRoot",      shortName = "Phòng Gym",       isFantasia = false, graphPos = new Vector2(396f, 186f), sizeTag = "Nội thất", desc = "Phòng tập thể hình cùng quản lý Yaya, Cammy và Chunli." },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.HospitalInterior, rootName = "HospitalInteriorRoot", shortName = "Bệnh viện",       isFantasia = false, graphPos = new Vector2(396f, 88f),  sizeTag = "Nội thất", desc = "Phòng khám & khu nội trú bệnh viện hiện đại." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.HospitalFloor2,   rootName = "HospitalFloor2Root",   shortName = "Bệnh viện T2",    isFantasia = false, graphPos = new Vector2(262f, 88f),  sizeTag = "Nội thất", desc = "Tầng 2 Bệnh viện: Phòng Phẫu thuật, Phòng Xét nghiệm, Khu Hồi sức tích cực (ICU) & Phòng VIP." },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.Park,             rootName = "ParkRoot",             shortName = "Công viên",       isFantasia = false, graphPos = new Vector2(382f, 434f), sizeTag = "34×34", desc = "Công viên rộng lớn đã mở rộng về phía sau: 2 đài phun nước, 2 chòi bát giác, 2 hồ sen, khu trà-cà phê và khu tập." },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.EastStreet,       rootName = "EastStreetRoot",       shortName = "Phố Đông",        isFantasia = false, graphPos = new Vector2(382f, 548f), sizeTag = "30×14", desc = "Khu cao ốc văn phòng Công ty và Quán Bar Vũ Trường rực rỡ đèn neon." },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.CompanyOffice,    rootName = "CompanyOfficeRoot",    shortName = "Công ty",         isFantasia = false, graphPos = new Vector2(288f, 658f), sizeTag = "24×15", desc = "Văn phòng công nghệ nơi làm việc nhận lương." },
@@ -226,6 +227,7 @@ public class GameMiniMap25D : MonoBehaviour
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaPyramidInterior, rootName = "FantasiaPyramidInteriorRoot", shortName = "Trong Kim Tự Tháp",isFantasia = true, graphPos = new Vector2(1018f, 806f), sizeTag = "22×16", desc = "Lăng mộ Pharaoh hoàng kim với hệ thống bẫy gai, bẫy lửa & bẫy đá cổ đại." },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaMikoHall,        rootName = "FantasiaMikoHallRoot",        shortName = "Chính Điện Miko",  isFantasia = true, graphPos = new Vector2(1162f, 806f), sizeTag = "32×22", desc = "Bên trong Chính Điện Đền Miko 5 gian: Điện Gương Thần Honden, Phòng Vũ Điệu Kagura, Thư viện Bùa chú & Tĩnh thất." },
         new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaNinjaCastle,     rootName = "FantasiaNinjaCastleRoot",     shortName = "Thành Ninja",      isFantasia = true, graphPos = new Vector2(586f,  892f), sizeTag = "32×22", desc = "Bên trong Phủ Ảnh Mật Ẩn 5 phòng: Chính điện Ảnh Chủ, Võ đường Nhẫn giả, Mật thất Quyển trục & Kho binh khí." },
+        new AtlasNode { zone = ZoneTransitionManager25D.ActiveZone.FantasiaVanXuanPalace,   rootName = "FantasiaVanXuanPalaceRoot",   shortName = "Hoàng Cung VX",    isFantasia = true, graphPos = new Vector2(730f,  892f), sizeTag = "32×22", desc = "Bên trong Hoàng Cung Vạn Xuân 5 gian: Chính Điện Thái Hòa, Ngự Thư Phòng, Ngự Khố Hoàng Kim, Cấm Vệ Đường & Phòng Ngự Yến." },
     };
 
     public static readonly AtlasEdge[] WorldEdges =
@@ -241,6 +243,7 @@ public class GameMiniMap25D : MonoBehaviour
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.Street, b = ZoneTransitionManager25D.ActiveZone.GymStreet },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.GymStreet, b = ZoneTransitionManager25D.ActiveZone.GymInterior },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.GymStreet, b = ZoneTransitionManager25D.ActiveZone.HospitalInterior },
+        new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.HospitalInterior, b = ZoneTransitionManager25D.ActiveZone.HospitalFloor2 },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.GymStreet, b = ZoneTransitionManager25D.ActiveZone.Park },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.Park, b = ZoneTransitionManager25D.ActiveZone.EastStreet },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.EastStreet, b = ZoneTransitionManager25D.ActiveZone.CompanyOffice },
@@ -253,6 +256,7 @@ public class GameMiniMap25D : MonoBehaviour
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaForest, b = ZoneTransitionManager25D.ActiveZone.FantasiaHouse },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaForest, b = ZoneTransitionManager25D.ActiveZone.FantasiaCity },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaForest, b = ZoneTransitionManager25D.ActiveZone.FantasiaVanXuan, isPortal = true },
+        new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaVanXuan, b = ZoneTransitionManager25D.ActiveZone.FantasiaVanXuanPalace },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaVanXuan, b = ZoneTransitionManager25D.ActiveZone.FantasiaGrandPlains, isPortal = true },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaForest, b = ZoneTransitionManager25D.ActiveZone.FantasiaDragonCave, isPortal = true },
         new AtlasEdge { a = ZoneTransitionManager25D.ActiveZone.FantasiaForest, b = ZoneTransitionManager25D.ActiveZone.FantasiaSkeletonRealm, isPortal = true },
@@ -1258,27 +1262,26 @@ public class GameMiniMap25D : MonoBehaviour
 
         _cardScroll = TouchScrollView25D.BeginScrollView(canvas, _cardScroll, new Rect(0f, 0f, viewW, Mathf.Max(canvas.height, totalH)));
         float cy = pad;
-        bool allowContents = GameSaveSystem25D.IsAllowContentsEnabled;
         ZoneTransitionManager25D.ActiveZone curZone = zoneManager.CurrentZone;
 
         if (realList.Count > 0)
         {
             GUI.Label(new Rect(pad, cy, viewW - pad * 2f, 22f), $"THẾ GIỚI THỰC ({realList.Count} khu vực)", _sectionStyle);
             cy += 28f;
-            cy = DrawCardGroup(realList, pad, cy, cardW, cardH, gap, cols, curZone, allowContents) + 14f;
+            cy = DrawCardGroup(realList, pad, cy, cardW, cardH, gap, cols, curZone) + 14f;
         }
         if (fanList.Count > 0)
         {
             GUI.Label(new Rect(pad, cy, viewW - pad * 2f, 22f), $"THẾ GIỚI FANTASIA ({fanList.Count} vùng đất)", _sectionStyle);
             cy += 28f;
-            DrawCardGroup(fanList, pad, cy, cardW, cardH, gap, cols, curZone, allowContents);
+            DrawCardGroup(fanList, pad, cy, cardW, cardH, gap, cols, curZone);
         }
 
         GUI.EndScrollView();
     }
 
     private float DrawCardGroup(List<AtlasNode> list, float padX, float startY, float cardW, float cardH, float gap, int cols,
-        ZoneTransitionManager25D.ActiveZone curZone, bool allowContents)
+        ZoneTransitionManager25D.ActiveZone curZone)
     {
         for (int i = 0; i < list.Count; i++)
         {
@@ -1288,7 +1291,7 @@ public class GameMiniMap25D : MonoBehaviour
             Rect cr = new Rect(padX + c * (cardW + gap), startY + r * (cardH + gap), cardW, cardH);
 
             bool isCur = n.zone == curZone;
-            bool isLocked = ZoneTransitionManager25D.IsContentGatedZone(n.zone) && !allowContents;
+            bool isLocked = ZoneTransitionManager25D.IsZoneLocked(n.zone, out _, out _);
             bool hovering = Event.current != null && cr.Contains(Event.current.mousePosition);
 
             Texture2D fill = isLocked ? _lockedBg : (isCur ? _cardSelBg : (hovering ? _btnBg : _cardBg));
@@ -1373,7 +1376,6 @@ public class GameMiniMap25D : MonoBehaviour
             DrawLine(pa, pb, e.isPortal ? 3.0f : 2.0f, lc);
         }
 
-        bool allowContents = GameSaveSystem25D.IsAllowContentsEnabled;
         ZoneTransitionManager25D.ActiveZone curZone = zoneManager.CurrentZone;
         const float nw = 128f;
         const float nh = 40f;
@@ -1386,7 +1388,7 @@ public class GameMiniMap25D : MonoBehaviour
             Rect nr = new Rect(c.x - nw * 0.5f, c.y - nh * 0.5f, nw, nh);
 
             bool isCur = n.zone == curZone;
-            bool isLocked = ZoneTransitionManager25D.IsContentGatedZone(n.zone) && !allowContents;
+            bool isLocked = ZoneTransitionManager25D.IsZoneLocked(n.zone, out _, out _);
             bool hovering = Event.current != null && nr.Contains(Event.current.mousePosition);
 
             Texture2D fill = isLocked ? _lockedBg : (isCur ? _cardSelBg : (hovering ? _btnBg : _panelBg));
@@ -1461,7 +1463,7 @@ public class GameMiniMap25D : MonoBehaviour
         // Info & Navigation Panel
         DrawBordered(infoRect, _cardBg, _borderCol, 1.4f);
         TryGetNode(_previewZone, out AtlasNode node);
-        bool locked = ZoneTransitionManager25D.IsContentGatedZone(_previewZone) && !GameSaveSystem25D.IsAllowContentsEnabled;
+        bool locked = ZoneTransitionManager25D.IsZoneLocked(_previewZone, out string lockReason, out _);
 
         float x = infoRect.x + 12f;
         float w = infoRect.width - 24f;
@@ -1470,7 +1472,7 @@ public class GameMiniMap25D : MonoBehaviour
         GUI.Label(new Rect(x, y, w, 24f), ZoneTransitionManager25D.GetZoneDisplayName(_previewZone), _titleStyle); y += 26f;
 
         string realm = node.isFantasia ? "Fantasia" : "Thế giới thực";
-        string status = isCur ? "ĐANG Ở ĐÂY" : (locked ? "CẦN ALLOW CONTENTS" : "MỞ SẴN");
+        string status = isCur ? "ĐANG Ở ĐÂY" : (locked ? lockReason.ToUpperInvariant() : "MỞ SẴN");
         GUI.Label(new Rect(x, y, w, 18f), $"{realm}  •  {node.sizeTag}  •  {status}", _sectionStyle); y += 22f;
 
         GUI.Label(new Rect(x, y, w, sideBySide ? 54f : 36f), node.desc ?? "", _smallStyle);
@@ -1523,7 +1525,7 @@ public class GameMiniMap25D : MonoBehaviour
         {
             bool prevEn = GUI.enabled;
             GUI.enabled = false;
-            GUI.Button(tpRect, "Đang khóa (bật Allow Contents)", _btnStyle);
+            GUI.Button(tpRect, $"Khóa: {lockReason}", _btnStyle);
             GUI.enabled = prevEn;
         }
         else
@@ -1793,6 +1795,7 @@ public class GameMiniMap25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.FantasiaMikoHall: return new Color(0.24f, 0.18f, 0.22f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaNinjaVillage:
             case ZoneTransitionManager25D.ActiveZone.FantasiaNinjaCastle: return new Color(0.10f, 0.16f, 0.14f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaVanXuanPalace: return new Color(0.24f, 0.10f, 0.10f, 1f);
             default: return new Color(0.08f, 0.11f, 0.15f, 1f);
         }
     }
@@ -1806,6 +1809,7 @@ public class GameMiniMap25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.FantasiaJapanCastle: return new Color(0.72f, 0.48f, 0.36f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaMikoHall: return new Color(0.82f, 0.66f, 0.46f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaNinjaCastle: return new Color(0.42f, 0.36f, 0.32f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.FantasiaVanXuanPalace: return new Color(0.76f, 0.44f, 0.30f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaDemonRealm: return new Color(0.42f, 0.22f, 0.26f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaDragonCave: return new Color(0.56f, 0.22f, 0.16f, 1f);
             case ZoneTransitionManager25D.ActiveZone.FantasiaSkeletonRealm: return new Color(0.32f, 0.42f, 0.44f, 1f);
@@ -1844,7 +1848,8 @@ public class GameMiniMap25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.Park: return new Color(0.30f, 0.60f, 0.32f, 1f);
             case ZoneTransitionManager25D.ActiveZone.NightclubInterior: return new Color(0.54f, 0.24f, 0.78f, 1f);
             case ZoneTransitionManager25D.ActiveZone.GoldShop: return new Color(0.92f, 0.74f, 0.28f, 1f);
-            case ZoneTransitionManager25D.ActiveZone.HospitalInterior: return new Color(0.78f, 0.88f, 0.94f, 1f);
+            case ZoneTransitionManager25D.ActiveZone.HospitalInterior:
+            case ZoneTransitionManager25D.ActiveZone.HospitalFloor2: return new Color(0.78f, 0.88f, 0.94f, 1f);
             default: return new Color(0.40f, 0.52f, 0.66f, 1f);
         }
     }

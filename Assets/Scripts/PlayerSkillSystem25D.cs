@@ -431,6 +431,16 @@ public class PlayerSkillSystem25D : MonoBehaviour
         Keyboard kb = Keyboard.current;
         if (kb == null) return;
 
+        if (OnlineSessionManager25D.IsInActiveMatch && OnlineSessionManager25D.Instance != null)
+        {
+            var sel = OnlineSessionManager25D.Instance.SelectedSkillIds;
+            if (kb.digit1Key.wasPressedThisFrame && sel.Count > 0) CastOnlineSkillById(sel[0]);
+            else if (kb.digit2Key.wasPressedThisFrame && sel.Count > 1) CastOnlineSkillById(sel[1]);
+            else if (kb.digit3Key.wasPressedThisFrame && sel.Count > 2) CastOnlineSkillById(sel[2]);
+            else if (kb.digit4Key.wasPressedThisFrame && sel.Count > 3) CastOnlineSkillById(sel[3]);
+            return;
+        }
+
         if (kb.digit1Key.wasPressedThisFrame) CastSkillByIndex(0);
         else if (kb.digit2Key.wasPressedThisFrame) CastSkillByIndex(1);
         else if (kb.digit3Key.wasPressedThisFrame) CastSkillByIndex(2);
@@ -448,11 +458,21 @@ public class PlayerSkillSystem25D : MonoBehaviour
         _inventory.SetSkillBuffs(dmgRed, blkAdd, atkMult, _invulnTimer > 0f);
     }
 
+    public bool CastOnlineSkillById(string skillId)
+    {
+        for (int i = 0; i < SkillDefs.Length; i++)
+        {
+            if (SkillDefs[i].id == skillId) return CastSkillByIndex(i);
+        }
+        return false;
+    }
+
     public bool CastSkillByIndex(int idx)
     {
         if (idx < 0 || idx >= SkillDefs.Length) return false;
         EnsureExternalReferences();
-        if (!HasVisitedFantasia)
+        bool isOnline = OnlineSessionManager25D.IsInActiveMatch;
+        if (!isOnline && !HasVisitedFantasia)
         {
             if (_hud != null) _hud.ShowToast("Hãy đến vùng đất Fantasia ít nhất 1 lần để đánh thức kỹ năng!", 3.2f);
             return false;
@@ -463,7 +483,7 @@ public class PlayerSkillSystem25D : MonoBehaviour
             if (_hud != null) _hud.ShowToast("Không thể dùng kỹ năng lúc này.");
             return false;
         }
-        int lv = GetSkillLevel(d.id);
+        int lv = isOnline ? MaxSkillLevel : GetSkillLevel(d.id);
         if (lv <= 0)
         {
             if (_hud != null) _hud.ShowToast($"[{d.name}] chưa mở khóa! Mở [I → Kỹ năng] để học.");
@@ -598,6 +618,11 @@ public class PlayerSkillSystem25D : MonoBehaviour
         anyCrit = false;
         int hits = 0;
         Transform myParent = transform.parent;
+
+        if (OnlineSessionManager25D.IsInActiveMatch && OnlineSessionManager25D.Instance != null)
+        {
+            OnlineSessionManager25D.Instance.OnLocalSkillAreaHit(centerLocal, radius, baseSkillDmg, skillLabel, hitTint);
+        }
 
         // 1. WolfEnemy25D (all Fantasia monsters including Wolves, Goblins, Orcs, Dragons, Bosses)
         WolfEnemy25D[] wolves = FindObjectsByType<WolfEnemy25D>(FindObjectsInactive.Exclude);
@@ -1100,13 +1125,29 @@ public class PlayerSkillSystem25D : MonoBehaviour
     {
         if (_inventory == null || GameTitleMenu25D.IsOverlayOpen) return;
         if (_hud != null && (_hud.IsAnyPanelOpen || _hud.IsHiddenForTitle)) return;
-        if (!HasVisitedFantasia || MobileControls25D.IsVisible) { _skillBarBounds = Rect.zero; return; }
+        bool isOnline = OnlineSessionManager25D.IsInActiveMatch && OnlineSessionManager25D.Instance != null;
+        if (!isOnline && !HasVisitedFantasia) { _skillBarBounds = Rect.zero; return; }
+        if (MobileControls25D.IsVisible) { _skillBarBounds = Rect.zero; return; }
 
         _visibleSkillIndices.Clear();
-        for (int i = 0; i < SkillDefs.Length; i++)
+        if (isOnline)
         {
-            if (GetSkillLevel(SkillDefs[i].id) > 0)
-                _visibleSkillIndices.Add(i);
+            var sel = OnlineSessionManager25D.Instance.SelectedSkillIds;
+            for (int s = 0; s < sel.Count && s < OnlineSessionManager25D.MaxSelectedSkills; s++)
+            {
+                for (int i = 0; i < SkillDefs.Length; i++)
+                {
+                    if (SkillDefs[i].id == sel[s]) { _visibleSkillIndices.Add(i); break; }
+                }
+            }
+        }
+        else
+        {
+            for (int i = 0; i < SkillDefs.Length; i++)
+            {
+                if (GetSkillLevel(SkillDefs[i].id) > 0)
+                    _visibleSkillIndices.Add(i);
+            }
         }
         int n = _visibleSkillIndices.Count;
         if (n == 0) { _skillBarBounds = Rect.zero; return; }
@@ -1177,8 +1218,8 @@ public class PlayerSkillSystem25D : MonoBehaviour
 
             Rect kp = new Rect(sr.x + 2f, sr.y + 2f, 14f, 14f);
             GUI.DrawTexture(kp, _keyBg);
-            GUI.Label(kp, d.hotkeyNum.ToString(), _keyStyle);
-            GUI.Label(new Rect(sr.x, sr.yMax - 14f, sr.width - 3f, 13f), $"L{lv}", _lvStyle);
+            GUI.Label(kp, isOnline ? (slot + 1).ToString() : d.hotkeyNum.ToString(), _keyStyle);
+            GUI.Label(new Rect(sr.x, sr.yMax - 14f, sr.width - 3f, 13f), isOnline ? "MAX" : $"L{lv}", _lvStyle);
 
             if (GUI.Button(sr, GUIContent.none, GUIStyle.none))
             {

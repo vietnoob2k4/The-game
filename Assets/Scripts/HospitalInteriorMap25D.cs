@@ -60,8 +60,25 @@ public class HospitalInteriorMap25D : MonoBehaviour, IWalkableMap25D
     // Anchors (single source of truth)
     public Vector2 ExitDoorTriggerLocal => GridToLocal(0.15f, 10.5f);
     public Vector2 ExitDoorSpawnLocal => GridToLocal(1.25f, 10.6f);
+    public Vector2 Floor2ElevatorTriggerLocal => GridToLocal(6.5f, 0.25f);
+    public Vector2 Floor2ElevatorSpawnLocal => GridToLocal(6.5f, 1.35f);
     public Vector2 NurseNpcLocal => GridToLocal(3.2f, 10.75f);
     public Vector2 DoctorNpcLocal => GridToLocal(3.3f, 2.75f);
+
+    public void CopySpritesTo(HospitalFloor2Map25D target)
+    {
+        if (target == null) return;
+        HallwayMap25D hw = FindAnyObjectByType<HallwayMap25D>(FindObjectsInactive.Include);
+        Sprite elevSpr = hw != null ? hw.ElevatorSprite : null;
+        target.SetSpritesFromFloor1(
+            spriteMaterial,
+            floorWhite, floorMint, floorLobby,
+            wallPlainSE, wallPlainSW, wallWindowSE, wallBathSW,
+            wallLowSE, wallLowSW, wallAcSW, wallAcSE, elevSpr,
+            propDoormat, propPlant, propSinkMirror, propWaterDispenser,
+            propReceptionDesk, propWaitingBench, propBed, propIvMonitor,
+            propCurtainScreen, propPharmacyCabinet, propDoctorDesk, propExamTable, propCrossSign);
+    }
 
     private void Awake()
     {
@@ -124,8 +141,18 @@ public class HospitalInteriorMap25D : MonoBehaviour, IWalkableMap25D
         AlignWall("Wall_R_0", wallPlainSW, 0.5f, -0.5f, -24);
         AlignWall("Wall_R_1", wallPlainSW, 2.5f, -0.5f, -24);
         AlignWall("Wall_R_2", wallPlainSW, 4.5f, -0.5f, -24);
-        AlignWall("Wall_R_3", wallPlainSW, 6.5f, -0.5f, -24);
+        Transform oldR3 = walls.Find("Wall_R_3");
+        if (oldR3 != null) oldR3.name = "Door_Elevator_Floor2";
+        HallwayMap25D hw = FindAnyObjectByType<HallwayMap25D>(FindObjectsInactive.Include);
+        Sprite elevSpr = hw != null && hw.ElevatorSprite != null ? hw.ElevatorSprite : wallPlainSW;
+        AlignWall("Door_Elevator_Floor2", elevSpr, 6.5f, -0.5f, -24);
         AlignWall("Wall_R_4", wallPlainSW, 8.5f, -0.5f, -24);
+
+        Transform decor = transform.Find(GeneratedContainerName + "/FloorDecor");
+        if (decor != null && propDoormat != null && decor.Find("Mat_Elevator_F1") == null)
+        {
+            CreateSprite("Mat_Elevator_F1", decor, propDoormat, GridToLocal(6.5f, 0.35f), 0.95f, -14995, false);
+        }
         AlignWall("Wall_R_AC", fixedAcSW ?? wallPlainSW, 10.5f, -0.5f, -24);
         AlignWall("Wall_R_6", wallPlainSW, 12.5f, -0.5f, -24);
         AlignWall("Wall_R_7", wallPlainSW, 14.5f, -0.5f, -24);
@@ -195,6 +222,7 @@ public class HospitalInteriorMap25D : MonoBehaviour, IWalkableMap25D
         }
 
         CreateSprite("Mat_Entrance", decor, propDoormat, GridToLocal(0.35f, 10.5f), 0.95f, -14995, false);
+        CreateSprite("Mat_Elevator_F1", decor, propDoormat, GridToLocal(6.5f, 0.35f), 0.95f, -14995, false);
 
         Sprite fixedAcSE = LoadFixedWall("GymInterior/gym_wall_ac_se", new Vector2(0.541f, 0.1493f)) ?? (wallAcSE != null ? wallAcSE : wallPlainSE);
         Sprite fixedAcSW = LoadFixedWall("GymInterior/gym_wall_ac_sw", new Vector2(0.4535f, 0.1486f)) ?? (wallAcSW != null ? wallAcSW : wallPlainSW);
@@ -209,10 +237,12 @@ public class HospitalInteriorMap25D : MonoBehaviour, IWalkableMap25D
         PlaceWall("Wall_L_6", walls, wallPlainSE, -0.5f, 12.5f, -24);
 
         // Back-right wall (gy = -0.5)
+        HallwayMap25D hw = FindAnyObjectByType<HallwayMap25D>(FindObjectsInactive.Include);
+        Sprite elevSpr = hw != null && hw.ElevatorSprite != null ? hw.ElevatorSprite : wallPlainSW;
         PlaceWall("Wall_R_0", walls, wallPlainSW, 0.5f, -0.5f, -24);
         PlaceWall("Wall_R_1", walls, wallPlainSW, 2.5f, -0.5f, -24);
         PlaceWall("Wall_R_2", walls, wallPlainSW, 4.5f, -0.5f, -24);
-        PlaceWall("Wall_R_3", walls, wallPlainSW, 6.5f, -0.5f, -24);
+        PlaceWall("Door_Elevator_Floor2", walls, elevSpr, 6.5f, -0.5f, -24);
         PlaceWall("Wall_R_4", walls, wallPlainSW, 8.5f, -0.5f, -24);
         PlaceWall("Wall_R_AC", walls, fixedAcSW, 10.5f, -0.5f, -24);
         PlaceWall("Wall_R_6", walls, wallPlainSW, 12.5f, -0.5f, -24);

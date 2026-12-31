@@ -1,9 +1,10 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 
 /// <summary>
-/// Moves the main character with WASD / Arrow keys and triggers combat animations:
-/// J / Space / Left Click = Unarmed Punch, K / Right Click = Melee Weapon Swing.
+/// Moves the main character with WASD / Arrow keys or tap/click on empty ground, and triggers
+/// combat animations with J / Space / Mobile Attack = Unarmed Punch/Slash, K / Right Click = Melee Weapon Swing.
 /// </summary>
 [DisallowMultipleComponent]
 public class PlayerMover25D : MonoBehaviour
@@ -17,6 +18,7 @@ public class PlayerMover25D : MonoBehaviour
     [SerializeField] private HallwayMap25D hallwayTileMap;
     [SerializeField] private GymInteriorMap25D gymTileMap;
     [SerializeField] private HospitalInteriorMap25D hospitalTileMap;
+    [SerializeField] private HospitalFloor2Map25D hospitalFloor2TileMap;
     [SerializeField] private BikeShopInteriorMap25D bikeShopTileMap;
     [SerializeField] private NightclubInteriorMap25D nightclubTileMap;
     [SerializeField] private CompanyOfficeMap25D officeTileMap;
@@ -31,6 +33,7 @@ public class PlayerMover25D : MonoBehaviour
     [SerializeField] private FantasiaMikoHallMap25D mikoHallTileMap;
     [SerializeField] private FantasiaNinjaVillageMap25D ninjaTileMap;
     [SerializeField] private FantasiaNinjaCastleMap25D ninjaCastleTileMap;
+    [SerializeField] private FantasiaVanXuanPalaceMap25D vanXuanPalaceTileMap;
     [SerializeField] private FantasiaSkeletonRealmMap25D skeletonTileMap;
     [SerializeField] private FantasiaSkeletonCastleMap25D skeletonCastleTileMap;
     [SerializeField] private FantasiaIceForestMap25D iceForestTileMap;
@@ -73,6 +76,19 @@ public class PlayerMover25D : MonoBehaviour
     private PlayerSkillSystem25D _skillSystem;
     private IWalkableMap25D _activeWalkableMap;
 
+    // Tap/click-to-move destination state
+    private bool _hasMoveTarget;
+    private Vector2 _moveTargetLocal;
+    private Transform _moveTargetParent;
+    private float _moveStuckTimer;
+    private float _moveAnimTime;
+    private GameObject _moveMarkerGo;
+    private SpriteRenderer _moveMarkerSr;
+    private Texture2D _moveMarkerTex;
+    private Sprite _moveMarkerSprite;
+    private const float MoveArrivalDist = 0.08f;
+    private const float MoveStuckTimeout = 0.28f;
+
     private void Awake()
     {
         _baseMoveSpeed = moveSpeed;
@@ -89,9 +105,17 @@ public class PlayerMover25D : MonoBehaviour
         UpdatePlaneDepthSort();
     }
 
+    private void OnDestroy()
+    {
+        if (_moveMarkerGo != null) Destroy(_moveMarkerGo);
+        if (_moveMarkerSprite != null) Destroy(_moveMarkerSprite);
+        if (_moveMarkerTex != null) Destroy(_moveMarkerTex);
+    }
+
     public void SetRidingMode(bool riding, float speed)
     {
         _isRiding = riding;
+        ClearMoveTarget();
         if (riding) moveSpeed = speed;
         else if (!_isSailing) moveSpeed = _baseMoveSpeed > 0f ? _baseMoveSpeed : speed;
     }
@@ -100,19 +124,36 @@ public class PlayerMover25D : MonoBehaviour
     {
         _isSailing = sailing;
         _sailingBeachMap = sailing ? beachMap : null;
+        ClearMoveTarget();
         if (sailing) moveSpeed = speed;
         else if (!_isRiding) moveSpeed = _baseMoveSpeed > 0f ? _baseMoveSpeed : speed;
     }
 
+    public void ClearMoveTarget()
+    {
+        _hasMoveTarget = false;
+        _moveTargetParent = null;
+        _moveStuckTimer = 0f;
+        if (_moveMarkerGo != null && _moveMarkerGo.activeSelf)
+            _moveMarkerGo.SetActive(false);
+    }
+
     private void Update()
     {
-        if (GameTitleMenu25D.IsOverlayOpen)
+        if (GameTitleMenu25D.IsOverlayOpen || (inventory != null && inventory.IsDead))
         {
+            ClearMoveTarget();
             if (spriteAnimator != null) spriteAnimator.UpdateAnimation(Vector2.zero, 0f);
             return;
         }
 
+        if (_hasMoveTarget && _moveTargetParent != transform.parent)
+        {
+            ClearMoveTarget();
+        }
+
         CheckAttackInput();
+        PollMovePointerInput();
 
         bool isAttacking = spriteAnimator != null && spriteAnimator.IsAttacking;
         Vector2 manualInput = ReadMoveInput();
@@ -120,13 +161,24 @@ public class PlayerMover25D : MonoBehaviour
         if (hasManualMove)
         {
             TargetLockSystem25D.StopFocusChase();
+            ClearMoveTarget();
         }
 
+        bool movingToPointer = false;
         Vector2 input = Vector2.zero;
         if (!isAttacking)
         {
             if (hasManualMove) input = manualInput;
-            else if (TargetLockSystem25D.TryGetFocusMoveInput(out Vector2 focusDir)) input = focusDir;
+            else if (TargetLockSystem25D.TryGetFocusMoveInput(out Vector2 focusDir))
+            {
+                ClearMoveTarget();
+                input = focusDir;
+            }
+            else if (TryGetPointerMoveInput(out Vector2 tapDir))
+            {
+                movingToPointer = true;
+                input = tapDir;
+            }
         }
 
         if (!isAttacking && input.sqrMagnitude > 0.0001f)
@@ -145,8 +197,34 @@ public class PlayerMover25D : MonoBehaviour
             {
                 Vector2 current = new Vector2(transform.localPosition.x, transform.localPosition.y);
                 Vector2 delta = new Vector2(input.x * effSpeed, input.y * effSpeed * verticalSpeedScale) * Time.deltaTime;
+                if (movingToPointer)
+                {
+                    Vector2 toTarget = _moveTargetLocal - current;
+                    if (delta.sqrMagnitude >= toTarget.sqrMagnitude)
+                    {
+                        delta = toTarget;
+                        ClearMoveTarget();
+                    }
+                }
                 Vector2 next = ClampMoveLocal(current, delta);
                 transform.localPosition = new Vector3(next.x, next.y, 0f);
+
+                if (movingToPointer && _hasMoveTarget)
+                {
+                    float movedSq = (next - current).sqrMagnitude;
+                    if (movedSq < 0.000004f)
+                    {
+                        _moveStuckTimer += Time.deltaTime;
+                        if (_moveStuckTimer >= MoveStuckTimeout)
+                        {
+                            ClearMoveTarget();
+                        }
+                    }
+                    else
+                    {
+                        _moveStuckTimer = 0f;
+                    }
+                }
             }
             else
             {
@@ -168,6 +246,7 @@ public class PlayerMover25D : MonoBehaviour
             }
         }
 
+        UpdateMoveMarker();
         UpdatePlaneDepthSort();
 
         if (spriteAnimator != null)
@@ -188,6 +267,13 @@ public class PlayerMover25D : MonoBehaviour
     private Vector2 ClampMoveLocal(Vector2 current, Vector2 delta)
     {
         if (_isSailing && _sailingBeachMap != null) return _sailingBeachMap.ClampSailMove(current, delta);
+        if (_isRiding && CarRide25D.Instance != null && CarRide25D.Instance.IsDriving)
+        {
+            if (modernCityWorld != null && _activeWalkableMap == modernCityWorld)
+                return modernCityWorld.ClampCarMove(current, delta);
+            if (cityTileMap != null && _activeWalkableMap == cityTileMap)
+                return cityTileMap.ClampCarMove(current, delta);
+        }
         if (_activeWalkableMap != null) return _activeWalkableMap.ClampMove(current, delta);
         if (fantasiaForestTileMap != null) return fantasiaForestTileMap.ClampMove(current, delta);
         if (walkBounds != null) return walkBounds.ClampMove(current, delta);
@@ -199,13 +285,13 @@ public class PlayerMover25D : MonoBehaviour
         IWalkableMap25D[] candidates =
         {
             modernCityWorld,
-            houseTileMap, hallwayTileMap, gymTileMap, hospitalTileMap, bikeShopTileMap,
+            houseTileMap, hallwayTileMap, gymTileMap, hospitalTileMap, hospitalFloor2TileMap, bikeShopTileMap,
             nightclubTileMap, officeTileMap, groceryTileMap, cityTileMap, fantasiaHouseTileMap,
             castleTileMap, japanTileMap, japanCastleTileMap, mikoShrineTileMap, mikoHallTileMap, ninjaTileMap, ninjaCastleTileMap, skeletonTileMap, skeletonCastleTileMap,
             iceForestTileMap, iceCityTileMap, brutalCityTileMap, beachTileMap, chinaTileMap,
             desertTileMap, pyramidInteriorTileMap, amazonTileMap, amazonPyramidTileMap, minotaurCaveTileMap, reserveVaultTileMap, caveTileMap, caveFloor2TileMap,
             demonRealmTileMap, fantasiaCityTileMap, grandPlainsTileMap, centaurVillageTileMap, fantasiaArenaTileMap, arenaKeepTileMap,
-            arenaBasementTileMap, prisonTileMap, prisonBasementTileMap, vanXuanTileMap, dragonCaveTileMap, gardenTileMap,
+            arenaBasementTileMap, prisonTileMap, prisonBasementTileMap, vanXuanTileMap, vanXuanPalaceTileMap, dragonCaveTileMap, gardenTileMap,
         };
         _activeWalkableMap = null;
         for (int i = 0; i < candidates.Length; i++)
@@ -230,6 +316,7 @@ public class PlayerMover25D : MonoBehaviour
     public void SetHallwayTileMap(HallwayMap25D tileMap) => AssignMap(ref hallwayTileMap, tileMap);
     public void SetGymTileMap(GymInteriorMap25D tileMap) => AssignMap(ref gymTileMap, tileMap);
     public void SetHospitalTileMap(HospitalInteriorMap25D tileMap) => AssignMap(ref hospitalTileMap, tileMap);
+    public void SetHospitalFloor2TileMap(HospitalFloor2Map25D tileMap) => AssignMap(ref hospitalFloor2TileMap, tileMap);
     public void SetBikeShopTileMap(BikeShopInteriorMap25D tileMap) => AssignMap(ref bikeShopTileMap, tileMap);
     public void SetNightclubTileMap(NightclubInteriorMap25D tileMap) => AssignMap(ref nightclubTileMap, tileMap);
     public void SetOfficeTileMap(CompanyOfficeMap25D tileMap) => AssignMap(ref officeTileMap, tileMap);
@@ -281,6 +368,7 @@ public class PlayerMover25D : MonoBehaviour
     public void SetPrisonBasementTileMap(FantasiaPrisonBasementMap25D tileMap) => AssignMap(ref prisonBasementTileMap, tileMap);
     public void SetGardenTileMap(FantasiaGardenMap25D tileMap) => AssignMap(ref gardenTileMap, tileMap);
     public void SetVanXuanTileMap(FantasiaVanXuanMap25D tileMap) => AssignMap(ref vanXuanTileMap, tileMap);
+    public void SetVanXuanPalaceTileMap(FantasiaVanXuanPalaceMap25D tileMap) => AssignMap(ref vanXuanPalaceTileMap, tileMap);
     public void SetDragonCaveTileMap(FantasiaDragonCaveMap25D tileMap) => AssignMap(ref dragonCaveTileMap, tileMap);
 
     public void UpdatePlaneDepthSort()
@@ -304,15 +392,8 @@ public class PlayerMover25D : MonoBehaviour
 
         if (_skillSystem == null) _skillSystem = GetComponent<PlayerSkillSystem25D>();
         bool blockMouseAttack = MobileControls25D.IsPointerOverControl ||
-                                (hud != null && mouse != null && hud.IsScreenPointOverHudControls(mouse.position.ReadValue())) ||
-                                (_skillSystem != null && mouse != null && _skillSystem.IsScreenPointOverSkillBar(mouse.position.ReadValue())) ||
-                                (mouse != null && DayNightSystem25D.IsScreenPointOverClock(mouse.position.ReadValue())) ||
-                                (mouse != null && GameMiniMap25D.IsScreenPointOverMiniMap(mouse.position.ReadValue())) ||
-                                (mouse != null && FriendshipSystem25D.IsScreenPointOverShortcuts(mouse.position.ReadValue())) ||
-                                (mouse != null && StoryQuestManager25D.IsScreenPointOverQuestUI(mouse.position.ReadValue())) ||
-                                (mouse != null && TargetLockSystem25D.IsScreenPointOverTargetUI(mouse.position.ReadValue()));
+                                (mouse != null && IsScreenPointOverAnyUI(mouse.position.ReadValue()));
         bool punchPressed = (kb != null && (kb.jKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)) ||
-                            (!blockMouseAttack && !TargetLockSystem25D.ConsumedWorldClickThisFrame && mouse != null && mouse.leftButton.wasPressedThisFrame) ||
                             MobileControls25D.AttackPressedThisFrame;
         bool meleePressed = (kb != null && kb.kKey.wasPressedThisFrame) ||
                             (!blockMouseAttack && mouse != null && mouse.rightButton.wasPressedThisFrame) ||
@@ -321,6 +402,7 @@ public class PlayerMover25D : MonoBehaviour
         bool hasWeapon = inventory != null && inventory.HasEquippedWeapon;
         if (punchPressed || meleePressed)
         {
+            ClearMoveTarget();
             if (meleePressed && !hasWeapon)
             {
                 if (hud != null) hud.ShowToast("Chưa trang bị vũ khí — Nhặt dao rồi mở [I] để trang bị!");
@@ -335,6 +417,202 @@ public class PlayerMover25D : MonoBehaviour
             if (meleePressed || hasWeapon) spriteAnimator.PlayMelee();
             else spriteAnimator.PlayPunch();
         }
+    }
+
+    private bool IsScreenPointOverAnyUI(Vector2 screenPos)
+    {
+        if (_skillSystem == null) _skillSystem = GetComponent<PlayerSkillSystem25D>();
+        if (hud != null && hud.IsScreenPointOverHudControls(screenPos)) return true;
+        if (_skillSystem != null && _skillSystem.IsScreenPointOverSkillBar(screenPos)) return true;
+        if (DayNightSystem25D.IsScreenPointOverClock(screenPos)) return true;
+        if (GameMiniMap25D.IsScreenPointOverMiniMap(screenPos)) return true;
+        if (FriendshipSystem25D.IsScreenPointOverShortcuts(screenPos)) return true;
+        if (StoryQuestManager25D.IsScreenPointOverQuestUI(screenPos)) return true;
+        if (TargetLockSystem25D.IsScreenPointOverTargetUI(screenPos)) return true;
+        if (InteractionMenu25D.Instance != null &&
+            InteractionMenu25D.Instance.ContainsVirtualPoint(ResponsiveGUI25D.ScreenToVirtual(screenPos)))
+            return true;
+        return false;
+    }
+
+    private void PollMovePointerInput()
+    {
+        if (!moveInLocalPlane || (hud != null && hud.IsAnyPanelOpen) || Camera.main == null)
+        {
+            if (hud != null && hud.IsAnyPanelOpen) ClearMoveTarget();
+            return;
+        }
+        if (TargetLockSystem25D.ConsumedWorldClickThisFrame) return;
+
+        bool hasTap = false;
+        Vector2 screenPos = Vector2.zero;
+        Touchscreen ts = Touchscreen.current;
+        if (ts != null)
+        {
+            int unclaimedActive = 0;
+            bool beganFound = false;
+            Vector2 beganPos = Vector2.zero;
+            var touches = ts.touches;
+            for (int i = 0; i < touches.Count; i++)
+            {
+                TouchControl t = touches[i];
+                var phase = t.phase.ReadValue();
+                if (phase != UnityEngine.InputSystem.TouchPhase.Began &&
+                    phase != UnityEngine.InputSystem.TouchPhase.Moved &&
+                    phase != UnityEngine.InputSystem.TouchPhase.Stationary)
+                    continue;
+
+                int tid = t.touchId.ReadValue();
+                if (MobileControls25D.IsTouchClaimedByControls(tid)) continue;
+
+                unclaimedActive++;
+                if (phase == UnityEngine.InputSystem.TouchPhase.Began && !beganFound)
+                {
+                    beganFound = true;
+                    beganPos = t.position.ReadValue();
+                }
+            }
+
+            if (unclaimedActive >= 2)
+            {
+                // Two-finger pinch-to-zoom cancels tap-to-move cleanly
+                ClearMoveTarget();
+                return;
+            }
+            if (beganFound && unclaimedActive == 1)
+            {
+                hasTap = true;
+                screenPos = beganPos;
+            }
+            else if (unclaimedActive > 0)
+            {
+                // Ignore simulated mouse click while a touch is active
+                return;
+            }
+        }
+
+        if (!hasTap)
+        {
+            Mouse mouse = Mouse.current;
+            if (mouse != null && mouse.leftButton.wasPressedThisFrame)
+            {
+                hasTap = true;
+                screenPos = mouse.position.ReadValue();
+            }
+        }
+
+        if (!hasTap) return;
+        if (MobileControls25D.IsPointerOverControl || IsScreenPointOverAnyUI(screenPos)) return;
+
+        Camera cam = Camera.main;
+        float depth = Mathf.Abs(cam.transform.position.z - transform.position.z);
+        Vector3 world = cam.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, depth));
+        Vector2 destLocal = transform.parent != null
+            ? (Vector2)transform.parent.InverseTransformPoint(world)
+            : new Vector2(world.x, world.y);
+
+        Vector2 current = new Vector2(transform.localPosition.x, transform.localPosition.y);
+        if ((destLocal - current).sqrMagnitude <= 0.12f * 0.12f)
+        {
+            ClearMoveTarget();
+            return;
+        }
+
+        TargetLockSystem25D.StopFocusChase();
+        _hasMoveTarget = true;
+        _moveTargetLocal = destLocal;
+        _moveTargetParent = transform.parent;
+        _moveStuckTimer = 0f;
+        _moveAnimTime = 0f;
+        EnsureMoveMarker();
+        UpdateMoveMarker();
+    }
+
+    private bool TryGetPointerMoveInput(out Vector2 moveDir)
+    {
+        moveDir = Vector2.zero;
+        if (!_hasMoveTarget || !moveInLocalPlane) return false;
+        Vector2 current = new Vector2(transform.localPosition.x, transform.localPosition.y);
+        Vector2 toTarget = _moveTargetLocal - current;
+        if (toTarget.sqrMagnitude <= MoveArrivalDist * MoveArrivalDist)
+        {
+            ClearMoveTarget();
+            return false;
+        }
+        Vector2 isoScaled = new Vector2(toTarget.x, toTarget.y / Mathf.Max(0.1f, verticalSpeedScale));
+        if (isoScaled.sqrMagnitude < 0.0001f)
+        {
+            ClearMoveTarget();
+            return false;
+        }
+        moveDir = isoScaled.normalized;
+        return true;
+    }
+
+    private void EnsureMoveMarker()
+    {
+        if (_moveMarkerGo != null) return;
+        const int sz = 48;
+        _moveMarkerTex = new Texture2D(sz, sz, TextureFormat.RGBA32, false);
+        float c = (sz - 1) * 0.5f;
+        float rOuter = c - 2f;
+        float rInner = rOuter - 3.6f;
+        for (int y = 0; y < sz; y++)
+        {
+            for (int x = 0; x < sz; x++)
+            {
+                float d = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c));
+                if (d >= rInner && d <= rOuter)
+                {
+                    float edge = Mathf.Min(d - rInner, rOuter - d);
+                    float a = Mathf.Clamp01(edge / 1.2f) * 0.9f;
+                    _moveMarkerTex.SetPixel(x, y, new Color(0.45f, 0.92f, 1f, a));
+                }
+                else if (d <= 3.2f)
+                {
+                    float a = Mathf.Clamp01((3.2f - d) / 1.4f) * 0.95f;
+                    _moveMarkerTex.SetPixel(x, y, new Color(1f, 0.92f, 0.55f, a));
+                }
+                else
+                {
+                    _moveMarkerTex.SetPixel(x, y, Color.clear);
+                }
+            }
+        }
+        _moveMarkerTex.Apply();
+        _moveMarkerSprite = Sprite.Create(_moveMarkerTex, new Rect(0f, 0f, sz, sz), new Vector2(0.5f, 0.5f), sz);
+
+        _moveMarkerGo = new GameObject("ClickMoveMarker25D");
+        _moveMarkerSr = _moveMarkerGo.AddComponent<SpriteRenderer>();
+        _moveMarkerSr.sprite = _moveMarkerSprite;
+        if (spriteRenderer != null)
+        {
+            _moveMarkerSr.sortingLayerID = spriteRenderer.sortingLayerID;
+            _moveMarkerSr.sharedMaterial = spriteRenderer.sharedMaterial;
+        }
+    }
+
+    private void UpdateMoveMarker()
+    {
+        if (_moveMarkerGo == null) return;
+        if (!_hasMoveTarget || (hud != null && hud.IsAnyPanelOpen))
+        {
+            if (_moveMarkerGo.activeSelf) _moveMarkerGo.SetActive(false);
+            return;
+        }
+        if (!_moveMarkerGo.activeSelf) _moveMarkerGo.SetActive(true);
+        _moveAnimTime += Time.deltaTime;
+
+        Vector3 worldPos = transform.parent != null
+            ? transform.parent.TransformPoint(new Vector3(_moveTargetLocal.x, _moveTargetLocal.y, 0f))
+            : new Vector3(_moveTargetLocal.x, _moveTargetLocal.y, 0f);
+        _moveMarkerGo.transform.position = worldPos;
+
+        float pulse = 0.42f + 0.08f * Mathf.Sin(_moveAnimTime * 9f);
+        _moveMarkerGo.transform.localScale = new Vector3(pulse, pulse * verticalSpeedScale, 1f);
+        _moveMarkerSr.color = new Color(1f, 1f, 1f, 0.72f + 0.24f * Mathf.Sin(_moveAnimTime * 9f));
+        _moveMarkerSr.sortingOrder = -Mathf.RoundToInt(_moveTargetLocal.y * sortScale)
+            + ModernCityWorld25D.GetSortOrderOffset(transform.parent) - 25;
     }
 
     private static Vector2 ReadMoveInput()

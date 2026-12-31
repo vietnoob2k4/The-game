@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Non-destructively adds Thảo (OfficeThao_NPC, 4-dir 8-frame walk patrol)
+/// Non-destructively adds Ruri (OfficeThao_NPC, 4-dir 8-frame walk patrol)
 /// inside CompanyOfficeRoot without touching OfficeLady_NPC or OfficeIntern_NPC.
 /// </summary>
 // [InitializeOnLoad] disabled to speed up Unity Editor startup & prevent fresh-clone freezes; run via Tools/ menu when needed.
@@ -27,7 +27,7 @@ public static class SetupOfficeThao
         };
     }
 
-    [MenuItem("Tools/Add Thảo to Company Office")]
+    [MenuItem("Tools/Add Ruri to Company Office")]
     public static void MenuRunSetup() => RunSetup(silent: false);
 
     private static void RunSetup(bool silent)
@@ -101,7 +101,7 @@ public static class SetupOfficeThao
         so.FindProperty("pauseMin").floatValue = 1.4f;
         so.FindProperty("pauseMax").floatValue = 3.0f;
         so.FindProperty("portraitSprite").objectReferenceValue = frames[0][0];
-        so.FindProperty("promptLabel").stringValue = "[E] Thảo";
+        so.FindProperty("promptLabel").stringValue = "[E] Ruri";
 
         SetSpriteArray(so, "walkSE", frames[0]);
         SetSpriteArray(so, "walkSW", frames[1]);
@@ -115,9 +115,9 @@ public static class SetupOfficeThao
 
         string[] lines =
         {
-            "Thảo: Chào bạn! Hôm nay sprint có kịp deadline không đó?",
-            "Thảo: Nếu mệt quá thì ghé qua quầy pantry nghỉ một chút nha!",
-            "Thảo: Mình vừa kiểm tra xong thiết kế giao diện ở phòng họp kính rồi."
+            "Ruri: Chào bạn! Hôm nay sprint có kịp deadline không đó?",
+            "Ruri: Nếu mệt quá thì ghé qua quầy pantry nghỉ một chút nha!",
+            "Ruri: Mình vừa kiểm tra xong thiết kế giao diện ở phòng họp kính rồi."
         };
         SerializedProperty dlgArr = so.FindProperty("dialogueLines");
         dlgArr.arraySize = lines.Length;
@@ -132,7 +132,7 @@ public static class SetupOfficeThao
         Directory.CreateDirectory(Path.GetDirectoryName(MarkerPath));
         File.WriteAllText(MarkerPath, "ok");
 
-        Debug.Log("[SetupOfficeThao] Added patrolling OfficeThao_NPC (Thảo) inside CompanyOfficeRoot.");
+        Debug.Log("[SetupOfficeThao] Added Ruri inside CompanyOfficeRoot.");
     }
 
     private static void SetSpriteArray(SerializedObject so, string propName, Sprite[] list)

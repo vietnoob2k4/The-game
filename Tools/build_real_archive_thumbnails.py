@@ -775,10 +775,30 @@ def gp_tile(gx, gy):
     if (abs(gx-64)<=4 and 6<=gy<=122) or (abs(gy-64)<=4 and 6<=gx<=122): return gp_p
     if math.hypot(gx-28,gy-34)<=8 or math.hypot(gx-96,gy-40)<=7: return g_tile(25,23) # water
     return gp_t if (gx+gy)%4!=0 else gp_t1
-gpl_props = [(load_sp(FC+"city_wall_tower.png",(0.5,0.14)),64,120,1.4,False),(load_sp(CP+"centaur_gate_ne.png",(0.5,0.14),80),64,10,1.4,False)]
+gpl_props = [
+    (load_sp("Assets/Sprites/FantasiaCity/city_gate_00.png",(0.5,0.16),100),64,8,1.08,False),
+    (load_sp("Assets/Resources/FantasiaCentaur/centaur_gate_ne.png",(0.5,0.14),102),64,120,1.08,False),
+    (load_sp("Assets/Sprites/FantasiaForest/vn_village_gate_00.png",(0.5,0.14),100),8,64,1.16,False),
+    (load_sp("Assets/Sprites/FantasiaAmazon/amazon_gate.png",(0.5,0.14),100),120,64,1.14,True),
+]
+_gp_cw, _gp_cwb, _gp_ct = load_sp("Assets/Resources/FantasiaCity/city_wall_sw.png",(0.5,0.14),100), load_sp("Assets/Resources/FantasiaCity/city_wall_banner_sw.png",(0.5,0.14),100), load_sp("Assets/Resources/FantasiaCity/city_wall_tower.png",(0.5,0.10),100)
+_gp_vw, _gp_vwb, _gp_vt = load_sp("Assets/Resources/FantasiaVanXuan/vx_wall_se.png",(0.5,0.14),100), load_sp("Assets/Resources/FantasiaVanXuan/vx_wall_banner_se.png",(0.5,0.14),100), load_sp("Assets/Resources/FantasiaVanXuan/vx_wall_tower.png",(0.5,0.10),100)
+_gp_sw, _gp_swb, _gp_st = load_sp(CP+"centaur_wall_sw.png",(0.5,0.14),100), load_sp(CP+"centaur_wall_banner_sw.png",(0.5,0.14),100), load_sp(CP+"centaur_wall_tower.png",(0.5,0.10),100)
+_gp_aw, _gp_awb, _gp_at = load_sp("Assets/Resources/FantasiaAmazon/amazon_wall_se.png",(0.5,0.14),100), load_sp("Assets/Resources/FantasiaAmazon/amazon_wall_banner_se.png",(0.5,0.14),100), load_sp("Assets/Resources/FantasiaAmazon/amazon_wall_tower.png",(0.5,0.10),100)
+for _idx, _g in enumerate(range(9, 120, 2)):
+    if not (60 < _g < 68):
+        gpl_props.append((_gp_cwb if _idx%3==1 else _gp_cw, _g, 8.0, 1.0, False))
+        gpl_props.append((_gp_swb if _idx%3==1 else _gp_sw, _g, 120.0, 1.0, False))
+    if not (58 < _g < 70):
+        gpl_props.append((_gp_vwb if _idx%3==1 else _gp_vw, 8.0, _g, 1.0, False))
+        gpl_props.append((_gp_awb if _idx%3==1 else _gp_aw, 120.0, _g, 1.0, False))
+for _tx in (8,22,36,50,60.2,67.8,78,92,106,120): gpl_props.append((_gp_ct, _tx, 8.0, 1.02, False))
+for _tx in (22,36,50,60,68,78,92,106): gpl_props.append((_gp_st, _tx, 120.0, 1.02, False))
+for _ty in (22,36,50,58.6,69.4,78,92,106,120): gpl_props.append((_gp_vt, 8.0, _ty, 1.02, False))
+for _ty in (22,36,50,58.8,69.2,78,92,106,120): gpl_props.append((_gp_at, 120.0, _ty, 1.02, False))
 rng = random.Random(2026)
-for gx in range(8, 120, 10):
-    for gy in range(8, 120, 10):
+for gx in range(12, 117, 10):
+    for gy in range(12, 117, 10):
         if abs(gx-64)<9 or abs(gy-64)<9 or (gx>82 and gy>82): continue
         gpl_props.append((g_oak, gx+rng.uniform(-2,2), gy+rng.uniform(-2,2), rng.uniform(1.3,1.8), rng.randrange(2)==0))
 # Slime colony visual markers in SE corner!

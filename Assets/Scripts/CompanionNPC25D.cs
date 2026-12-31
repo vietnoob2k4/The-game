@@ -570,7 +570,11 @@ public class CompanionNPC25D : MonoBehaviour
                 }
                 else if (hud == null || !hud.IsAnyPanelOpen)
                 {
-                    InteractionMenu25D.EnsureInstance(hud).Register(this, promptLabel, () =>
+                    string shownName = StoryDialogue25D.ResolveNpcDisplayName(this, npcName);
+                    string shownLabel = !string.IsNullOrEmpty(promptLabel) && promptLabel.StartsWith("[E] ")
+                        ? "[E] " + shownName
+                        : promptLabel;
+                    InteractionMenu25D.EnsureInstance(hud).Register(this, shownLabel, () =>
                     {
                         if (playerTransform != null)
                         {
@@ -963,8 +967,8 @@ public class CompanionNPC25D : MonoBehaviour
         if (hud != null)
         {
             string shout = !string.IsNullOrEmpty(duelStartMessage)
-                ? $"{npcName}: \"{duelStartMessage}\" — Dùng [J/Space/Click trái] để đánh!"
-                : $"Thách đấu {npcName} bắt đầu! Dùng [J/Space/Click trái] để đánh!";
+                ? $"{npcName}: \"{duelStartMessage}\" — Dùng [J/Space/K] hoặc chạm vào đối thủ để đánh!"
+                : $"Thách đấu {npcName} bắt đầu! Dùng [J/Space/K] hoặc chạm vào đối thủ để đánh!";
             hud.ShowToast(shout);
         }
     }
@@ -1083,7 +1087,6 @@ public class CompanionNPC25D : MonoBehaviour
         Keyboard kb = Keyboard.current;
         Mouse mouse = Mouse.current;
         bool punch = (kb != null && (kb.jKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)) ||
-                     (!MobileControls25D.IsPointerOverControl && mouse != null && mouse.leftButton.wasPressedThisFrame) ||
                      MobileControls25D.AttackPressedThisFrame;
         bool melee = (kb != null && kb.kKey.wasPressedThisFrame) ||
                      (!MobileControls25D.IsPointerOverControl && mouse != null && mouse.rightButton.wasPressedThisFrame) ||
@@ -1290,7 +1293,7 @@ public class CompanionNPC25D : MonoBehaviour
         Sprite portrait = (walkSE != null && walkSE.Length > 0 && walkSE[0] != null) ? walkSE[0]
             : ((walkSW != null && walkSW.Length > 0 && walkSW[0] != null) ? walkSW[0]
                 : (spriteRenderer != null ? spriteRenderer.sprite : null));
-        drawer.Open(this, npcName, msg, portrait, actions);
+        drawer.Open(this, StoryDialogue25D.ResolveNpcDisplayName(this, npcName), msg, portrait, actions);
     }
 
     private void StartHealCast()

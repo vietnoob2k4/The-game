@@ -202,7 +202,7 @@ public static class SetupTeleportPillars
             GameObject go = new GameObject(d.id);
             go.transform.SetParent(d.root.transform, false);
             go.transform.localPosition = new Vector3(d.pos.x, d.pos.y, 0f);
-            go.transform.localScale = Vector3.one * d.sc;
+            go.transform.localScale = Vector3.one * (d.sc * TeleportPillar25D.PillarScaleMultiplier);
 
             SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = frames[0];

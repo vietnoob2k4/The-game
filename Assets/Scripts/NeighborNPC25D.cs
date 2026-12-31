@@ -671,7 +671,10 @@ public class NeighborNPC25D : MonoBehaviour
         }
         else if (hud == null || !hud.IsAnyPanelOpen)
         {
-            InteractionMenu25D.EnsureInstance(hud).Register(this, promptLabel, () => OpenDrawer(drawer));
+            string shownLabel = !string.IsNullOrEmpty(promptLabel) && promptLabel.StartsWith("[E] ")
+                ? "[E] " + StoryDialogue25D.ResolveNpcDisplayName(this, ExtractNpcName())
+                : promptLabel;
+            InteractionMenu25D.EnsureInstance(hud).Register(this, shownLabel, () => OpenDrawer(drawer));
         }
     }
 
@@ -697,11 +700,27 @@ public class NeighborNPC25D : MonoBehaviour
             }
             else
             {
-                actions.Add(new NPCDrawer25D.DrawerAction("Đi tới Fantasia", () =>
+                bool isIntroduced = StoryQuestManager25D.HasMetPerona || GameSaveSystem25D.IsExplorationMode;
+                bool canTravel = StoryQuestManager25D.CanTravelViaPerona;
+                bool nightDone = StoryQuestManager25D.Instance != null && StoryQuestManager25D.Instance.HasStoryFlag("CH1_NIGHT_CALL_DONE");
+                string btnLabel = isIntroduced
+                    ? GameLocalization25D.T("Đi tới Fantasia", "Go to Fantasia")
+                    : GameLocalization25D.T("Đi thử", "Give It a Try");
+                actions.Add(new NPCDrawer25D.DrawerAction(btnLabel, () =>
                 {
+                    if (!StoryQuestManager25D.CanTravelViaPerona)
+                    {
+                        string warnWho = StoryDialogue25D.ResolveNpcDisplayName(this, "Perona");
+                        if (hud != null) hud.ShowToast(GameLocalization25D.T(
+                            $"{warnWho}: Khoan đã, hôm nay cậu còn việc dở dang mà! Xong hết rồi quay lại tìm tớ nhé.",
+                            $"{warnWho}: Hang on — you still have a few errands left today! Come back once you're done."), 3.6f);
+                        return;
+                    }
+                    if (StoryQuestManager25D.Instance != null)
+                        StoryQuestManager25D.Instance.SetStoryFlagSilent(StoryQuestManager25D.FlagMetPerona);
                     drawer.Close(this);
                     if (zoneManager != null) zoneManager.GoToFantasiaForest();
-                }, primary: true));
+                }, primary: canTravel || nightDone));
             }
         }
         else if (actionMode == ActionMode.GymServices)

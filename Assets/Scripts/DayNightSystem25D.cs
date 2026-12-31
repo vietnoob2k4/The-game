@@ -372,6 +372,7 @@ public class DayNightSystem25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.GymStreet: return "GymStreetRoot";
             case ZoneTransitionManager25D.ActiveZone.GymInterior: return "GymInteriorRoot";
             case ZoneTransitionManager25D.ActiveZone.HospitalInterior: return "HospitalInteriorRoot";
+            case ZoneTransitionManager25D.ActiveZone.HospitalFloor2: return "HospitalFloor2Root";
             case ZoneTransitionManager25D.ActiveZone.BikeShopInterior: return "BikeShopInteriorRoot";
             case ZoneTransitionManager25D.ActiveZone.Park: return "ParkRoot";
             case ZoneTransitionManager25D.ActiveZone.EastStreet: return "EastStreetRoot";
@@ -388,6 +389,7 @@ public class DayNightSystem25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.FantasiaArenaKeep: return "FantasiaArenaKeepRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaArenaBasement: return "FantasiaArenaBasementRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaVanXuan: return "FantasiaVanXuanRoot";
+            case ZoneTransitionManager25D.ActiveZone.FantasiaVanXuanPalace: return "FantasiaVanXuanPalaceRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaDragonCave: return "FantasiaDragonCaveRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaDemonRealm: return "FantasiaDemonRealmRoot";
             case ZoneTransitionManager25D.ActiveZone.FantasiaJapan: return "FantasiaJapanRoot";
@@ -433,6 +435,7 @@ public class DayNightSystem25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.GroceryStore:
             case ZoneTransitionManager25D.ActiveZone.GymInterior:
             case ZoneTransitionManager25D.ActiveZone.HospitalInterior:
+            case ZoneTransitionManager25D.ActiveZone.HospitalFloor2:
             case ZoneTransitionManager25D.ActiveZone.BikeShopInterior:
             case ZoneTransitionManager25D.ActiveZone.CompanyOffice:
             case ZoneTransitionManager25D.ActiveZone.FantasiaHouse:
@@ -445,6 +448,7 @@ public class DayNightSystem25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.FantasiaJapanCastle:
             case ZoneTransitionManager25D.ActiveZone.FantasiaMikoHall:
             case ZoneTransitionManager25D.ActiveZone.FantasiaNinjaCastle:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaVanXuanPalace:
             case ZoneTransitionManager25D.ActiveZone.FantasiaReserveVault:
                 return ZoneLightMode.IndoorCozy;
             default:

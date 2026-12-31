@@ -27,7 +27,7 @@ public class FantasiaCentaurVillageMap25D : MonoBehaviour, IWalkableMap25D
     [SerializeField] private Vector2 spawnGrid = new Vector2(32f, 11.5f);
 
     private const string GeneratedContainerName = "GeneratedCentaurVillage";
-    private const string LayoutVersionTag = "CentaurVillage_v2";
+    private const string LayoutVersionTag = "CentaurVillage_v3_SeamlessGround";
 
     private struct BlockedEllipse
     {

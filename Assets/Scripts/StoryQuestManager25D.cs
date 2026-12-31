@@ -22,6 +22,8 @@ using UnityEngine.InputSystem;
 public class StoryQuestManager25D : MonoBehaviour
 {
     public const string QuestIdChapter1 = "MQ_CH1_EVERYDAY";
+    public const string QuestIdChapter2 = "MQ_CH2_TWO_WORLDS";
+    public const string FlagMetPerona = "MET_PERONA";
     private const string QuestIdRealWorldChat = "SQ_REAL_WORLD_CHAT";
     private const string QuestsResourceFolder = "Quests";
 
@@ -76,6 +78,7 @@ public class StoryQuestManager25D : MonoBehaviour
 
     private readonly List<QuestDef> _catalog = new List<QuestDef>();
     private readonly Dictionary<string, QuestDef> _catalogById = new Dictionary<string, QuestDef>();
+    private readonly Dictionary<string, QuestDef> _enQuestsById = new Dictionary<string, QuestDef>(StringComparer.Ordinal);
     private readonly Dictionary<string, QuestProgressRecord> _records = new Dictionary<string, QuestProgressRecord>();
     private readonly HashSet<string> _storyFlags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -98,6 +101,11 @@ public class StoryQuestManager25D : MonoBehaviour
     private string _bannerTitle = "";
     private string _bannerSub = "";
 
+    // Standalone Chapter 1 auto-cutscene director state
+    private float _cutsceneDelay;
+    private readonly HashSet<string> _dismissedCutscenesInSession = new HashSet<string>();
+    private ZoneTransitionManager25D.ActiveZone _lastCutsceneZone = ZoneTransitionManager25D.ActiveZone.MainHouse;
+
     // Cached IMGUI textures & styles
     private Texture2D _texDim, _texBg, _texPanel, _texCard, _texCardSel, _texGold, _texGoldDim, _texSlate, _texTrack, _texFill, _texFillDone, _texBtn, _texBannerBg;
     private GUIStyle _hdrStyle, _titleStyle, _bodyStyle, _subStyle, _toggleStyle;
@@ -109,19 +117,30 @@ public class StoryQuestManager25D : MonoBehaviour
     public bool IsBannerVisible => _bannerTimer > 0f;
     public string TrackedQuestId => _trackedQuestId;
     public bool IsChapter1Completed => IsQuestCompleted(QuestIdChapter1);
+    public static bool HasMetPerona
+    {
+        get
+        {
+            if (GameSaveSystem25D.IsExplorationMode) return true;
+            if (Instance == null) return false;
+            return Instance.HasStoryFlag(FlagMetPerona)
+                || Instance.HasStoryFlag("ENTERED_FANTASIA_PREPARED")
+                || Instance.HasStoryFlag("CH1_COMPLETED")
+                || Instance.IsQuestCompleted(QuestIdChapter1);
+        }
+    }
 
     public Chapter1Stage CurrentStage
     {
         get
         {
             if (IsQuestCompleted(QuestIdChapter1)) return Chapter1Stage.Completed;
-            if (!IsObjDone(QuestIdChapter1, "pick_knife")) return Chapter1Stage.PickKnife;
-            if (!IsObjDone(QuestIdChapter1, "talk_nonko")) return Chapter1Stage.TalkNonko;
-            if (!IsObjDone(QuestIdChapter1, "talk_yuna") || !IsObjDone(QuestIdChapter1, "talk_fox_girl")) return Chapter1Stage.RooftopWarnings;
-            if (!IsObjDone(QuestIdChapter1, "talk_schoolgirl")) return Chapter1Stage.TalkSchoolgirl;
-            if (!IsObjDone(QuestIdChapter1, "buy_food")) return Chapter1Stage.BuyFood;
-            if (!IsObjDone(QuestIdChapter1, "exchange_gold")) return Chapter1Stage.ExchangeGold;
-            return Chapter1Stage.MeetPerona;
+            if (HasStoryFlag("CH1_PERONA_READY") || HasStoryFlag("CH1_NIGHT_CALL_DONE")) return Chapter1Stage.MeetPerona;
+            if (HasStoryFlag("CH1_ROOFTOP_DONE") || IsObjDone(QuestIdChapter1, "talk_fox_girl")) return Chapter1Stage.TalkSchoolgirl;
+            if (HasStoryFlag("CH1_NONKO_ASK_DONE") || IsObjDone(QuestIdChapter1, "talk_nonko")) return Chapter1Stage.RooftopWarnings;
+            if (IsObjDone(QuestIdChapter1, "ch1_buy_noodle") || IsObjDone(QuestIdChapter1, "buy_food")) return Chapter1Stage.BuyFood;
+            if (HasStoryFlag("CH1_HYORI_MORNING_DONE") || IsObjDone(QuestIdChapter1, "pick_knife")) return Chapter1Stage.TalkNonko;
+            return Chapter1Stage.PickKnife;
         }
     }
 
@@ -213,7 +232,66 @@ public class StoryQuestManager25D : MonoBehaviour
             }
         }
         SortCatalog();
+        LoadEnglishQuestOverlay();
     }
+
+    private void LoadEnglishQuestOverlay()
+    {
+        _enQuestsById.Clear();
+        TextAsset[] assets = Resources.LoadAll<TextAsset>("QuestsEn");
+        if (assets == null) return;
+        for (int i = 0; i < assets.Length; i++)
+        {
+            TextAsset ta = assets[i];
+            if (ta == null || string.IsNullOrWhiteSpace(ta.text)) continue;
+            try
+            {
+                string trimmed = ta.text.Trim();
+                if (trimmed.Contains("\"quests\""))
+                {
+                    QuestPack pack = JsonUtility.FromJson<QuestPack>(trimmed);
+                    if (pack != null && pack.quests != null)
+                        for (int j = 0; j < pack.quests.Length; j++)
+                            if (pack.quests[j] != null && !string.IsNullOrEmpty(pack.quests[j].id))
+                                _enQuestsById[pack.quests[j].id] = pack.quests[j];
+                }
+                else
+                {
+                    QuestDef q = JsonUtility.FromJson<QuestDef>(trimmed);
+                    if (q != null && !string.IsNullOrEmpty(q.id)) _enQuestsById[q.id] = q;
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[StoryQuestManager25D] Error parsing EN quest '{ta.name}': {ex.Message}");
+            }
+        }
+    }
+
+    private QuestDef GetEnQuest(string questId)
+    {
+        if (!GameLocalization25D.IsEnglish || string.IsNullOrEmpty(questId)) return null;
+        _enQuestsById.TryGetValue(questId, out QuestDef q);
+        return q;
+    }
+
+    private QuestObjectiveDef GetEnObj(string questId, string objId)
+    {
+        QuestDef en = GetEnQuest(questId);
+        if (en == null || en.objectives == null) return null;
+        for (int i = 0; i < en.objectives.Length; i++)
+            if (en.objectives[i] != null && en.objectives[i].id == objId) return en.objectives[i];
+        return null;
+    }
+
+    private string QTitle(QuestDef q) { var e = GetEnQuest(q.id); return (e != null && !string.IsNullOrEmpty(e.title)) ? e.title : q.title; }
+    private string QChapter(QuestDef q) { var e = GetEnQuest(q.id); return (e != null && !string.IsNullOrEmpty(e.chapterLabel)) ? e.chapterLabel : q.chapterLabel; }
+    private string QDesc(QuestDef q) { var e = GetEnQuest(q.id); return (e != null && !string.IsNullOrEmpty(e.description)) ? e.description : q.description; }
+    private string QNext(QuestDef q) { var e = GetEnQuest(q.id); return (e != null && !string.IsNullOrEmpty(e.nextHintLabel)) ? e.nextHintLabel : q.nextHintLabel; }
+    private string QBanner(QuestDef q) { var e = GetEnQuest(q.id); return (e != null && !string.IsNullOrEmpty(e.bannerEyebrow)) ? e.bannerEyebrow : q.bannerEyebrow; }
+    private string OLabel(QuestDef q, QuestObjectiveDef o) { var e = GetEnObj(q.id, o.id); return (e != null && !string.IsNullOrEmpty(e.label)) ? e.label : o.label; }
+    private string OHint(QuestDef q, QuestObjectiveDef o) { var e = GetEnObj(q.id, o.id); return (e != null && !string.IsNullOrEmpty(e.hint)) ? e.hint : o.hint; }
+    private string OToast(QuestDef q, QuestObjectiveDef o) { var e = GetEnObj(q.id, o.id); return (e != null && !string.IsNullOrEmpty(e.toastOnDone)) ? e.toastOnDone : o.toastOnDone; }
 
     private void ParseQuestTextAsset(string json, string sourceName)
     {
@@ -319,7 +397,12 @@ public class StoryQuestManager25D : MonoBehaviour
     private void HandleShopItemPurchased(ShopNPC25D.ShopItem item) => ReportEvent(ObjectiveType.BuyItem, item != null ? item.id : "*", 1, item != null ? item.displayName : null);
     private void HandleGoldPurchased(int goldAmount) { if (goldAmount > 0) ReportEvent(ObjectiveType.ExchangeGold, "*", goldAmount); }
     private void HandleWeaponChanged(string weaponId) { if (!string.IsNullOrEmpty(weaponId)) ReportEvent(ObjectiveType.EquipWeapon, weaponId, 1); }
-    private void HandleZoneEntered(ZoneTransitionManager25D.ActiveZone zone) => ReportEvent(ObjectiveType.VisitZone, zone.ToString(), 1);
+    private void HandleZoneEntered(ZoneTransitionManager25D.ActiveZone zone)
+    {
+        if (ZoneTransitionManager25D.IsFantasiaZone(zone))
+            SetStoryFlagSilent(FlagMetPerona);
+        ReportEvent(ObjectiveType.VisitZone, zone.ToString(), 1);
+    }
     private void HandleEnemyDefeated(string goName, string enemyName, bool isBoss) => ReportEvent(ObjectiveType.KillEnemy, goName, 1, enemyName);
     private void HandleCompanionRecruited(string goName, string npcName) => ReportEvent(ObjectiveType.RecruitCompanion, goName, 1, npcName);
     private void HandleDuelWon(string goName, string npcName) => ReportEvent(ObjectiveType.WinDuel, goName, 1, npcName);
@@ -339,6 +422,7 @@ public class StoryQuestManager25D : MonoBehaviour
     /// <summary>Unified event bus — any script can report progress for any ObjectiveType in 1 line.</summary>
     public void ReportEvent(ObjectiveType type, string targetId, int amount = 1, string displayName = null)
     {
+        if (GameSaveSystem25D.IsExplorationMode) return;
         if (amount <= 0) return;
         bool anyChange = false;
         List<QuestDef> toComplete = null;
@@ -378,12 +462,13 @@ public class StoryQuestManager25D : MonoBehaviour
                     oRec.completed = true;
                     questChanged = true;
                     if (oDef.stepExp > 0) AwardExpSilent(oDef.stepExp);
-                    if (!string.IsNullOrEmpty(oDef.toastOnDone))
-                        ShowToast(oDef.toastOnDone, 3.2f);
+                    string objToast = OToast(q, oDef);
+                    if (!string.IsNullOrEmpty(objToast))
+                        ShowToast(objToast, 3.2f);
                     else if (!q.hiddenInLog && !AreAllRequiredDone(q, rec))
                     {
                         QuestObjectiveDef nextObj = GetFirstIncompleteObjective(q, rec);
-                        if (nextObj != null) ShowToast($"✦ Cập nhật nhiệm vụ: {nextObj.label}", 2.8f);
+                        if (nextObj != null) ShowToast(GameLocalization25D.T($"✦ Cập nhật nhiệm vụ: {OLabel(q, nextObj)}", $"✦ Quest Updated: {OLabel(q, nextObj)}"), 2.8f);
                     }
                 }
             }
@@ -417,7 +502,53 @@ public class StoryQuestManager25D : MonoBehaviour
         EvaluateUnlocksAndAutoPin(announce: true);
     }
 
+    /// <summary>Sets a story flag silently (no quest unlock toast). Returns true if newly added.</summary>
+    public bool SetStoryFlagSilent(string flag)
+    {
+        if (string.IsNullOrWhiteSpace(flag)) return false;
+        string f = flag.Trim();
+        if (!_storyFlags.Add(f)) return false;
+        OnStoryFlagSet?.Invoke(f);
+        return true;
+    }
+
     public bool HasStoryFlag(string flag) => !string.IsNullOrEmpty(flag) && _storyFlags.Contains(flag.Trim());
+
+    // ---- Helpers used by the story-mode dialogue system (StoryDialogue25D) ----
+    public bool IsObjectiveCompleted(string questId, string objectiveId) => IsObjDone(questId, objectiveId);
+
+    public bool HasInventoryItem(string itemId)
+    {
+        ResolveReferences();
+        return inventory != null && !string.IsNullOrEmpty(itemId) && inventory.FindItem(itemId) != null;
+    }
+
+    public bool ConsumeInventoryItem(string itemId)
+    {
+        ResolveReferences();
+        return inventory != null && !string.IsNullOrEmpty(itemId) && inventory.ConsumeItemById(itemId);
+    }
+
+    public string GrantStoryRewards(QuestRewardDef rewards)
+    {
+        ResolveReferences();
+        return GrantRewards(rewards);
+    }
+
+    public void ShowStoryToast(string message, float duration = 3.2f) => ShowToast(message, duration);
+
+    /// <summary>True when every non-final required objective of the quest is done (only the "final" step is left).</summary>
+    public bool IsQuestPrepDone(string questId)
+    {
+        if (!_catalogById.TryGetValue(questId, out QuestDef q)) return true;
+        QuestProgressRecord rec = GetRecord(questId);
+        if (rec == null) return false;
+        if (rec.status == (int)QuestStatus.Completed) return true;
+        return AreAllNonFinalRequiredDone(q, rec);
+    }
+
+    /// <summary>Perona only opens the way once the Chapter 1 invitation scene finishes (or immediately in Exploration mode).</summary>
+    public static bool CanTravelViaPerona => GameSaveSystem25D.IsExplorationMode || Instance == null || HasMetPerona || Instance.HasStoryFlag("CH1_PERONA_READY") || Instance.IsQuestPrepDone(QuestIdChapter1);
 
     public QuestStatus GetQuestStatus(string questId)
     {
@@ -429,6 +560,7 @@ public class StoryQuestManager25D : MonoBehaviour
 
     public bool UnlockQuest(string questId, bool announce = true)
     {
+        if (GameSaveSystem25D.IsExplorationMode) return false;
         if (!_catalogById.TryGetValue(questId, out QuestDef def)) return false;
         QuestProgressRecord rec = EnsureRecord(questId);
         if (rec.status != (int)QuestStatus.Locked) return false;
@@ -482,8 +614,29 @@ public class StoryQuestManager25D : MonoBehaviour
         ShowToast($"Đã ghim nhiệm vụ: {def.title}", 2.0f);
     }
 
+    private string HPrep(QuestDef q, QuestEarlyHintDef h)
+    {
+        var en = GetEnQuest(q.id);
+        if (en?.earlyHints != null)
+            for (int i = 0; i < en.earlyHints.Length; i++)
+                if (en.earlyHints[i] != null && en.earlyHints[i].id == h.id && !string.IsNullOrEmpty(en.earlyHints[i].prepIncompleteToast))
+                    return en.earlyHints[i].prepIncompleteToast;
+        return h.prepIncompleteToast;
+    }
+
+    private string HNoWep(QuestDef q, QuestEarlyHintDef h)
+    {
+        var en = GetEnQuest(q.id);
+        if (en?.earlyHints != null)
+            for (int i = 0; i < en.earlyHints.Length; i++)
+                if (en.earlyHints[i] != null && en.earlyHints[i].id == h.id && !string.IsNullOrEmpty(en.earlyHints[i].noWeaponToast))
+                    return en.earlyHints[i].noWeaponToast;
+        return h.noWeaponToast;
+    }
+
     private void CheckEarlyHints(string ownerId, string npcName)
     {
+        if (GameSaveSystem25D.IsExplorationMode) return;
         for (int i = 0; i < _catalog.Count; i++)
         {
             QuestDef q = _catalog[i];
@@ -502,12 +655,12 @@ public class StoryQuestManager25D : MonoBehaviour
                 if (hint.warnIfPrepIncomplete && !prepDone && !string.IsNullOrEmpty(hint.prepIncompleteToast))
                 {
                     if (hint.once) rec.shownHintIds.Add(hint.id);
-                    ShowToast(hint.prepIncompleteToast, 3.8f);
+                    ShowToast(HPrep(q, hint), 3.8f);
                 }
                 else if (hint.warnIfNoWeapon && !hasWeapon && !string.IsNullOrEmpty(hint.noWeaponToast))
                 {
                     if (hint.once) rec.shownHintIds.Add(hint.id);
-                    ShowToast(hint.noWeaponToast, 3.5f);
+                    ShowToast(HNoWep(q, hint), 3.5f);
                 }
             }
         }
@@ -515,6 +668,7 @@ public class StoryQuestManager25D : MonoBehaviour
 
     private void EvaluateUnlocksAndAutoPin(bool announce)
     {
+        if (GameSaveSystem25D.IsExplorationMode) return;
         for (int i = 0; i < _catalog.Count; i++)
         {
             QuestDef q = _catalog[i];
@@ -568,16 +722,20 @@ public class StoryQuestManager25D : MonoBehaviour
 
         if (q.showBannerOnComplete)
         {
-            _bannerEyebrow = string.IsNullOrEmpty(q.bannerEyebrow) ? "HOÀN THÀNH NHIỆM VỤ" : q.bannerEyebrow;
-            _bannerTitle = q.title;
-            string nextSuffix = !string.IsNullOrEmpty(q.nextHintLabel) ? $"  —  Tiếp theo: {q.nextHintLabel}" : "";
+            string bEyebrow = QBanner(q);
+            _bannerEyebrow = string.IsNullOrEmpty(bEyebrow) ? GameLocalization25D.T("HOÀN THÀNH NHIỆM VỤ", "QUEST COMPLETE") : bEyebrow;
+            _bannerTitle = QTitle(q);
+            string nextLbl = QNext(q);
+            string nextSuffix = !string.IsNullOrEmpty(nextLbl) ? GameLocalization25D.T($"  —  Tiếp theo: {nextLbl}", $"  —  Next: {nextLbl}") : "";
             _bannerSub = $"{rewardText}{nextSuffix}";
             _bannerDuration = 5.0f;
             _bannerTimer = _bannerDuration;
         }
         if (!string.IsNullOrEmpty(rewardText))
         {
-            string prefix = q.category == "Discovery" ? $"Thưởng khám phá ({q.title}): " : $"Hoàn thành [{q.title}]! Nhận ";
+            string prefix = q.category == "Discovery"
+                ? GameLocalization25D.T($"Thưởng khám phá ({QTitle(q)}): ", $"Discovery Reward ({QTitle(q)}): ")
+                : GameLocalization25D.T($"Hoàn thành [{QTitle(q)}]! Nhận ", $"Completed [{QTitle(q)}]! Received ");
             ShowToast($"{prefix}{rewardText}", 4.0f);
         }
 
@@ -648,6 +806,8 @@ public class StoryQuestManager25D : MonoBehaviour
 
     private void SyncFromLiveStateSilent()
     {
+        if (zoneManager != null && zoneManager.IsInFantasia)
+            SetStoryFlagSilent(FlagMetPerona);
         if (inventory == null) return;
         for (int i = 0; i < _catalog.Count; i++)
         {
@@ -838,6 +998,10 @@ public class StoryQuestManager25D : MonoBehaviour
             {
                 _storyFlags.Add("CH1_COMPLETED");
                 _storyFlags.Add("ENTERED_FANTASIA_PREPARED");
+                _storyFlags.Add("CH1_WAKEUP_DONE");
+                _storyFlags.Add("CH1_YUNA_NAME_KNOWN");
+                _storyFlags.Add("CH1_PERONA_NAME_KNOWN");
+                _storyFlags.Add("CH1_ARRIVAL_DONE");
             }
         }
         if (data.sideBonusClaimed && _catalogById.ContainsKey(QuestIdRealWorldChat))
@@ -854,10 +1018,13 @@ public class StoryQuestManager25D : MonoBehaviour
     {
         _records.Clear();
         _storyFlags.Clear();
+        _dismissedCutscenesInSession.Clear();
+        _cutsceneDelay = 0f;
         _trackedQuestId = "";
         _trackerCollapsed = false;
         _bannerTimer = 0f;
         SetLogOpen(false);
+        QuestNavigation25D.Instance?.StopNavigation(false);
         EvaluateUnlocksAndAutoPin(announce: false);
         SyncFromLiveStateSilent();
     }
@@ -987,7 +1154,7 @@ public class StoryQuestManager25D : MonoBehaviour
 
     private string BuildTrackerSubHint(QuestDef q, QuestProgressRecord rec, QuestObjectiveDef activeObj)
     {
-        if (activeObj == null) return q.nextHintLabel ?? "";
+        if (activeObj == null) return QNext(q) ?? "";
         if (!string.IsNullOrEmpty(activeObj.groupTag))
         {
             StringBuilder sb = new StringBuilder();
@@ -1005,9 +1172,9 @@ public class StoryQuestManager25D : MonoBehaviour
         if (activeObj.targetCount > 1)
         {
             int cur = EnsureObjectiveRecord(rec, activeObj.id).currentCount;
-            return $"{activeObj.hint} ({cur}/{activeObj.targetCount})".Trim();
+            return $"{OHint(q, activeObj)} ({cur}/{activeObj.targetCount})".Trim();
         }
-        return activeObj.hint;
+        return OHint(q, activeObj);
     }
 
     private void AwardExpSilent(int expGain)
@@ -1039,7 +1206,8 @@ public class StoryQuestManager25D : MonoBehaviour
 
     private void Update()
     {
-        if (_bannerTimer > 0f && !GameTitleMenu25D.IsOverlayOpen)
+        bool drawerOpenNow = NPCDrawer25D.Instance != null && NPCDrawer25D.Instance.IsOpen;
+        if (_bannerTimer > 0f && !GameTitleMenu25D.IsOverlayOpen && !drawerOpenNow)
             _bannerTimer -= Time.unscaledDeltaTime;
 
         if (GameTitleMenu25D.IsOverlayOpen) return;
@@ -1059,6 +1227,122 @@ public class StoryQuestManager25D : MonoBehaviour
             || (FriendshipSystem25D.Instance != null && FriendshipSystem25D.Instance.IsMenuOpen);
         if (!otherPanelOpen && Keyboard.current.qKey.wasPressedThisFrame)
             SetLogOpen(true);
+
+        UpdateAutoCutscenes(otherPanelOpen);
+    }
+
+    private void UpdateAutoCutscenes(bool otherPanelOpen)
+    {
+        if (GameSaveSystem25D.IsExplorationMode || _logOpen || otherPanelOpen || zoneManager == null || zoneManager.IsTransitioning)
+        {
+            _cutsceneDelay = 0f;
+            return;
+        }
+
+        bool ch1Active = GetQuestStatus(QuestIdChapter1) == QuestStatus.Active;
+        bool ch2Active = GetQuestStatus(QuestIdChapter2) == QuestStatus.Active;
+        if (!ch1Active && !ch2Active)
+        {
+            _cutsceneDelay = 0f;
+            return;
+        }
+
+        var z = zoneManager.CurrentZone;
+        if (z != _lastCutsceneZone)
+        {
+            _lastCutsceneZone = z;
+            _cutsceneDelay = 0f;
+            _dismissedCutscenesInSession.Remove("CH1_NIGHT_CALL");
+            _dismissedCutscenesInSession.Remove("CH1_ARRIVAL_FANTASIA");
+            _dismissedCutscenesInSession.Remove("CH2_BACK_TO_HALLWAY");
+            _dismissedCutscenesInSession.Remove("CH2_FRIDAY_MORNING");
+            _dismissedCutscenesInSession.Remove("CH2_WOLF_TRACE");
+            _dismissedCutscenesInSession.Remove("CH2_SOUND_TEST");
+            _dismissedCutscenesInSession.Remove("CH2_ELEVATOR_ENDING");
+        }
+
+        string entryId = null;
+        string portraitObj = null;
+        float waitSec = 0.40f;
+
+        if (ch1Active)
+        {
+            if (z == ZoneTransitionManager25D.ActiveZone.MainHouse && !HasStoryFlag("CH1_WAKEUP_DONE") && !_dismissedCutscenesInSession.Contains("CH1_INTRO_WAKEUP"))
+            {
+                entryId = "CH1_INTRO_WAKEUP";
+                waitSec = 0.45f;
+            }
+            else if (z == ZoneTransitionManager25D.ActiveZone.MainHouse && HasStoryFlag("CH1_DINNER_DONE") && !HasStoryFlag("CH1_NIGHT_CALL_DONE") && !_dismissedCutscenesInSession.Contains("CH1_NIGHT_CALL"))
+            {
+                entryId = "CH1_NIGHT_CALL";
+                waitSec = 0.35f;
+            }
+            else if (z == ZoneTransitionManager25D.ActiveZone.FantasiaForest && !HasStoryFlag("CH1_ARRIVAL_DONE") && !_dismissedCutscenesInSession.Contains("CH1_ARRIVAL_FANTASIA"))
+            {
+                entryId = "CH1_ARRIVAL_FANTASIA";
+                portraitObj = "StreetGirl_NPC";
+                waitSec = 0.40f;
+            }
+        }
+        else if (ch2Active)
+        {
+            if (z == ZoneTransitionManager25D.ActiveZone.Hallway && HasStoryFlag("CH2_CHIEF_PLAN_DONE") && !HasStoryFlag("CH2_RETURN_HALLWAY_DONE") && !_dismissedCutscenesInSession.Contains("CH2_BACK_TO_HALLWAY"))
+            {
+                entryId = "CH2_BACK_TO_HALLWAY";
+                waitSec = 0.40f;
+            }
+            else if (z == ZoneTransitionManager25D.ActiveZone.MainHouse && HasStoryFlag("CH2_RETURN_HALLWAY_DONE") && !HasStoryFlag("CH2_FRIDAY_DONE") && !_dismissedCutscenesInSession.Contains("CH2_FRIDAY_MORNING"))
+            {
+                entryId = "CH2_FRIDAY_MORNING";
+                waitSec = 0.40f;
+            }
+            else if (z == ZoneTransitionManager25D.ActiveZone.FantasiaForest && HasStoryFlag("CH2_BLACKSMITH_DONE") && IsObjDone(QuestIdChapter2, "hunt_wolves") && !IsObjDone(QuestIdChapter2, "defeat_wolf_king") && !HasStoryFlag("CH2_WOLF_TRACE_DONE") && !_dismissedCutscenesInSession.Contains("CH2_WOLF_TRACE"))
+            {
+                entryId = "CH2_WOLF_TRACE";
+                waitSec = 0.55f;
+            }
+            else if (z == ZoneTransitionManager25D.ActiveZone.FantasiaForest && HasStoryFlag("CH2_BLACKSMITH_DONE") && IsObjDone(QuestIdChapter2, "defeat_wolf_king") && !HasStoryFlag("CH2_SOUND_TEST_DONE") && !_dismissedCutscenesInSession.Contains("CH2_SOUND_TEST"))
+            {
+                entryId = "CH2_SOUND_TEST";
+                waitSec = 0.55f;
+            }
+            else if (z == ZoneTransitionManager25D.ActiveZone.Hallway && HasStoryFlag("CH2_CITY_REPORT_DONE") && !HasStoryFlag("CH2_ELEVATOR_DONE") && !_dismissedCutscenesInSession.Contains("CH2_ELEVATOR_ENDING"))
+            {
+                entryId = "CH2_ELEVATOR_ENDING";
+                portraitObj = "Neighbor2_NPC";
+                waitSec = 0.45f;
+            }
+        }
+
+        if (string.IsNullOrEmpty(entryId))
+        {
+            _cutsceneDelay = 0f;
+            return;
+        }
+
+        _cutsceneDelay += Time.unscaledDeltaTime;
+        if (_cutsceneDelay < waitSec) return;
+        _cutsceneDelay = 0f;
+
+        StoryDialogueEntry entry = StoryDialogue25D.FindById(entryId);
+        if (entry == null) return;
+        Sprite fallbackPortrait = !string.IsNullOrEmpty(portraitObj) ? NpcAvatarLoader25D.GetCustomAvatar(portraitObj) : null;
+        string capturedId = entryId;
+        NPCDrawer25D.EnsureInstance(hud).OpenStandalone(
+            this,
+            entry,
+            fallbackPortrait,
+            onFinished: null,
+            onDismissed: () =>
+            {
+                _dismissedCutscenesInSession.Add(capturedId);
+                if (capturedId == "CH1_NIGHT_CALL" && !HasStoryFlag("CH1_NIGHT_CALL_DONE"))
+                    ShowToast("Vào lại căn hộ bất cứ lúc nào để nghe tiếp đoạn gọi điện cho Ruri.", 3.0f);
+                else if (capturedId == "CH1_ARRIVAL_FANTASIA" && !HasStoryFlag("CH1_ARRIVAL_DONE"))
+                    ShowToast("Vào lại Rừng Khởi Đầu để xem tiếp đoạn kết Chương 1.", 3.0f);
+                else if (capturedId == "CH2_ELEVATOR_ENDING" && !HasStoryFlag("CH2_ELEVATOR_DONE"))
+                    ShowToast("Vào lại Hành lang tầng 3 để nghe nốt đoạn ghi âm cùng chị Nonko.", 3.0f);
+            });
     }
 
     private void OnGUI()
@@ -1085,7 +1369,7 @@ public class StoryQuestManager25D : MonoBehaviour
             || (NPCDrawer25D.Instance != null && NPCDrawer25D.Instance.IsOpen)
             || (FriendshipSystem25D.Instance != null && FriendshipSystem25D.Instance.IsMenuOpen);
 
-        if (!blocked)
+        if (!blocked && !GameSaveSystem25D.IsExplorationMode)
         {
             DrawQuestTracker(safe);
             if (_bannerTimer > 0f) DrawCompletionBanner(safe);
@@ -1122,8 +1406,9 @@ public class StoryQuestManager25D : MonoBehaviour
 
         DrawBordered(card, _texBg, done ? _texGoldDim : _texGold, 1.2f);
 
-        string tag = string.IsNullOrEmpty(q.chapterLabel) ? QuestEnumUtil.GetCategoryLabel(QuestEnumUtil.ParseCategory(q.category)).ToUpperInvariant() : q.chapterLabel;
-        string hdr = done ? $"✓  {tag} • XONG" : $"✦  {tag}  ({doneCnt}/{Mathf.Max(1, totalCnt)})";
+        string chLbl = QChapter(q);
+        string tag = string.IsNullOrEmpty(chLbl) ? QuestEnumUtil.GetCategoryLabel(QuestEnumUtil.ParseCategory(q.category)).ToUpperInvariant() : chLbl;
+        string hdr = done ? GameLocalization25D.T($"✓  {tag} • XONG", $"✓  {tag} • DONE") : $"✦  {tag}  ({doneCnt}/{Mathf.Max(1, totalCnt)})";
         GUI.Label(new Rect(card.x + 8f, card.y + 4f, card.width - 60f, 20f), hdr, _hdrStyle);
 
         if (GUI.Button(new Rect(card.xMax - 48f, card.y + 5f, 22f, 17f), "Q", _toggleStyle))
@@ -1132,23 +1417,26 @@ public class StoryQuestManager25D : MonoBehaviour
             _trackerCollapsed = !_trackerCollapsed;
         if (collapsed) return;
 
-        GUI.Label(new Rect(card.x + 8f, card.y + 22f, card.width - 16f, 18f), q.title, _titleStyle);
+        GUI.Label(new Rect(card.x + 8f, card.y + 22f, card.width - 16f, 18f), QTitle(q), _titleStyle);
         if (done)
         {
-            string doneText = string.IsNullOrEmpty(q.nextHintLabel) ? "Đã hoàn thành nhiệm vụ." : $"Tiếp theo: {q.nextHintLabel}";
+            string nLbl = QNext(q);
+            string doneText = string.IsNullOrEmpty(nLbl) ? GameLocalization25D.T("Đã hoàn thành nhiệm vụ.", "Quest completed.") : GameLocalization25D.T($"Tiếp theo: {nLbl}", $"Next: {nLbl}");
             GUI.Label(new Rect(card.x + 8f, card.y + 41f, card.width - 16f, 28f), doneText, _bodyStyle);
             return;
         }
 
         QuestObjectiveDef activeObj = GetFirstIncompleteObjective(q, rec);
-        GUI.Label(new Rect(card.x + 8f, card.y + 39f, card.width - 16f, 30f), activeObj != null ? activeObj.label : "", _bodyStyle);
+        GUI.Label(new Rect(card.x + 8f, card.y + 39f, card.width - 16f, 30f), activeObj != null ? OLabel(q, activeObj) : "", _bodyStyle);
         GUI.Label(new Rect(card.x + 8f, card.y + 68f, card.width - 16f, 16f), BuildTrackerSubHint(q, rec, activeObj), _subStyle);
 
         var nav = QuestNavigation25D.EnsureInstance();
         bool navActive = nav != null && nav.IsNavigating && nav.ActiveQuestId == q.id;
         Rect navBtn = new Rect(card.x + 8f, card.y + 87f, card.width - 16f, 24f);
         DrawBordered(navBtn, navActive ? _texGoldDim : _texBtn, navActive ? _texGold : _texSlate, 1f);
-        string navText = navActive ? "✕  Hủy dẫn đường" : "➤  Dẫn đường tới mục tiêu";
+        string navText = navActive
+            ? GameLocalization25D.T("✕  Hủy dẫn đường", "✕  Stop Tracking")
+            : GameLocalization25D.T("➤  Dẫn đường tới mục tiêu", "➤  Navigate to Goal");
         if (GUI.Button(navBtn, navText, _toggleStyle))
         {
             nav.ToggleNavigation(q.id, activeObj != null ? activeObj.id : null);
@@ -1167,15 +1455,17 @@ public class StoryQuestManager25D : MonoBehaviour
         DrawBordered(win, _texPanel, _texGold, 2f);
 
         // Header
-        GUI.Label(new Rect(win.x + 18f, win.y + 12f, win.width - 110f, 28f),
-            win.width < 520f ? "✦ NHIỆM VỤ [Q]" : "✦ NHẬT KÝ NHIỆM VỤ & CỐT TRUYỆN [Q]", _logTitleStyle);
-        if (GUI.Button(new Rect(win.xMax - 82f, win.y + 13f, 66f, 26f), "Đóng", _logBtnStyle))
+        string modalHdr = GameSaveSystem25D.IsExplorationMode
+            ? (win.width < 520f ? GameLocalization25D.T("✦ KHÁM PHÁ [Q]", "✦ EXPLORE [Q]") : GameLocalization25D.T("✦ NHIỆM VỤ [Q]  •  CHẾ ĐỘ KHÁM PHÁ (TỰ DO)", "✦ QUESTS [Q]  •  EXPLORATION MODE"))
+            : (win.width < 520f ? GameLocalization25D.T("✦ NHIỆM VỤ [Q]", "✦ QUESTS [Q]") : GameLocalization25D.T("✦ NHẬT KÝ NHIỆM VỤ & CỐT TRUYỆN [Q]", "✦ QUEST LOG & STORY [Q]"));
+        GUI.Label(new Rect(win.x + 18f, win.y + 12f, win.width - 110f, 28f), modalHdr, _logTitleStyle);
+        if (GUI.Button(new Rect(win.xMax - 82f, win.y + 13f, 66f, 26f), GameLocalization25D.T("Đóng", "Close"), _logBtnStyle))
             SetLogOpen(false);
 
         // Filter tabs (auto-fit evenly on narrow screens!)
         string[] tabs = win.width < 500f
-            ? new[] { "Tất cả", "Chính", "Phụ", "Xong" }
-            : new[] { "Tất cả", "Chính tuyến", "Phụ / Khám phá", "Đã xong" };
+            ? new[] { GameLocalization25D.T("Tất cả", "All"), GameLocalization25D.T("Chính", "Main"), GameLocalization25D.T("Phụ", "Side"), GameLocalization25D.T("Xong", "Done") }
+            : new[] { GameLocalization25D.T("Tất cả", "All"), GameLocalization25D.T("Chính tuyến", "Main"), GameLocalization25D.T("Phụ / Khám phá", "Side / Discovery"), GameLocalization25D.T("Đã xong", "Completed") };
         float tabGap = 6f;
         float availTabs = win.width - 36f;
         bool fixedOk = availTabs >= 440f;
@@ -1214,7 +1504,10 @@ public class StoryQuestManager25D : MonoBehaviour
         _logListScroll = TouchScrollView25D.BeginScrollView(new Rect(leftPane.x + 4f, leftPane.y + 4f, leftPane.width - 8f, leftPane.height - 8f), _logListScroll, viewRect);
         if (filtered.Count == 0)
         {
-            GUI.Label(new Rect(8f, 12f, viewRect.width - 16f, 40f), "Chưa có nhiệm vụ nào ở mục này.", _subStyle);
+            string emptyMsg = GameSaveSystem25D.IsExplorationMode
+                ? "Chế độ Khám phá — tự do đi khắp bản đồ, không bắt buộc làm nhiệm vụ."
+                : "Chưa có nhiệm vụ nào ở mục này.";
+            GUI.Label(new Rect(8f, 12f, viewRect.width - 16f, 48f), emptyMsg, _subStyle);
         }
         else
         {
@@ -1228,8 +1521,8 @@ public class StoryQuestManager25D : MonoBehaviour
                 bool pinned = q.id == _trackedQuestId;
                 Rect itemR = new Rect(4f, 4f + i * 62f, viewRect.width - 6f, 56f);
                 DrawBordered(itemR, sel ? _texCardSel : _texCard, sel ? _texGold : (done ? _texGoldDim : _texSlate), sel ? 1.5f : 1f);
-                string statusTag = done ? "✓ Xong" : (pinned ? "★ Đang ghim" : QuestEnumUtil.GetCategoryLabel(QuestEnumUtil.ParseCategory(q.category)));
-                GUI.Label(new Rect(itemR.x + 8f, itemR.y + 6f, itemR.width - 16f, 18f), q.title, _logItemTitleStyle);
+                string statusTag = done ? GameLocalization25D.T("✓ Xong", "✓ Done") : (pinned ? GameLocalization25D.T("★ Đang ghim", "★ Pinned") : QuestEnumUtil.GetCategoryLabel(QuestEnumUtil.ParseCategory(q.category)));
+                GUI.Label(new Rect(itemR.x + 8f, itemR.y + 6f, itemR.width - 16f, 18f), QTitle(q), _logItemTitleStyle);
                 GUI.Label(new Rect(itemR.x + 8f, itemR.y + 26f, itemR.width - 16f, 16f), statusTag, _logItemSubStyle);
                 Rect bar = new Rect(itemR.x + 8f, itemR.yMax - 8f, itemR.width - 16f, 3f);
                 GUI.DrawTexture(bar, _texTrack);
@@ -1252,22 +1545,23 @@ public class StoryQuestManager25D : MonoBehaviour
             _logDetailScroll = TouchScrollView25D.BeginScrollView(new Rect(rightPane.x + 8f, rightPane.y + 8f, rightPane.width - 16f, rightPane.height - 16f), _logDetailScroll, new Rect(0, 0, innerW, Mathf.Max(rightPane.height - 20f, contentH)));
 
             float y = 6f;
-            string catTxt = (string.IsNullOrEmpty(selQ.chapterLabel) ? "" : selQ.chapterLabel + "  •  ") + QuestEnumUtil.GetCategoryLabel(QuestEnumUtil.ParseCategory(selQ.category));
+            string chSel = QChapter(selQ);
+            string catTxt = (string.IsNullOrEmpty(chSel) ? "" : chSel + "  •  ") + QuestEnumUtil.GetCategoryLabel(QuestEnumUtil.ParseCategory(selQ.category));
             GUI.Label(new Rect(6f, y, innerW - 236f, 18f), catTxt, _hdrStyle);
             var nav = QuestNavigation25D.EnsureInstance();
             if (!done && _trackedQuestId != selQ.id)
             {
-                if (GUI.Button(new Rect(innerW - 118f, y - 2f, 114f, 24f), "★ Ghim theo dõi", _logBtnStyle))
+                if (GUI.Button(new Rect(innerW - 118f, y - 2f, 114f, 24f), GameLocalization25D.T("★ Ghim theo dõi", "★ Pin Quest"), _logBtnStyle))
                     PinQuest(selQ.id);
             }
             else if (_trackedQuestId == selQ.id)
             {
-                GUI.Label(new Rect(innerW - 118f, y, 114f, 20f), "★ Đang theo dõi", _subStyle);
+                GUI.Label(new Rect(innerW - 118f, y, 114f, 20f), GameLocalization25D.T("★ Đang theo dõi", "★ Pinned"), _subStyle);
             }
             y += 22f;
-            GUI.Label(new Rect(6f, y, innerW - 12f, 26f), selQ.title, _logTitleStyle);
+            GUI.Label(new Rect(6f, y, innerW - 12f, 26f), QTitle(selQ), _logTitleStyle);
             y += 28f;
-            GUI.Label(new Rect(6f, y, innerW - 12f, 44f), selQ.description ?? "", _logBodyStyle);
+            GUI.Label(new Rect(6f, y, innerW - 12f, 44f), QDesc(selQ) ?? "", _logBodyStyle);
             y += 48f;
 
             if (!done)
@@ -1276,7 +1570,7 @@ public class StoryQuestManager25D : MonoBehaviour
                 bool isNavSel = nav != null && nav.IsNavigating && nav.ActiveQuestId == selQ.id;
                 Rect mainNavBtn = new Rect(6f, y, Mathf.Min(250f, innerW - 12f), 28f);
                 DrawBordered(mainNavBtn, isNavSel ? _texGoldDim : _texCardSel, _texGold, 1.2f);
-                if (GUI.Button(mainNavBtn, isNavSel ? "✕  Hủy dẫn đường hiện tại" : "➤  Dẫn đường tới mục tiêu", _logBtnStyle))
+                if (GUI.Button(mainNavBtn, isNavSel ? GameLocalization25D.T("✕  Hủy dẫn đường hiện tại", "✕  Stop Current Navigation") : GameLocalization25D.T("➤  Dẫn đường tới mục tiêu", "➤  Navigate to Goal"), _logBtnStyle))
                 {
                     if (isNavSel)
                     {
@@ -1292,7 +1586,7 @@ public class StoryQuestManager25D : MonoBehaviour
                 y += 38f;
             }
 
-            GUI.Label(new Rect(6f, y, innerW - 12f, 20f), "MỤC TIÊU", _hdrStyle);
+            GUI.Label(new Rect(6f, y, innerW - 12f, 20f), GameLocalization25D.T("MỤC TIÊU", "OBJECTIVES"), _hdrStyle);
             y += 22f;
             for (int i = 0; i < selQ.objectives.Length; i++)
             {
@@ -1300,17 +1594,17 @@ public class StoryQuestManager25D : MonoBehaviour
                 ObjectiveProgressRecord oRec = EnsureObjectiveRecord(rec, oDef.id);
                 string mark = oRec.completed ? "✓" : "○";
                 string cnt = oDef.targetCount > 1 ? $" ({oRec.currentCount}/{oDef.targetCount})" : "";
-                string opt = oDef.optional ? " [Tùy chọn]" : "";
+                string opt = oDef.optional ? GameLocalization25D.T(" [Tùy chọn]", " [Optional]") : "";
                 bool showObjNav = !done && !oRec.completed;
                 float textW = showObjNav ? innerW - 102f : innerW - 18f;
                 Color prevC = GUI.contentColor;
                 GUI.contentColor = oRec.completed ? new Color(0.56f, 0.94f, 0.64f) : Color.white;
-                GUI.Label(new Rect(10f, y, textW, 26f), $"{mark}  {oDef.label}{cnt}{opt}", _logObjStyle);
+                GUI.Label(new Rect(10f, y, textW, 26f), $"{mark}  {OLabel(selQ, oDef)}{cnt}{opt}", _logObjStyle);
                 GUI.contentColor = prevC;
                 if (showObjNav)
                 {
                     bool objNavActive = nav != null && nav.IsNavigating && nav.ActiveQuestId == selQ.id && nav.ActiveObjectiveId == oDef.id;
-                    if (GUI.Button(new Rect(innerW - 86f, y + 1f, 80f, 22f), objNavActive ? "Đang dẫn" : "➤ Dẫn", _logBtnStyle))
+                    if (GUI.Button(new Rect(innerW - 86f, y + 1f, 80f, 22f), objNavActive ? GameLocalization25D.T("Đang dẫn", "Active") : GameLocalization25D.T("➤ Dẫn", "➤ Go"), _logBtnStyle))
                     {
                         _trackedQuestId = selQ.id;
                         nav.StartNavigation(selQ.id, oDef.id, true);
@@ -1323,7 +1617,7 @@ public class StoryQuestManager25D : MonoBehaviour
             if (selQ.rewards != null)
             {
                 y += 10f;
-                GUI.Label(new Rect(6f, y, innerW - 12f, 20f), "PHẦN THƯỞNG", _hdrStyle);
+                GUI.Label(new Rect(6f, y, innerW - 12f, 20f), GameLocalization25D.T("PHẦN THƯỞNG", "REWARDS"), _hdrStyle);
                 y += 22f;
                 GUI.Label(new Rect(10f, y, innerW - 18f, 48f), FormatRewardPreview(selQ.rewards), _logBodyStyle);
             }

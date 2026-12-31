@@ -29,7 +29,7 @@ public class HorseRide25D : MonoBehaviour
     [Header("Tuning")]
     [SerializeField, Min(0.5f)] private float interactRadius = 1.65f;
     [SerializeField] private float horseScale = 0.72f;
-    [SerializeField] private float riderScale = 0.44f;
+    [SerializeField] private float riderScale = 0.34f;
     [SerializeField] private float sortScale = 100f;
     [SerializeField] private float walkFps = 9f;
     [SerializeField] private float gallopFps = 13f;
@@ -39,6 +39,7 @@ public class HorseRide25D : MonoBehaviour
     private SpriteRenderer _riderSr;
     private Sprite[][] _walkFrames;   // 0=SW, 1=SE, 2=NE, 3=NW
     private Sprite[][] _gallopFrames; // 0=SW, 1=SE, 2=NE, 3=NW
+    private Sprite[] _riderSprites;   // 0=SW, 1=SE, 2=NE, 3=NW (seated riding pose)
     private readonly List<Sprite> _createdSprites = new List<Sprite>();
 
     private bool _isRiding;
@@ -200,9 +201,26 @@ public class HorseRide25D : MonoBehaviour
 
     private void EnsureSprites()
     {
-        if (_walkFrames != null) return;
-        _walkFrames = LoadSheet8x4("FantasiaCity/Horse_WalkSheet");
-        _gallopFrames = LoadSheet8x4("FantasiaCity/Horse_GallopSheet");
+        if (_walkFrames == null)
+        {
+            _walkFrames = LoadSheet8x4("FantasiaCity/Horse_WalkSheet");
+            _gallopFrames = LoadSheet8x4("FantasiaCity/Horse_GallopSheet");
+        }
+        if (_riderSprites == null)
+        {
+            string[] names = { "Vehicles/Rider_SW", "Vehicles/Rider_SE", "Vehicles/Rider_NE", "Vehicles/Rider_NW" };
+            _riderSprites = new Sprite[4];
+            for (int i = 0; i < 4; i++)
+            {
+                Texture2D tex = Resources.Load<Texture2D>(names[i]);
+                if (tex == null) continue;
+                tex.filterMode = FilterMode.Point;
+                tex.wrapMode = TextureWrapMode.Clamp;
+                Sprite sp = Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), new Vector2(0.5f, 0.14f), 100f);
+                _createdSprites.Add(sp);
+                _riderSprites[i] = sp;
+            }
+        }
     }
 
     private Sprite[][] LoadSheet8x4(string resourcePath)
@@ -432,9 +450,9 @@ public class HorseRide25D : MonoBehaviour
             return;
         }
 
-        // Seat the player's CURRENT outfit sprite cleanly right on the horse's leather saddle!
-        Sprite riderSp = null;
-        if (playerAnimator != null)
+        // Use the dedicated seated riding sprite (Rider_SW/SE/NE/NW) instead of the standing walk frame.
+        Sprite riderSp = (_riderSprites != null && row >= 0 && row < _riderSprites.Length) ? _riderSprites[row] : null;
+        if (riderSp == null && playerAnimator != null)
         {
             riderSp = playerAnimator.GetOutfitPreviewSprite(playerAnimator.CurrentOutfitId, facing, 0);
         }
@@ -451,10 +469,10 @@ public class HorseRide25D : MonoBehaviour
         // Saddle local offset (inside horse transform space scaled by horseScale=0.72)
         Vector2 saddleOffset = facing switch
         {
-            PlayerSpriteAnimator25D.FacingDirection.SW => new Vector2( 0.04f, 0.62f + bob),
-            PlayerSpriteAnimator25D.FacingDirection.SE => new Vector2(-0.04f, 0.62f + bob),
-            PlayerSpriteAnimator25D.FacingDirection.NE => new Vector2(-0.06f, 0.68f + bob),
-            _                                          => new Vector2( 0.06f, 0.68f + bob)
+            PlayerSpriteAnimator25D.FacingDirection.SW => new Vector2( 0.04f, 0.64f + bob),
+            PlayerSpriteAnimator25D.FacingDirection.SE => new Vector2(-0.04f, 0.64f + bob),
+            PlayerSpriteAnimator25D.FacingDirection.NE => new Vector2(-0.02f, 0.68f + bob),
+            _                                          => new Vector2( 0.02f, 0.68f + bob)
         };
         float relScale = riderScale / Mathf.Max(0.1f, horseScale);
         _riderSr.transform.localPosition = new Vector3(saddleOffset.x, saddleOffset.y, 0f);

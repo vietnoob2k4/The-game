@@ -23,6 +23,8 @@ public class GameTitleMenu25D : MonoBehaviour
         Archive,
         Settings,
         ConfirmNewGame,
+        NewGameSetup,
+        Online,
         ConfirmReturnTitle,
         ConfirmDeleteSlot,
         Achievements
@@ -76,6 +78,7 @@ public class GameTitleMenu25D : MonoBehaviour
          (Instance._state == MenuState.LoadBrowser || Instance._state == MenuState.Archive ||
           Instance._state == MenuState.Achievements ||
           Instance._state == MenuState.Settings || Instance._state == MenuState.ConfirmNewGame ||
+          Instance._state == MenuState.NewGameSetup || Instance._state == MenuState.Online ||
           Instance._state == MenuState.ConfirmDeleteSlot)));
 
     [Header("System References")]
@@ -413,6 +416,11 @@ public class GameTitleMenu25D : MonoBehaviour
         SetState(MenuState.Pause);
     }
 
+    public void OpenTitleFromExternal()
+    {
+        SetState(MenuState.Title);
+    }
+
     private void SetState(MenuState next)
     {
         MenuState prevState = _state;
@@ -446,7 +454,7 @@ public class GameTitleMenu25D : MonoBehaviour
         if (hud != null)
         {
             hud.IsHiddenForTitle = (next == MenuState.Title) ||
-                ((next == MenuState.LoadBrowser || next == MenuState.Archive || next == MenuState.Achievements || next == MenuState.Settings || next == MenuState.ConfirmNewGame || next == MenuState.ConfirmDeleteSlot) &&
+                ((next == MenuState.LoadBrowser || next == MenuState.Archive || next == MenuState.Achievements || next == MenuState.Settings || next == MenuState.ConfirmNewGame || next == MenuState.NewGameSetup || next == MenuState.Online || next == MenuState.ConfirmDeleteSlot) &&
                  (_returnState == MenuState.Title));
         }
         if (cameraFollow != null)
@@ -502,7 +510,7 @@ public class GameTitleMenu25D : MonoBehaviour
                 SetState(MenuState.Closed);
             }
             else if (_state == MenuState.SaveBrowser || _state == MenuState.LoadBrowser || _state == MenuState.Archive || _state == MenuState.Achievements || _state == MenuState.Settings ||
-                     _state == MenuState.ConfirmNewGame || _state == MenuState.ConfirmReturnTitle)
+                     _state == MenuState.ConfirmNewGame || _state == MenuState.NewGameSetup || _state == MenuState.Online || _state == MenuState.ConfirmReturnTitle)
             {
                 SetState(_returnState);
             }
@@ -525,12 +533,12 @@ public class GameTitleMenu25D : MonoBehaviour
             if (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame)
             {
                 _selectedTitleBtn--;
-                if (_selectedTitleBtn < minIdx) _selectedTitleBtn = 5;
+                if (_selectedTitleBtn < minIdx) _selectedTitleBtn = 6;
             }
             else if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame)
             {
                 _selectedTitleBtn++;
-                if (_selectedTitleBtn > 5) _selectedTitleBtn = minIdx;
+                if (_selectedTitleBtn > 6) _selectedTitleBtn = minIdx;
             }
             else if (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)
             {
@@ -551,33 +559,37 @@ public class GameTitleMenu25D : MonoBehaviour
         }
         else if (idx == 1)
         {
+            _returnState = MenuState.Title;
             if (saveSystem != null && saveSystem.HasActiveSession)
             {
-                _returnState = MenuState.Title;
                 SetState(MenuState.ConfirmNewGame);
             }
             else
             {
-                saveSystem?.StartNewGame();
-                SetState(MenuState.Closed);
+                OpenNewGameSetup();
             }
         }
         else if (idx == 2)
         {
             _returnState = MenuState.Title;
-            SetState(MenuState.LoadBrowser);
+            SetState(MenuState.Online);
         }
         else if (idx == 3)
         {
             _returnState = MenuState.Title;
-            SetState(MenuState.Archive);
+            SetState(MenuState.LoadBrowser);
         }
         else if (idx == 4)
         {
             _returnState = MenuState.Title;
-            SetState(MenuState.Settings);
+            SetState(MenuState.Archive);
         }
         else if (idx == 5)
+        {
+            _returnState = MenuState.Title;
+            SetState(MenuState.Settings);
+        }
+        else if (idx == 6)
         {
             QuitGame();
         }
@@ -752,7 +764,7 @@ public class GameTitleMenu25D : MonoBehaviour
         Matrix4x4 prevMatrix = ResponsiveGUI25D.Begin(out float vw, out float vh);
 
         bool onTitleBackdrop = _state == MenuState.Title || (_returnState == MenuState.Title &&
-            (_state == MenuState.LoadBrowser || _state == MenuState.Archive || _state == MenuState.Achievements || _state == MenuState.Settings || _state == MenuState.ConfirmNewGame || _state == MenuState.ConfirmDeleteSlot));
+            (_state == MenuState.LoadBrowser || _state == MenuState.Archive || _state == MenuState.Achievements || _state == MenuState.Settings || _state == MenuState.ConfirmNewGame || _state == MenuState.NewGameSetup || _state == MenuState.Online || _state == MenuState.ConfirmDeleteSlot));
 
         bool fullMapViewer = _state == MenuState.Archive && _archiveUI != null && _archiveUI.IsMapViewerOpen;
         if (!fullMapViewer)
@@ -792,24 +804,37 @@ public class GameTitleMenu25D : MonoBehaviour
                 DrawSettingsModal(vw, vh);
                 break;
             case MenuState.ConfirmNewGame:
-                DrawConfirmModal(vw, vh, "BẮT ĐẦU TRÒ CHƠI MỚI?",
-                    "Mọi tiến độ chưa lưu ở phiên hiện tại sẽ được đặt lại về đầu game (Nhà chính, Lv.1, 5,000,000đ).\nCác ô đã lưu trước đó vẫn được giữ nguyên.",
-                    "Chơi mới", () =>
-                    {
-                        saveSystem?.StartNewGame();
-                        SetState(MenuState.Closed);
-                    }, () => SetState(_returnState));
+                DrawConfirmModal(vw, vh,
+                    GameLocalization25D.T("BẮT ĐẦU TRÒ CHƠI MỚI?", "START A NEW GAME?"),
+                    GameLocalization25D.T(
+                        "Mọi tiến độ chưa lưu ở phiên hiện tại sẽ được đặt lại về đầu game (Nhà chính, Lv.1, 5,000,000đ).\nCác ô đã lưu trước đó vẫn được giữ nguyên.",
+                        "Any unsaved progress in this session will reset to the beginning (Apartment, Lv.1, 5,000,000 VND).\nExisting save slots will be kept."),
+                    GameLocalization25D.T("Tiếp tục", "Continue"), () => OpenNewGameSetup(), () => SetState(_returnState));
+                break;
+            case MenuState.NewGameSetup:
+                DrawNewGameSetupModal(vw, vh);
+                break;
+            case MenuState.Online:
+                OnlineMenuUI25D.DrawFromTitleMenu(vw, vh, () => SetState(_returnState), () => SetState(MenuState.Closed));
                 break;
             case MenuState.ConfirmReturnTitle:
-                DrawConfirmModal(vw, vh, "VỀ MÀN HÌNH CHÍNH?",
-                    "Bạn có muốn quay lại màn hình mở đầu? Hãy chắc chắn bạn đã lưu tiến độ hiện tại.",
-                    "Về Trang Chủ", () => SetState(MenuState.Title), () => SetState(MenuState.Pause));
+                DrawConfirmModal(vw, vh,
+                    GameLocalization25D.T("VỀ MÀN HÌNH CHÍNH?", "RETURN TO TITLE?"),
+                    GameLocalization25D.T(
+                        "Bạn có muốn quay lại màn hình mở đầu? Hãy chắc chắn bạn đã lưu tiến độ hiện tại.",
+                        "Return to the title screen? Make sure you saved your current progress."),
+                    GameLocalization25D.T("Về Trang Chủ", "Title Screen"), () => SetState(MenuState.Title), () => SetState(MenuState.Pause));
                 break;
             case MenuState.ConfirmDeleteSlot:
-                string slLabel = _pendingDeleteSlot == GameSaveSystem25D.AutoSaveSlotIndex ? "Ô TỰ ĐỘNG LƯU" : $"Ô LƯU {_pendingDeleteSlot}";
-                DrawConfirmModal(vw, vh, $"XOÁ {slLabel}?",
-                    "Dữ liệu lưu ở ô này sẽ bị xoá vĩnh viễn và không thể khôi phục.",
-                    "Xoá", () =>
+                string slLabel = _pendingDeleteSlot == GameSaveSystem25D.AutoSaveSlotIndex
+                    ? GameLocalization25D.T("Ô TỰ ĐỘNG LƯU", "AUTO-SAVE SLOT")
+                    : GameLocalization25D.T($"Ô LƯU {_pendingDeleteSlot}", $"SLOT {_pendingDeleteSlot}");
+                DrawConfirmModal(vw, vh,
+                    GameLocalization25D.T($"XOÁ {slLabel}?", $"DELETE {slLabel}?"),
+                    GameLocalization25D.T(
+                        "Dữ liệu lưu ở ô này sẽ bị xoá vĩnh viễn và không thể khôi phục.",
+                        "Data stored in this slot will be permanently deleted and cannot be recovered."),
+                    GameLocalization25D.T("Xoá", "Delete"), () =>
                     {
                         saveSystem?.DeleteSlot(_pendingDeleteSlot);
                         _pendingDeleteSlot = -1;
@@ -1021,7 +1046,7 @@ public class GameTitleMenu25D : MonoBehaviour
         int occupied = saveSystem != null ? saveSystem.CountOccupiedSlots() : 0;
 
         float maxBtnAreaH = Mathf.Max(140f, (safe.yMax - 54f) - (botBarY + barH + 34f * k));
-        int totalBtnCount = (hasSave && latestData != null) ? 6 : 5;
+        int totalBtnCount = (hasSave && latestData != null) ? 7 : 6;
         float gap = Mathf.Max(4f, Mathf.Round(6f * k));
         float btnH = Mathf.Clamp(Mathf.Floor((maxBtnAreaH - gap * (totalBtnCount - 1)) / totalBtnCount), 22f, Mathf.Max(26f, Mathf.Round(30f * k)));
         float curY = botBarY + barH + 32f * k;
@@ -1038,32 +1063,38 @@ public class GameTitleMenu25D : MonoBehaviour
 
         if (hasSave && latestData != null)
         {
-            DrawTitleButton(new Rect(cx - activeBtnW * 0.5f, curY, activeBtnW, btnH), 0, "TIẾP TỤC", k);
+            DrawTitleButton(new Rect(cx - activeBtnW * 0.5f, curY, activeBtnW, btnH), 0, GameLocalization25D.T("TIẾP TỤC", "CONTINUE"), k);
             curY += btnH + gap;
         }
 
         float wNew = !hasSave ? activeBtnW : baseBtnW;
-        DrawTitleButton(new Rect(cx - wNew * 0.5f, curY, wNew, btnH), 1, "CHƠI MỚI", k);
+        DrawTitleButton(new Rect(cx - wNew * 0.5f, curY, wNew, btnH), 1, GameLocalization25D.T("CHƠI MỚI", "NEW GAME"), k);
         curY += btnH + gap;
 
-        string loadLabel = occupied > 0 ? $"TẢI GAME  ({occupied}/{GameSaveSystem25D.TotalSlots})" : "TẢI GAME";
-        DrawTitleButton(new Rect(cx - baseBtnW * 0.5f, curY, baseBtnW, btnH), 2, loadLabel, k);
+        DrawTitleButton(new Rect(cx - baseBtnW * 0.5f, curY, baseBtnW, btnH), 2, GameLocalization25D.T("CHƠI ONLINE", "ONLINE"), k);
         curY += btnH + gap;
 
-        DrawTitleButton(new Rect(cx - baseBtnW * 0.5f, curY, baseBtnW, btnH), 3, "ARCHIVE  (BÁCH KHOA)", k);
+        string loadWord = GameLocalization25D.T("TẢI GAME", "LOAD GAME");
+        string loadLabel = occupied > 0 ? $"{loadWord}  ({occupied}/{GameSaveSystem25D.TotalSlots})" : loadWord;
+        DrawTitleButton(new Rect(cx - baseBtnW * 0.5f, curY, baseBtnW, btnH), 3, loadLabel, k);
         curY += btnH + gap;
 
-        DrawTitleButton(new Rect(cx - baseBtnW * 0.5f, curY, baseBtnW, btnH), 4, "CÀI ĐẶT", k);
+        DrawTitleButton(new Rect(cx - baseBtnW * 0.5f, curY, baseBtnW, btnH), 4, GameLocalization25D.T("ARCHIVE  (BÁCH KHOA)", "ARCHIVE"), k);
         curY += btnH + gap;
 
-        DrawTitleButton(new Rect(cx - baseBtnW * 0.5f, curY, baseBtnW, btnH), 5, "THOÁT GAME", k);
+        DrawTitleButton(new Rect(cx - baseBtnW * 0.5f, curY, baseBtnW, btnH), 5, GameLocalization25D.T("CÀI ĐẶT", "SETTINGS"), k);
+        curY += btnH + gap;
+
+        DrawTitleButton(new Rect(cx - baseBtnW * 0.5f, curY, baseBtnW, btnH), 6, GameLocalization25D.T("THOÁT GAME", "QUIT"), k);
         curY += btnH;
 
         // Quiet save summary line right below buttons
         if (hasSave && latestData != null)
         {
             _pxHintCenterStyle.fontSize = Mathf.Max(9, Mathf.RoundToInt(10.5f * k));
-            string sum = $"Bản lưu gần nhất: Lv.{latestData.stats?.level ?? 1}  •  {latestData.progressPercent}%  •  {latestData.zoneLabel}";
+            string sum = GameLocalization25D.T(
+                $"Bản lưu gần nhất: Lv.{latestData.stats?.level ?? 1}  •  {latestData.progressPercent}%  •  {latestData.zoneLabel}",
+                $"Latest Save: Lv.{latestData.stats?.level ?? 1}  •  {latestData.progressPercent}%  •  {latestData.zoneLabel}");
             GUI.Label(new Rect(cx - 280f * k, curY + 5f * k, 560f * k, 18f * k), sum, _pxHintCenterStyle);
         }
 
@@ -1071,7 +1102,8 @@ public class GameTitleMenu25D : MonoBehaviour
         _pxHintLeftStyle.fontSize = Mathf.Max(9, Mathf.RoundToInt(10.5f * k));
         _versionStyle.fontSize = _pxHintLeftStyle.fontSize;
         if (safe.width >= 600f)
-            GUI.Label(new Rect(safe.x + 24f, safe.yMax - 26f, Mathf.Min(320f, safe.width * 0.45f), 18f), "↑/↓ Chọn  •  Enter Xác nhận", _pxHintLeftStyle);
+            GUI.Label(new Rect(safe.x + 24f, safe.yMax - 26f, Mathf.Min(320f, safe.width * 0.45f), 18f),
+                GameLocalization25D.T("↑/↓ Chọn  •  Enter Xác nhận", "↑/↓ Select  •  Enter Confirm"), _pxHintLeftStyle);
         GUI.Label(new Rect(safe.xMax - 248f, safe.yMax - 26f, 224f, 18f), "v1.0  •  © 2026 Fantasia Project", _versionStyle);
 
         DrawThemeSelector(safe, k);
@@ -1373,7 +1405,7 @@ public class GameTitleMenu25D : MonoBehaviour
         float ph = panel.height;
         DrawFrame(panel, _texPanel, _texGold, 2f);
 
-        GUI.Label(new Rect(panel.x + 22f, panel.y + 14f, pw - 44f, 30f), "TẠM DỪNG", _modalTitleStyle);
+        GUI.Label(new Rect(panel.x + 22f, panel.y + 14f, pw - 44f, 30f), GameLocalization25D.T("TẠM DỪNG", "PAUSED"), _modalTitleStyle);
         GUI.DrawTexture(new Rect(panel.x + 22f, panel.y + 48f, pw - 44f, 1.5f), _texGoldDim);
 
         // Live session progress mini-card
@@ -1382,8 +1414,10 @@ public class GameTitleMenu25D : MonoBehaviour
         DrawFrame(infoBox, _texCard, _texBorderSlate, 1f);
         int pct = saveSystem != null ? saveSystem.CalculateLiveProgressPercent() : 0;
         string playStr = saveSystem != null ? GameSaveSystem25D.FormatPlaytime(saveSystem.PlaytimeSeconds) : "00:00:00";
-        GUI.Label(new Rect(infoBox.x + 10f, infoBox.y + 6f, infoBox.width - 20f, 20f), $"Tiến độ hiện tại: {pct}%  •  Chơi: {playStr}", _cardTitleStyle);
-        DrawProgressBar(new Rect(infoBox.x + 10f, infoBox.yMax - 24f, infoBox.width - 20f, 18f), pct, $"{pct}% hoàn thành");
+        GUI.Label(new Rect(infoBox.x + 10f, infoBox.y + 6f, infoBox.width - 20f, 20f),
+            GameLocalization25D.T($"Tiến độ hiện tại: {pct}%  •  Chơi: {playStr}", $"Progress: {pct}%  •  Playtime: {playStr}"), _cardTitleStyle);
+        DrawProgressBar(new Rect(infoBox.x + 10f, infoBox.yMax - 24f, infoBox.width - 20f, 18f), pct,
+            GameLocalization25D.T($"{pct}% hoàn thành", $"{pct}% complete"));
 
         float bx = panel.x + 22f;
         float bw = pw - 44f;
@@ -1392,21 +1426,21 @@ public class GameTitleMenu25D : MonoBehaviour
         float availBtns = Mathf.Max(210f, panel.yMax - 14f - by);
         float bh = Mathf.Clamp(Mathf.Floor((availBtns - gap * 6f) / 7f), 28f, 40f);
 
-        if (GUI.Button(new Rect(bx, by, bw, bh), "✦   Tiếp tục chơi", _primaryBtnStyle)) SetState(MenuState.Closed);
+        if (GUI.Button(new Rect(bx, by, bw, bh), GameLocalization25D.T("✦   Tiếp tục chơi", "✦   Resume"), _primaryBtnStyle)) SetState(MenuState.Closed);
         by += bh + gap;
-        if (GUI.Button(new Rect(bx, by, bw, bh), "Lưu game (Save)", _actionBtnStyle))
+        if (GUI.Button(new Rect(bx, by, bw, bh), GameLocalization25D.T("Lưu game (Save)", "Save Game"), _actionBtnStyle))
         {
             _returnState = MenuState.Pause;
             SetState(MenuState.SaveBrowser);
         }
         by += bh + gap;
-        if (GUI.Button(new Rect(bx, by, bw, bh), "Tải game (Load)", _actionBtnStyle))
+        if (GUI.Button(new Rect(bx, by, bw, bh), GameLocalization25D.T("Tải game (Load)", "Load Game"), _actionBtnStyle))
         {
             _returnState = MenuState.Pause;
             SetState(MenuState.LoadBrowser);
         }
         by += bh + gap;
-        if (GUI.Button(new Rect(bx, by, bw, bh), "Archive (Bách khoa)", _actionBtnStyle))
+        if (GUI.Button(new Rect(bx, by, bw, bh), GameLocalization25D.T("Archive (Bách khoa)", "Archive"), _actionBtnStyle))
         {
             _returnState = MenuState.Pause;
             SetState(MenuState.Archive);
@@ -1415,21 +1449,25 @@ public class GameTitleMenu25D : MonoBehaviour
         var achMgr = AchievementManager25D.EnsureInstance();
         int achUnclaimed = achMgr.UnclaimedCount;
         string achLbl = achUnclaimed > 0
-            ? $"★ Thành tựu ({achMgr.UnlockedCount}/{achMgr.TotalCount})  •  +{achUnclaimed} quà!"
-            : $"Thành tựu ({achMgr.UnlockedCount}/{achMgr.TotalCount}) [U]";
+            ? GameLocalization25D.T(
+                $"★ Thành tựu ({achMgr.UnlockedCount}/{achMgr.TotalCount})  •  +{achUnclaimed} quà!",
+                $"★ Achievements ({achMgr.UnlockedCount}/{achMgr.TotalCount})  •  +{achUnclaimed} gift!")
+            : GameLocalization25D.T(
+                $"Thành tựu ({achMgr.UnlockedCount}/{achMgr.TotalCount}) [U]",
+                $"Achievements ({achMgr.UnlockedCount}/{achMgr.TotalCount}) [U]");
         if (GUI.Button(new Rect(bx, by, bw, bh), achLbl, achUnclaimed > 0 ? _primaryBtnStyle : _actionBtnStyle))
         {
             _returnState = MenuState.Pause;
             SetState(MenuState.Achievements);
         }
         by += bh + gap;
-        if (GUI.Button(new Rect(bx, by, bw, bh), "Cài đặt", _actionBtnStyle))
+        if (GUI.Button(new Rect(bx, by, bw, bh), GameLocalization25D.T("Cài đặt", "Settings"), _actionBtnStyle))
         {
             _returnState = MenuState.Pause;
             SetState(MenuState.Settings);
         }
         by += bh + gap;
-        if (GUI.Button(new Rect(bx, by, bw, bh), "Về màn hình chính", _dangerBtnStyle))
+        if (GUI.Button(new Rect(bx, by, bw, bh), GameLocalization25D.T("Về màn hình chính", "Return to Title"), _dangerBtnStyle))
         {
             _returnState = MenuState.Pause;
             SetState(MenuState.ConfirmReturnTitle);
@@ -1447,10 +1485,12 @@ public class GameTitleMenu25D : MonoBehaviour
         float ph = panel.height;
         DrawFrame(panel, _texPanel, _texGold, 2f);
 
-        string header = saveMode ? "LƯU GAME  —  CHỌN Ô LƯU" : "TẢI GAME  —  TIẾN ĐỘ ĐÃ LƯU";
+        string header = saveMode
+            ? GameLocalization25D.T("LƯU GAME  —  CHỌN Ô LƯU", "SAVE GAME  —  SELECT A SLOT")
+            : GameLocalization25D.T("TẢI GAME  —  TIẾN ĐỘ ĐÃ LƯU", "LOAD GAME  —  SAVED PROGRESS");
         GUI.Label(new Rect(panel.x + 20f, panel.y + 14f, Mathf.Max(140f, pw - 134f), 32f), header, _modalTitleStyle);
 
-        if (GUI.Button(new Rect(panel.xMax - 104f, panel.y + 16f, 84f, 30f), "Quay lại", _actionBtnStyle))
+        if (GUI.Button(new Rect(panel.xMax - 104f, panel.y + 16f, 84f, 30f), GameLocalization25D.T("Quay lại", "Back"), _actionBtnStyle))
         {
             SetState(_returnState);
             return;
@@ -1498,14 +1538,14 @@ public class GameTitleMenu25D : MonoBehaviour
 
         // Header badge & timestamp
         Rect badge = new Rect(r.x + 12f, r.y + 10f, isAuto ? 104f : 72f, 22f);
-        GUI.Box(badge, isAuto ? "TỰ ĐỘNG" : $"Ô LƯU {slotIndex}", isAuto ? _badgeCyanStyle : _badgeGoldStyle);
+        GUI.Box(badge, isAuto ? GameLocalization25D.T("TỰ ĐỘNG", "AUTO") : GameLocalization25D.T($"Ô LƯU {slotIndex}", $"SLOT {slotIndex}"), isAuto ? _badgeCyanStyle : _badgeGoldStyle);
 
         if (data == null)
         {
-            GUI.Label(new Rect(r.x + 12f, r.y + r.height * 0.42f, r.width - 24f, 26f), "—  Ô lưu trống  —", _cardMutedStyle);
+            GUI.Label(new Rect(r.x + 12f, r.y + r.height * 0.42f, r.width - 24f, 26f), GameLocalization25D.T("—  Ô lưu trống  —", "—  Empty slot  —"), _cardMutedStyle);
             if (saveMode && !isAuto)
             {
-                if (GUI.Button(new Rect(r.xMax - 128f, r.yMax - 40f, 114f, 28f), "Lưu vào ô này", _primaryBtnStyle))
+                if (GUI.Button(new Rect(r.xMax - 128f, r.yMax - 40f, 114f, 28f), GameLocalization25D.T("Lưu vào ô này", "Save Here"), _primaryBtnStyle))
                 {
                     saveSystem?.SaveToSlot(slotIndex);
                 }
@@ -1518,7 +1558,7 @@ public class GameTitleMenu25D : MonoBehaviour
 
         // Progress bar prominently displaying game completion %
         int pct = Mathf.Clamp(data.progressPercent, 0, 100);
-        DrawProgressBar(new Rect(r.x + 12f, r.y + 39f, r.width - 24f, 18f), pct, $"Tiến độ game: {pct}%");
+        DrawProgressBar(new Rect(r.x + 12f, r.y + 39f, r.width - 24f, 18f), pct, GameLocalization25D.T($"Tiến độ game: {pct}%", $"Progress: {pct}%"));
 
         int lv = data.stats != null ? data.stats.level : 1;
         int hp = data.stats != null ? data.stats.hp : 100;
@@ -1527,26 +1567,36 @@ public class GameTitleMenu25D : MonoBehaviour
         int vnd = data.stats != null ? data.stats.money : 0;
         int gold = data.stats != null ? data.stats.fantasiaGold : 0;
 
+        string slotPlayerName = GameSaveSystem25D.SanitizePlayerName(data.playerName);
+        string slotModeLabel = GameSaveSystem25D.GetGameModeLabel((GameSaveSystem25D.GameMode)Mathf.Clamp(data.gameMode, 0, 1));
+        string slotDiffLabel = data.difficulty >= 0 && data.difficulty <= 3
+            ? $"  •  {GameSaveSystem25D.GetDifficultyLabel((GameSaveSystem25D.GameDifficulty)data.difficulty)}"
+            : "";
         GUI.Label(new Rect(r.x + 12f, r.y + 63f, r.width - 24f, 20f),
-            $"Khu vực: {data.zoneLabel}", _cardTitleStyle);
+            $"{slotPlayerName}  •  {slotModeLabel}{slotDiffLabel}  •  {data.zoneLabel}", _cardTitleStyle);
         GUI.Label(new Rect(r.x + 12f, r.y + 84f, r.width - 24f, 18f),
-            $"Lv.{lv}  •  HP {hp}/{mhp}  •  ATK {atk}  •  Đồng hành {data.recruitedCount}/4  •  Đấu thắng {data.defeatedDuelistsCount}", _cardTextStyle);
+            GameLocalization25D.T(
+                $"Lv.{lv}  •  HP {hp}/{mhp}  •  ATK {atk}  •  Đồng hành {data.recruitedCount}/4  •  Đấu thắng {data.defeatedDuelistsCount}",
+                $"Lv.{lv}  •  HP {hp}/{mhp}  •  ATK {atk}  •  Party {data.recruitedCount}/4  •  Duels {data.defeatedDuelistsCount}"), _cardTextStyle);
         GUI.Label(new Rect(r.x + 12f, r.y + 104f, r.width - 24f, 18f),
-            $"VNĐ: {vnd:N0}đ   •   Fantasia: {gold:N0} G   •   Đã khám phá: {data.visitedZones?.Count ?? 1} vùng", _cardMutedStyle);
+            GameLocalization25D.T(
+                $"VNĐ: {vnd:N0}đ   •   Fantasia: {gold:N0} G   •   Đã khám phá: {data.visitedZones?.Count ?? 1} vùng",
+                $"VND: {vnd:N0}   •   Fantasia: {gold:N0} G   •   Visited: {data.visitedZones?.Count ?? 1} zones"), _cardMutedStyle);
 
         float btnY = r.yMax - 36f;
         if (saveMode)
         {
-            if (!isAuto && GUI.Button(new Rect(r.x + 12f, btnY, 92f, 26f), "Ghi đè", _primaryBtnStyle))
+            if (!isAuto && GUI.Button(new Rect(r.x + 12f, btnY, 92f, 26f), GameLocalization25D.T("Ghi đè", "Overwrite"), _primaryBtnStyle))
             {
                 saveSystem?.SaveToSlot(slotIndex);
             }
             float loadX = isAuto ? (r.x + 12f) : (r.x + 112f);
-            if (GUI.Button(new Rect(loadX, btnY, isAuto ? 116f : 80f, 26f), isAuto ? "✦  Tải AUTO" : "Tải", _actionBtnStyle))
+            if (GUI.Button(new Rect(loadX, btnY, isAuto ? 116f : 80f, 26f),
+                isAuto ? GameLocalization25D.T("✦  Tải AUTO", "✦  Load AUTO") : GameLocalization25D.T("Tải", "Load"), _actionBtnStyle))
             {
                 if (saveSystem != null && saveSystem.LoadFromSlot(slotIndex)) SetState(MenuState.Closed);
             }
-            if (GUI.Button(new Rect(r.xMax - 82f, btnY, 70f, 26f), "Xoá", _dangerBtnStyle))
+            if (GUI.Button(new Rect(r.xMax - 82f, btnY, 70f, 26f), GameLocalization25D.T("Xoá", "Delete"), _dangerBtnStyle))
             {
                 _pendingDeleteSlot = slotIndex;
                 SetState(MenuState.ConfirmDeleteSlot);
@@ -1554,11 +1604,11 @@ public class GameTitleMenu25D : MonoBehaviour
         }
         else
         {
-            if (GUI.Button(new Rect(r.x + 12f, btnY, 126f, 26f), "✦  Tải tiến độ", _primaryBtnStyle))
+            if (GUI.Button(new Rect(r.x + 12f, btnY, 126f, 26f), GameLocalization25D.T("✦  Tải tiến độ", "✦  Load Save"), _primaryBtnStyle))
             {
                 if (saveSystem != null && saveSystem.LoadFromSlot(slotIndex)) SetState(MenuState.Closed);
             }
-            if (GUI.Button(new Rect(r.xMax - 82f, btnY, 70f, 26f), "Xoá", _dangerBtnStyle))
+            if (GUI.Button(new Rect(r.xMax - 82f, btnY, 70f, 26f), GameLocalization25D.T("Xoá", "Delete"), _dangerBtnStyle))
             {
                 _pendingDeleteSlot = slotIndex;
                 SetState(MenuState.ConfirmDeleteSlot);
@@ -1577,11 +1627,11 @@ public class GameTitleMenu25D : MonoBehaviour
         float ph = panel.height;
         DrawFrame(panel, _texPanel, _texGold, 2f);
 
-        GUI.Label(new Rect(panel.x + 22f, panel.y + 14f, pw - 44f, 30f), "CÀI ĐẶT  (SETTINGS)", _modalTitleStyle);
+        GUI.Label(new Rect(panel.x + 22f, panel.y + 14f, pw - 44f, 30f), GameLocalization25D.T("CÀI ĐẶT  (SETTINGS)", "SETTINGS"), _modalTitleStyle);
         GUI.DrawTexture(new Rect(panel.x + 22f, panel.y + 48f, pw - 44f, 1.5f), _texGoldDim);
 
         Rect viewOuter = new Rect(panel.x + 18f, panel.y + 56f, pw - 36f, ph - 122f);
-        const float contentH = 652f;
+        const float contentH = 716f;
         bool needScroll = contentH > viewOuter.height + 1f;
         float cw = viewOuter.width - (needScroll ? 18f : 0f);
         if (needScroll)
@@ -1597,8 +1647,37 @@ public class GameTitleMenu25D : MonoBehaviour
         float y = 8f;
         float rowH = 44f;
 
+        // Language selector (instant Vietnamese / English toggle!)
+        GUI.Label(new Rect(lx, y + 2f, lblW, 26f), GameLocalization25D.T("Ngôn ngữ (Language)", "Language"), _settingLabelStyle);
+        float langAreaW = Mathf.Max(180f, cw - sx - 6f);
+        float lGap = 8f;
+        float lBtnW = (langAreaW - lGap) * 0.5f;
+        int curLang = Mathf.Clamp(s.language, 0, 1);
+        for (int li = 0; li < 2; li++)
+        {
+            var gl = (GameLocalization25D.GameLanguage)li;
+            bool selected = curLang == li;
+            if (GUI.Button(new Rect(sx + li * (lBtnW + lGap), y - 2f, lBtnW, 30f),
+                GameLocalization25D.GetLanguageLabel(gl), selected ? _primaryBtnStyle : _actionBtnStyle))
+            {
+                if (s.language != li)
+                {
+                    s.language = li;
+                    GameLocalization25D.SetLanguage(gl, savePrefs: true);
+                    GameAudioManager25D.PlayUiClick();
+                    saveSystem.SaveSettings();
+                }
+            }
+        }
+        GUI.Label(new Rect(lx, y + 29f, cw - 12f, 20f),
+            GameLocalization25D.T(
+                "Chuyển đổi ngay giữa Tiếng Việt và English cho giao diện chính & menu.",
+                "Instantly switch between Vietnamese and English for menus, HUD & quest UI."),
+            _cardMutedStyle);
+        y += rowH + 18f;
+
         // Difficulty selector (live scaling for all monsters, bosses & arena duels!)
-        GUI.Label(new Rect(lx, y + 2f, lblW, 26f), "Độ khó quái", _settingLabelStyle);
+        GUI.Label(new Rect(lx, y + 2f, lblW, 26f), GameLocalization25D.T("Độ khó quái", "Enemy Difficulty"), _settingLabelStyle);
         float diffAreaW = Mathf.Max(200f, cw - sx - 6f);
         float dGap = 6f;
         float dBtnW = (diffAreaW - dGap * 3f) / 4f;
@@ -1632,27 +1711,29 @@ public class GameTitleMenu25D : MonoBehaviour
         GUI.backgroundColor = prevBg;
         var activeGd = (GameSaveSystem25D.GameDifficulty)curDiff;
         GUI.Label(new Rect(lx, y + 29f, cw - 12f, 20f),
-            $"Hiện tại: {GameSaveSystem25D.GetDifficultyLabel(activeGd)} ({GameSaveSystem25D.GetDifficultySummary(activeGd)}) — Dễ: ×2 HP gốc • Áp dụng ngay cho quái & Boss",
+            GameLocalization25D.T(
+                $"Hiện tại: {GameSaveSystem25D.GetDifficultyLabel(activeGd)} ({GameSaveSystem25D.GetDifficultySummary(activeGd)}) — Dễ: ×2 HP gốc • Áp dụng ngay cho quái & Boss",
+                $"Current: {GameSaveSystem25D.GetDifficultyLabel(activeGd)} ({GameSaveSystem25D.GetDifficultySummary(activeGd)}) — Applies live to enemies & Bosses"),
             _cardMutedStyle);
         y += rowH + 18f;
 
         // Audio Volumes (live!)
-        GUI.Label(new Rect(lx, y, lblW, 26f), "Âm lượng tổng", _settingLabelStyle);
+        GUI.Label(new Rect(lx, y, lblW, 26f), GameLocalization25D.T("Âm lượng tổng", "Master Volume"), _settingLabelStyle);
         float newMaster = GUI.HorizontalSlider(new Rect(sx, y + 6f, sw, 18f), s.masterVolume, 0f, 1f);
         GUI.Label(new Rect(sx + sw + 8f, y, 52f, 24f), $"{Mathf.RoundToInt(newMaster * 100f)}%", _cardTitleStyle);
         y += rowH;
 
-        GUI.Label(new Rect(lx, y, lblW, 26f), "Nhạc nền (BGM)", _settingLabelStyle);
+        GUI.Label(new Rect(lx, y, lblW, 26f), GameLocalization25D.T("Nhạc nền (BGM)", "Music (BGM)"), _settingLabelStyle);
         float newMusic = GUI.HorizontalSlider(new Rect(sx, y + 6f, sw, 18f), s.musicVolume, 0f, 1f);
         GUI.Label(new Rect(sx + sw + 8f, y, 52f, 24f), $"{Mathf.RoundToInt(newMusic * 100f)}%", _cardTitleStyle);
         y += rowH;
 
-        GUI.Label(new Rect(lx, y, lblW, 26f), "Hiệu ứng (SFX)", _settingLabelStyle);
+        GUI.Label(new Rect(lx, y, lblW, 26f), GameLocalization25D.T("Hiệu ứng (SFX)", "Sound Effects (SFX)"), _settingLabelStyle);
         float newSfx = GUI.HorizontalSlider(new Rect(sx, y + 6f, sw, 18f), s.sfxVolume, 0f, 1f);
         GUI.Label(new Rect(sx + sw + 8f, y, 52f, 24f), $"{Mathf.RoundToInt(newSfx * 100f)}%", _cardTitleStyle);
         y += rowH;
 
-        GUI.Label(new Rect(lx, y, lblW, 26f), "Âm thanh môi trường", _settingLabelStyle);
+        GUI.Label(new Rect(lx, y, lblW, 26f), GameLocalization25D.T("Âm thanh môi trường", "Ambient Audio"), _settingLabelStyle);
         float newAmb = GUI.HorizontalSlider(new Rect(sx, y + 6f, sw, 18f), s.ambientVolume, 0f, 1f);
         GUI.Label(new Rect(sx + sw + 8f, y, 52f, 24f), $"{Mathf.RoundToInt(newAmb * 100f)}%", _cardTitleStyle);
         y += rowH;
@@ -1670,13 +1751,13 @@ public class GameTitleMenu25D : MonoBehaviour
         }
 
         // Camera zoom sensitivity
-        GUI.Label(new Rect(lx, y, lblW, 26f), "Độ nhạy Zoom Camera", _settingLabelStyle);
+        GUI.Label(new Rect(lx, y, lblW, 26f), GameLocalization25D.T("Độ nhạy Zoom Camera", "Camera Zoom Speed"), _settingLabelStyle);
         s.zoomSensitivity = GUI.HorizontalSlider(new Rect(sx, y + 6f, sw, 18f), s.zoomSensitivity, 0.15f, 1.25f);
         GUI.Label(new Rect(sx + sw + 8f, y, 52f, 24f), $"{s.zoomSensitivity:0.00}", _cardTitleStyle);
         y += rowH;
 
         // UI Scale (live!)
-        GUI.Label(new Rect(lx, y, lblW, 26f), "Tỉ lệ giao diện (HUD)", _settingLabelStyle);
+        GUI.Label(new Rect(lx, y, lblW, 26f), GameLocalization25D.T("Tỉ lệ giao diện (HUD)", "UI Scale (HUD)"), _settingLabelStyle);
         float newScale = GUI.HorizontalSlider(new Rect(sx, y + 6f, sw, 18f), s.uiScale, 0.85f, 1.20f);
         if (Mathf.Abs(newScale - s.uiScale) > 0.005f)
         {
@@ -1687,30 +1768,34 @@ public class GameTitleMenu25D : MonoBehaviour
         y += rowH;
 
         // Camera Smoothness
-        GUI.Label(new Rect(lx, y, lblW, 26f), "Độ mượt Camera", _settingLabelStyle);
+        GUI.Label(new Rect(lx, y, lblW, 26f), GameLocalization25D.T("Độ mượt Camera", "Camera Smoothness"), _settingLabelStyle);
         s.cameraSmooth = GUI.HorizontalSlider(new Rect(sx, y + 6f, sw, 18f), s.cameraSmooth, 0f, 0.35f);
         GUI.Label(new Rect(sx + sw + 8f, y, 52f, 24f), $"{s.cameraSmooth:0.00}s", _cardTitleStyle);
         y += rowH;
 
         // Fullscreen toggle
-        GUI.Label(new Rect(lx, y, lblW, 26f), "Chế độ màn hình", _settingLabelStyle);
-        if (GUI.Button(new Rect(sx, y - 2f, btnCtrlW, 30f), s.fullscreen ? "Toàn màn hình" : "Cửa sổ", _actionBtnStyle))
+        GUI.Label(new Rect(lx, y, lblW, 26f), GameLocalization25D.T("Chế độ màn hình", "Display Mode"), _settingLabelStyle);
+        if (GUI.Button(new Rect(sx, y - 2f, btnCtrlW, 30f),
+            s.fullscreen ? GameLocalization25D.T("Toàn màn hình", "Fullscreen") : GameLocalization25D.T("Cửa sổ", "Windowed"), _actionBtnStyle))
         {
             s.fullscreen = !s.fullscreen;
         }
         y += rowH;
 
         // Hotkeys toggle
-        GUI.Label(new Rect(lx, y, lblW, 26f), "Hiện gợi ý phím tắt", _settingLabelStyle);
-        if (GUI.Button(new Rect(sx, y - 2f, btnCtrlW, 30f), s.showHotkeys ? "Đang bật" : "Đang tắt", _actionBtnStyle))
+        GUI.Label(new Rect(lx, y, lblW, 26f), GameLocalization25D.T("Hiện gợi ý phím tắt", "Show Hotkey Hints"), _settingLabelStyle);
+        if (GUI.Button(new Rect(sx, y - 2f, btnCtrlW, 30f),
+            s.showHotkeys ? GameLocalization25D.T("Đang bật", "On") : GameLocalization25D.T("Đang tắt", "Off"), _actionBtnStyle))
         {
             s.showHotkeys = !s.showHotkeys;
         }
         y += rowH;
 
         // Touch controls mode (Auto / Always On / Off)
-        GUI.Label(new Rect(lx, y, lblW, 26f), "Điều khiển cảm ứng", _settingLabelStyle);
-        string touchLabel = s.touchControlMode == 1 ? "Luôn bật (Test PC)" : (s.touchControlMode == 2 ? "Tắt" : "Tự động (Di động)");
+        GUI.Label(new Rect(lx, y, lblW, 26f), GameLocalization25D.T("Điều khiển cảm ứng", "Touch Controls"), _settingLabelStyle);
+        string touchLabel = s.touchControlMode == 1
+            ? GameLocalization25D.T("Luôn bật (Test PC)", "Always On (Test)")
+            : (s.touchControlMode == 2 ? GameLocalization25D.T("Tắt", "Off") : GameLocalization25D.T("Tự động (Di động)", "Auto (Mobile)"));
         if (GUI.Button(new Rect(sx, y - 2f, btnCtrlW, 30f), touchLabel, _actionBtnStyle))
         {
             s.touchControlMode = (s.touchControlMode + 1) % 3;
@@ -1719,25 +1804,31 @@ public class GameTitleMenu25D : MonoBehaviour
         y += rowH;
 
         // Auto-select nearest target on attack/skill
-        GUI.Label(new Rect(lx, y, lblW, 26f), "Tự động chọn mục tiêu", _settingLabelStyle);
-        string autoTgtLabel = s.autoSelectTarget ? "Đang bật" : "Đang tắt";
+        GUI.Label(new Rect(lx, y, lblW, 26f), GameLocalization25D.T("Tự động chọn mục tiêu", "Auto-Target Nearest"), _settingLabelStyle);
+        string autoTgtLabel = s.autoSelectTarget ? GameLocalization25D.T("Đang bật", "On") : GameLocalization25D.T("Đang tắt", "Off");
         if (GUI.Button(new Rect(sx, y - 2f, btnCtrlW, 30f), autoTgtLabel, s.autoSelectTarget ? _primaryBtnStyle : _actionBtnStyle))
         {
             s.autoSelectTarget = !s.autoSelectTarget;
             saveSystem.SaveSettings();
         }
-        GUI.Label(new Rect(lx, y + 27f, cw - 12f, 20f), "Bật: đánh/dùng skill tự chọn quái gần nhất (ưu tiên mục tiêu đã khoá)", _cardMutedStyle);
+        GUI.Label(new Rect(lx, y + 27f, cw - 12f, 20f),
+            GameLocalization25D.T(
+                "Bật: đánh/dùng skill tự chọn quái gần nhất (ưu tiên mục tiêu đã khoá)",
+                "On: attacks/skills automatically target the nearest enemy (locked target first)"), _cardMutedStyle);
         y += rowH + 14f;
 
         // Allow Contents gate (Elf Cave, Demon Realm, Ninja Village)
         GUI.Label(new Rect(lx, y, lblW, 26f), "Allow Contents", _settingLabelStyle);
-        string acLabel = s.allowContents ? "Đã bật (Mở khóa)" : "Đang tắt (Khóa)";
+        string acLabel = s.allowContents ? GameLocalization25D.T("Đã bật (Mở khóa)", "Enabled (Unlocked)") : GameLocalization25D.T("Đang tắt (Khóa)", "Disabled (Locked)");
         if (GUI.Button(new Rect(sx, y - 2f, btnCtrlW, 30f), acLabel, s.allowContents ? _primaryBtnStyle : _actionBtnStyle))
         {
             s.allowContents = !s.allowContents;
             saveSystem.SaveSettings();
         }
-        GUI.Label(new Rect(lx, y + 27f, cw - 12f, 20f), "Mở khóa: Hang Làng Elf, Quỷ Giới và Làng Ninja", _cardMutedStyle);
+        GUI.Label(new Rect(lx, y + 27f, cw - 12f, 20f),
+            GameLocalization25D.T(
+                "Mở khóa: Hang Làng Elf, Quỷ Giới và Làng Ninja",
+                "Unlocks: Elf Cave, Demon Realm, and Ninja Village"), _cardMutedStyle);
 
         if (needScroll) GUI.EndScrollView();
         else GUI.EndGroup();
@@ -1746,14 +1837,171 @@ public class GameTitleMenu25D : MonoBehaviour
         float actGap = 10f;
         float resetW = Mathf.Min(176f, (pw - 44f - actGap) * 0.52f);
         float saveW = Mathf.Min(150f, (pw - 44f - actGap) * 0.48f);
-        if (GUI.Button(new Rect(panel.x + 22f, panel.yMax - 50f, resetW, 34f), "Khôi phục mặc định", _actionBtnStyle))
+        if (GUI.Button(new Rect(panel.x + 22f, panel.yMax - 50f, resetW, 34f), GameLocalization25D.T("Khôi phục mặc định", "Reset Defaults"), _actionBtnStyle))
         {
             saveSystem.ResetSettingsDefaults();
         }
-        if (GUI.Button(new Rect(panel.xMax - 22f - saveW, panel.yMax - 50f, saveW, 34f), "✦  Lưu & Đóng", _primaryBtnStyle))
+        if (GUI.Button(new Rect(panel.xMax - 22f - saveW, panel.yMax - 50f, saveW, 34f), GameLocalization25D.T("✦  Lưu & Đóng", "✦  Save & Close"), _primaryBtnStyle))
         {
             saveSystem.SaveSettings();
             SetState(_returnState);
+        }
+    }
+
+    private string _newPlayerName = "";
+    private GameSaveSystem25D.GameMode _newGameMode = GameSaveSystem25D.GameMode.Story;
+    private GameSaveSystem25D.GameDifficulty _newDifficulty = GameSaveSystem25D.GameDifficulty.Easy;
+    private bool _focusNewNameField;
+    private GUIStyle _nameInputStyle;
+    private GUIStyle _modeTitleStyle;
+    private GUIStyle _modeDescStyle;
+
+    private void OpenNewGameSetup()
+    {
+        _newPlayerName = GameSaveSystem25D.HasCustomPlayerName ? GameSaveSystem25D.PlayerName : "";
+        _newGameMode = GameSaveSystem25D.CurrentGameMode;
+        _newDifficulty = GameSaveSystem25D.CurrentDifficulty;
+        _focusNewNameField = true;
+        SetState(MenuState.NewGameSetup);
+    }
+
+    private void DrawNewGameSetupModal(float vw, float vh)
+    {
+        if (_nameInputStyle == null)
+        {
+            _nameInputStyle = new GUIStyle(GUI.skin.textField)
+            {
+                fontSize = 15,
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleLeft,
+                padding = new RectOffset(10, 10, 6, 6),
+                normal = { textColor = new Color(1.0f, 0.94f, 0.72f), background = _texCard },
+                focused = { textColor = Color.white, background = _texCardHover },
+                hover = { textColor = Color.white, background = _texCardHover }
+            };
+            _modeTitleStyle = new GUIStyle(_cardTitleStyle)
+            {
+                fontSize = 14,
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleLeft
+            };
+            _modeDescStyle = new GUIStyle(_cardMutedStyle)
+            {
+                fontSize = 12,
+                wordWrap = true,
+                alignment = TextAnchor.UpperLeft
+            };
+        }
+
+        Rect safe = ResponsiveGUI25D.GetSafeRect(vw, vh);
+        bool compact = safe.width < 580f || safe.height < 460f;
+        Rect panel = ResponsiveGUI25D.FitModal(safe, 620f, compact ? 458f : 430f, safe.width < 680f ? 10f : 18f);
+        float pw = panel.width;
+        DrawFrame(panel, _texPanel, _texGold, 2f);
+
+        float pad = 22f;
+        float cw = pw - pad * 2f;
+        float y = panel.y + 16f;
+
+        GUI.Label(new Rect(panel.x + pad, y, cw, 30f), GameLocalization25D.T("THIẾT LẬP HÀNH TRÌNH MỚI", "NEW JOURNEY SETUP"), _modalTitleStyle);
+        y += 36f;
+        GUI.DrawTexture(new Rect(panel.x + pad, y, cw, 1.5f), _texGoldDim);
+        y += 14f;
+
+        // 1. Player Name input
+        GUI.Label(new Rect(panel.x + pad, y, cw, 22f), GameLocalization25D.T("1. Tên nhân vật (NPC sẽ gọi theo tên này)", "1. Character Name (NPCs will use this name)"), _settingLabelStyle);
+        y += 26f;
+        Rect fieldRect = new Rect(panel.x + pad, y, cw, 34f);
+        GUI.DrawTexture(new Rect(fieldRect.x - 1.5f, fieldRect.y - 1.5f, fieldRect.width + 3f, fieldRect.height + 3f), _texGoldDim);
+        GUI.SetNextControlName("NewGamePlayerName");
+        string edited = GUI.TextField(fieldRect, _newPlayerName ?? "", GameSaveSystem25D.MaxPlayerNameLength, _nameInputStyle);
+        if (edited != _newPlayerName)
+        {
+            _newPlayerName = edited.Replace("\r", "").Replace("\n", "").Replace("\t", " ");
+        }
+        if (_focusNewNameField && Event.current != null && Event.current.type == EventType.Repaint)
+        {
+            GUI.FocusControl("NewGamePlayerName");
+            _focusNewNameField = false;
+        }
+        y += 38f;
+        string previewName = GameSaveSystem25D.SanitizePlayerName(_newPlayerName);
+        string nameHint = !string.IsNullOrWhiteSpace(_newPlayerName)
+            ? GameLocalization25D.T($"Xem trước thoại: \"Chào {previewName}! Hôm nay thế nào?\"", $"Preview: \"Hi {previewName}! How's it going?\"")
+            : GameLocalization25D.T(
+                $"Để trống sẽ dùng tên mặc định \"{GameSaveSystem25D.DefaultPlayerName}\" (tối đa {GameSaveSystem25D.MaxPlayerNameLength} ký tự).",
+                $"Leave blank for default name (max {GameSaveSystem25D.MaxPlayerNameLength} characters).");
+        GUI.Label(new Rect(panel.x + pad, y, cw, 20f), nameHint, _cardMutedStyle);
+        y += 28f;
+
+        // 2. Game Mode selector (Story vs Exploration)
+        GUI.Label(new Rect(panel.x + pad, y, cw, 22f), GameLocalization25D.T("2. Chế độ chơi", "2. Game Mode"), _settingLabelStyle);
+        y += 26f;
+        float mGap = 12f;
+        float mW = (cw - mGap) * 0.5f;
+        float mH = compact ? 92f : 86f;
+        for (int mi = 0; mi < 2; mi++)
+        {
+            var mode = (GameSaveSystem25D.GameMode)mi;
+            bool selected = _newGameMode == mode;
+            Rect card = new Rect(panel.x + pad + mi * (mW + mGap), y, mW, mH);
+            DrawFrame(card, selected ? _texCardHover : _texCard, selected ? (mi == 0 ? _texGold : _texCyan) : _texBorderSlate, selected ? 2f : 1f);
+            string tag = mi == 0
+                ? (selected ? GameLocalization25D.T("● ✦ Cốt truyện", "● ✦ Story Mode") : GameLocalization25D.T("○ ✦ Cốt truyện", "○ ✦ Story Mode"))
+                : (selected ? GameLocalization25D.T("● Khám phá", "● Exploration") : GameLocalization25D.T("○ Khám phá", "○ Exploration"));
+            GUI.Label(new Rect(card.x + 12f, card.y + 8f, card.width - 24f, 22f), tag, _modeTitleStyle);
+            GUI.Label(new Rect(card.x + 12f, card.y + 32f, card.width - 24f, card.height - 38f),
+                GameSaveSystem25D.GetGameModeDescription(mode), _modeDescStyle);
+            if (GUI.Button(card, GUIContent.none, GUIStyle.none))
+            {
+                _newGameMode = mode;
+                GameAudioManager25D.PlayUiClick();
+            }
+        }
+        y += mH + 14f;
+
+        // 3. Difficulty selector
+        GUI.Label(new Rect(panel.x + pad, y, cw, 22f), GameLocalization25D.T("3. Độ khó quái & Boss", "3. Enemy & Boss Difficulty"), _settingLabelStyle);
+        y += 26f;
+        float dGap = 8f;
+        float dBtnW = (cw - dGap * 3f) / 4f;
+        Color prevBg = GUI.backgroundColor;
+        for (int di = 0; di < 4; di++)
+        {
+            var gd = (GameSaveSystem25D.GameDifficulty)di;
+            bool selected = _newDifficulty == gd;
+            GUI.backgroundColor = selected
+                ? (di == 0 ? new Color(0.50f, 0.96f, 0.58f)
+                    : di == 1 ? new Color(0.98f, 0.88f, 0.44f)
+                    : di == 2 ? new Color(1.00f, 0.62f, 0.34f)
+                    : new Color(1.00f, 0.36f, 0.36f))
+                : Color.white;
+            if (GUI.Button(new Rect(panel.x + pad + di * (dBtnW + dGap), y, dBtnW, 32f),
+                GameSaveSystem25D.GetDifficultyLabel(gd), selected ? _primaryBtnStyle : _actionBtnStyle))
+            {
+                _newDifficulty = gd;
+                GameAudioManager25D.PlayUiClick();
+            }
+        }
+        GUI.backgroundColor = prevBg;
+        y += 36f;
+        GUI.Label(new Rect(panel.x + pad, y, cw, 20f),
+            GameLocalization25D.T(
+                $"Hiện chọn: {GameSaveSystem25D.GetDifficultyLabel(_newDifficulty)} ({GameSaveSystem25D.GetDifficultySummary(_newDifficulty)}) — có thể chỉnh lại sau trong Cài đặt.",
+                $"Selected: {GameSaveSystem25D.GetDifficultyLabel(_newDifficulty)} ({GameSaveSystem25D.GetDifficultySummary(_newDifficulty)}) — changeable in Settings."),
+            _cardMutedStyle);
+
+        // Footer buttons
+        float bw = Mathf.Min(176f, (cw - 14f) * 0.48f);
+        if (GUI.Button(new Rect(panel.x + pad, panel.yMax - 50f, bw, 36f), GameLocalization25D.T("Quay lại", "Back"), _actionBtnStyle))
+        {
+            SetState(_returnState);
+        }
+        if (GUI.Button(new Rect(panel.xMax - pad - bw, panel.yMax - 50f, bw, 36f), GameLocalization25D.T("✦ Bắt đầu chơi", "✦ Start Game"), _primaryBtnStyle))
+        {
+            GameAudioManager25D.PlayUiClick();
+            saveSystem?.StartNewGame(_newPlayerName, _newGameMode, _newDifficulty);
+            SetState(MenuState.Closed);
         }
     }
 
@@ -1768,7 +2016,7 @@ public class GameTitleMenu25D : MonoBehaviour
         GUI.Label(new Rect(panel.x + 22f, panel.y + 56f, pw - 44f, panel.height - 118f), body, _cardMutedStyle);
 
         float bw = Mathf.Min(140f, (pw - 56f) * 0.48f);
-        if (GUI.Button(new Rect(panel.x + 22f, panel.yMax - 48f, bw, 34f), "Huỷ", _actionBtnStyle))
+        if (GUI.Button(new Rect(panel.x + 22f, panel.yMax - 48f, bw, 34f), GameLocalization25D.T("Huỷ", "Cancel"), _actionBtnStyle))
         {
             onNo?.Invoke();
         }

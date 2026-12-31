@@ -23,7 +23,9 @@ public class VehicleTexturePostprocessor : AssetPostprocessor
         importer.spritePixelsToUnits = 100f;
         importer.mipmapEnabled = false;
         importer.alphaIsTransparency = true;
-        importer.filterMode = FilterMode.Bilinear;
+        bool isScooter = normalized.Contains("/scooter_");
+        bool isRider = normalized.Contains("/Rider_");
+        importer.filterMode = isScooter ? FilterMode.Bilinear : FilterMode.Point;
         importer.wrapMode = TextureWrapMode.Clamp;
         importer.npotScale = TextureImporterNPOTScale.None;
         importer.textureCompression = TextureImporterCompression.Uncompressed;
@@ -31,8 +33,9 @@ public class VehicleTexturePostprocessor : AssetPostprocessor
         TextureImporterSettings settings = new TextureImporterSettings();
         importer.ReadTextureSettings(settings);
         settings.spriteAlignment = (int)SpriteAlignment.Custom;
-        bool isScooter = normalized.Contains("/scooter_");
-        settings.spritePivot = isScooter ? new Vector2(0.5f, 0.18f) : new Vector2(0.5f, 0.22f);
+        settings.spritePivot = isRider
+            ? new Vector2(0.5f, 0.14f)
+            : (isScooter ? new Vector2(0.5f, 0.18f) : new Vector2(0.5f, 0.22f));
         importer.SetTextureSettings(settings);
     }
 }

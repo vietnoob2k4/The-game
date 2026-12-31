@@ -227,6 +227,7 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
         EnsureClearStreetDoorways();
         EnsureExtraCityGreenery();
         EnsureParkBackExtension();
+        EnsureParkPerimeterWalls();
         EnsureBiggerCityTrees();
         EnsureCityCars();
         RefreshCollisionFromScene(true);
@@ -428,7 +429,8 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
 
         void AddParkedCar(string name, string color, string dir, float gx, float gy)
         {
-            // Legacy blue/orange/white asset files have ne/nw swapped relative to black; red/green/silver/yellow use true nw.
+            // Legacy blue/orange/white asset files have ne/nw swapped relative to black;
+            // red/green/silver car_*_nw.png are now true parallel NW sprites aligned to the roadway.
             string fileDir = (dir == "nw" && (color == "blue" || color == "orange" || color == "white")) ? "ne" : dir;
             Sprite s = CarRide25D.LoadCarSprite(color, fileDir);
             if (s == null) return;
@@ -440,7 +442,7 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
             SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = s;
             if (mat != null) sr.sharedMaterial = mat;
-            sr.sortingOrder = -Mathf.RoundToInt(pos.y * sortScale);
+            sr.sortingOrder = -Mathf.RoundToInt(pos.y * sortScale) + _connectedSortOrderOffset;
         }
 
         void AddRoadScooter(string name, string color, float gx, float gy)
@@ -456,131 +458,130 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
             sr.sprite = s;
             sr.flipX = true; // Aligns scooter parallel along the NW-SE roadway curb
             if (mat != null) sr.sharedMaterial = mat;
-            sr.sortingOrder = -Mathf.RoundToInt(pos.y * sortScale);
+            sr.sortingOrder = -Mathf.RoundToInt(pos.y * sortScale) + _connectedSortOrderOffset;
         }
 
-        // ALL cars and scooters are parked strictly PARALLEL ON THE ASPHALT ROADWAY (upper & lower curb lanes,
-        // ZERO vehicles on sidewalks!). Upper curb lane faces SE; lower curb lane faces NW.
-        // Center driving highway, crosswalks, map exits/spawns, CruiserBike_Parked, and NPCs stay 100% clear.
+        // ALL cars (1.725x = 1.5x larger) and scooters are parked strictly PARALLEL ON THE ASPHALT ROADWAY
+        // (upper & lower curb lanes, ZERO vehicles on sidewalks or crosswalks, 4.6-tile wide center driving lane!).
         // Black muscle car is strictly reserved for the single drivable PlayerBlackCar on StreetRoot.
         switch (preset)
         {
             case MapPreset.Street:
-                // Asphalt roadway gy=6..13 (sidewalk gy=0..5, center dash gy=9, crosswalks gx=5,14,24, CruiserBike at 19.6,7.6)
-                CarRide25D.EnsureSingletonOnStreet(this, mat); // PlayerBlackCar at (8.20, 7.25) SE
-                // Upper asphalt curb lane (gy=7.25, SE)
-                AddParkedCar("ParkedCar_White_1",  "white",  "se",  2.70f,  7.25f);
-                AddParkedCar("ParkedCar_Red_1",    "red",    "se", 11.40f,  7.25f);
-                AddParkedCar("ParkedCar_Blue_1",   "blue",   "se", 16.80f,  7.25f);
-                AddParkedCar("ParkedCar_Yellow_1", "yellow", "se", 26.75f,  7.25f);
-                // Lower asphalt curb lane (gy=12.25, NW)
-                AddParkedCar("ParkedCar_Silver_1", "silver", "nw",  2.40f, 12.25f);
-                AddParkedCar("ParkedCar_Orange_1", "orange", "nw",  8.30f, 12.25f);
-                AddParkedCar("ParkedCar_Green_1",  "green",  "nw", 11.60f, 12.25f);
-                AddParkedCar("ParkedCar_White_2",  "white",  "nw", 17.30f, 12.25f);
-                AddParkedCar("ParkedCar_Blue_2",   "blue",   "nw", 20.90f, 12.25f);
-                AddParkedCar("ParkedCar_Red_2",    "red",    "nw", 27.00f, 12.25f);
-                // Roadway curbside scooters (upper gy=6.65 & lower gy=12.50, strictly on asphalt)
-                AddRoadScooter("Scooter_1", "red",  21.65f,  6.65f);
-                AddRoadScooter("Scooter_2", "blue", 22.65f,  6.65f);
-                AddRoadScooter("Scooter_3", "mint", 28.55f,  6.65f);
-                AddRoadScooter("Scooter_4", "red",   6.45f, 12.50f);
-                AddRoadScooter("Scooter_5", "blue", 15.60f, 12.50f);
-                AddRoadScooter("Scooter_6", "mint", 22.60f, 12.50f);
+                // Asphalt roadway gy=5.5..13.5 (sidewalk gy=0..5, center dash gy=9, crosswalks gx=5,14,24, CruiserBike at 19.6,7.6)
+                CarRide25D.EnsureSingletonOnStreet(this, mat); // PlayerBlackCar at (7.90, 7.05) SE
+                // Upper asphalt curb lane (gy=7.05 -> footprint [5.80..7.10])
+                AddParkedCar("ParkedCar_White_1",  "white",  "se",  3.20f,  7.05f);
+                AddParkedCar("ParkedCar_Red_1",    "red",    "se", 11.75f,  7.05f);
+                AddParkedCar("ParkedCar_Blue_1",   "blue",   "se", 17.30f,  7.05f);
+                AddParkedCar("ParkedCar_Yellow_1", "yellow", "se", 27.05f,  7.05f);
+                // Lower asphalt curb lane (gy=12.95 -> footprint [11.70..13.00])
+                AddParkedCar("ParkedCar_Silver_1", "silver", "nw",  3.10f, 12.95f);
+                AddParkedCar("ParkedCar_Orange_1", "orange", "nw",  7.90f, 12.95f);
+                AddParkedCar("ParkedCar_Green_1",  "green",  "nw", 11.80f, 12.95f);
+                AddParkedCar("ParkedCar_White_2",  "white",  "nw", 17.40f, 12.95f);
+                AddParkedCar("ParkedCar_Blue_2",   "blue",   "nw", 21.40f, 12.95f);
+                AddParkedCar("ParkedCar_Red_2",    "red",    "nw", 27.35f, 12.95f);
+                // Roadway curbside scooters (strictly on asphalt, clear of all 1.725x cars)
+                AddRoadScooter("Scooter_1", "red",  20.65f,  6.45f);
+                AddRoadScooter("Scooter_2", "blue", 21.75f,  6.45f);
+                AddRoadScooter("Scooter_3", "mint", 28.65f,  6.45f);
+                AddRoadScooter("Scooter_4", "red",   0.65f, 12.75f);
+                AddRoadScooter("Scooter_5", "blue", 15.10f, 12.75f);
+                AddRoadScooter("Scooter_6", "mint", 22.85f, 12.75f);
                 break;
 
             case MapPreset.Neighborhood:
-                // Asphalt roadway gy=7..14 (sidewalk gy=0..6, center dash gy=10, crosswalks gx=5,14,24)
-                // Upper asphalt curb lane (gy=8.25, SE)
-                AddParkedCar("ParkedCar_Blue_1",   "blue",   "se",  2.30f,  8.25f);
-                AddParkedCar("ParkedCar_Orange_1", "orange", "se",  8.10f,  8.25f);
-                AddParkedCar("ParkedCar_Silver_1", "silver", "se", 11.40f,  8.25f);
-                AddParkedCar("ParkedCar_White_1",  "white",  "se", 17.20f,  8.25f);
-                AddParkedCar("ParkedCar_Green_1",  "green",  "se", 20.80f,  8.25f);
-                AddParkedCar("ParkedCar_Red_1",    "red",    "se", 26.15f,  8.25f);
-                // Lower asphalt curb lane (gy=13.25, NW)
-                AddParkedCar("ParkedCar_Yellow_1", "yellow", "nw",  2.50f, 13.25f);
-                AddParkedCar("ParkedCar_White_2",  "white",  "nw",  9.40f, 13.25f);
-                AddParkedCar("ParkedCar_Red_2",    "red",    "nw", 17.80f, 13.25f);
-                AddParkedCar("ParkedCar_Blue_2",   "blue",   "nw", 21.40f, 13.25f);
-                AddParkedCar("ParkedCar_Silver_2", "silver", "nw", 27.10f, 13.25f);
-                // Roadway curbside scooters (upper gy=7.65 & lower gy=13.50)
-                AddRoadScooter("Scooter_1", "red",   6.45f,  7.65f);
-                AddRoadScooter("Scooter_2", "mint", 15.60f,  7.65f);
-                AddRoadScooter("Scooter_3", "blue", 22.50f,  7.65f);
-                AddRoadScooter("Scooter_4", "red",  11.80f, 13.50f);
-                AddRoadScooter("Scooter_5", "blue", 15.70f, 13.50f);
+                // Asphalt roadway gy=6.5..14.5 (sidewalk gy=0..6, center dash gy=10, crosswalks gx=5,14,24)
+                // Upper asphalt curb lane (gy=8.05 -> footprint [6.80..8.10])
+                AddParkedCar("ParkedCar_Blue_1",   "blue",   "se",  3.10f,  8.05f);
+                AddParkedCar("ParkedCar_Orange_1", "orange", "se",  7.90f,  8.05f);
+                AddParkedCar("ParkedCar_Silver_1", "silver", "se", 11.75f,  8.05f);
+                AddParkedCar("ParkedCar_White_1",  "white",  "se", 17.30f,  8.05f);
+                AddParkedCar("ParkedCar_Green_1",  "green",  "se", 21.30f,  8.05f);
+                AddParkedCar("ParkedCar_Red_1",    "red",    "se", 27.30f,  8.05f);
+                // Lower asphalt curb lane (gy=13.95 -> footprint [12.70..14.00])
+                AddParkedCar("ParkedCar_Yellow_1", "yellow", "nw",  3.15f, 13.95f);
+                AddParkedCar("ParkedCar_White_2",  "white",  "nw",  9.90f, 13.95f);
+                AddParkedCar("ParkedCar_Red_2",    "red",    "nw", 17.50f, 13.95f);
+                AddParkedCar("ParkedCar_Blue_2",   "blue",   "nw", 21.55f, 13.95f);
+                AddParkedCar("ParkedCar_Silver_2", "silver", "nw", 27.35f, 13.95f);
+                // Roadway curbside scooters
+                AddRoadScooter("Scooter_1", "red",   0.65f,  7.45f);
+                AddRoadScooter("Scooter_2", "mint", 15.00f,  7.45f);
+                AddRoadScooter("Scooter_3", "blue", 22.75f,  7.45f);
+                AddRoadScooter("Scooter_4", "red",  12.10f, 13.75f);
+                AddRoadScooter("Scooter_5", "blue", 15.10f, 13.75f);
                 break;
 
             case MapPreset.GymStreet:
-                // Asphalt roadway gy=6..13 (sidewalk gy=0..5, center dash gy=9, crosswalks gx=5,14,24)
-                // Upper asphalt curb lane (gy=7.25, SE)
-                AddParkedCar("ParkedCar_Silver_1", "silver", "se",  2.70f,  7.25f);
-                AddParkedCar("ParkedCar_Orange_1", "orange", "se",  8.00f,  7.25f);
-                AddParkedCar("ParkedCar_Blue_1",   "blue",   "se", 11.40f,  7.25f);
-                AddParkedCar("ParkedCar_Red_1",    "red",    "se", 16.90f,  7.25f);
-                AddParkedCar("ParkedCar_White_1",  "white",  "se", 20.50f,  7.25f);
-                AddParkedCar("ParkedCar_Green_1",  "green",  "se", 26.75f,  7.25f);
-                // Lower asphalt curb lane (gy=12.25, NW)
-                AddParkedCar("ParkedCar_Yellow_1", "yellow", "nw",  2.30f, 12.25f);
-                AddParkedCar("ParkedCar_White_2",  "white",  "nw",  8.80f, 12.25f);
-                AddParkedCar("ParkedCar_Blue_2",   "blue",   "nw", 17.50f, 12.25f);
-                AddParkedCar("ParkedCar_Orange_2", "orange", "nw", 21.10f, 12.25f);
-                AddParkedCar("ParkedCar_Silver_2", "silver", "nw", 27.00f, 12.25f);
-                // Roadway curbside scooters (upper gy=6.65 & lower gy=12.50)
-                AddRoadScooter("Scooter_1", "blue",  6.45f,  6.65f);
-                AddRoadScooter("Scooter_2", "red",  22.10f,  6.65f);
-                AddRoadScooter("Scooter_3", "mint", 28.55f,  6.65f);
-                AddRoadScooter("Scooter_4", "red",  11.20f, 12.50f);
-                AddRoadScooter("Scooter_5", "mint", 12.20f, 12.50f);
-                AddRoadScooter("Scooter_6", "blue", 15.65f, 12.50f);
+                // Asphalt roadway gy=5.5..13.5 (sidewalk gy=0..5, center dash gy=9, crosswalks gx=5,14,24)
+                // Upper asphalt curb lane (gy=7.05 -> footprint [5.80..7.10])
+                AddParkedCar("ParkedCar_Silver_1", "silver", "se",  3.10f,  7.05f);
+                AddParkedCar("ParkedCar_Orange_1", "orange", "se",  7.90f,  7.05f);
+                AddParkedCar("ParkedCar_Blue_1",   "blue",   "se", 11.75f,  7.05f);
+                AddParkedCar("ParkedCar_Red_1",    "red",    "se", 17.30f,  7.05f);
+                AddParkedCar("ParkedCar_White_1",  "white",  "se", 21.30f,  7.05f);
+                AddParkedCar("ParkedCar_Green_1",  "green",  "se", 27.05f,  7.05f);
+                // Lower asphalt curb lane (gy=12.95 -> footprint [11.70..13.00])
+                AddParkedCar("ParkedCar_Yellow_1", "yellow", "nw",  3.05f, 12.95f);
+                AddParkedCar("ParkedCar_White_2",  "white",  "nw",  9.80f, 12.95f);
+                AddParkedCar("ParkedCar_Blue_2",   "blue",   "nw", 17.45f, 12.95f);
+                AddParkedCar("ParkedCar_Orange_2", "orange", "nw", 21.50f, 12.95f);
+                AddParkedCar("ParkedCar_Silver_2", "silver", "nw", 27.35f, 12.95f);
+                // Roadway curbside scooters
+                AddRoadScooter("Scooter_1", "blue",  0.65f,  6.45f);
+                AddRoadScooter("Scooter_2", "red",  22.70f,  6.45f);
+                AddRoadScooter("Scooter_3", "mint", 28.65f,  6.45f);
+                AddRoadScooter("Scooter_4", "red",  11.40f, 12.75f);
+                AddRoadScooter("Scooter_5", "mint", 12.40f, 12.75f);
+                AddRoadScooter("Scooter_6", "blue", 15.10f, 12.75f);
                 break;
 
             case MapPreset.Park:
-                // Asphalt roadway gy=14..19 (or 14..21 when connected seamlessly), center dash gy=17 when connected
-                // Upper asphalt curb lane (gy=15.05, SE)
-                AddParkedCar("ParkedCar_White_1",  "white",  "se",  3.15f, 15.05f);
-                AddParkedCar("ParkedCar_Blue_1",   "blue",   "se",  9.20f, 15.05f);
-                AddParkedCar("ParkedCar_Red_1",    "red",    "se", 13.80f, 15.05f);
-                AddParkedCar("ParkedCar_Green_1",  "green",  "se", 20.40f, 15.05f);
-                AddParkedCar("ParkedCar_Orange_1", "orange", "se", 29.85f, 15.05f);
-                // Lower asphalt curb lane (gy=20.25 when connected to match 8-row avenue, else 18.35)
-                float parkLowerCarY = _isConnectedCity ? 20.25f : 18.35f;
-                float parkLowerScooterY = _isConnectedCity ? 20.50f : 18.60f;
-                AddParkedCar("ParkedCar_Yellow_1", "yellow", "nw",  3.50f, parkLowerCarY);
-                AddParkedCar("ParkedCar_Silver_1", "silver", "nw", 11.40f, parkLowerCarY);
-                AddParkedCar("ParkedCar_White_2",  "white",  "nw", 23.40f, parkLowerCarY);
-                AddParkedCar("ParkedCar_Blue_2",   "blue",   "nw", 31.00f, parkLowerCarY);
+                // Asphalt roadway gy=13.5..19.5 (or 13.5..21.5 when connected seamlessly), center dash gy=17 when connected
+                // Upper asphalt curb lane (gy=15.05 -> footprint [13.80..15.10])
+                AddParkedCar("ParkedCar_White_1",  "white",  "se",  3.60f, 15.05f);
+                AddParkedCar("ParkedCar_Blue_1",   "blue",   "se",  9.60f, 15.05f);
+                AddParkedCar("ParkedCar_Red_1",    "red",    "se", 14.30f, 15.05f);
+                AddParkedCar("ParkedCar_Green_1",  "green",  "se", 21.00f, 15.05f);
+                AddParkedCar("ParkedCar_Orange_1", "orange", "se", 30.80f, 15.05f);
+                // Lower asphalt curb lane (gy=20.95 when connected to match 8-row avenue, else 19.05)
+                float parkLowerCarY = _isConnectedCity ? 20.95f : 19.05f;
+                float parkLowerScooterY = _isConnectedCity ? 20.75f : 18.85f;
+                AddParkedCar("ParkedCar_Yellow_1", "yellow", "nw",  3.70f, parkLowerCarY);
+                AddParkedCar("ParkedCar_Silver_1", "silver", "nw", 11.80f, parkLowerCarY);
+                AddParkedCar("ParkedCar_White_2",  "white",  "nw", 23.80f, parkLowerCarY);
+                AddParkedCar("ParkedCar_Blue_2",   "blue",   "nw", 31.20f, parkLowerCarY);
                 // Roadway curbside scooters
-                AddRoadScooter("Scooter_1", "red",  23.70f, 14.55f);
-                AddRoadScooter("Scooter_2", "mint", 24.80f, 14.55f);
-                AddRoadScooter("Scooter_3", "blue",  8.40f, parkLowerScooterY);
-                AddRoadScooter("Scooter_4", "red",  19.60f, parkLowerScooterY);
+                AddRoadScooter("Scooter_1", "red",  23.70f, 14.45f);
+                AddRoadScooter("Scooter_2", "mint", 24.80f, 14.45f);
+                AddRoadScooter("Scooter_3", "blue",  8.30f, parkLowerScooterY);
+                AddRoadScooter("Scooter_4", "red",  19.70f, parkLowerScooterY);
                 break;
 
             case MapPreset.EastStreet:
-                // Asphalt roadway gy=6..13 (sidewalk gy=0..5, center dash gy=9, crosswalks gx=5,14,24)
-                // Upper asphalt curb lane (gy=7.25, SE)
-                AddParkedCar("ParkedCar_Orange_1", "orange", "se",  2.70f,  7.25f);
-                AddParkedCar("ParkedCar_White_1",  "white",  "se",  8.00f,  7.25f);
-                AddParkedCar("ParkedCar_Silver_1", "silver", "se", 11.40f,  7.25f);
-                AddParkedCar("ParkedCar_Blue_1",   "blue",   "se", 16.90f,  7.25f);
-                AddParkedCar("ParkedCar_Yellow_1", "yellow", "se", 20.50f,  7.25f);
-                AddParkedCar("ParkedCar_Red_1",    "red",    "se", 26.80f,  7.25f);
-                // Lower asphalt curb lane (gy=12.25, NW)
-                AddParkedCar("ParkedCar_Green_1",  "green",  "nw",  2.30f, 12.25f);
-                AddParkedCar("ParkedCar_Red_2",    "red",    "nw",  8.30f, 12.25f);
-                AddParkedCar("ParkedCar_White_2",  "white",  "nw", 11.70f, 12.25f);
-                AddParkedCar("ParkedCar_Silver_2", "silver", "nw", 17.50f, 12.25f);
-                AddParkedCar("ParkedCar_Blue_2",   "blue",   "nw", 21.10f, 12.25f);
-                AddParkedCar("ParkedCar_Orange_2", "orange", "nw", 27.10f, 12.25f);
-                // Roadway curbside scooters (upper gy=6.65 & lower gy=12.50)
-                AddRoadScooter("Scooter_1", "blue",  6.45f,  6.65f);
-                AddRoadScooter("Scooter_2", "red",  22.15f,  6.65f);
-                AddRoadScooter("Scooter_3", "mint", 28.55f,  6.65f);
-                AddRoadScooter("Scooter_4", "mint",  6.45f, 12.50f);
-                AddRoadScooter("Scooter_5", "red",  15.65f, 12.50f);
-                AddRoadScooter("Scooter_6", "blue", 22.75f, 12.50f);
+                // Asphalt roadway gy=5.5..13.5 (sidewalk gy=0..5, center dash gy=9, crosswalks gx=5,14,24)
+                // Upper asphalt curb lane (gy=7.05 -> footprint [5.80..7.10])
+                AddParkedCar("ParkedCar_Orange_1", "orange", "se",  3.10f,  7.05f);
+                AddParkedCar("ParkedCar_White_1",  "white",  "se",  7.90f,  7.05f);
+                AddParkedCar("ParkedCar_Silver_1", "silver", "se", 11.75f,  7.05f);
+                AddParkedCar("ParkedCar_Blue_1",   "blue",   "se", 17.30f,  7.05f);
+                AddParkedCar("ParkedCar_Yellow_1", "yellow", "se", 21.30f,  7.05f);
+                AddParkedCar("ParkedCar_Red_1",    "red",    "se", 27.05f,  7.05f);
+                // Lower asphalt curb lane (gy=12.95 -> footprint [11.70..13.00])
+                AddParkedCar("ParkedCar_Green_1",  "green",  "nw",  3.05f, 12.95f);
+                AddParkedCar("ParkedCar_Red_2",    "red",    "nw",  7.90f, 12.95f);
+                AddParkedCar("ParkedCar_White_2",  "white",  "nw", 11.80f, 12.95f);
+                AddParkedCar("ParkedCar_Silver_2", "silver", "nw", 17.45f, 12.95f);
+                AddParkedCar("ParkedCar_Blue_2",   "blue",   "nw", 21.50f, 12.95f);
+                AddParkedCar("ParkedCar_Orange_2", "orange", "nw", 27.35f, 12.95f);
+                // Roadway curbside scooters
+                AddRoadScooter("Scooter_1", "blue",  0.65f,  6.45f);
+                AddRoadScooter("Scooter_2", "red",  22.70f,  6.45f);
+                AddRoadScooter("Scooter_3", "mint", 28.65f,  6.45f);
+                AddRoadScooter("Scooter_4", "mint",  0.65f, 12.75f);
+                AddRoadScooter("Scooter_5", "red",  15.10f, 12.75f);
+                AddRoadScooter("Scooter_6", "blue", 22.90f, 12.75f);
                 break;
         }
     }
@@ -723,9 +724,16 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
 
     public void SetDynamicObstacleLocal(string key, Vector2 localPos, float halfW = 0.65f, float halfH = 0.45f)
     {
+        SetDynamicObstacleRectLocal(key, localPos, 0f, halfW, 0f, halfH);
+    }
+
+    public void SetDynamicObstacleRectLocal(string key, Vector2 localPos, float offsetX, float halfW, float offsetY, float halfH)
+    {
         if (string.IsNullOrEmpty(key)) key = "default";
         Vector2 g = LocalToGrid(localPos);
-        _dynamicObstacles[key] = new TileMapLiveSync25D.GridRect(g.x - halfW, g.x + halfW, g.y - halfH, g.y + halfH);
+        float cx = g.x + offsetX;
+        float cy = g.y + offsetY;
+        _dynamicObstacles[key] = new TileMapLiveSync25D.GridRect(cx - halfW, cx + halfW, cy - halfH, cy + halfH);
     }
 
     public void ClearDynamicObstacle()
@@ -789,6 +797,7 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
 
         EnsureExtraCityGreenery(props);
         EnsureParkBackExtension();
+        EnsureParkPerimeterWalls();
         EnsureBiggerCityTrees();
         EnsureCityCars(props);
         RefreshCollisionFromScene(true);
@@ -1248,6 +1257,10 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
         {
             AddFallbackObstacles();
         }
+        if (preset == MapPreset.Park)
+        {
+            AddParkPerimeterWallObstacles();
+        }
         _collisionBuilt = true;
     }
 
@@ -1440,6 +1453,10 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
                 {
                     sr.sortingOrder = -Mathf.RoundToInt(lp.y * sortScale) + StreetFacadeSortBias + idx + sortOrderOffset;
                 }
+                else if (ch.name.StartsWith("ParkRail_"))
+                {
+                    sr.sortingOrder = -Mathf.RoundToInt(lp.y * sortScale) + 10 + sortOrderOffset;
+                }
                 else
                 {
                     sr.sortingOrder = -Mathf.RoundToInt(lp.y * sortScale) - 24 + sortOrderOffset;
@@ -1604,6 +1621,88 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
         AddBackProp("Trash_Back2", propTrashGreen, 24.2f, -4.6f, 0.48f, false);
     }
 
+    /// <summary>
+    /// Encloses the entire Park lawn (gx=0..33, gy=-14..11.55) with matching city perimeter walls:
+    /// solid cream-brick low walls along the back North &amp; West edges, see-through wrought-iron
+    /// park railings along the foreground East &amp; South edges, and 3 wide open South gates aligned
+    /// with the crosswalks &amp; main walkways (West gx=6, Central gx=15..19, East gx=26).
+    /// </summary>
+    private void EnsureParkPerimeterWalls()
+    {
+        if (preset != MapPreset.Park) return;
+
+        Transform gen = transform.Find(GeneratedContainerName);
+        if (gen == null) return;
+        Transform walls = gen.Find("Walls");
+        if (walls == null)
+        {
+            GameObject wallsGo = new GameObject("Walls");
+            wallsGo.transform.SetParent(gen, false);
+            walls = wallsGo.transform;
+        }
+        if (walls.Find("ParkWall_N_0") != null) return;
+
+        Material mat = ResolveSharedSpriteMaterial();
+        Sprite northWall = wallLowSW != null ? wallLowSW : wallPlainSW;
+        Sprite westWall = wallLowSE != null ? wallLowSE : wallPlainSE;
+        Sprite eastFence = railingSE != null ? railingSE : westWall;
+        Sprite southFence = railingSW != null ? railingSW : northWall;
+
+        void PlaceSegment(string name, Sprite sprite, float gx, float gy, int bias)
+        {
+            if (sprite == null || walls.Find(name) != null) return;
+            Vector2 pos = GridToLocal(gx, gy);
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(walls, false);
+            go.transform.localPosition = new Vector3(pos.x, pos.y, 0f);
+            go.transform.localScale = Vector3.one;
+            SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            if (mat != null) sr.sharedMaterial = mat;
+            sr.sortingOrder = -Mathf.RoundToInt(pos.y * sortScale) + bias + _connectedSortOrderOffset;
+        }
+
+        // Back North solid wall (gy = -14.5, covering gx = 0..33)
+        for (int gx = 0; gx < mapWidth; gx += 2)
+        {
+            PlaceSegment($"ParkWall_N_{gx}", northWall, gx + 0.5f, -14.5f, -24);
+        }
+
+        // Back-left West solid wall (gx = -0.5, covering gy = -14..11.5)
+        for (int gy = -ParkBackExtensionRows; gy <= 10; gy += 2)
+        {
+            PlaceSegment($"ParkWall_W_{gy}", westWall, -0.5f, gy + 0.5f, -24);
+        }
+
+        // Foreground East see-through iron railing (gx = 33.5, covering gy = -14..11.5)
+        for (int gy = -ParkBackExtensionRows; gy <= 10; gy += 2)
+        {
+            PlaceSegment($"ParkRail_E_{gy}", eastFence, mapWidth - 0.5f, gy + 0.5f, 10);
+        }
+
+        // Foreground South see-through iron railing (gy = 11.55) with 3 wide open gates:
+        // West Gate (gx=6), Main Central Gate (gx=16, 18), East Gate (gx=26)
+        for (int gx = 0; gx < mapWidth; gx += 2)
+        {
+            if (gx == 6 || gx == 16 || gx == 18 || gx == 26) continue;
+            PlaceSegment($"ParkRail_S_{gx}", southFence, gx + 0.5f, 11.55f, 10);
+        }
+    }
+
+    private void AddParkPerimeterWallObstacles()
+    {
+        float minGy = -ParkBackExtensionRows - 0.85f;
+        // North, West, and East solid perimeter colliders
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(-0.85f, mapWidth - 0.15f, minGy, -ParkBackExtensionRows - 0.05f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(-0.85f, -0.05f, minGy, 11.75f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(mapWidth - 0.90f, mapWidth - 0.15f, minGy, 11.75f));
+        // South fence colliders matching the 3 open gates (West 5.45..7.55, Central 15.45..19.55, East 25.45..27.55)
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(-0.85f, 5.45f, 11.35f, 11.75f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(7.55f, 15.45f, 11.35f, 11.75f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(19.55f, 25.45f, 11.35f, 11.75f));
+        _obstacles.Add(new TileMapLiveSync25D.GridRect(27.55f, mapWidth - 0.15f, 11.35f, 11.75f));
+    }
+
     private Sprite PickParkBackFloor(int gx, int gy)
     {
         bool path =
@@ -1670,15 +1769,15 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
             }
         }
 
-        // Shift Park lower-curb cars (18.35 -> 20.25) and scooters (18.60 -> 20.50) to match avenue curb.
+        // Shift Park lower-curb cars (19.05 -> 20.95) and scooters (18.85 -> 20.75) to match 8-row avenue curb.
         if (props != null)
         {
-            RelocatePropRow(props, "ParkedCar_Yellow_1", 3.50f, 20.25f);
-            RelocatePropRow(props, "ParkedCar_Silver_1", 11.40f, 20.25f);
-            RelocatePropRow(props, "ParkedCar_White_2", 23.40f, 20.25f);
-            RelocatePropRow(props, "ParkedCar_Blue_2", 31.00f, 20.25f);
-            RelocatePropRow(props, "Scooter_3", 8.40f, 20.50f);
-            RelocatePropRow(props, "Scooter_4", 19.60f, 20.50f);
+            RelocatePropRow(props, "ParkedCar_Yellow_1", 3.70f, 20.95f);
+            RelocatePropRow(props, "ParkedCar_Silver_1", 11.80f, 20.95f);
+            RelocatePropRow(props, "ParkedCar_White_2", 23.80f, 20.95f);
+            RelocatePropRow(props, "ParkedCar_Blue_2", 31.20f, 20.95f);
+            RelocatePropRow(props, "Scooter_3", 8.30f, 20.75f);
+            RelocatePropRow(props, "Scooter_4", 19.70f, 20.75f);
         }
     }
 
@@ -1730,6 +1829,43 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
         return false;
     }
 
+    public bool IsRectBlockedByObstaclesGrid(float x0, float x1, float y0, float y1)
+    {
+        EnsureCollisionTable();
+        for (int i = 0; i < _obstacles.Count; i++)
+        {
+            TileMapLiveSync25D.GridRect r = _obstacles[i];
+            if (x1 > r.x0 && x0 < r.x1 && y1 > r.y0 && y0 < r.y1) return true;
+        }
+        foreach (var kv in _dynamicObstacles)
+        {
+            TileMapLiveSync25D.GridRect r = kv.Value;
+            if (x1 > r.x0 && x0 < r.x1 && y1 > r.y0 && y0 < r.y1) return true;
+        }
+        return false;
+    }
+
+    public float ComputeObstacleOverlapAreaGrid(float x0, float x1, float y0, float y1)
+    {
+        EnsureCollisionTable();
+        float area = 0f;
+        for (int i = 0; i < _obstacles.Count; i++)
+        {
+            TileMapLiveSync25D.GridRect r = _obstacles[i];
+            float ox = Mathf.Min(x1, r.x1) - Mathf.Max(x0, r.x0);
+            float oy = Mathf.Min(y1, r.y1) - Mathf.Max(y0, r.y0);
+            if (ox > 0f && oy > 0f) area += ox * oy;
+        }
+        foreach (var kv in _dynamicObstacles)
+        {
+            TileMapLiveSync25D.GridRect r = kv.Value;
+            float ox = Mathf.Min(x1, r.x1) - Mathf.Max(x0, r.x0);
+            float oy = Mathf.Min(y1, r.y1) - Mathf.Max(y0, r.y0);
+            if (ox > 0f && oy > 0f) area += ox * oy;
+        }
+        return area;
+    }
+
     private void EnsureCollisionTable()
     {
         if (_collisionBuilt) return;
@@ -1764,7 +1900,8 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
         if (baseName.StartsWith("GoldBench")) return TileMapLiveSync25D.PropSpec.Solid(0.70f, 0.45f, 1.02f);
         if (baseName.StartsWith("GoldStool")) return TileMapLiveSync25D.PropSpec.Solid(0.32f, 0.32f, 0.96f);
         if (baseName.StartsWith("GoldWater")) return TileMapLiveSync25D.PropSpec.Solid(0.45f, 0.45f, 0.96f);
-        if (baseName.StartsWith("Tree_E")) return TileMapLiveSync25D.PropSpec.Solid(0.48f, 0.48f, 0.96f);
+        if (preset == MapPreset.GoldShop && baseName.StartsWith("Tree_E"))
+            return TileMapLiveSync25D.PropSpec.Solid(0.48f, 0.48f, 0.96f);
 
         // Rooftop props
         if (baseName.StartsWith("WaterTank")) return TileMapLiveSync25D.PropSpec.Solid(0.85f, 0.68f, 0.96f);
@@ -1775,8 +1912,8 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
             return TileMapLiveSync25D.PropSpec.Solid(0.50f, 0.95f, 0.96f);
         if (baseName.StartsWith("Trellis_"))
             return TileMapLiveSync25D.PropSpec.Solid(0.88f, 0.45f, 0.96f);
-        if (baseName.StartsWith("TallTree")) return TileMapLiveSync25D.PropSpec.Solid(preset == MapPreset.Rooftop ? 0.58f : 0.48f, preset == MapPreset.Rooftop ? 0.58f : 0.48f, preset == MapPreset.Rooftop ? 1.18f : 1.12f);
-        if (baseName.StartsWith("Boug_")) return TileMapLiveSync25D.PropSpec.Solid(preset == MapPreset.Rooftop ? 0.52f : 0.40f, preset == MapPreset.Rooftop ? 0.50f : 0.38f, preset == MapPreset.Rooftop ? 1.08f : 0.94f);
+        if (baseName.StartsWith("TallTree")) return TileMapLiveSync25D.PropSpec.Solid(preset == MapPreset.Rooftop ? 0.58f : 0.50f, preset == MapPreset.Rooftop ? 0.58f : 0.50f, preset == MapPreset.Rooftop ? 1.18f : 1.12f, 0, preset == MapPreset.Rooftop ? 0f : -0.03f, preset == MapPreset.Rooftop ? 0f : -0.03f);
+        if (baseName.StartsWith("Boug_")) return TileMapLiveSync25D.PropSpec.Solid(preset == MapPreset.Rooftop ? 0.52f : 0.38f, preset == MapPreset.Rooftop ? 0.50f : 0.36f, preset == MapPreset.Rooftop ? 1.08f : 0.94f);
         if (baseName.StartsWith("Citrus_")) return TileMapLiveSync25D.PropSpec.Solid(preset == MapPreset.Rooftop ? 0.48f : 0.34f, preset == MapPreset.Rooftop ? 0.48f : 0.34f, preset == MapPreset.Rooftop ? 1.08f : 0.90f);
         if (baseName.StartsWith("VegBox")) return TileMapLiveSync25D.PropSpec.Solid(0.72f, 0.58f, 0.96f);
 
@@ -1796,9 +1933,16 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
         if (baseName.StartsWith("ParkGazebo")) return TileMapLiveSync25D.PropSpec.Solid(0.98f, 0.90f, 0.84f);
         if (baseName.StartsWith("ParkLotusPond")) return TileMapLiveSync25D.PropSpec.Solid(1.14f, 0.78f, 0.86f);
         if (baseName.StartsWith("ParkFitness")) return TileMapLiveSync25D.PropSpec.Solid(0.58f, 0.44f, 0.68f);
-        if (baseName.StartsWith("ParkedCar")) return TileMapLiveSync25D.PropSpec.Solid(0.95f, 0.55f, CarRide25D.DefaultCarScale);
+        if (baseName.StartsWith("ParkedCar"))
+            return TileMapLiveSync25D.PropSpec.Solid(
+                CarRide25D.CarFootprintHalfParallel,
+                CarRide25D.CarFootprintHalfCross,
+                CarRide25D.DefaultCarScale,
+                0,
+                CarRide25D.CarFootprintOffsetParallel,
+                CarRide25D.CarFootprintOffsetCross);
         if (baseName.StartsWith("ParkTree") || baseName.StartsWith("Tree_"))
-            return TileMapLiveSync25D.PropSpec.Solid(0.50f, 0.48f, 1.34f);
+            return TileMapLiveSync25D.PropSpec.Solid(0.56f, 0.56f, 1.40f, 0, -0.05f, -0.05f);
 
         return TileMapLiveSync25D.PropSpec.Solid(0.45f, 0.45f, 0.95f);
     }
@@ -1942,15 +2086,48 @@ public class ModularCityMap25D : MonoBehaviour, IWalkableMap25D
         return true;
     }
 
+    public Vector2 ClampCarMove(Vector2 currentLocal, Vector2 deltaLocal)
+    {
+        if (CarRide25D.Instance == null) return ClampMove(currentLocal, deltaLocal);
+        CarRide25D.Instance.GetFootprintOffsets(out float ox, out float hx, out float oy, out float hy);
+        Vector2 curG = LocalToGrid(currentLocal);
+        float curArea = ComputeObstacleOverlapAreaGrid(curG.x + ox - hx, curG.x + ox + hx, curG.y + oy - hy, curG.y + oy + hy);
+
+        Vector2 tgt = currentLocal + deltaLocal;
+        if (IsCarFootprintWalkableLocal(tgt, ox, hx, oy, hy, curArea)) return tgt;
+        Vector2 sx = new Vector2(currentLocal.x + deltaLocal.x, currentLocal.y);
+        if (IsCarFootprintWalkableLocal(sx, ox, hx, oy, hy, curArea)) return sx;
+        Vector2 sy = new Vector2(currentLocal.x, currentLocal.y + deltaLocal.y);
+        if (IsCarFootprintWalkableLocal(sy, ox, hx, oy, hy, curArea)) return sy;
+        return currentLocal;
+    }
+
     public Vector2 ClampMove(Vector2 currentLocal, Vector2 deltaLocal)
     {
-        Vector2 tgt = currentLocal + deltaLocal;
-        if (IsWalkableLocal(tgt)) return tgt;
-        Vector2 sx = new Vector2(currentLocal.x + deltaLocal.x, currentLocal.y);
-        if (IsWalkableLocal(sx)) return sx;
-        Vector2 sy = new Vector2(currentLocal.x, currentLocal.y + deltaLocal.y);
-        if (IsWalkableLocal(sy)) return sy;
+        Vector2 target = currentLocal + deltaLocal;
+        if (IsWalkableLocal(target)) return target;
+        Vector2 slideX = new Vector2(currentLocal.x + deltaLocal.x, currentLocal.y);
+        if (IsWalkableLocal(slideX)) return slideX;
+        Vector2 slideY = new Vector2(currentLocal.x, currentLocal.y + deltaLocal.y);
+        if (IsWalkableLocal(slideY)) return slideY;
         return currentLocal;
+    }
+
+    private bool IsCarFootprintWalkableLocal(Vector2 localPos, float ox, float hx, float oy, float hy, float curOverlapArea)
+    {
+        EnsureCollisionTable();
+        Vector2 g = LocalToGrid(localPos);
+        float x0 = g.x + ox - hx;
+        float x1 = g.x + ox + hx;
+        float y0 = g.y + oy - hy;
+        float y1 = g.y + oy + hy;
+        float minGy = preset == MapPreset.Park ? -ParkBackExtensionRows - 0.05f : -0.05f;
+        if (x0 < -0.1f || x1 > mapWidth - 0.85f || y0 < minGy || y1 > mapHeight - 0.75f)
+            return false;
+        if (!IsRectBlockedByObstaclesGrid(x0, x1, y0, y1))
+            return true;
+        // Allow escaping only if current footprint already slightly overlaps (e.g. rotated in place beside a curb/car)
+        return curOverlapArea > 0.0001f && ComputeObstacleOverlapAreaGrid(x0, x1, y0, y1) < curOverlapArea - 0.0001f;
     }
 
     private void PlaceWall(string n, Transform p, Sprite s, float gx, float gy, int bias)

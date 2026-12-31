@@ -644,6 +644,7 @@ public class GameAudioManager25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.GroceryStore:
             case ZoneTransitionManager25D.ActiveZone.GoldShop:
             case ZoneTransitionManager25D.ActiveZone.HospitalInterior:
+            case ZoneTransitionManager25D.ActiveZone.HospitalFloor2:
             case ZoneTransitionManager25D.ActiveZone.BikeShopInterior:
             case ZoneTransitionManager25D.ActiveZone.CompanyOffice:
                 return "bgm_real_home";
@@ -680,6 +681,7 @@ public class GameAudioManager25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.FantasiaNinjaCastle:
             case ZoneTransitionManager25D.ActiveZone.FantasiaChina:
             case ZoneTransitionManager25D.ActiveZone.FantasiaVanXuan:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaVanXuanPalace:
                 return "bgm_fantasia_eastern";
 
             case ZoneTransitionManager25D.ActiveZone.FantasiaBeach:
@@ -729,6 +731,7 @@ public class GameAudioManager25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.GoldShop:
             case ZoneTransitionManager25D.ActiveZone.GymInterior:
             case ZoneTransitionManager25D.ActiveZone.HospitalInterior:
+            case ZoneTransitionManager25D.ActiveZone.HospitalFloor2:
             case ZoneTransitionManager25D.ActiveZone.BikeShopInterior:
             case ZoneTransitionManager25D.ActiveZone.CompanyOffice:
             case ZoneTransitionManager25D.ActiveZone.FantasiaHouse:
@@ -737,6 +740,7 @@ public class GameAudioManager25D : MonoBehaviour
             case ZoneTransitionManager25D.ActiveZone.FantasiaJapanCastle:
             case ZoneTransitionManager25D.ActiveZone.FantasiaMikoHall:
             case ZoneTransitionManager25D.ActiveZone.FantasiaNinjaCastle:
+            case ZoneTransitionManager25D.ActiveZone.FantasiaVanXuanPalace:
             case ZoneTransitionManager25D.ActiveZone.FantasiaReserveVault:
                 return "amb_room_tone";
 

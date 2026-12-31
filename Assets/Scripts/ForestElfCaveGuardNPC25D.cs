@@ -499,7 +499,7 @@ public class ForestElfCaveGuardNPC25D : MonoBehaviour
             ? StripPrefix(dialogueLines[_lineIndex % dialogueLines.Length])
             : "Ta đang canh gác trước Hang Tiên.";
 
-        bool caveUnlocked = GameSaveSystem25D.IsAllowContentsEnabled;
+        bool caveUnlocked = !ZoneTransitionManager25D.IsZoneLocked(ZoneTransitionManager25D.ActiveZone.FantasiaCave, out _, out _);
         var actions = new List<NPCDrawer25D.DrawerAction>
         {
             new NPCDrawer25D.DrawerAction("Trò chuyện tiếp", () => AdvanceLine(drawer), primary: true),

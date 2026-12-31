@@ -1147,9 +1147,9 @@ def build_workbook():
             pending_miko_count = 1
 
         # Hospital & BikeShop staff NPCs were removed completely per user request.
-        # Pending Office Thảo NPC (skipped automatically once Unity saves OfficeThao_NPC into SampleScene.unity)
-        pending_office_thao = 0
-        if not any(r['map_key'] == 'CompanyOfficeRoot' and 'Thảo' in r['name'] for r in npcs):
+        # Ruri keeps the scene object's original ID for existing saves.
+        pending_office_ruri = 0
+        if not any(r['map_key'] == 'CompanyOfficeRoot' and r['go_name'] == 'OfficeThao_NPC' for r in npcs):
             rel_sp = 'Assets/Sprites/OfficeThaoSheet.png'
             abs_sp = os.path.join(PROJECT_ROOT, rel_sp.replace('/', os.sep))
             cx, cy = 6.8 - 24 * 0.5, 9.2 - 15 * 0.5
@@ -1160,7 +1160,7 @@ def build_workbook():
                 tp = make_thumbnail(abs_sp, fake_meta, '0', 'pending_OfficeThao')
             npcs.append({
                 'go_name': 'OfficeThao_NPC (chờ Unity lưu)',
-                'name': 'Thảo',
+                'name': 'Ruri',
                 'role': 'Nhân viên văn phòng',
                 'map_key': 'CompanyOfficeRoot',
                 'map': 'Công ty',
@@ -1173,7 +1173,7 @@ def build_workbook():
                 'attack_sprite': '—',
                 'thumb': tp,
             })
-            pending_office_thao = 1
+            pending_office_ruri = 1
 
         # If SetupSkeletonRealm.cs has not been executed/saved into SampleScene.unity yet,
         # append the 21 pending Skeleton Realm enemies so the catalog stays up-to-date.
@@ -1374,8 +1374,8 @@ def build_workbook():
             pending_parts.append(f'{pending_forest_elf} NPC Làng rừng từ SetupForestElfArcher.cs')
         if pending_miko_count > 0:
             pending_parts.append(f'{pending_miko_count} NPC Đền Thờ Miko từ SetupMikoShrine.cs')
-        if pending_office_thao > 0:
-            pending_parts.append(f'{pending_office_thao} NPC Công ty từ SetupOfficeThao.cs')
+        if pending_office_ruri > 0:
+            pending_parts.append(f'{pending_office_ruri} NPC Công ty từ SetupOfficeThao.cs')
         if pending_skeleton_count > 0:
             pending_parts.append(f'{pending_skeleton_count} quái Lãnh địa Người Xương từ SetupSkeletonRealm.cs')
         if pending_desert_count > 0:

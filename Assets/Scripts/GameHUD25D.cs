@@ -426,12 +426,17 @@ public class GameHUD25D : MonoBehaviour
         DrawBorderedPanel(lvRect, _panelBg, _goldBorder, 1.5f);
         GUIStyle lvStyle = new GUIStyle(_barLabelStyle)
         {
-            fontSize = compactCard ? 11 : 12,
+            fontSize = compactCard ? 10 : 11,
             fontStyle = FontStyle.Bold,
             alignment = TextAnchor.MiddleCenter,
+            clipping = TextClipping.Clip,
+            wordWrap = false,
             normal = { textColor = new Color(1f, 0.88f, 0.44f, 1f) }
         };
-        GUI.Label(lvRect, $"Lv. {stats.Level}", lvStyle);
+        string lvLabel = GameSaveSystem25D.HasCustomPlayerName
+            ? $"{GameSaveSystem25D.PlayerName} • Lv.{stats.Level}"
+            : $"Lv. {stats.Level}";
+        GUI.Label(lvRect, lvLabel, lvStyle);
 
         float bx = pRect.xMax + 8f;
         float bw = card.xMax - bx - 10f;
@@ -439,8 +444,10 @@ public class GameHUD25D : MonoBehaviour
         float barStep = compactCard ? 16f : 18f;
         DrawMiniBar(new Rect(bx, card.y + 8f, bw, barH), stats.Hp, stats.MaxHp, _hpFill, $"HP {stats.Hp}/{stats.MaxHp}");
         DrawMiniBar(new Rect(bx, card.y + 8f + barStep, bw, barH), stats.Mp, stats.MaxMp, _mpFill, $"MP {stats.Mp}/{stats.MaxMp}");
-        DrawMiniBar(new Rect(bx, card.y + 8f + barStep * 2f, bw, barH), stats.Stamina, stats.MaxStamina, _stamFill, $"TL {stats.Stamina}/{stats.MaxStamina}");
-        DrawMiniBar(new Rect(bx, card.y + 8f + barStep * 3f, bw, barH), stats.Hunger, stats.MaxHunger, _hungerFill, $"Đói {stats.Hunger}/{stats.MaxHunger}");
+        DrawMiniBar(new Rect(bx, card.y + 8f + barStep * 2f, bw, barH), stats.Stamina, stats.MaxStamina, _stamFill,
+            $"{GameLocalization25D.T("TL", "STA")} {stats.Stamina}/{stats.MaxStamina}");
+        DrawMiniBar(new Rect(bx, card.y + 8f + barStep * 3f, bw, barH), stats.Hunger, stats.MaxHunger, _hungerFill,
+            $"{GameLocalization25D.T("Đói", "HUN")} {stats.Hunger}/{stats.MaxHunger}");
         DrawMiniBar(new Rect(bx, card.y + 8f + barStep * 4f, bw, barH), stats.Exp, stats.ExpToNext, _expFill, $"EXP {stats.Exp}/{stats.ExpToNext}");
 
         float statY = card.y + 10f + barStep * 5f;
@@ -458,7 +465,8 @@ public class GameHUD25D : MonoBehaviour
             wordWrap = false,
             normal = { textColor = new Color(1f, 0.84f, 0.36f, 1f) }
         };
-        GUI.Label(new Rect(bx, statY, bw, 17f), $"ATK {stats.TotalAttack} • DEF {stats.TotalDefense} • Đỡ {stats.TotalBlockChance}%", vndStyle);
+        GUI.Label(new Rect(bx, statY, bw, 17f),
+            $"ATK {stats.TotalAttack} • DEF {stats.TotalDefense} • {GameLocalization25D.T("Đỡ", "BLK")} {stats.TotalBlockChance}%", vndStyle);
         GUI.Label(new Rect(bx, statY + 16f, bw, 17f), $"{stats.FantasiaGold:N0} G  •  {stats.Money:N0}đ", goldStyle);
 
         // Subtle clickable cue on bottom-right corner
@@ -493,8 +501,12 @@ public class GameHUD25D : MonoBehaviour
         string skillHint = (sk != null && sk.HasVisitedFantasia) ? "[1-6] Skill  " : "";
         bool compact = w < 720f;
         string text = compact
-            ? $"[WASD] Đi  [E] Tương tác  [M] Bản đồ  [Q] NV  [U] Thành tựu  [F] Bạn  [Z] Thuốc\n{skillHint}[I/C] Trang bị & Túi  [V] Kỹ năng  [J] Đấm  [K] Chém"
-            : $"[WASD] Đi  [E] Tương tác  [M] Bản đồ  [Q] Nhiệm vụ  [U] Thành tựu  [Z] Dùng nhanh  {skillHint}[V] Kỹ năng  [I/C] Túi  [J/K] Đánh";
+            ? GameLocalization25D.T(
+                $"[WASD] Đi  [E] Tương tác  [M] Bản đồ  [Q] NV  [U] Thành tựu  [F] Bạn  [Z] Thuốc\n{skillHint}[I/C] Trang bị & Túi  [V] Kỹ năng  [J] Đấm  [K] Chém",
+                $"[WASD] Move  [E] Interact  [M] Map  [Q] Quest  [U] Achiev.  [F] Friends  [Z] Item\n{skillHint}[I/C] Gear & Bag  [V] Skills  [J] Punch  [K] Slash")
+            : GameLocalization25D.T(
+                $"[WASD] Đi  [E] Tương tác  [M] Bản đồ  [Q] Nhiệm vụ  [U] Thành tựu  [Z] Dùng nhanh  {skillHint}[V] Kỹ năng  [I/C] Túi  [J/K] Đánh",
+                $"[WASD] Move  [E] Interact  [M] Map  [Q] Quests  [U] Achievements  [Z] Quick Use  {skillHint}[V] Skills  [I/C] Bag  [J/K] Attack");
         float h = Mathf.Max(compact ? 40f : 28f, _mutedStyle.CalcHeight(new GUIContent(text), w - 20f) + 10f);
         Rect r = new Rect(safe.x + 14f, safe.yMax - h - 10f, w, h);
         LastLegendBottomReserve = (vh - r.y) + 8f;
@@ -527,7 +539,7 @@ public class GameHUD25D : MonoBehaviour
         else
         {
             GUI.Label(new Rect(r.x + 4f, r.y + 10f, r.width - 8f, 36f),
-                hasAssigned ? "HẾT" : "GÁN\n[I]", _keyFallbackStyle);
+                hasAssigned ? GameLocalization25D.T("HẾT", "EMPTY") : GameLocalization25D.T("GÁN\n[I]", "SET\n[I]"), _keyFallbackStyle);
         }
 
         // Cooldown sweep overlay
@@ -591,14 +603,20 @@ public class GameHUD25D : MonoBehaviour
         float closeW = panel.width < 620f ? 78f : 96f;
         float achW = panel.width < 620f ? 96f : 132f;
         GUI.Label(new Rect(panel.x + 16f, panel.y + 8f, panel.width - closeW - achW - 50f, 26f),
-            panel.width < 620f ? "TRANG BỊ • KHO ĐỒ • KỸ NĂNG" : "TRANG BỊ • ĐIỂM CỘNG • KHO ĐỒ • KỸ NĂNG", _headerTitleStyle);
+            panel.width < 620f
+                ? GameLocalization25D.T("TRANG BỊ • KHO ĐỒ • KỸ NĂNG", "GEAR • BAG • SKILLS")
+                : GameLocalization25D.T("TRANG BỊ • ĐIỂM CỘNG • KHO ĐỒ • KỸ NĂNG", "GEAR • STATS • INVENTORY • SKILLS"), _headerTitleStyle);
         string activeTitleHdr = AchievementManager25D.Instance != null ? AchievementManager25D.Instance.EquippedTitleLabel : "";
-        string titleHdrPart = string.IsNullOrEmpty(activeTitleHdr) ? "" : $"  •  Danh hiệu: [{activeTitleHdr}]";
-        string sub = $"{stats.CharacterName}  •  Lv.{stats.Level}  •  Túi: {stats.Items.Count}/{stats.MaxSlots}  •  ĐC: {stats.StatPoints}  •  SP: {sp}{titleHdrPart}";
+        string titleHdrPart = string.IsNullOrEmpty(activeTitleHdr) ? "" : GameLocalization25D.T($"  •  Danh hiệu: [{activeTitleHdr}]", $"  •  Title: [{activeTitleHdr}]");
+        string sub = GameLocalization25D.T(
+            $"{stats.CharacterName}  •  Lv.{stats.Level}  •  Túi: {stats.Items.Count}/{stats.MaxSlots}  •  ĐC: {stats.StatPoints}  •  SP: {sp}{titleHdrPart}",
+            $"{stats.CharacterName}  •  Lv.{stats.Level}  •  Bag: {stats.Items.Count}/{stats.MaxSlots}  •  PTS: {stats.StatPoints}  •  SP: {sp}{titleHdrPart}");
         GUI.Label(new Rect(panel.x + 16f, panel.y + 34f, panel.width - closeW - achW - 50f, 18f), sub, _mutedStyle);
 
         int achUnclaimed = AchievementManager25D.Instance != null ? AchievementManager25D.Instance.UnclaimedCount : 0;
-        string achBtnLabel = achUnclaimed > 0 ? $"★ Thành tựu ({achUnclaimed})" : "★ Thành tựu [U]";
+        string achBtnLabel = achUnclaimed > 0
+            ? GameLocalization25D.T($"★ Thành tựu ({achUnclaimed})", $"★ Achiev. ({achUnclaimed})")
+            : GameLocalization25D.T("★ Thành tựu [U]", "★ Achiev. [U]");
         Rect achBtnR = new Rect(panel.xMax - closeW - achW - 22f, panel.y + 15f, achW, 28f);
         DrawBorderedPanel(achBtnR, achUnclaimed > 0 ? _btnGoldBg : _btnBg, achUnclaimed > 0 ? _goldBorder : _borderCol, 1.2f);
         if (GUI.Button(achBtnR, achBtnLabel, achUnclaimed > 0 ? _btnGoldStyle : _btnStyle))
@@ -608,7 +626,8 @@ public class GameHUD25D : MonoBehaviour
             return;
         }
 
-        if (GUI.Button(new Rect(panel.xMax - closeW - 14f, panel.y + 15f, closeW, 28f), panel.width < 620f ? "Đóng" : "Đóng (ESC)", _btnStyle))
+        if (GUI.Button(new Rect(panel.xMax - closeW - 14f, panel.y + 15f, closeW, 28f),
+            panel.width < 620f ? GameLocalization25D.T("Đóng", "Close") : GameLocalization25D.T("Đóng (ESC)", "Close (ESC)"), _btnStyle))
         {
             _showCharacterMenu = false;
             return;
@@ -627,11 +646,11 @@ public class GameHUD25D : MonoBehaviour
         DrawBorderedPanel(tab0, _characterMenuTab == 0 ? _slotSelBg : _panelBg, _characterMenuTab == 0 ? _goldBorder : _borderCol, 1.4f);
         DrawBorderedPanel(tab1, _characterMenuTab == 1 ? _slotSelBg : _panelBg, (_characterMenuTab == 1 || stats.StatPoints > 0) ? _goldBorder : _borderCol, 1.4f);
         DrawBorderedPanel(tab2, _characterMenuTab == 2 ? _slotSelBg : _panelBg, _characterMenuTab == 2 ? _cyanBorder : _borderCol, 1.4f);
-        if (GUI.Button(tab0, tabW < 130f ? "Kho đồ" : "Trang bị & Kho đồ", _characterMenuTab == 0 ? _btnGoldStyle : _btnStyle))
+        if (GUI.Button(tab0, tabW < 130f ? GameLocalization25D.T("Kho đồ", "Bag") : GameLocalization25D.T("Trang bị & Kho đồ", "Gear & Bag"), _characterMenuTab == 0 ? _btnGoldStyle : _btnStyle))
             _characterMenuTab = 0;
-        if (GUI.Button(tab1, tabW < 130f ? $"Điểm ({stats.StatPoints})" : $"Điểm cộng ({stats.StatPoints})", _characterMenuTab == 1 ? _btnGoldStyle : _btnStyle))
+        if (GUI.Button(tab1, tabW < 130f ? GameLocalization25D.T($"Điểm ({stats.StatPoints})", $"Pts ({stats.StatPoints})") : GameLocalization25D.T($"Điểm cộng ({stats.StatPoints})", $"Stat Points ({stats.StatPoints})"), _characterMenuTab == 1 ? _btnGoldStyle : _btnStyle))
             _characterMenuTab = 1;
-        if (GUI.Button(tab2, tabW < 130f ? $"Skill ({sp})" : $"Kỹ năng (SP: {sp})", _characterMenuTab == 2 ? _btnGoldStyle : _btnStyle))
+        if (GUI.Button(tab2, tabW < 130f ? $"Skill ({sp})" : GameLocalization25D.T($"Kỹ năng (SP: {sp})", $"Skills (SP: {sp})"), _characterMenuTab == 2 ? _btnGoldStyle : _btnStyle))
             _characterMenuTab = 2;
 
         float bodyY = tabY + tabH + 10f;
